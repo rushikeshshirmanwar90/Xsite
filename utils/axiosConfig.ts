@@ -1,91 +1,101 @@
 import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_BASE_URL } from '@/lib/domain';
 
-// Bearer token to be used for all API calls
-// Uses environment variable if available, falls back to hardcoded value
-const BEARER_TOKEN = 'eyJhbGciOiJIUIsInRbaDas2344rr308ohagn0wer4XVCJ9.';
+// The signed-in user's token, issued by /api/login or /api/password.
+// Kept in memory so every request (and getAuthHeaders) can read it synchronously,
+// and persisted under AUTH_TOKEN_KEY so it survives app restarts.
+export const AUTH_TOKEN_KEY = 'auth_token';
+let authToken: string | null = null;
 
-// Create axios instance with default configuration
+// Called whenever the API rejects the token (revoked, user removed, etc.)
+let onUnauthorized: (() => void) | null = null;
+
+export const setAuthToken = async (token: string) => {
+  authToken = token;
+  await AsyncStorage.setItem(AUTH_TOKEN_KEY, token);
+};
+
+export const clearAuthToken = async () => {
+  authToken = null;
+  await AsyncStorage.removeItem(AUTH_TOKEN_KEY);
+};
+
+// Load the saved token into memory. Call once at startup before any API call.
+export const loadAuthToken = async (): Promise<string | null> => {
+  authToken = await AsyncStorage.getItem(AUTH_TOKEN_KEY);
+  return authToken;
+};
+
+export const getAuthToken = () => authToken;
+
+export const setUnauthorizedHandler = (handler: (() => void) | null) => {
+  onUnauthorized = handler;
+};
+
 const apiClient = axios.create({
-  baseURL: API_BASE_URL, // ✅ Use API_BASE_URL which includes trailing slash
+  baseURL: API_BASE_URL,
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json',
-    'Authorization': `Bearer ${BEARER_TOKEN}`,
   },
 });
 
-// Request interceptor to add Bearer token to all requests
 apiClient.interceptors.request.use(
   (config: any) => {
-    // ✅ Check for undefined in URL before making request
+    // Block calls built with a missing id (e.g. /api/project?id=undefined)
     if (config.url && config.url.includes('undefined')) {
-      console.error('❌ API call contains undefined parameter');
-      console.error('   URL:', config.url);
-      console.error('   Method:', config.method?.toUpperCase());
-      console.error('   This request will be blocked to prevent errors');
-      
-      // Return a rejected promise to prevent the API call
+      console.error('❌ API call blocked: URL contains undefined parameter', config.url);
       return Promise.reject(new Error(`API call blocked: URL contains undefined parameter (${config.url})`));
     }
-    
-    // Always use the fixed Bearer token
-    if (!config.headers) {
-      config.headers = {};
+
+    config.headers = config.headers || {};
+    // Sign-in calls (findUser, OTP, password, login) run before a token exists
+    if (authToken) {
+      config.headers.Authorization = `Bearer ${authToken}`;
     }
-    
-    config.headers.Authorization = `Bearer ${BEARER_TOKEN}`;
-    
-    // Add additional headers for tracking
     config.headers['X-App-Version'] = '1.0.0';
     config.headers['X-Platform'] = 'mobile';
-    
-    console.log(`🔐 API Request: ${config.method?.toUpperCase()} ${config.url}`);
-    console.log(`🔑 Authorization: Bearer ${BEARER_TOKEN.substring(0, 20)}...`);
-    
+
     return config;
   },
-  (error: any) => {
-    console.error('❌ Request interceptor error:', error);
-    return Promise.reject(error);
-  }
+  (error: any) => Promise.reject(error)
 );
 
-// Response interceptor for error handling
 apiClient.interceptors.response.use(
-  (response: any) => {
-    console.log(`✅ API Response: ${response.status} ${response.config.url}`);
-    return response;
-  },
+  (response: any) => response,
   (error: any) => {
     const status = error.response?.status;
     const url = error.config?.url;
-    
-    // Handle different error types with appropriate logging levels
-    if (status === 404) {
-      // 404 errors are often expected (e.g., checking if contractor exists)
-      console.log(`📝 API Not Found (404): ${url}`, error.response?.data?.message || 'Resource not found');
-    } else if (status === 401) {
-      console.error('🚫 Unauthorized access - Bearer token may be invalid');
-      console.error(`❌ API Error: ${status} ${url}`, error.response?.data);
+
+    if (status === 401 && authToken) {
+      // Token no longer accepted: sign the user out
+      console.warn(`🚫 401 from ${url} - signing out`);
+      onUnauthorized?.();
+    } else if (status === 404) {
+      // 404s are often expected (e.g. checking if a contractor exists)
+      console.log(`📝 API Not Found (404): ${url}`, error.response?.data?.message || '');
     } else if (status >= 500) {
-      // Server errors are more critical
       console.error(`🔥 Server Error (${status}): ${url}`, error.response?.data);
-    } else {
-      // Other client errors (400, 403, etc.)
+    } else if (status) {
       console.warn(`⚠️ API Error: ${status} ${url}`, error.response?.data);
     }
-    
+
     return Promise.reject(error);
   }
 );
 
-// Helper function to get headers with Bearer token for fetch calls
-export const getAuthHeaders = () => ({
-  'Content-Type': 'application/json',
-  'Authorization': `Bearer ${BEARER_TOKEN}`,
-  'X-App-Version': '1.0.0',
-  'X-Platform': 'mobile',
-});
+// Headers for fetch() calls
+export const getAuthHeaders = (): Record<string, string> => {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'X-App-Version': '1.0.0',
+    'X-Platform': 'mobile',
+  };
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+  return headers;
+};
 
 export default apiClient;
