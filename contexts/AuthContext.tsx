@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { createContext, ReactNode, useContext, useEffect, useState } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
-import apiClient from '@/utils/axiosConfig';
+import apiClient, { clearAuthToken, loadAuthToken, setUnauthorizedHandler } from '@/utils/axiosConfig';
 import { domain } from '@/lib/domain';
 
 interface AuthContextType {
@@ -15,6 +15,12 @@ interface AuthContextType {
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// Removes the saved login (user record and token) from this device
+const clearStoredSession = async () => {
+  await AsyncStorage.multiRemove(['user', 'userType', 'token', 'refreshToken', 'loginTimestamp']);
+  await clearAuthToken();
+};
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -225,7 +231,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       console.log('🧹 Clearing corrupted auth data...');
       // Remove specific auth keys instead of clearing everything
-      await AsyncStorage.multiRemove(['user', 'userType', 'token', 'refreshToken', 'loginTimestamp']);
+      await clearStoredSession();
       setIsAuthenticated(false);
       setUser(null);
       setClientId(null);
@@ -252,7 +258,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           userDetails === 'undefined' ||
           userDetails === '{}') {
         console.log('❌ Invalid user data found, clearing...');
-        await AsyncStorage.multiRemove(['user', 'userType', 'token', 'refreshToken', 'loginTimestamp']);
+        await clearStoredSession();
         return false;
       }
       
@@ -267,21 +273,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             !data.email ||
             !data.email.includes('@')) {
           console.log('❌ Corrupted user data structure, clearing...');
-          await AsyncStorage.multiRemove(['user', 'userType', 'token', 'refreshToken', 'loginTimestamp']);
+          await clearStoredSession();
           return false;
         }
         
-        // Check if data is too old (optional - expire after 30 days)
-        const loginTimestamp = await AsyncStorage.getItem('loginTimestamp');
-        if (loginTimestamp) {
-          const loginTime = parseInt(loginTimestamp);
-          const thirtyDaysAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
-          
-          if (loginTime < thirtyDaysAgo) {
-            console.log('❌ Authentication data expired, clearing...');
-            await AsyncStorage.multiRemove(['user', 'userType', 'token', 'refreshToken', 'loginTimestamp']);
-            return false;
-          }
+        // Logins don't expire on the device. Every API call needs the token from
+        // sign-in; a saved user without one (e.g. from an older app version) must sign in again.
+        const token = await loadAuthToken();
+        if (!token) {
+          console.log('❌ No login token saved, signing out...');
+          await clearStoredSession();
+          return false;
         }
         
         console.log('✅ Authentication state is valid');
@@ -289,13 +291,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         
       } catch (parseError) {
         console.error('❌ Error parsing user data:', parseError);
-        await AsyncStorage.multiRemove(['user', 'userType', 'token', 'refreshToken', 'loginTimestamp']);
+        await clearStoredSession();
         return false;
       }
       
     } catch (error) {
       console.error('❌ Error validating auth state:', error);
-      await AsyncStorage.multiRemove(['user', 'userType', 'token', 'refreshToken', 'loginTimestamp']);
+      await clearStoredSession();
       return false;
     }
   };
@@ -356,7 +358,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         'notificationSetupTimestamp', 'local_notifications',
         'authToken', 'sessionId', 'lastLoginTime', 'clientId',
         'isAuthenticated', 'loginTimestamp', 'deviceId', 'token', 'refreshToken',
-        'registeredClientId',
+        'registeredClientId', 'auth_token',
         // Add any other keys your app might use
       ];
       
@@ -367,6 +369,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         )
       ));
       
+      await clearAuthToken();
       console.log('✅ All storage data cleared');
       
       // Reset all auth state
@@ -391,6 +394,19 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   // Check authentication status on mount
   useEffect(() => {
     checkAuthStatus();
+  }, []);
+
+  // When the API rejects the saved token (password changed, account removed),
+  // forget it and sign out so the user lands on the login screen
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      clearAuthToken()
+        .catch(() => {})
+        .finally(() => {
+          logout();
+        });
+    });
+    return () => setUnauthorizedHandler(null);
   }, []);
 
   // Listen for app state changes (when app comes back from background)

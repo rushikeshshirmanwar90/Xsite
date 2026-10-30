@@ -94,74 +94,55 @@ export const confirmMail = async (email: string): Promise<{ verified: boolean; i
   }
 };
 
-export const sendOtp = async (email: string, OTP: number): Promise<boolean> => {
+// The server creates and emails the code; the app never sees it.
+export const sendOtp = async (email: string): Promise<{ success: boolean; error?: string }> => {
   try {
-    console.log("📧 Sending OTP email...");
-    console.log("   Email:", email);
-    console.log("   OTP:", OTP);
-    console.log("   URL:", `/api/otp`);
-
-    const res = await apiClient.post<ApiResponse>(`/api/otp`, {
-      email: email,
-      OTP: OTP,
-    });
-
-    console.log("✅ OTP email sent successfully");
-    console.log("   Status:", res.status);
-    console.log("   Response:", res.data);
-
-    return res.status === 200;
+    await apiClient.post<ApiResponse>(`/api/auth/otp/send`, { email });
+    return { success: true };
   } catch (error: any) {
-    console.error("❌ Failed to send OTP email:", error);
-    console.error("   Error response:", error.response?.data);
-    console.error("   Error status:", error.response?.status);
-    return false;
+    console.error("❌ Failed to send code:", error.response?.status, error.response?.data);
+    return { success: false, error: error.response?.data?.message };
+  }
+};
+
+// Checks the code on the server. On success returns a short-lived resetToken
+// that /api/password needs to set the password.
+export const verifyOtp = async (
+  email: string,
+  otp: string
+): Promise<{ success: boolean; resetToken?: string; error?: string }> => {
+  try {
+    const res = await apiClient.post<ApiResponse<{ resetToken: string }>>(`/api/auth/otp/verify`, { email, otp });
+    return { success: true, resetToken: res.data.data?.resetToken };
+  } catch (error: any) {
+    return { success: false, error: error.response?.data?.message };
   }
 };
 
 export const addPassword = async (
-  email: string,
-  password: string,
-  userType: string
+  resetToken: string,
+  password: string
 ): Promise<{ success: boolean; message?: string; error?: string; token?: string; user?: any }> => {
   try {
-    console.log('🔐 ADD PASSWORD API CALL');
-    console.log('📧 Email:', email);
-    console.log('👤 User Type:', userType);
-    console.log('🔑 Password length:', password.length);
-
-    const res = await apiClient.post<ApiResponse>(`/api/password`, {
-      email: email,
-      password: password,
-      userType: userType,
-    });
-
-    console.log('✅ Password API Response Status:', res.status);
-    console.log('✅ Password API Response Data:', res.data);
+    const res = await apiClient.post<ApiResponse>(`/api/password`, { resetToken, password });
 
     if (res.status === 200) {
-      return { 
-        success: true, 
+      return {
+        success: true,
         message: res.data.message || 'Password set successfully',
         token: res.data.token,
         user: res.data.user
       };
-    } else {
-      return { success: false, error: res.data.message || 'Failed to set password' };
     }
+    return { success: false, error: res.data.message || 'Failed to set password' };
   } catch (error: any) {
-    console.error('❌ Add Password Error:', error);
-    
+    console.error('❌ Add Password Error:', error.response?.status, error.response?.data);
     if (error.response) {
-      console.error('❌ Error Status:', error.response.status);
-      console.error('❌ Error Data:', error.response.data);
-      
-      return { 
-        success: false, 
+      return {
+        success: false,
         error: error.response.data.message || error.response.data.error || 'Failed to set password'
       };
     }
-    
     return { success: false, error: 'Network error occurred' };
   }
 };
@@ -239,50 +220,17 @@ export const findUserType = async (email: string): Promise<{ success: boolean; u
   }
 };
 
-export const forgetPassword = async (email: string, userType: string): Promise<{ success: boolean; message?: string; error?: string }> => {
+// Starts a reset: the server emails a code. The current password keeps working
+// until the user verifies the code and sets a new one.
+export const forgetPassword = async (email: string): Promise<{ success: boolean; message?: string; error?: string }> => {
   try {
-    const payload = {
-      email: email,
-      userType: userType,
-    };
-
-    console.log("\n========================================");
-    console.log("FORGET PASSWORD API CALL");
-    console.log("========================================");
-    console.log("API Endpoint:", `/api/forget-password`);
-    console.log("Payload:", JSON.stringify(payload, null, 2));
-    console.log("Email:", email);
-    console.log("UserType:", userType);
-    console.log("========================================\n");
-
-    const res = await apiClient.post<ApiResponse>(`/api/forget-password`, payload);
-
-    console.log("Forget Password Response Status:", res.status);
-    console.log(
-      "Forget Password Response Data:",
-      JSON.stringify(res.data, null, 2)
-    );
-
-    if (res.status === 200) {
-      return {
-        success: true,
-        message: res.data.message || "Password reset email sent",
-      };
-    } else {
-      return {
-        success: false,
-        error: res.data.message || "Failed to send reset email",
-      };
-    }
+    const res = await apiClient.post<ApiResponse>(`/api/forget-password`, { email });
+    return { success: true, message: res.data.message || "Code sent" };
   } catch (error: any) {
-    console.error("\n❌ FORGET PASSWORD ERROR:");
-    console.error("Error Message:", error.message);
-    console.error("Error Response:", error.response?.data);
-    console.error("Error Status:", error.response?.status);
+    console.error("❌ FORGET PASSWORD ERROR:", error.response?.status, error.response?.data);
     return {
       success: false,
-      error:
-        error.response?.data?.message || error.message || "An error occurred",
+      error: error.response?.data?.message || error.message || "An error occurred",
     };
   }
 };

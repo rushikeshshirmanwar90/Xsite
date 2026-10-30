@@ -7,23 +7,36 @@ import { API_BASE_URL } from '@/lib/domain';
 // and persisted under AUTH_TOKEN_KEY so it survives app restarts.
 export const AUTH_TOKEN_KEY = 'auth_token';
 let authToken: string | null = null;
+let tokenTouched = false; // set/cleared during this run, so the startup load must not overwrite it
+
+// Load the saved token once at startup; requests wait for this before sending
+const initialLoad: Promise<void> = AsyncStorage.getItem(AUTH_TOKEN_KEY)
+  .then((saved) => {
+    if (!tokenTouched) authToken = saved;
+  })
+  .catch(() => {});
 
 // Called whenever the API rejects the token (revoked, user removed, etc.)
 let onUnauthorized: (() => void) | null = null;
 
 export const setAuthToken = async (token: string) => {
+  tokenTouched = true;
   authToken = token;
   await AsyncStorage.setItem(AUTH_TOKEN_KEY, token);
 };
 
 export const clearAuthToken = async () => {
+  tokenTouched = true;
   authToken = null;
   await AsyncStorage.removeItem(AUTH_TOKEN_KEY);
 };
 
 // Load the saved token into memory. Call once at startup before any API call.
 export const loadAuthToken = async (): Promise<string | null> => {
-  authToken = await AsyncStorage.getItem(AUTH_TOKEN_KEY);
+  await initialLoad;
+  if (!tokenTouched) {
+    authToken = await AsyncStorage.getItem(AUTH_TOKEN_KEY);
+  }
   return authToken;
 };
 
@@ -42,7 +55,9 @@ const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use(
-  (config: any) => {
+  async (config: any) => {
+    await initialLoad;
+
     // Block calls built with a missing id (e.g. /api/project?id=undefined)
     if (config.url && config.url.includes('undefined')) {
       console.error('❌ API call blocked: URL contains undefined parameter', config.url);

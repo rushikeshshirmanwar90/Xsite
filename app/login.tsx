@@ -16,8 +16,8 @@ import {
 import CustomTextInput from '@/components/common/CustomTextInput';
 import { Colors } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
-import { addPassword, confirmMail, findUserType, forgetPassword, getUser, login, sendOtp } from '@/functions/login';
-import { generateOTP } from '@/lib/functions';
+import { addPassword, confirmMail, findUserType, forgetPassword, getUser, login, sendOtp, verifyOtp } from '@/functions/login';
+import { setAuthToken } from '@/utils/axiosConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -48,7 +48,8 @@ export default function LoginScreen() {
     const [currentStep, setCurrentStep] = useState<Step>('email');
     const [email, setEmail] = useState('');
     const [otp, setOtp] = useState('');
-    const [generatedOTP, setGeneratedOTP] = useState(1);
+    // Proof from the server that the emailed code was correct; needed to set the password
+    const [resetToken, setResetToken] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [isVerified, setIsVerified] = useState(false);
@@ -145,14 +146,12 @@ export default function LoginScreen() {
 
             setUserType(check.userType)
             if (!check.verified) {
-                // User exists but not verified - send OTP for password setup
-                const OTP = generateOTP();
-                setGeneratedOTP(OTP);
-                const sendMail = await sendOtp(email, OTP);
-                if (sendMail) {
+                // User exists but has no password yet - the server emails a code
+                const sent = await sendOtp(email);
+                if (sent.success) {
                     setCurrentStep('otp');
                 } else {
-                    toast.error("Couldn't send the code. Try again.")
+                    toast.error(sent.error || "Couldn't send the code. Try again.")
                 }
             } else {
                 // User exists and is verified - go to password login
@@ -170,18 +169,14 @@ export default function LoginScreen() {
     const handleResendOTP = async () => {
         setResending(true);
         try {
-            const OTP = generateOTP();
-            const sendMail = await sendOtp(email, OTP);
-            if (sendMail) {
-                // Only replace the code once the new email is out, so a failed resend
-                // leaves the earlier code working
-                setGeneratedOTP(OTP);
+            const sent = await sendOtp(email);
+            if (sent.success) {
                 setOtp('');
                 setOtpError('');
                 setOtpNotice('New code sent. Earlier codes no longer work.');
                 signalSuccess('New code sent');
             } else {
-                toast.error("Couldn't send the code. Try again.");
+                toast.error(sent.error || "Couldn't send the code. Try again.");
             }
         } finally {
             setResending(false);
@@ -196,15 +191,16 @@ export default function LoginScreen() {
 
         setLoading(true);
         try {
-            if (Number(otp) === generatedOTP) {
+            // The server checks the code (limited attempts) and returns a reset token
+            const result = await verifyOtp(email, otp.trim());
+            if (result.success && result.resetToken) {
+                setResetToken(result.resetToken);
                 signalSuccess();
                 setOtpNotice('');
-                // ✅ Only proceed to password step if OTP is correct
                 setCurrentStep('password');
             } else {
-                flagError(setOtpError, "That code doesn't match. Check the latest email or resend the code.");
-                // ✅ Stay on OTP step if OTP is wrong
-                // Don't change the step, let user try again
+                // Stay on this step so the user can try again or resend
+                flagError(setOtpError, result.error || "That code doesn't match. Check the latest email or resend the code.");
             }
         } catch (error) {
             flagError(setOtpError, "That code doesn't match. Check the latest email or resend the code.");
@@ -233,10 +229,26 @@ export default function LoginScreen() {
             console.log('Setting password for user type:', userType);
             console.log('Password validation passed, calling API...');
 
-            const res = await addPassword(email, password, userType);
-            console.log('addPassword result:', res);
+            if (!resetToken) {
+                toast.error('Your code has expired. Request a new one.');
+                goToEmailStep();
+                setLoading(false);
+                return;
+            }
 
-            if (res.success) {
+            const res = await addPassword(resetToken, password);
+
+            if (res.success && !res.token) {
+                toast.error("Couldn't sign you in. Try logging in with your new password.");
+                setLoading(false);
+                return;
+            }
+
+            if (res.success && res.token) {
+                // Sign in first: loading the profile below needs the token
+                await setAuthToken(res.token);
+                setResetToken('');
+
                 const user = await getUser(email, userType);
                 console.log('User data retrieved:', user);
 
@@ -263,15 +275,6 @@ export default function LoginScreen() {
                     console.log('✅ These should be DIFFERENT values!');
                 }
 
-                // ✅ PRODUCTION FIX: Store JWT token from password API response
-                if (res.token) {
-                    console.log('🔐 Storing JWT token from password API');
-                    await AsyncStorage.setItem('auth_token', res.token);
-                    console.log('✅ JWT token stored successfully');
-                } else {
-                    console.warn('⚠️ No JWT token received from password API');
-                }
-
                 // ✅ Clear any existing data before storing new data
                 console.log('🧹 Clearing existing data before login...');
                 try {
@@ -293,27 +296,6 @@ export default function LoginScreen() {
 
                 // Also store userType separately for reference
                 await AsyncStorage.setItem('userType', userType);
-
-                // Re-store the JWT token after clearing (important!)
-                if (res.token) {
-                    console.log('🔐 Re-storing JWT token after clear...');
-                    await AsyncStorage.setItem('auth_token', res.token);
-                    console.log('✅ JWT token re-stored successfully');
-
-                    // DEBUG: Verify token was actually stored
-                    const verifyToken = await AsyncStorage.getItem('auth_token');
-                    if (verifyToken) {
-                        console.log('✅ VERIFIED: JWT token is in storage');
-                        console.log('📊 Token length:', verifyToken.length);
-                        console.log('📊 Token preview:', verifyToken.substring(0, 50) + '...');
-                    } else {
-                        console.error('❌ CRITICAL: JWT token NOT found after storage!');
-                    }
-                } else {
-                    console.error('❌ CRITICAL: No JWT token to re-store!');
-                }
-
-                console.log('✅ Fresh login data stored successfully');
 
                 toast.success('Password saved');
 
@@ -356,25 +338,16 @@ export default function LoginScreen() {
 
         try {
             const result = await login(email, password);
-            console.log('Login result:', result);
-            console.log('🔍 DETAILED LOGIN RESULT:');
-            console.log('  - Success:', result.success);
-            console.log('  - Token exists:', !!result.token);
-            console.log('  - Token type:', typeof result.token);
-            console.log('  - Token length:', result.token ? result.token.length : 0);
-            console.log('  - Token preview:', result.token ? result.token.substring(0, 50) + '...' : 'NO TOKEN');
-            console.log('  - User exists:', !!result.user);
 
-            if (result.success) {
-                // ✅ PRODUCTION FIX: Store JWT token from login API response
-                if (result.token) {
-                    console.log('🔐 Storing JWT token from login API');
-                    await AsyncStorage.setItem('auth_token', result.token);
-                    console.log('✅ JWT token stored successfully');
-                } else {
-                    console.warn('⚠️ No JWT token received from login API');
-                    console.warn('🔍 Full result object:', JSON.stringify(result, null, 2));
-                }
+            if (result.success && !result.token) {
+                toast.error("Couldn't log in. Try again.");
+                setLoading(false);
+                return;
+            }
+
+            if (result.success && result.token) {
+                // Sign in first: loading the profile below needs the token
+                await setAuthToken(result.token);
 
                 const user = await getUser(email, userType);
                 console.log('User data retrieved:', user);
@@ -423,27 +396,6 @@ export default function LoginScreen() {
 
                 // Also store userType separately for reference
                 await AsyncStorage.setItem('userType', userType);
-
-                // Re-store the JWT token after clearing (important!)
-                if (result.token) {
-                    console.log('🔐 Re-storing JWT token after clear...');
-                    await AsyncStorage.setItem('auth_token', result.token);
-                    console.log('✅ JWT token re-stored successfully');
-
-                    // DEBUG: Verify token was actually stored
-                    const verifyToken = await AsyncStorage.getItem('auth_token');
-                    if (verifyToken) {
-                        console.log('✅ VERIFIED: JWT token is in storage');
-                        console.log('📊 Token length:', verifyToken.length);
-                        console.log('📊 Token preview:', verifyToken.substring(0, 50) + '...');
-                    } else {
-                        console.error('❌ CRITICAL: JWT token NOT found after storage!');
-                    }
-                } else {
-                    console.error('❌ CRITICAL: No JWT token to re-store!');
-                }
-
-                console.log('✅ Fresh login data stored successfully');
 
                 // Show navigating state
                 setIsNavigating(true);
@@ -495,33 +447,19 @@ export default function LoginScreen() {
             console.log('✅ User found with type:', userTypeResult.userType);
             setUserType(userTypeResult.userType);
 
-            console.log('Step 2: Sending forget password request...');
-
-            // Then send forget password request
-            const result = await forgetPassword(email, userTypeResult.userType);
-
-            console.log('Forget Password Result:', result);
+            // The server emails a code; the current password keeps working until a new one is set
+            const result = await forgetPassword(email);
 
             if (result.success) {
-                console.log('✅ Password reset successful');
-
-                // Generate and send OTP for verification
-                const OTP = generateOTP();
-                setGeneratedOTP(OTP);
-                const sendMail = await sendOtp(email, OTP);
-
-                // The old password no longer works, so move on to the code step either
-                // way; if the email failed, Resend Code can try again from there
-                // Set isVerified to false so user goes through password setup flow
+                // Go through the code + new password steps
                 setIsVerified(false);
                 setIsPasswordReset(true);
-                // Go to OTP step
                 setCurrentStep('otp');
                 setPassword('');
                 setOtp('');
                 setPasswordError('');
                 setOtpNotice('');
-                setOtpError(sendMail ? '' : "Couldn't send the code. Tap Resend Code to try again.");
+                setOtpError('');
             } else {
                 console.log('❌ Failed to reset password');
                 toast.error(result.error || "Couldn't reset your password. Try again.");
@@ -534,7 +472,7 @@ export default function LoginScreen() {
         }
     };
 
-    // Resetting clears the current password on the server right away, so confirm first
+    // Confirm before emailing a reset code
     const confirmForgetPassword = () => {
         if (Platform.OS === 'web') {
             handleForgetPassword();
@@ -542,10 +480,10 @@ export default function LoginScreen() {
         }
         Alert.alert(
             'Reset Password?',
-            `Your current password will stop working. A 6-digit code will be sent to ${email} so you can create a new one.`,
+            `A 6-digit code will be sent to ${email} so you can create a new password. Your current password keeps working until you do.`,
             [
                 { text: 'Cancel', style: 'cancel' },
-                { text: 'Reset Password', style: 'destructive', onPress: handleForgetPassword },
+                { text: 'Send Code', onPress: handleForgetPassword },
             ]
         );
     };
