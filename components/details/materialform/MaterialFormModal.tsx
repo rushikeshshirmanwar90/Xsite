@@ -20,6 +20,7 @@ import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
 import AddMaterialsStep from './AddMaterialsStep';
+import MaterialPhotoStep from './MaterialPhotoStep';
 import { MATERIAL_TEMPLATES } from './constants';
 import { clearMaterialDraft, loadMaterialDraft, MaterialDraft, saveMaterialDraft } from './draft';
 import CustomSpecModal from './CustomSpecModal';
@@ -32,6 +33,7 @@ import { PaidBy } from '@/functions/partnership';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import apiClient from '@/utils/axiosConfig';
 import { BillImage, toBillPayload } from '@/utils/billUpload';
+import { MaterialSiteImage } from '@/utils/locationPhoto';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -41,6 +43,7 @@ interface MaterialFormModalProps {
   onSubmit: (materials: any[], message: string) => Promise<void>;
   // Lets the payment step ask who paid when the project has a partnership
   projectId?: string;
+  projectName?: string;
 }
 
 const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
@@ -48,6 +51,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
   onClose,
   onSubmit,
   projectId,
+  projectName,
 }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedTemplateKey, setSelectedTemplateKey] = useState<string | null>(null);
@@ -99,6 +103,9 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
   // True while a bill photo is still uploading — submit is blocked so the
   // material isn't saved without the bill the user is clearly waiting on.
   const [isUploadingBill, setIsUploadingBill] = useState(false);
+  // Delivered material site photos stamped with GPS location & timestamp
+  const [materialImages, setMaterialImages] = useState<MaterialSiteImage[]>([]);
+  const [isUploadingMaterialImage, setIsUploadingMaterialImage] = useState(false);
   // Who paid this purchase — only asked when the project has a partnership.
   // paidBy holds an explicit choice; until one is made, the recorder is assumed.
   const partnershipInfo = useProjectPartnership(projectId);
@@ -176,6 +183,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
       billingDate,
       commitmentDate,
       billImages,
+      materialImages,
       paidBy,
     });
   };
@@ -196,6 +204,9 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
     // Drop localUri — the cached file may not have survived the restart, and the
     // hosted URL renders the same thumbnail.
     setBillImages((draft.billImages || []).map(({ localUri, ...bill }) => bill));
+    if (draft.materialImages) {
+      setMaterialImages(draft.materialImages.map(({ localUri, ...img }) => img));
+    }
     setShowAddForm((draft.addedMaterials || []).length === 0);
     setCurrentStep(draft.currentStep || 0);
     slideAnim.setValue(-SCREEN_WIDTH * (draft.currentStep || 0));
@@ -549,6 +560,18 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
         useNativeDriver: true,
       }).start(() => setCurrentStep(1));
     } else if (currentStep === 1) {
+      // Step 1: Photos -> Step 2: Review & Purpose
+      if (isUploadingMaterialImage) {
+        Alert.alert('Upload In Progress', 'Please wait for your material photo to finish uploading.');
+        return;
+      }
+      Animated.timing(slideAnim, {
+        toValue: -SCREEN_WIDTH * 2,
+        duration: 300,
+        useNativeDriver: true,
+      }).start(() => setCurrentStep(2));
+    } else if (currentStep === 2) {
+      // Step 2: Review & Purpose -> Step 3: Payment
       if (!purposeMessageRef.current.trim()) {
         Alert.alert(
           'Purpose Required',
@@ -558,15 +581,22 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
         return;
       }
       Animated.timing(slideAnim, {
-        toValue: -SCREEN_WIDTH * 2,
+        toValue: -SCREEN_WIDTH * 3,
         duration: 300,
         useNativeDriver: true,
-      }).start(() => setCurrentStep(2));
+      }).start(() => setCurrentStep(3));
     }
   };
 
   const handlePreviousStep = () => {
-    if (currentStep === 2) {
+    if (currentStep === 3) {
+      Animated.timing(slideAnim, {
+        toValue: -SCREEN_WIDTH * 2,
+        duration: 300,
+        useNativeDriver: true,
+      }).start();
+      setCurrentStep(2);
+    } else if (currentStep === 2) {
       Animated.timing(slideAnim, {
         toValue: -SCREEN_WIDTH,
         duration: 300,
@@ -621,8 +651,8 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
       }
     }
 
-    if (isUploadingBill) {
-      Alert.alert('Upload In Progress', 'Please wait for the bill photo to finish uploading.');
+    if (isUploadingBill || isUploadingMaterialImage) {
+      Alert.alert('Upload In Progress', 'Please wait for photos to finish uploading.');
       return;
     }
 
@@ -673,6 +703,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
             ? commitmentDate || undefined
             : undefined,
         billImages: billPayload,
+        materialImages: materialImages.length > 0 ? materialImages : undefined,
         paidBy: attributePayment ? effectivePaidBy : undefined,
       };
     });
@@ -853,6 +884,8 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
       setCommitmentDate('');
       setBillImages([]);
       setIsUploadingBill(false);
+      setMaterialImages([]);
+      setIsUploadingMaterialImage(false);
       setPaidBy(null);
       setPaidByError('');
       // The form is being emptied on purpose — no snapshot left to offer back.
@@ -925,6 +958,8 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
       setCommitmentDate('');
       setBillImages([]);
       setIsUploadingBill(false);
+      setMaterialImages([]);
+      setIsUploadingMaterialImage(false);
       setPaidBy(null);
       setPaidByError('');
       // The form is being emptied on purpose — no snapshot left to offer back.
@@ -1022,8 +1057,35 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                 { transform: [{ translateX: slideAnim }] }
               ]}
             >
+              <MaterialPhotoStep
+                materialImages={materialImages}
+                onMaterialImagesChange={setMaterialImages}
+                projectName={projectName}
+                onBack={handlePreviousStep}
+                onClose={handleClose}
+                onSubmit={handleNextStep}
+                onUploadingChange={setIsUploadingMaterialImage}
+                onBeforeCapture={saveDraft}
+              />
+            </Animated.View>
+
+            <Animated.View
+              style={[
+                {
+                  position: 'absolute',
+                  top: 0,
+                  left: SCREEN_WIDTH * 2,
+                  right: -SCREEN_WIDTH * 2,
+                  bottom: 0,
+                  width: SCREEN_WIDTH,
+                  backgroundColor: '#F8FAFC',
+                },
+                { transform: [{ translateX: slideAnim }] }
+              ]}
+            >
               <ReviewPurposeStep
                 addedMaterials={addedMaterials}
+                materialImages={materialImages}
                 purposeMessage={purposeMessage}
                 onPurposeChange={updatePurposeMessage}
                 onBack={handlePreviousStep}
@@ -1042,8 +1104,8 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                 {
                   position: 'absolute',
                   top: 0,
-                  left: SCREEN_WIDTH * 2,
-                  right: -SCREEN_WIDTH * 2,
+                  left: SCREEN_WIDTH * 3,
+                  right: -SCREEN_WIDTH * 3,
                   bottom: 0,
                   width: SCREEN_WIDTH,
                   backgroundColor: '#F8FAFC',
@@ -1089,14 +1151,32 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                 activeOpacity={0.8}
               >
                 <Text style={styles.floatingNextButtonText}>
-                  Next: Review {addedMaterials.length} Material
-                  {addedMaterials.length > 1 ? 's' : ''} →
+                  Next: Add Site Photos →
                 </Text>
               </TouchableOpacity>
             </View>
           )}
 
-          {currentStep === 1 && addedMaterials.length > 0 && (
+          {currentStep === 1 && (
+            <View style={styles.floatingButtonContainer}>
+              <TouchableOpacity
+                style={styles.floatingNextButton}
+                onPress={handleNextStep}
+                activeOpacity={0.8}
+                disabled={isUploadingMaterialImage}
+              >
+                <Text style={styles.floatingNextButtonText}>
+                  {isUploadingMaterialImage
+                    ? 'Uploading Photo...'
+                    : materialImages.length > 0
+                      ? `Next: Review (${materialImages.length} Photo${materialImages.length > 1 ? 's' : ''}) →`
+                      : 'Next: Review (Skip Photos) →'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {currentStep === 2 && addedMaterials.length > 0 && (
             <View style={styles.floatingButtonContainer}>
               <TouchableOpacity
                 style={styles.floatingNextButton}
@@ -1110,20 +1190,20 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
             </View>
           )}
 
-          {currentStep === 2 && (
+          {currentStep === 3 && (
             <View style={styles.floatingButtonContainer}>
               <TouchableOpacity
                 style={[
                   styles.floatingSendButton,
-                  (isSubmitting || isUploadingBill) && styles.floatingSendButtonDisabled,
+                  (isSubmitting || isUploadingBill || isUploadingMaterialImage) && styles.floatingSendButtonDisabled,
                 ]}
                 onPress={handleSendRequest}
                 activeOpacity={0.8}
-                disabled={isSubmitting || isUploadingBill}
+                disabled={isSubmitting || isUploadingBill || isUploadingMaterialImage}
               >
                 <Text style={styles.floatingSendButtonText}>
-                  {isUploadingBill
-                    ? 'Uploading bill...'
+                  {isUploadingBill || isUploadingMaterialImage
+                    ? 'Uploading media...'
                     : isSubmitting
                       ? 'Submitting...'
                       : 'Submit Materials'}

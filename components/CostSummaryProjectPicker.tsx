@@ -15,11 +15,25 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+// Optional row pinned above the project list (e.g. "Download all projects")
+export interface ProjectPickerTopAction {
+    icon: React.ComponentProps<typeof Ionicons>['name'];
+    label: string;
+    subtitle?: string;
+    onPress: () => void;
+}
+
 interface CostSummaryProjectPickerProps {
     visible: boolean;
     projects: Project[];
     onClose: () => void;
     onSelect: (project: Project) => void;
+    // The defaults keep the original Cost Summary wording
+    title?: string;
+    subtitle?: string;
+    selectHint?: string; // read by screen readers after each project name
+    emptyBody?: string;
+    topAction?: ProjectPickerTopAction;
 }
 
 // Search only shows once the list is long enough to need it
@@ -35,6 +49,11 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
     projects,
     onClose,
     onSelect,
+    title = 'Cost Summary',
+    subtitle = 'Choose a project to see what has been spent',
+    selectHint = 'Open cost summary',
+    emptyBody = 'Add a project first to see its cost summary.',
+    topAction,
 }) => {
     const insets = useSafeAreaInsets();
     const [query, setQuery] = useState('');
@@ -79,7 +98,7 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => handleSelect(item)}
             accessibilityRole="button"
-            accessibilityLabel={`${item.name}${item.isCompleted ? ', completed' : ''}. Open cost summary`}
+            accessibilityLabel={`${item.name}${item.isCompleted ? ', completed' : ''}. ${selectHint}`}
         >
             <View style={styles.rowIcon}>
                 <Ionicons name="business-outline" size={19} color={Colors.primary} />
@@ -126,8 +145,8 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
 
                         <View style={styles.header}>
                             <View style={styles.headerTextBlock}>
-                                <Text style={styles.headerTitle} accessibilityRole="header">Cost Summary</Text>
-                                <Text style={styles.headerSubtitle}>Choose a project to see what has been spent</Text>
+                                <Text style={styles.headerTitle} accessibilityRole="header">{title}</Text>
+                                <Text style={styles.headerSubtitle}>{subtitle}</Text>
                             </View>
                             <Pressable
                                 style={({ pressed }) => [styles.closeButton, pressed && styles.closeButtonPressed]}
@@ -139,6 +158,33 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
                                 <Ionicons name="close" size={20} color={Colors.textSecondary} />
                             </Pressable>
                         </View>
+
+                        {topAction && sortedProjects.length > 0 && (
+                            <>
+                                <Pressable
+                                    style={({ pressed }) => [styles.topAction, pressed && styles.topActionPressed]}
+                                    onPress={() => {
+                                        setQuery('');
+                                        topAction.onPress();
+                                    }}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={topAction.label}
+                                    accessibilityHint={topAction.subtitle}
+                                >
+                                    <View style={styles.topActionIcon}>
+                                        <Ionicons name={topAction.icon} size={19} color="#FFFFFF" />
+                                    </View>
+                                    <View style={styles.rowText}>
+                                        <Text style={styles.topActionLabel} numberOfLines={1}>{topAction.label}</Text>
+                                        {!!topAction.subtitle && (
+                                            <Text style={styles.topActionSubtitle} numberOfLines={1}>{topAction.subtitle}</Text>
+                                        )}
+                                    </View>
+                                    <Ionicons name="download-outline" size={19} color={Colors.primaryDark} />
+                                </Pressable>
+                                <Text style={styles.sectionLabel}>Or pick one project</Text>
+                            </>
+                        )}
 
                         {showSearch && (
                             <View style={styles.searchBox}>
@@ -177,9 +223,7 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
                                         {search ? 'No matching projects' : 'No projects yet'}
                                     </Text>
                                     <Text style={styles.emptyBody}>
-                                        {search
-                                            ? 'Try a different name or address.'
-                                            : 'Add a project first to see its cost summary.'}
+                                        {search ? 'Try a different name or address.' : emptyBody}
                                     </Text>
                                 </View>
                             }
@@ -258,6 +302,50 @@ const styles = StyleSheet.create({
     },
     closeButtonPressed: {
         backgroundColor: Colors.border,
+    },
+
+    // Top action (e.g. download all projects)
+    topAction: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        marginHorizontal: 20,
+        marginBottom: 16,
+        paddingHorizontal: 12,
+        minHeight: 64,
+        borderRadius: 16,
+        backgroundColor: Colors.primaryLight,
+    },
+    topActionPressed: {
+        backgroundColor: '#C7E1FB',
+    },
+    topActionIcon: {
+        width: 40,
+        height: 40,
+        borderRadius: 12,
+        backgroundColor: Colors.primary,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    topActionLabel: {
+        fontSize: 15.5,
+        fontWeight: '700',
+        color: Colors.primaryDark,
+    },
+    topActionSubtitle: {
+        fontSize: 12.5,
+        color: Colors.primaryDark,
+        opacity: 0.8,
+        marginTop: 2,
+    },
+    sectionLabel: {
+        fontSize: 12,
+        fontWeight: '700',
+        color: Colors.textSecondary,
+        textTransform: 'uppercase',
+        letterSpacing: 0.6,
+        marginHorizontal: 20,
+        marginBottom: 8,
     },
 
     // Search

@@ -3,7 +3,7 @@
     "name": "Xsite",
     "slug": "site_Ex",
     "owner": "codewithrushi",
-    "version": "1.4.1",
+    "version": "1.4.5",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "xsite",
@@ -11,16 +11,17 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.codewithrushi.xsite",
-      "buildNumber": "10",
+      "buildNumber": "12",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSUserNotificationsUsageDescription": "Xsite sends you project activity alerts when your team adds materials, labor, or other updates."
+        "NSUserNotificationsUsageDescription": "Xsite sends you project activity alerts when your team adds materials, labor, or other updates.",
+        "NSLocationWhenInUseUsageDescription": "Xsite requires location access to stamp the site location on material photos."
       }
     },
     "android": {
       "package": "com.codewithrushi.xsite",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 36,
+      "versionCode": 37,
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/images/icon.png",
@@ -30,6 +31,8 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.POST_NOTIFICATIONS",
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "android.permission.VIBRATE"
@@ -119,8 +122,14 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to scan QR codes for staff assignment.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera to scan QR codes and capture material site photos.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to access your location to stamp the site location on material photos."
         }
       ],
       [

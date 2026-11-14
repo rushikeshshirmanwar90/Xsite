@@ -184,11 +184,10 @@ const MiniSectionsAnalytics: React.FC = () => {
         console.log('   📦 Using labors from project API (param was empty/not an array)');
       }
 
-      // CRITICAL FIX: Filter out materials/labor that belong to other sections!
-      // This is necessary because the previous screen might pass ALL project materials
-      parsedMaterialUsed = parsedMaterialUsed.filter((m: any) => sectionAliases.includes(m.sectionId));
-      parsedMaterialAvailable = parsedMaterialAvailable.filter((m: any) => sectionAliases.includes(m.sectionId));
-      parsedLabors = parsedLabors.filter((l: any) => sectionAliases.includes(l.sectionId));
+      // CRITICAL FIX: Keep materials/labor that belong to this section OR have no sectionId (project-level stock/labor)
+      parsedMaterialUsed = parsedMaterialUsed.filter((m: any) => !m.sectionId || sectionAliases.includes(m.sectionId));
+      parsedMaterialAvailable = parsedMaterialAvailable.filter((m: any) => !m.sectionId || sectionAliases.includes(m.sectionId));
+      parsedLabors = parsedLabors.filter((l: any) => !l.sectionId || sectionAliases.includes(l.sectionId));
 
       console.log('\n📊 PARSED DATA:');
       console.log('   - Parsed material used:', parsedMaterialUsed.length);
@@ -509,11 +508,10 @@ const MiniSectionsAnalytics: React.FC = () => {
           const entries = otherCostResponse.data?.data?.otherCostEntries || [];
           console.log('   - Other cost entries from API (project-wide):', entries.length);
 
-          // Keep only active (non-cancelled) entries belonging to the current section
+          // Keep active (non-cancelled) entries belonging to the current section OR project-wide (no sectionId)
           const activeEntries = entries.filter(
             (entry: any) => entry.status !== 'cancelled' &&
-                            entry.sectionId &&
-                            sectionAliases.includes(String(entry.sectionId))
+                            (!entry.sectionId || sectionAliases.includes(String(entry.sectionId)))
           );
 
           // Per-entry details (for the detailed list)
@@ -653,10 +651,7 @@ const MiniSectionsAnalytics: React.FC = () => {
             // Match by miniSectionId OR sectionId (legacy data)
             const matchesMiniSectionId = material.miniSectionId === miniSection._id;
             const matchesSectionId = material.sectionId === miniSection._id;
-            const hasNoIds = !material.miniSectionId && !material.sectionId;
-            const matches = matchesMiniSectionId || matchesSectionId || hasNoIds;
-            console.log(`     - Available material "${material.name}": miniSectionId="${material.miniSectionId}", sectionId="${material.sectionId}", miniSection._id="${miniSection._id}", matches=${matches}, cost=₹${material.totalCost || material.cost || 0}`);
-            return matches;
+            return matchesMiniSectionId || matchesSectionId;
           }
         );
 
@@ -719,9 +714,9 @@ const MiniSectionsAnalytics: React.FC = () => {
 
         console.log(`   ✅ Labor: ${miniSectionLaborEntries.length} entries, cost: ₹${laborCost}`);
 
-        // Calculate total expense - only include used materials and labor costs
+        // Calculate total expense - include used materials, available materials, and labor costs
         // Equipment costs are handled separately since they're not linked to mini-sections
-        const totalExpense = usedMaterialsCost + laborCost;
+        const totalExpense = usedMaterialsCost + availableMaterialsCost + laborCost;
 
         console.log(`   � TOTAL EXPENSE for ${miniSection.name}: ₹${totalExpense}`);
         console.log(`      - Used Materials: ₹${usedMaterialsCost}`);
@@ -737,6 +732,26 @@ const MiniSectionsAnalytics: React.FC = () => {
           laborCost,
         };
       });
+
+      // If there are real mini-sections and remaining available materials not assigned to any specific mini-section,
+      // include them as general project/section material stock so available inventory is never lost.
+      if (allMiniSections.length > 0) {
+        const allocatedAvailableCost = miniSectionExpenses.reduce((sum, ms) => sum + ms.availableMaterialsCost, 0);
+        const totalAvailableCost = parsedMaterialAvailable.reduce((sum: number, m: any) => sum + (m.totalCost || m.cost || 0), 0);
+        const unallocatedCost = Math.max(0, totalAvailableCost - allocatedAvailableCost);
+
+        if (unallocatedCost > 0) {
+          console.log(`   📦 Unallocated Material Stock found: ₹${unallocatedCost}`);
+          miniSectionExpenses.push({
+            _id: 'unallocated_stock',
+            name: 'Material Stock (Available)',
+            totalExpense: unallocatedCost,
+            usedMaterialsCost: 0,
+            availableMaterialsCost: unallocatedCost,
+            laborCost: 0,
+          });
+        }
+      }
 
       console.log('\n📊 ========== EXPENSE CALCULATION COMPLETE ==========');
       console.log('Total mini-sections processed:', miniSectionExpenses.length);
@@ -758,8 +773,8 @@ const MiniSectionsAnalytics: React.FC = () => {
         console.warn(`   - Check equipment API response above`);
       }
 
-      // Filter mini-sections with actual expenses > 0 (only used materials + labor)
-      const activeMiniSections = miniSectionExpenses.filter((ms) => ms.usedMaterialsCost > 0 || ms.laborCost > 0);
+      // Filter mini-sections with actual expenses > 0 (used materials, available stock, or labor)
+      const activeMiniSections = miniSectionExpenses.filter((ms) => ms.totalExpense > 0);
       console.log('\n✅ Active mini-sections (with expenses > 0):', activeMiniSections.length);
       console.log('🔍 ================================================\n');
       
@@ -804,7 +819,11 @@ const MiniSectionsAnalytics: React.FC = () => {
     name: miniSection.name,
     formattedBudget: formatCurrency(miniSection.totalExpense),
     percentage: ((miniSection.totalExpense / totalExpense) * 100).toFixed(1),
-    description: `Materials: ${formatCurrency(miniSection.usedMaterialsCost)} | Labor: ${formatCurrency(miniSection.laborCost)}`,
+    description: miniSection.availableMaterialsCost > 0 && miniSection.usedMaterialsCost === 0
+      ? `Stock: ${formatCurrency(miniSection.availableMaterialsCost)} | Labor: ${formatCurrency(miniSection.laborCost)}`
+      : miniSection.availableMaterialsCost > 0
+      ? `Used: ${formatCurrency(miniSection.usedMaterialsCost)} | Stock: ${formatCurrency(miniSection.availableMaterialsCost)}`
+      : `Materials: ${formatCurrency(miniSection.usedMaterialsCost)} | Labor: ${formatCurrency(miniSection.laborCost)}`,
   }));
 
   // Single equipment slice (merged all equipment)
@@ -976,6 +995,35 @@ const MiniSectionsAnalytics: React.FC = () => {
       });
       return;
     }
+
+    // Material stock click - navigate to material-available page
+    if (miniSectionId === 'unallocated_stock') {
+      router.push({
+        pathname: '/material-available',
+        params: {
+          projectId,
+          projectName,
+          sectionId,
+          sectionName,
+        },
+      });
+      return;
+    }
+
+    // If section only has available stock and no used materials/labor yet, view material stock directly
+    const targetSection = miniSections.find(ms => ms._id === miniSectionId);
+    if (targetSection && targetSection.usedMaterialsCost === 0 && targetSection.laborCost === 0 && targetSection.availableMaterialsCost > 0) {
+      router.push({
+        pathname: '/material-available',
+        params: {
+          projectId,
+          projectName,
+          sectionId,
+          sectionName,
+        },
+      });
+      return;
+    }
     
     router.push({
       pathname: '/analytics/materials-analytics',
@@ -1039,15 +1087,17 @@ const MiniSectionsAnalytics: React.FC = () => {
                   <Text style={styles.breakdownStatValue}>{formatCurrency(totalUsedMaterials)}</Text>
                 </View>
               </View>
-              {/* <View style={styles.breakdownStatItem}>
-                <View style={styles.breakdownStatIconContainer}>
-                  <Ionicons name="layers-outline" size={18} color="#10B981" />
+              {totalAvailableMaterials > 0 && (
+                <View style={styles.breakdownStatItem}>
+                  <View style={styles.breakdownStatIconContainer}>
+                    <Ionicons name="layers-outline" size={18} color="#10B981" />
+                  </View>
+                  <View style={styles.breakdownStatInfo}>
+                    <Text style={styles.breakdownStatLabel}>Available Materials</Text>
+                    <Text style={styles.breakdownStatValue}>{formatCurrency(totalAvailableMaterials)}</Text>
+                  </View>
                 </View>
-                <View style={styles.breakdownStatInfo}>
-                  <Text style={styles.breakdownStatLabel}>Available Materials</Text>
-                  <Text style={styles.breakdownStatValue}>{formatCurrency(totalAvailableMaterials)}</Text>
-                </View>
-              </View> */}
+              )}
               <View style={styles.breakdownStatItem}>
                 <View style={styles.breakdownStatIconContainer}>
                   <Ionicons name="people-outline" size={18} color="#EF4444" />
@@ -1103,12 +1153,12 @@ const MiniSectionsAnalytics: React.FC = () => {
           <Animated.View style={[styles.card, { opacity: fadeAnim }]}>
             <View style={styles.heading}>
               <Text style={styles.title}>Slab Expenses</Text>
-              <Text style={styles.subtitle}>Used Materials + Labor Costs</Text>
+              <Text style={styles.subtitle}>Materials + Labor Costs</Text>
             </View>
 
             <View style={styles.tapHint}>
               <Ionicons name="finger-print-outline" size={15} color="#3A78B5" />
-              <Text style={styles.tapHintText}>Tap a slab to view its material & labor details</Text>
+              <Text style={styles.tapHintText}>Tap an item to view details</Text>
             </View>
 
             <View style={styles.chartContainer}>

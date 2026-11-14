@@ -480,9 +480,13 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
     const projectName = params.projectName as string;
     const sectionId = params.sectionId as string;
     const sectionName = params.sectionName as string;
-    // Admins manage the project's partnership; partners can open it to see their account
+    // Admins manage the project's partnership; active staff partners get admin privileges
+    // and payment visibility for THIS partnered project only.
     const projectPartnership = useProjectPartnership(projectId);
-    const canOpenPartnership = !user?.role || !!projectPartnership.myPartner;
+    const isStaffUser = !!user?.role;
+    const isProjectPartner = !!projectPartnership.myPartner;
+    const isProjectAdmin = !isStaffUser || isProjectPartner;
+    const canOpenPartnership = isProjectAdmin;
 
     // 🔍 DEBUG: Log params on component mount
     console.log('\n🚀 ========== DETAILS.TSX COMPONENT MOUNTED ==========');
@@ -3777,12 +3781,30 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
     };
 
     const getNextSlabName = (sections: Section[]): string => {
-        const existingIndices = sections
-            .map(s => SLAB_ORDINALS.findIndex(o => s.name?.toLowerCase() === `${o.toLowerCase()} slab`))
-            .filter(idx => idx !== -1);
-        if (existingIndices.length === 0) return 'First Slab';
-        const nextIdx = Math.max(...existingIndices) + 1;
-        return nextIdx < SLAB_ORDINALS.length ? `${SLAB_ORDINALS[nextIdx]} Slab` : `Slab ${nextIdx + 1}`;
+        const slabNumbers: number[] = [];
+
+        sections.forEach(s => {
+            const lower = (s.name || '').toLowerCase().trim();
+            if (lower.includes('foundation') || lower.includes('terrace')) return;
+
+            // Numeric forms: "Slab 1", "slab-2", "slab 3", "Slab No. 4", "1st Slab", "2 slab"
+            const numMatch = lower.match(/slab\s*(?:no\.?\s*)?[-#]?\s*(\d+)|(\d+)\s*(?:st|nd|rd|th)?\s*slab/);
+            if (numMatch) {
+                const val = parseInt(numMatch[1] || numMatch[2], 10);
+                if (!isNaN(val)) slabNumbers.push(val);
+                return;
+            }
+
+            // Ordinal-word forms: "First Slab" … "Tenth Slab"
+            const slabIdx = SLAB_ORDINALS.findIndex(o => lower.includes(`${o.toLowerCase()} slab`));
+            if (slabIdx !== -1) {
+                slabNumbers.push(slabIdx + 1);
+            }
+        });
+
+        if (slabNumbers.length === 0) return 'Slab 1';
+        const maxNum = Math.max(...slabNumbers);
+        return `Slab ${maxNum + 1}`;
     };
 
     const handleAutoAddSlab = () => {
@@ -3843,6 +3865,18 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
 
                 // Show success message
                 toast.success("Section added successfully");
+
+                // Optimistically update miniSections state with the newly created section
+                const addedSection = res.section || res.data;
+                if (addedSection) {
+                    setMiniSections(prev => {
+                        const exists = prev.some(s => s._id === addedSection._id);
+                        if (!exists) {
+                            return sortMiniSections([...prev, addedSection]);
+                        }
+                        return prev;
+                    });
+                }
 
                 // Log activity (fire-and-forget, don't block UI update)
                 setTimeout(() => {
@@ -4214,7 +4248,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
     const getAvailableFilteredSorted = () => {
         let list = getGroupedMaterialsWithCompleteData(materials?.available || [], false);
 
-        if (availablePaymentFilter !== 'all') {
+        if (isProjectAdmin && availablePaymentFilter !== 'all') {
             list = list.filter((m: any) => m.paymentStatus === availablePaymentFilter);
         }
 
@@ -4377,6 +4411,10 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
             // stays undefined when no bill was attached
             billImages: Array.isArray(material.billImages) && material.billImages.length > 0
                 ? material.billImages
+                : undefined,
+            // Site / material photos with location from the photo step
+            materialImages: Array.isArray(material.materialImages) && material.materialImages.length > 0
+                ? material.materialImages
                 : undefined,
             // Who paid, on projects with a partnership
             paidBy: material.paidBy || undefined,
@@ -4576,10 +4614,11 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 sectionId={sectionId}
                 onShowSectionPrompt={() => { }}
                 hideSection={true}
+                hideMenu={true}
                 sectionCompleted={sectionCompleted}
-                onToggleSectionCompletion={!user?.role ? handleCompletionButtonPress : undefined}
+                onToggleSectionCompletion={isProjectAdmin ? handleCompletionButtonPress : undefined}
                 isUpdatingCompletion={isUpdatingCompletion}
-                onContractorPress={!user?.role ? handleContractorPress : undefined}
+                onContractorPress={isProjectAdmin ? handleContractorPress : undefined}
                 onEquipmentPress={handleEquipmentPress}
                 onOtherCostPress={handleOtherCostPress}
                 onLaborPress={handleLaborPress}
@@ -4606,6 +4645,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
             <MaterialFormModal
                 visible={showMaterialForm}
                 projectId={projectId}
+                projectName={projectName}
                 onClose={() => setShowMaterialForm(false)}
                 onSubmit={async (materials, message) => {
                     try {
@@ -4729,17 +4769,19 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                 <Ionicons name={showAvailableSortMenu ? 'chevron-up' : 'chevron-down'} size={14} color="#3A78B5" />
                             </TouchableOpacity>
 
-                            <TouchableOpacity
-                                ref={availablePaymentTriggerRef}
-                                onPress={() => openDropdown(availablePaymentTriggerRef, setAvailablePaymentMenuAnchor, setShowAvailablePaymentMenu)}
-                                style={[dropdownStyles.trigger, { flex: 1 }]}
-                                activeOpacity={0.7}
-                            >
-                                <Text style={dropdownStyles.triggerText} numberOfLines={1}>
-                                    Payment: {PAYMENT_FILTER_OPTIONS.find(o => o.key === availablePaymentFilter)?.label}
-                                </Text>
-                                <Ionicons name={showAvailablePaymentMenu ? 'chevron-up' : 'chevron-down'} size={14} color="#3A78B5" />
-                            </TouchableOpacity>
+                            {isProjectAdmin && (
+                                <TouchableOpacity
+                                    ref={availablePaymentTriggerRef}
+                                    onPress={() => openDropdown(availablePaymentTriggerRef, setAvailablePaymentMenuAnchor, setShowAvailablePaymentMenu)}
+                                    style={[dropdownStyles.trigger, { flex: 1 }]}
+                                    activeOpacity={0.7}
+                                >
+                                    <Text style={dropdownStyles.triggerText} numberOfLines={1}>
+                                        Payment: {PAYMENT_FILTER_OPTIONS.find(o => o.key === availablePaymentFilter)?.label}
+                                    </Text>
+                                    <Ionicons name={showAvailablePaymentMenu ? 'chevron-up' : 'chevron-down'} size={14} color="#3A78B5" />
+                                </TouchableOpacity>
+                            )}
                         </View>
                     </View>
                 )}
@@ -4765,26 +4807,28 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                     </TouchableOpacity>
                 </Modal>
 
-                <Modal visible={showAvailablePaymentMenu} transparent animationType="fade" onRequestClose={() => setShowAvailablePaymentMenu(false)}>
-                    <TouchableOpacity style={dropdownStyles.fullScreenBackdrop} activeOpacity={1} onPress={() => setShowAvailablePaymentMenu(false)}>
-                        {availablePaymentMenuAnchor && (
-                            <View style={[dropdownStyles.floatingMenu, { top: availablePaymentMenuAnchor.y, left: availablePaymentMenuAnchor.x, width: availablePaymentMenuAnchor.width }]}>
-                                {PAYMENT_FILTER_OPTIONS.map(opt => (
-                                    <TouchableOpacity
-                                        key={opt.key}
-                                        style={dropdownStyles.menuItem}
-                                        onPress={() => { setAvailablePaymentFilter(opt.key); setShowAvailablePaymentMenu(false); }}
-                                    >
-                                        <Text style={[dropdownStyles.menuItemText, availablePaymentFilter === opt.key && dropdownStyles.menuItemTextActive]}>
-                                            {opt.label}
-                                        </Text>
-                                        {availablePaymentFilter === opt.key && <Ionicons name="checkmark" size={16} color="#3A78B5" />}
-                                    </TouchableOpacity>
-                                ))}
-                            </View>
-                        )}
-                    </TouchableOpacity>
-                </Modal>
+                {isProjectAdmin && (
+                    <Modal visible={showAvailablePaymentMenu} transparent animationType="fade" onRequestClose={() => setShowAvailablePaymentMenu(false)}>
+                        <TouchableOpacity style={dropdownStyles.fullScreenBackdrop} activeOpacity={1} onPress={() => setShowAvailablePaymentMenu(false)}>
+                            {availablePaymentMenuAnchor && (
+                                <View style={[dropdownStyles.floatingMenu, { top: availablePaymentMenuAnchor.y, left: availablePaymentMenuAnchor.x, width: availablePaymentMenuAnchor.width }]}>
+                                    {PAYMENT_FILTER_OPTIONS.map(opt => (
+                                        <TouchableOpacity
+                                            key={opt.key}
+                                            style={dropdownStyles.menuItem}
+                                            onPress={() => { setAvailablePaymentFilter(opt.key); setShowAvailablePaymentMenu(false); }}
+                                        >
+                                            <Text style={[dropdownStyles.menuItemText, availablePaymentFilter === opt.key && dropdownStyles.menuItemTextActive]}>
+                                                {opt.label}
+                                            </Text>
+                                            {availablePaymentFilter === opt.key && <Ionicons name="checkmark" size={16} color="#3A78B5" />}
+                                        </TouchableOpacity>
+                                    ))}
+                                </View>
+                            )}
+                        </TouchableOpacity>
+                    </Modal>
+                )}
 
                 {/* Compact Filters - Only visible in "Used Materials" tab */}
                 {activeTab === 'used' && (
@@ -5262,7 +5306,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             if ((materials?.used?.length || 0) === 0) {
                                 return (
                                     <View style={styles.noMaterialsContainer}>
-                                        {miniSections.length === 0 ? (
+                                        {miniSections.length === 0 && sectionName !== 'Project Stock' && !!sectionId ? (
                                             <>
                                                 <Ionicons name="layers-outline" size={64} color="#CBD5E1" />
                                                 <Text style={styles.noMaterialsTitle}>No Slabs Found</Text>
@@ -5299,7 +5343,9 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 <Ionicons name="cube-outline" size={64} color="#CBD5E1" />
                                                 <Text style={styles.noMaterialsTitle}>No Materials Found</Text>
                                                 <Text style={styles.noMaterialsDescription}>
-                                                    No used materials found for this section.
+                                                    {sectionName === 'Project Stock' || !sectionId
+                                                        ? 'No used materials found for this project.'
+                                                        : 'No used materials found for this section.'}
                                                 </Text>
                                             </>
                                         )}
@@ -5335,11 +5381,12 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                         currentProjectId={projectId}
                                         miniSections={miniSections}
                                         showMiniSectionLabel={!selectedMiniSection}
-                                        userType={currentUserType}
+                                        userType={isProjectAdmin ? 'admin' : currentUserType}
                                         onRefresh={() => reloadMaterials(1, true)}
-                                        canEdit={!user?.role && (material.totalUsed || 0) === 0}
+                                        canEdit={isProjectAdmin && (material.totalUsed || 0) === 0}
                                         lowStockThreshold={lowStockThreshold}
                                         isIgnored={ignoredMaterials.includes(`${material.name}-${material.unit}-${buildSpecsKey(material.specs)}`)}
+                                        hidePaymentStatus={!isProjectAdmin}
                                     />
                                 ));
                             }
@@ -5393,11 +5440,12 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                             currentProjectId={projectId}
                                             miniSections={miniSections}
                                             showMiniSectionLabel={!selectedMiniSection}
-                                            userType={currentUserType}
+                                            userType={isProjectAdmin ? 'admin' : currentUserType}
                                             onRefresh={() => reloadMaterials(1, true)}
-                                            canEdit={!user?.role && (material.totalUsed || 0) === 0}
+                                            canEdit={isProjectAdmin && (material.totalUsed || 0) === 0}
                                             lowStockThreshold={lowStockThreshold}
                                             isIgnored={ignoredMaterials.includes(`${material.name}-${material.unit}-${buildSpecsKey(material.specs)}`)}
+                                            hidePaymentStatus={!isProjectAdmin}
                                         />
                                     ))}
                                 </View>
@@ -5429,58 +5477,22 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     currentProjectId={projectId}
                                     miniSections={miniSections}
                                     showMiniSectionLabel={false}
-                                    userType={currentUserType}
+                                    userType={isProjectAdmin ? 'admin' : currentUserType}
                                     onRefresh={() => reloadMaterials(1, true)}
-                                    canEdit={!user?.role && (material.totalUsed || 0) === 0}
+                                    canEdit={isProjectAdmin && (material.totalUsed || 0) === 0}
                                     lowStockThreshold={lowStockThreshold}
                                     isIgnored={ignoredMaterials.includes(`${material.name}-${material.unit}-${buildSpecsKey(material.specs)}`)}
+                                    hidePaymentStatus={!isProjectAdmin}
                                 />
                             ));
                         })()
                     ) : (
                         <View style={styles.noMaterialsContainer}>
-                            {miniSections.length === 0 ? (
-                                <>
-                                    <Ionicons name="layers-outline" size={64} color="#CBD5E1" />
-                                    <Text style={styles.noMaterialsTitle}>No Slabs Found</Text>
-                                    <Text style={[styles.noMaterialsDescription, { marginBottom: 20 }]}>
-                                        Create slabs to organize and track material usage in different areas of your project.
-                                    </Text>
-                                    <TouchableOpacity
-                                        style={{
-                                            flexDirection: 'row',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            backgroundColor: '#3A78B5',
-                                            paddingVertical: 12,
-                                            paddingHorizontal: 24,
-                                            borderRadius: 10,
-                                            gap: 8,
-                                            marginTop: 8,
-                                            shadowColor: '#3A78B5',
-                                            shadowOffset: { width: 0, height: 4 },
-                                            shadowOpacity: 0.3,
-                                            shadowRadius: 8,
-                                            elevation: 4,
-                                        }}
-                                        onPress={handleAutoAddSlab}
-                                    >
-                                        <Ionicons name="add-circle" size={20} color="#FFFFFF" />
-                                        <Text style={{ fontSize: 15, fontWeight: '600', color: '#FFFFFF' }}>
-                                            Add Slab
-                                        </Text>
-                                    </TouchableOpacity>
-                                </>
-                            ) : (
-                                <>
-                                    <Ionicons name="cube-outline" size={64} color="#CBD5E1" />
-                                    <Text style={styles.noMaterialsTitle}>No Materials Found</Text>
-                                    <Text style={styles.noMaterialsDescription}>
-                                        No {activeTab === 'imported' ? 'available' : 'used'} materials found for this project.
-                                        {activeTab === 'imported' && ' Add materials using the + button above.'}
-                                    </Text>
-                                </>
-                            )}
+                            <Ionicons name="cube-outline" size={64} color="#CBD5E1" />
+                            <Text style={styles.noMaterialsTitle}>No Materials Available</Text>
+                            <Text style={styles.noMaterialsDescription}>
+                                No material available in this project.
+                            </Text>
                         </View>
                     )}
 
@@ -5650,7 +5662,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             style={sectionStyles.dateButton}
                             value={newSectionName}
                             onChangeText={setNewSectionName}
-                            placeholder="e.g., Base, First Slab, Second Slab"
+                            placeholder="e.g., Slab 5, Basement, Terrace"
                             placeholderTextColor="#94A3B8"
                         />
 

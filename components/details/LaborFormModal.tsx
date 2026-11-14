@@ -296,12 +296,15 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
   const safeBottomPadding = Platform.OS === 'ios' ? 34 : 20; // iOS has home indicator, Android has navigation bar
 
   const { user } = useAuth();
-  const isStaffLogin = !!user?.role;
+  // Active partners on THIS project get full admin labor controls; non-partner
+  // staff keep regular contractor/staff category scoping.
+  const projectPartnership = useProjectPartnership(projectId);
+  const partnershipInfo = contractorId ? { activePartnership: null, myPartnerId: null, defaultPaidBy: null, summary: null } : projectPartnership;
+  const isStaffLogin = !!user?.role && !projectPartnership.myPartner;
 
   // Who paid this labor, on projects with a partnership. A contractor's labor is
   // paid through their contract, so it's never asked for them.
   // The state holds an explicit choice; until one is made, the recorder is assumed.
-  const partnershipInfo = useProjectPartnership(contractorId ? undefined : projectId);
   const [paidByChoice, setPaidBy] = useState<PaidBy | null>(null);
   const [paidByError, setPaidByError] = useState('');
   const paidBy = paidByChoice ?? partnershipInfo.defaultPaidBy;

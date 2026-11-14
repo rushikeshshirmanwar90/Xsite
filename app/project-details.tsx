@@ -1,4 +1,5 @@
 import BarChart from '@/components/BarChart';
+import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, useUser } from '@/hooks/useUser';
 import { domain } from '@/lib/domain';
 import { Ionicons } from '@expo/vector-icons';
@@ -52,9 +53,11 @@ export default function ProjectDetails() {
   const project = mockProjects.find((p: any) => p.id === id);
   const buildingSections = mockBuildingSections.filter((section: any) => section.projectId === id);
   
-  // Admin authentication
+  // Admin authentication (or active partner on this specific project)
   const { user } = useUser();
-  const userIsAdmin = isAdmin(user);
+  const projectIdStr = Array.isArray(id) ? id[0] : (id as string | undefined);
+  const { myPartner } = useProjectPartnership(projectIdStr);
+  const userIsAdmin = isAdmin(user) || !!myPartner;
   
   // Edit project state
   const [showEditModal, setShowEditModal] = useState(false);

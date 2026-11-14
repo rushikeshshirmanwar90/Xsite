@@ -5,26 +5,57 @@ interface ProgressIndicatorProps {
   currentStep: number;
 }
 
+const STEPS = [
+  { step: 0, label: 'Materials' },
+  { step: 1, label: 'Photos' },
+  { step: 2, label: 'Review' },
+  { step: 3, label: 'Payment' },
+];
+
 const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({ currentStep }) => {
   return (
     <View style={styles.progressContainer}>
       <View style={styles.progressBar}>
-        <View style={[styles.progressStep, currentStep >= 0 && styles.progressStepActive]}>
-          <Text style={[styles.progressStepNumber, currentStep >= 0 && styles.progressStepNumberActive]}>1</Text>
-        </View>
-        <View style={[styles.progressLine, currentStep >= 1 && styles.progressLineActive]} />
-        <View style={[styles.progressStep, currentStep >= 1 && styles.progressStepActive]}>
-          <Text style={[styles.progressStepNumber, currentStep >= 1 && styles.progressStepNumberActive]}>2</Text>
-        </View>
-        <View style={[styles.progressLine, currentStep >= 2 && styles.progressLineActive]} />
-        <View style={[styles.progressStep, currentStep >= 2 && styles.progressStepActive]}>
-          <Text style={[styles.progressStepNumber, currentStep >= 2 && styles.progressStepNumberActive]}>3</Text>
-        </View>
+        {STEPS.map((s, idx) => (
+          <React.Fragment key={s.step}>
+            {idx > 0 && (
+              <View
+                style={[
+                  styles.progressLine,
+                  currentStep >= s.step && styles.progressLineActive,
+                ]}
+              />
+            )}
+            <View
+              style={[
+                styles.progressStep,
+                currentStep >= s.step && styles.progressStepActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.progressStepNumber,
+                  currentStep >= s.step && styles.progressStepNumberActive,
+                ]}
+              >
+                {s.step + 1}
+              </Text>
+            </View>
+          </React.Fragment>
+        ))}
       </View>
       <View style={styles.progressLabels}>
-        <Text style={[styles.progressLabel, currentStep >= 0 && styles.progressLabelActive]}>Add Materials</Text>
-        <Text style={[styles.progressLabel, currentStep >= 1 && styles.progressLabelActive]}>Review</Text>
-        <Text style={[styles.progressLabel, currentStep >= 2 && styles.progressLabelActive]}>Payment</Text>
+        {STEPS.map((s) => (
+          <Text
+            key={s.step}
+            style={[
+              styles.progressLabel,
+              currentStep >= s.step && styles.progressLabelActive,
+            ]}
+          >
+            {s.label}
+          </Text>
+        ))}
       </View>
     </View>
   );
@@ -37,8 +68,8 @@ type Styles = {
 const styles = StyleSheet.create<Styles>({
   progressContainer: {
     backgroundColor: '#fff',
-    paddingVertical: 20,
-    paddingHorizontal: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
     borderBottomColor: '#E2E8F0',
   },
@@ -46,12 +77,12 @@ const styles = StyleSheet.create<Styles>({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
+    marginBottom: 8,
   },
   progressStep: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: '#E2E8F0',
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
@@ -60,7 +91,7 @@ const styles = StyleSheet.create<Styles>({
     backgroundColor: '#3A78B5',
   },
   progressStepNumber: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600' as const,
     color: '#64748B',
   },
@@ -68,10 +99,11 @@ const styles = StyleSheet.create<Styles>({
     color: '#fff',
   },
   progressLine: {
-    width: 60,
+    flex: 1,
+    maxWidth: 42,
     height: 2,
     backgroundColor: '#E2E8F0',
-    marginHorizontal: 8,
+    marginHorizontal: 4,
   },
   progressLineActive: {
     backgroundColor: '#3A78B5',
@@ -81,14 +113,15 @@ const styles = StyleSheet.create<Styles>({
     justifyContent: 'space-between' as const,
   },
   progressLabel: {
-    fontSize: 12,
+    fontSize: 11,
     color: '#64748B',
     flex: 1,
     textAlign: 'center' as const,
+    fontWeight: '500' as const,
   },
   progressLabelActive: {
     color: '#3A78B5',
-    fontWeight: '600' as const,
+    fontWeight: '700' as const,
   },
 });
 

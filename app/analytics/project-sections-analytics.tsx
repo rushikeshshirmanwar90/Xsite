@@ -277,6 +277,9 @@ const ProjectSectionsAnalytics: React.FC = () => {
           const rhMaterial = parsedMaterialUsed
             .filter((m: any) => inRowHouse(m.sectionId))
             .reduce((sum: number, m: any) => sum + (m.totalCost || m.cost || 0), 0);
+          const rhMaterialAvailable = parsedMaterialAvailable
+            .filter((m: any) => inRowHouse(m.sectionId))
+            .reduce((sum: number, m: any) => sum + (m.totalCost || m.cost || 0), 0);
           const rhLabor = parsedLabors
             .filter((l: any) => inRowHouse(l.sectionId))
             .reduce((sum: number, l: any) => sum + (l.totalCost || 0), 0);
@@ -287,7 +290,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
             })
             .reduce((sum: number, e: any) => sum + (e.totalCost || e.cost || e.amount || e.price || 0), 0);
 
-          const rhTotal = rhMaterial + rhLabor + rhEquipment;
+          const rhTotal = rhMaterial + rhMaterialAvailable + rhLabor + rhEquipment;
           console.log(`   - 🏘️ Row house "${section.name}" aggregated ${buildingIds.size} buildings → ₹${rhTotal}`);
           return { _id: rhId, name: section.name, type: section.type, totalExpense: rhTotal };
         }
@@ -303,6 +306,18 @@ const ProjectSectionsAnalytics: React.FC = () => {
         );
 
         console.log(`   - Materials matched: ${sectionMaterials.length}, cost: ₹${materialExpense}`);
+
+        const sectionAvailableMaterials = parsedMaterialAvailable.filter(
+          (material: any) =>
+            material.sectionId === section.sectionId || material.sectionId === section._id
+        );
+
+        const availableMaterialExpense = sectionAvailableMaterials.reduce(
+          (sum: number, material: any) => sum + (material.totalCost || material.cost || 0),
+          0
+        );
+
+        console.log(`   - Available materials matched: ${sectionAvailableMaterials.length}, cost: ₹${availableMaterialExpense}`);
 
         // Calculate labor costs for this section
         const sectionLabors = parsedLabors.filter(
@@ -347,7 +362,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
           0
         );
 
-        const totalExpense = materialExpense + laborExpense + equipmentExpense;
+        const totalExpense = materialExpense + availableMaterialExpense + laborExpense + equipmentExpense;
 
         return {
           _id: section.sectionId || section._id,
@@ -356,6 +371,25 @@ const ProjectSectionsAnalytics: React.FC = () => {
           totalExpense,
         };
       });
+
+      // Check for project-level unallocated material stock
+      const allocatedAvailableCost = parsedSections.reduce((sum: number, section: any) => {
+        const sid = section.sectionId || section._id;
+        const sAvailable = parsedMaterialAvailable
+          .filter((m: any) => m.sectionId === sid)
+          .reduce((acc: number, m: any) => acc + (m.totalCost || m.cost || 0), 0);
+        return sum + sAvailable;
+      }, 0);
+      const totalAvailableCost = parsedMaterialAvailable.reduce((sum: number, m: any) => sum + (m.totalCost || m.cost || 0), 0);
+      const unallocatedStock = Math.max(0, totalAvailableCost - allocatedAvailableCost);
+      if (unallocatedStock > 0) {
+        sectionExpenses.push({
+          _id: 'unallocated_stock',
+          name: 'Material Stock (Available)',
+          type: 'Stock',
+          totalExpense: unallocatedStock,
+        });
+      }
 
       console.log('   - Section expenses calculated:');
       sectionExpenses.forEach(section => {
@@ -467,6 +501,17 @@ const ProjectSectionsAnalytics: React.FC = () => {
     console.log(`   - Clicked sectionName: ${sectionName}`);
     console.log(`   - All sections in state:`, sections.map(s => ({ _id: s._id, name: s.name, expense: s.totalExpense })));
     
+    if (sectionId === 'unallocated_stock') {
+      router.push({
+        pathname: '/material-available',
+        params: {
+          projectId,
+          projectName,
+        },
+      });
+      return;
+    }
+
     const section = sections.find((s) => s._id === sectionId);
     if (section) {
       // Row house → drill into its buildings (this same screen, buildings as sections).
@@ -564,7 +609,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
           </View>
           <View style={[styles.summaryRow, styles.summaryTotal]}>
             <Text style={styles.summaryTotalLabel}>Total Expenses</Text>
-            <Text style={styles.summaryTotalValue}>{formatCurrency(totalUsed + totalLabor + totalEquipment)}</Text>
+            <Text style={styles.summaryTotalValue}>{formatCurrency(totalUsed + totalAvailable + totalLabor + totalEquipment)}</Text>
           </View>
           <View style={styles.summaryRow}>
             <View style={styles.summaryItem}>
@@ -599,7 +644,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
               This project doesn't have any sections yet
             </Text>
           </View>
-        ) : (totalUsed + totalLabor + totalEquipment) === 0 ? (
+        ) : (totalUsed + totalAvailable + totalLabor + totalEquipment) === 0 ? (
           <View style={styles.emptyContainer}>
             <Ionicons name="cube-outline" size={64} color="#CBD5E1" />
             <Text style={styles.emptyTitle}>No Expenses Recorded</Text>
@@ -616,7 +661,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
                 Materials Available (Remaining): ₹{totalAvailable}{'\n'}
                 Labor: ₹{totalLabor}{'\n'}
                 Equipment: ₹{totalEquipment}{'\n'}
-                Total Expenses: ₹{totalUsed + totalLabor + totalEquipment}{'\n'}
+                Total Expenses: ₹{totalUsed + totalAvailable + totalLabor + totalEquipment}{'\n'}
                 Sections with expenses: {sections.filter(s => s.totalExpense > 0).length}
               </Text>
             </View>

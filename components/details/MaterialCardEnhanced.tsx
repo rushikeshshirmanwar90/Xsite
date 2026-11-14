@@ -30,6 +30,7 @@ interface MaterialVariant {
     phaseName?: string;
     billingDate?: string;
     billImages?: BillImageRef[];
+    materialImages?: any[];
     commitment?: PaymentCommitmentRef | null;
 }
 
@@ -65,6 +66,7 @@ interface GroupedMaterial {
     // Vendor bill photos across this group's purchase batches, and the most recent
     // bill date. Both undefined/empty when the material was added without a bill.
     billImages?: BillImageRef[];
+    materialImages?: any[];
     billingDate?: string;
     // Worst open payment commitment across this group's batches (see
     // MaterialVariant.commitment) — null/undefined when nothing is open.
@@ -96,6 +98,7 @@ interface MaterialCardEnhancedProps {
     canEdit?: boolean; // Admin-only edit, allowed only when material is unused
     lowStockThreshold?: number; // % of total purchase remaining at/below which stock is flagged low
     isIgnored?: boolean; // Low stock alert dismissed by the user for this material — hides the Low Stock badge
+    hidePaymentStatus?: boolean; // Hide payment status & commitments (e.g. for staff login)
 }
 
 // App's primary blue, used for every spec chip.
@@ -115,6 +118,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
     canEdit = false, // Admin-only edit, allowed only when material is unused
     lowStockThreshold = 10,
     isIgnored = false,
+    hidePaymentStatus = false,
 }) => {
     // ✅ DEBUG: Log material values being passed to component
     console.log(`\n🎯 MATERIAL CARD DEBUG: ${material.name}`);
@@ -156,6 +160,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
     const [showDetailPopup, setShowDetailPopup] = useState(false);
     // Index of the bill photo opened in the full-screen viewer; null = closed
     const [billViewerIndex, setBillViewerIndex] = useState<number | null>(null);
+    const [materialPhotoViewerIndex, setMaterialPhotoViewerIndex] = useState<number | null>(null);
     const [showUsageModal, setShowUsageModal] = useState(false);
     const [selectedVariant, setSelectedVariant] = useState<MaterialVariant | null>(null);
     const [usageQuantity, setUsageQuantity] = useState('');
@@ -894,8 +899,10 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
         unpaid:  { label: 'Unpaid',         icon: 'alert-circle-outline' as const, color: Colors.errorText, bg: '#FEF2F2', border: '#FECACA' },
     };
     const paymentCfg = paymentStatus ? PAYMENT_CONFIG[paymentStatus] : null;
-    // Only render on the imported tab and only when a payment status was recorded.
-    const showPayment = activeTab === 'imported' && !!paymentCfg;
+    // Only render on the imported tab and only when a payment status was recorded,
+    // and never for staff users.
+    const showPayment = !hidePaymentStatus && activeTab === 'imported' && !!paymentCfg;
+    const visibleCommitment = hidePaymentStatus ? null : material.commitment;
 
     // Vendor/contractor name shown under the material name. A grouped material can
     // hold batches from different vendors, so collapse to the single name when they
@@ -948,6 +955,16 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
         (material.variants || []).forEach(v => {
             (v.billImages || []).forEach(bill => {
                 if (bill?.url && !collected.some(b => b.url === bill.url)) collected.push(bill);
+            });
+        });
+        return collected;
+    })();
+    const materialPhotos: any[] = (() => {
+        if (material.materialImages && material.materialImages.length > 0) return material.materialImages;
+        const collected: any[] = [];
+        (material.variants || []).forEach(v => {
+            (v.materialImages || []).forEach((img: any) => {
+                if (img?.url && !collected.some((i: any) => i.url === img.url)) collected.push(img);
             });
         });
         return collected;
@@ -1089,19 +1106,19 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
 
                         {/* Payment commitment — overdue is red and always shown; an
                             upcoming/pending commitment is a quieter amber note. */}
-                        {material.commitment?.status === 'overdue' && (
+                        {visibleCommitment?.status === 'overdue' && (
                             <View style={styles.commitmentOverdueRow}>
                                 <Ionicons name="alert-circle" size={14} color="#EF4444" />
                                 <Text style={styles.commitmentOverdueText} numberOfLines={1}>
-                                    Payment overdue since {formatDate(material.commitment.commitmentDate)}
+                                    Payment overdue since {formatDate(visibleCommitment.commitmentDate)}
                                 </Text>
                             </View>
                         )}
-                        {(material.commitment?.status === 'pending' || material.commitment?.status === 'reminded') && (
+                        {(visibleCommitment?.status === 'pending' || visibleCommitment?.status === 'reminded') && (
                             <View style={styles.commitmentPendingRow}>
                                 <Ionicons name="alarm-outline" size={14} color="#F59E0B" />
                                 <Text style={styles.commitmentPendingText} numberOfLines={1}>
-                                    Payment due {formatDate(material.commitment.commitmentDate)}
+                                    Payment due {formatDate(visibleCommitment.commitmentDate)}
                                 </Text>
                             </View>
                         )}
@@ -1256,19 +1273,19 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 </View>
                             )}
 
-                            {material.commitment?.status === 'overdue' && (
+                            {visibleCommitment?.status === 'overdue' && (
                                 <View style={[styles.commitmentOverdueRow, { marginBottom: 14 }]}>
                                     <Ionicons name="alert-circle" size={14} color="#EF4444" />
                                     <Text style={styles.commitmentOverdueText} numberOfLines={1}>
-                                        Payment overdue since {formatDate(material.commitment.commitmentDate)}
+                                        Payment overdue since {formatDate(visibleCommitment.commitmentDate)}
                                     </Text>
                                 </View>
                             )}
-                            {(material.commitment?.status === 'pending' || material.commitment?.status === 'reminded') && (
+                            {(visibleCommitment?.status === 'pending' || visibleCommitment?.status === 'reminded') && (
                                 <View style={[styles.commitmentPendingRow, { marginBottom: 14 }]}>
                                     <Ionicons name="alarm-outline" size={14} color="#F59E0B" />
                                     <Text style={styles.commitmentPendingText} numberOfLines={1}>
-                                        Payment due {formatDate(material.commitment.commitmentDate)}
+                                        Payment due {formatDate(visibleCommitment.commitmentDate)}
                                     </Text>
                                 </View>
                             )}
@@ -1356,6 +1373,37 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 </View>
                             )}
 
+                            {/* Material Site Photos with Location Stamp */}
+                            {materialPhotos.length > 0 && (
+                                <View style={detailStyles.billSection}>
+                                    <View style={detailStyles.billHeaderRow}>
+                                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                                            <Ionicons name="location" size={14} color="#3A78B5" />
+                                            <Text style={detailStyles.usedForTitle}>Site / Material Photos</Text>
+                                        </View>
+                                        <Text style={detailStyles.billDate}>GPS Stamped</Text>
+                                    </View>
+                                    <View style={detailStyles.billThumbRow}>
+                                        {materialPhotos.map((img: any, index: number) => (
+                                            <TouchableOpacity
+                                                key={img.url}
+                                                onPress={() => setMaterialPhotoViewerIndex(index)}
+                                                activeOpacity={0.8}
+                                            >
+                                                <Image
+                                                    source={{ uri: img.url }}
+                                                    style={detailStyles.billThumb}
+                                                    resizeMode="cover"
+                                                />
+                                            </TouchableOpacity>
+                                        ))}
+                                    </View>
+                                    <Text style={detailStyles.billHint}>
+                                        Tap to view {materialPhotos.length > 1 ? `all ${materialPhotos.length} photos` : 'photo'}
+                                    </Text>
+                                </View>
+                            )}
+
                             {/* Actions — imported tab only; used materials are consumption
                                 records with nothing to add/edit/transfer */}
                             {activeTab === 'imported' && (
@@ -1394,6 +1442,14 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                 images={billImages.map(b => b.url)}
                 initialIndex={billViewerIndex ?? 0}
                 onClose={() => setBillViewerIndex(null)}
+            />
+
+            {/* Full-screen material site photo viewer */}
+            <BillViewerModal
+                visible={materialPhotoViewerIndex !== null}
+                images={materialPhotos.map((img: any) => img.url)}
+                initialIndex={materialPhotoViewerIndex ?? 0}
+                onClose={() => setMaterialPhotoViewerIndex(null)}
             />
 
             {/* Variant Selector Modal */}

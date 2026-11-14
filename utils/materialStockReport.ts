@@ -24,20 +24,21 @@ export const buildSpecsKey = (specs: any): string => {
     .join('|');
 };
 
+// API caps `limit` at 5000 server-side — large enough to cover a project's full
+// material list in a single request instead of paging through it.
+const REPORT_LIMIT = 5000;
+
 /**
- * Loads every available and used material for a project and groups them by
- * name + unit + specs for the material stock report, including each material's
- * vendors (from the material records and the project's "imported" activity log).
- *
- * Uses fetch rather than apiClient: the activity endpoint returns the project's
- * whole log unpaginated, which can outlast apiClient's 15s timeout.
+ * Loads a project's material stock records: what is still available and what has
+ * been used. This is the source of truth for the Cost Summary's material totals,
+ * so every material report should start from it.
  */
-export const fetchMaterialStockRows = async (projectId: string, clientId: string): Promise<MaterialStockRow[]> => {
+export const fetchMaterialRecords = async (
+  projectId: string,
+  clientId: string
+): Promise<{ availableList: any[]; usedList: any[] }> => {
   if (!clientId || !projectId) throw new Error('Missing project or client information');
 
-  // API caps `limit` at 5000 server-side — large enough to cover a project's full
-  // material list in a single request instead of paging through it.
-  const REPORT_LIMIT = 5000;
   const buildQueryString = (extra: Record<string, any> = {}) => {
     const queryParams = { projectId, clientId, page: 1, limit: REPORT_LIMIT, sortBy: 'createdAt', sortOrder: 'desc', ...extra };
     return Object.entries(queryParams)
@@ -54,12 +55,36 @@ export const fetchMaterialStockRows = async (projectId: string, clientId: string
 
   const availableData = await availableResponse.json();
   const usedData = await usedResponse.json();
-  const availableList: any[] = availableData.MaterialAvailable || availableData.materials || [];
-  const usedList: any[] = usedData.MaterialUsed || usedData.materials || [];
+  return {
+    availableList: availableData.MaterialAvailable || availableData.materials || [],
+    usedList: usedData.MaterialUsed || usedData.materials || [],
+  };
+};
+
+// Cost of a material record, falling back to rate × quantity for old records without totalCost
+export const resolveMaterialCost = (m: any, qty: number) => {
+  if (m.totalCost !== undefined && m.totalCost !== null) return Number(m.totalCost);
+  return Number(m.perUnitCost ?? m.cost ?? 0) * qty;
+};
+
+// Grouping key shared by every material report: name + unit + specs
+export const materialGroupKey = (name: string, unit: string, specs: any) =>
+  `${name}-${unit}-${buildSpecsKey(specs)}`;
+
+/**
+ * Loads every available and used material for a project and groups them by
+ * name + unit + specs for the material stock report, including each material's
+ * vendors (from the material records and the project's "imported" activity log).
+ *
+ * Uses fetch rather than apiClient: the activity endpoint returns the project's
+ * whole log unpaginated, which can outlast apiClient's 15s timeout.
+ */
+export const fetchMaterialStockRows = async (projectId: string, clientId: string): Promise<MaterialStockRow[]> => {
+  const { availableList, usedList } = await fetchMaterialRecords(projectId, clientId);
 
   const grouped: { [key: string]: { name: string; unit: string; specs: Record<string, any>; currentlyAvailable: number; totalUsed: number; importedCost: number; vendors: Set<string> } } = {};
   const getGroup = (entryName: string, entryUnit: string, entrySpecs: any) => {
-    const key = `${entryName}-${entryUnit}-${buildSpecsKey(entrySpecs)}`;
+    const key = materialGroupKey(entryName, entryUnit, entrySpecs);
     if (!grouped[key]) {
       grouped[key] = { name: entryName, unit: entryUnit, specs: entrySpecs || {}, currentlyAvailable: 0, totalUsed: 0, importedCost: 0, vendors: new Set() };
     }
@@ -71,10 +96,7 @@ export const fetchMaterialStockRows = async (projectId: string, clientId: string
     if (v) group.vendors.add(v);
   };
 
-  const resolveCost = (m: any, qty: number) => {
-    if (m.totalCost !== undefined && m.totalCost !== null) return Number(m.totalCost);
-    return Number(m.perUnitCost ?? m.cost ?? 0) * qty;
-  };
+  const resolveCost = resolveMaterialCost;
 
   availableList.forEach((m) => {
     const qty = Number(m.qnt || 0);

@@ -1,5 +1,7 @@
 import { ActivityListSkeleton } from '@/components/notification/ActivityCardSkeleton';
+import { useAuth } from '@/contexts/AuthContext';
 import { getClientId } from '@/functions/clientId';
+import { fetchActivePartnerProjectIds, useMyPartnerProjectIds } from '@/hooks/useProjectPartnership';
 import { domain } from '@/lib/domain';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -145,6 +147,11 @@ const ACTIVITY_FILTERS: { key: TabType; label: string }[] = [
     { key: 'other_cost', label: 'Other Costs' },
 ];
 
+const ACTIVITY_TAB_KEYS: TabType[] = ACTIVITY_FILTERS.map(f => f.key);
+
+const isAllowedTab = (tab: string | undefined, canViewPayments: boolean): tab is TabType =>
+    !!tab && (ACTIVITY_TAB_KEYS.includes(tab as TabType) || (canViewPayments && tab === 'warnings'));
+
 const MATERIAL_FILTERS: { key: MaterialSubTab; label: string }[] = [
     { key: 'all', label: 'All' },
     { key: 'imported', label: 'Imported' },
@@ -178,19 +185,25 @@ const NotificationPage: React.FC = () => {
     console.log('🏗️ NotificationPage component rendering/re-rendering');
 
     const router = useRouter();
+    const { user } = useAuth();
+    const isStaff = !!user?.role;
+    const { partnerProjectIds } = useMyPartnerProjectIds();
+    const canViewPaymentsTab = !isStaff || partnerProjectIds.size > 0;
     const params = useLocalSearchParams<{ tab?: string }>();
-    const [activeTab, setActiveTab] = useState<TabType>(() => {
-        if (params?.tab && ['all', 'project', 'material', 'labor', 'other_cost', 'warnings'].includes(params.tab)) {
-            return params.tab as TabType;
-        }
-        return 'all';
-    });
+    const [selectedTab, setSelectedTab] = useState<TabType>(() =>
+        isAllowedTab(params?.tab, canViewPaymentsTab) ? params.tab : 'all'
+    );
+    const activeTab: TabType = !canViewPaymentsTab && selectedTab === 'warnings' ? 'all' : selectedTab;
+    const setActiveTab = (tab: TabType) => {
+        if (!canViewPaymentsTab && tab === 'warnings') return;
+        setSelectedTab(tab);
+    };
 
     useEffect(() => {
-        if (params?.tab && ['all', 'project', 'material', 'labor', 'other_cost', 'warnings'].includes(params.tab)) {
-            setActiveTab(params.tab as TabType);
+        if (isAllowedTab(params?.tab, canViewPaymentsTab)) {
+            setSelectedTab(params.tab);
         }
-    }, [params?.tab]);
+    }, [params?.tab, canViewPaymentsTab]);
     // Last activity filter, so leaving Payments returns to it
     const lastActivityTabRef = useRef<TabType>(activeTab === 'warnings' ? 'all' : activeTab);
     useEffect(() => {
@@ -448,6 +461,11 @@ const NotificationPage: React.FC = () => {
             console.log('  - Material Activity:', `${domain}/api/materialActivity?${materialParams.toString()}`);
             console.log('  - Other Cost Activity:', `${domain}/api/otherCostActivity?${otherCostParams.toString()}`);
 
+            const resolvedPartnerIds = isStaff && user?._id
+                ? await fetchActivePartnerProjectIds(String(user._id))
+                : null;
+            const allowPaymentsFetch = !isStaff || (resolvedPartnerIds ? resolvedPartnerIds.size > 0 : false);
+
             // Fetch all activities in parallel with enhanced error handling
             const [activityRes, materialActivityRes, otherCostActivityRes, paymentCommitmentRes, contractorRes] = await Promise.all([
                 apiClient.get(`/api/activity?${activityParams.toString()}`)
@@ -465,16 +483,20 @@ const NotificationPage: React.FC = () => {
                         console.error('❌ Other Cost Activity API Error Details:', err);
                         return { data: { success: false, data: { dateGroups: [], hasMoreDates: false, nextDate: null } } };
                     }),
-                apiClient.get(`/api/payment-commitment?clientId=${clientId}`)
-                    .catch((err) => {
-                        console.log('ℹ️ Payment Commitment API:', err.message);
-                        return { data: { success: false, data: [] } };
-                    }),
-                apiClient.get(`/api/contractor?clientId=${clientId}`)
-                    .catch((err) => {
-                        console.log('ℹ️ Contractor List API:', err.message);
-                        return { data: { success: false, data: [] } };
-                    }),
+                !allowPaymentsFetch
+                    ? Promise.resolve({ data: { success: true, data: [] } })
+                    : apiClient.get(`/api/payment-commitment?clientId=${clientId}`)
+                        .catch((err) => {
+                            console.log('ℹ️ Payment Commitment API:', err.message);
+                            return { data: { success: false, data: [] } };
+                        }),
+                !allowPaymentsFetch
+                    ? Promise.resolve({ data: { success: true, data: [] } })
+                    : apiClient.get(`/api/contractor?clientId=${clientId}`)
+                        .catch((err) => {
+                            console.log('ℹ️ Contractor List API:', err.message);
+                            return { data: { success: false, data: [] } };
+                        }),
             ]);
 
             console.log('\n--- API RESPONSES ---');
@@ -880,6 +902,9 @@ const NotificationPage: React.FC = () => {
 
         setRefreshing(true);
         try {
+            if (isStaff && user?._id) {
+                await fetchActivePartnerProjectIds(String(user._id), { force: true });
+            }
             // For date mode, refresh current date
             await fetchActivities(false, false, currentDate);
         } finally {
@@ -1676,12 +1701,23 @@ const NotificationPage: React.FC = () => {
 
     // ⚠️ Warnings & Pending Payments Data Processing
     const warningItems = React.useMemo(() => {
+        if (isStaff && partnerProjectIds.size === 0) return [];
+        const isAllowedProject = (projectIdValue: unknown) => {
+            if (!isStaff) return true;
+            const pid =
+                projectIdValue && typeof projectIdValue === 'object' && '_id' in (projectIdValue as any)
+                    ? String((projectIdValue as any)._id || '')
+                    : String(projectIdValue || '');
+            return Boolean(pid && partnerProjectIds.has(pid));
+        };
+
         const list: WarningItem[] = [];
         const processedKeys = new Set<string>();
 
         // 1. Process explicit Payment Commitment records from backend API
         if (Array.isArray(paymentCommitments)) {
             paymentCommitments.forEach((pcm) => {
+                if (!isAllowedProject(pcm.projectId)) return;
                 if (pcm.status === 'resolved' && !paidWarningIds.includes(`pcm_${pcm._id}`)) return;
 
                 const isContractor = pcm.entityType === 'contractor';
@@ -1747,6 +1783,7 @@ const NotificationPage: React.FC = () => {
         // 2. Process real Contractor records with unpaid balances from backend API
         if (Array.isArray(contractorsList)) {
             contractorsList.forEach((contractor) => {
+                if (!isAllowedProject(contractor.projectId)) return;
                 const totalAmt = contractor.totalAmount || contractor.usedAmount || 0;
                 const paidAmt = contractor.totalPaid || 0;
                 const pendingBal = totalAmt - paidAmt;
@@ -1780,6 +1817,7 @@ const NotificationPage: React.FC = () => {
         // 3. Process otherCostActivities from backend
         if (Array.isArray(otherCostActivities)) {
             otherCostActivities.forEach(oc => {
+                if (!isAllowedProject(oc.projectId)) return;
                 const pendingCosts = oc.otherCosts?.filter(item =>
                     !item.status || item.status.toLowerCase().includes('pending') || item.status.toLowerCase().includes('unpaid')
                 ) || [];
@@ -1833,6 +1871,7 @@ const NotificationPage: React.FC = () => {
         // 4. Process materialActivities from backend
         if (Array.isArray(materialActivities)) {
             materialActivities.forEach((ma) => {
+                if (!isAllowedProject(ma.projectId)) return;
                 if (ma.contractor_name || (ma.materials && ma.materials.some(m => m.contractor_name || m.cost > 0))) {
                     const totalMatCost = ma.materials ? ma.materials.reduce((sum, m) => sum + ((m.cost || 0) * (m.qnt || 1)), 0) : 0;
                     const vendor = ma.contractor_name || ma.materials?.find(m => m.contractor_name)?.contractor_name || 'Material Supplier';
@@ -1860,8 +1899,8 @@ const NotificationPage: React.FC = () => {
             });
         }
 
-        // Only add default static items if ZERO backend warning items were found
-        if (list.length === 0) {
+        // Only add default static placeholders for admins when ZERO backend warning items exist
+        if (!isStaff && list.length === 0) {
             const defaultWarnings: WarningItem[] = [
                 {
                     id: 'def_contractor_1',
@@ -1933,7 +1972,7 @@ const NotificationPage: React.FC = () => {
             if (a.priority !== 'high' && b.priority === 'high') return 1;
             return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
         });
-    }, [paymentCommitments, contractorsList, otherCostActivities, materialActivities, paidWarningIds]);
+    }, [paymentCommitments, contractorsList, otherCostActivities, materialActivities, paidWarningIds, isStaff, partnerProjectIds]);
 
     const filteredWarningItems = React.useMemo(() => {
         if (warningSubFilter === 'all') return warningItems;
@@ -2348,8 +2387,9 @@ const NotificationPage: React.FC = () => {
 
     // Activity (a log to read) and Payments (a list to act on) are separate modes.
     // Switching back to Activity restores the filter that was last in use.
-    const isActivityMode = activeTab !== 'warnings';
+    const isActivityMode = !canViewPaymentsTab || activeTab !== 'warnings';
     const selectMode = (payments: boolean) => {
+        if (!canViewPaymentsTab && payments) return;
         if (payments === !isActivityMode) return;
         setActiveTab(payments ? 'warnings' : lastActivityTabRef.current);
     };
@@ -2451,33 +2491,36 @@ const NotificationPage: React.FC = () => {
 
             {/* Activity / Payments switch, then the filters for whichever is showing.
                 Activity is a log to read; Payments is a list to act on, so they get a
-                switch of their own instead of sharing one strip of tabs. */}
+                switch of their own instead of sharing one strip of tabs. Non-partner staff
+                only see Activity; active staff partners see Payments for partnered projects only. */}
             <View style={styles.filterBar}>
-                <View style={styles.segmented} accessibilityRole="tablist">
-                    {[
-                        { key: 'activity', label: 'Activity', payments: false, count: 0 },
-                        { key: 'payments', label: 'Payments', payments: true, count: warningTotals.totalCount },
-                    ].map(seg => {
-                        const selected = isActivityMode !== seg.payments;
-                        return (
-                            <Pressable
-                                key={seg.key}
-                                style={[styles.segment, selected && styles.segmentSelected]}
-                                onPress={() => selectMode(seg.payments)}
-                                accessibilityRole="tab"
-                                accessibilityState={{ selected }}
-                                accessibilityLabel={seg.count > 0 ? `${seg.label}, ${seg.count} pending` : seg.label}
-                            >
-                                <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{seg.label}</Text>
-                                {seg.count > 0 && (
-                                    <View style={styles.segmentBadge}>
-                                        <Text style={styles.segmentBadgeText}>{seg.count > 99 ? '99+' : seg.count}</Text>
-                                    </View>
-                                )}
-                            </Pressable>
-                        );
-                    })}
-                </View>
+                {canViewPaymentsTab && (
+                    <View style={styles.segmented} accessibilityRole="tablist">
+                        {[
+                            { key: 'activity', label: 'Activity', payments: false, count: 0 },
+                            { key: 'payments', label: 'Payments', payments: true, count: warningTotals.totalCount },
+                        ].map(seg => {
+                            const selected = isActivityMode !== seg.payments;
+                            return (
+                                <Pressable
+                                    key={seg.key}
+                                    style={[styles.segment, selected && styles.segmentSelected]}
+                                    onPress={() => selectMode(seg.payments)}
+                                    accessibilityRole="tab"
+                                    accessibilityState={{ selected }}
+                                    accessibilityLabel={seg.count > 0 ? `${seg.label}, ${seg.count} pending` : seg.label}
+                                >
+                                    <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{seg.label}</Text>
+                                    {seg.count > 0 && (
+                                        <View style={styles.segmentBadge}>
+                                            <Text style={styles.segmentBadgeText}>{seg.count > 99 ? '99+' : seg.count}</Text>
+                                        </View>
+                                    )}
+                                </Pressable>
+                            );
+                        })}
+                    </View>
+                )}
 
                 {isActivityMode && (
                     <ScrollView
@@ -2626,7 +2669,7 @@ const NotificationPage: React.FC = () => {
                             </View>
                         </View>
                     </>
-                ) : activeTab === 'warnings' ? (
+                ) : canViewPaymentsTab && activeTab === 'warnings' ? (
                     <View style={styles.warningsContentContainer}>
                         {/* Total due, with one tile per category. The tiles are the only
                             filter for this list — tap one to narrow, tap it again for all. */}

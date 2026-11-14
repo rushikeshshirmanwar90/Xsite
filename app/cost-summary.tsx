@@ -1,6 +1,7 @@
 import CostSummarySkeleton from '@/components/CostSummarySkeleton';
 import { Colors } from '@/constants/theme';
 import { getClientId } from '@/functions/clientId';
+import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, useUser } from '@/hooks/useUser';
 import apiClient from '@/utils/axiosConfig';
 import ReportSheet from '@/components/ReportSheet';
@@ -305,18 +306,19 @@ const CostSummary = () => {
   const projectId = params.projectId as string;
   const projectName = (params.projectName as string) || 'Project';
 
-  // Cost figures are admin-only. The entry buttons are already hidden for
-  // staff; this guard also bounces anyone reaching the screen directly.
+  // Cost figures are available to admins and active partners of THIS project only.
   const { user, loading: userLoading } = useUser();
   const userIsAdmin = isAdmin(user);
+  const { myPartner, loading: partnershipLoading } = useProjectPartnership(projectId);
+  const canViewCostSummary = userIsAdmin || !!myPartner;
 
   useEffect(() => {
-    if (userLoading) return;
-    if (!userIsAdmin) {
+    if (userLoading || (!userIsAdmin && partnershipLoading)) return;
+    if (!canViewCostSummary) {
       toast.error('Cost Summary is available to admins only.');
       router.back();
     }
-  }, [userLoading, userIsAdmin]);
+  }, [userLoading, userIsAdmin, partnershipLoading, canViewCostSummary]);
 
   // Stack side-by-side rows at large system text sizes
   const { fontScale } = useWindowDimensions();

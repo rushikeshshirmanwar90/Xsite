@@ -1,5 +1,6 @@
 import CustomTextInput from '@/components/common/CustomTextInput';
 import { Colors, Radius } from '@/constants/theme';
+import { invalidateProjectPartnership } from '@/hooks/useProjectPartnership';
 import {
     errorMessage,
     fetchTeam,
@@ -100,6 +101,7 @@ const StartPartnershipSheet: React.FC<StartPartnershipSheetProps> = ({
         setSubmitting(true);
         try {
             const result = await startPartnership({ clientId, projectId, ownerInitialAmount: owner, partners });
+            invalidateProjectPartnership(projectId);
             toast.success('Partnership started');
             reportNotAssigned(result);
             onStarted();

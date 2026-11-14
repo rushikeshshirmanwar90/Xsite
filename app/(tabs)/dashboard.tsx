@@ -26,10 +26,16 @@ import { Colors } from '@/constants/theme';
 
 const SLAB_ORDINALS = ['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'];
 const slabSortOrder = (name: string): number => {
-  const lower = (name || '').toLowerCase();
-  if (lower === 'foundation') return 0;
-  if (lower === 'terrace') return 9999;
-  const idx = SLAB_ORDINALS.findIndex(o => lower === `${o.toLowerCase()} slab`);
+  const lower = (name || '').toLowerCase().trim();
+  if (lower.includes('foundation')) return 0;
+  if (lower.includes('terrace')) return 9999;
+
+  // Numeric forms: "Slab 1", "slab-2", "slab 3", "Slab No. 4", "1st Slab", "2 slab"
+  const numMatch = lower.match(/slab\s*(?:no\.?\s*)?[-#]?\s*(\d+)|(\d+)\s*(?:st|nd|rd|th)?\s*slab/);
+  if (numMatch) return parseInt(numMatch[1] || numMatch[2], 10);
+
+  // Ordinal-word forms: "First Slab" … "Tenth Slab"
+  const idx = SLAB_ORDINALS.findIndex(o => lower.includes(`${o.toLowerCase()} slab`));
   return idx !== -1 ? idx + 1 : 1000;
 };
 const sortMiniSections = <T extends { name?: string }>(sections: T[]): T[] =>
@@ -624,10 +630,14 @@ const AnalyticsDashboard: React.FC = () => {
       const singleSectionType = (sections[0]?.type || '').toLowerCase();
       const singleIsRowHouse = singleSectionType === 'rowhouse' || singleSectionType === 'row house' || singleSectionType === 'row-house';
 
-      if (sections.length === 1 && !singleIsRowHouse) {
-        // Navigate directly to mini-sections (Level 3) if only one section
-        const singleSection = sections[0];
-        console.log('🔍 Dashboard - Single section detected, navigating to mini-sections');
+      if (sections.length <= 1 && !singleIsRowHouse) {
+        // Navigate directly to mini-sections (Level 3) if only one section or no sections yet
+        const singleSection = sections[0] || {
+          _id: project._id,
+          sectionId: project._id,
+          name: project.name || 'General Expenses',
+        };
+        console.log('🔍 Dashboard - Single/zero section detected, navigating to mini-sections');
         console.log('   - Section ID:', singleSection._id || singleSection.sectionId);
         console.log('   - Section Name:', singleSection.name);
         console.log('   - Passing data:', {

@@ -1,11 +1,14 @@
 import { ArrowLeft, Edit, MessageSquare, Package, Trash2, X } from 'lucide-react-native';
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TextInput, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { sharedStyles } from './styles';
 import { InternalMaterial } from './types';
+import { MaterialSiteImage } from '@/utils/locationPhoto';
 
 interface ReviewPurposeStepProps {
   addedMaterials: InternalMaterial[];
+  materialImages?: MaterialSiteImage[];
   purposeMessage: string;
   onPurposeChange: (text: string) => void;
   onBack: () => void;
@@ -17,6 +20,7 @@ interface ReviewPurposeStepProps {
 
 const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
   addedMaterials,
+  materialImages = [],
   purposeMessage,
   onPurposeChange,
   onBack,
@@ -141,6 +145,35 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
             ))}
           </View>
         </View>
+
+        {/* Material Site Photos Preview (if any) */}
+        {materialImages && materialImages.length > 0 && (
+          <View style={styles.reviewSection}>
+            <View style={styles.reviewTitleContainer}>
+              <Ionicons name="camera" size={18} color="#1E293B" />
+              <Text style={styles.reviewTitle}>Material Site Photos ({materialImages.length})</Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }}>
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                {materialImages.map((img, i) => (
+                  <View key={img.url || i} style={styles.photoThumbCard}>
+                    <Image
+                      source={{ uri: img.localUri || img.url }}
+                      style={styles.photoThumbImg}
+                      resizeMode="cover"
+                    />
+                    <View style={styles.photoThumbBadge}>
+                      <Ionicons name="location" size={10} color="#FFFFFF" />
+                      <Text style={styles.photoThumbBadgeText} numberOfLines={1}>
+                        {img.location?.address || 'Geotagged'}
+                      </Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </ScrollView>
+          </View>
+        )}
 
         {/* Purpose Section */}
         <View style={styles.purposeSection}>
@@ -484,6 +517,38 @@ const styles = StyleSheet.create<Styles>({
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
+  },
+  photoThumbCard: {
+    width: 140,
+    height: 100,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#0F172A',
+    position: 'relative',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  photoThumbImg: {
+    width: '100%',
+    height: '100%',
+  },
+  photoThumbBadge: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+  },
+  photoThumbBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '600',
+    flex: 1,
   },
 });
 

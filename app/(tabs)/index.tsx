@@ -1,9 +1,10 @@
 import ProjectCard from '@/components/ProjectCard';
 import { ProjectListSkeleton } from '@/components/ProjectCardSkeleton';
-import FloatingStatsButton from '@/components/FloatingStatsButton';
+import FloatingActionMenu from '@/components/FloatingActionMenu';
 import CostSummaryProjectPicker from '@/components/CostSummaryProjectPicker';
 import { getClientId } from '@/functions/clientId';
 import { getProjectData } from '@/functions/project';
+import { fetchActivePartnerProjectIds, useMyPartnerProjectIds } from '@/hooks/useProjectPartnership';
 import { isAdmin, useUser } from '@/hooks/useUser';
 import { domain } from '@/lib/domain';
 import { styles } from "@/style/adminHome";
@@ -18,6 +19,7 @@ import * as Sharing from 'expo-sharing';
 import ViewShot from 'react-native-view-shot';
 import PushTokenStatusIndicator from '@/components/PushTokenStatusIndicator';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { exportAllProjectsToExcel, exportProjectMaterialsToExcel } from '@/utils/excelExport';
 import { Colors } from '@/constants/theme';
 import * as Haptics from 'expo-haptics';
 import {
@@ -54,27 +56,54 @@ const Index: React.FC = () => {
     const [isScrolled, setIsScrolled] = useState(false); // Shows the header hairline once content slides under it
     const [bannerCollapsed, setBannerCollapsed] = useState(false); // Urgent banner collapsed state
     const [showCostPicker, setShowCostPicker] = useState(false); // Project picker behind the Cost Summary button
+    const [showExcelPicker, setShowExcelPicker] = useState(false); // Project picker behind "Get Excel File"
+    const [exportingExcel, setExportingExcel] = useState(false); // Excel export from the floating menu
 
     const handleScroll = (event: any) => {
         const scrolled = event.nativeEvent.contentOffset.y > 4;
         if (scrolled !== isScrolled) setIsScrolled(scrolled);
     };
 
+    // Get user role for access control
+    const { user, refreshUser } = useUser();
+    const userIsAdmin = isAdmin(user);
+
+    // Check if user is staff (has role field)
+    const isStaff = !!(user && 'role' in user);
+    const { partnerProjectIds, isPartnerOn } = useMyPartnerProjectIds();
+    const isAdminForProject = (projectId?: string) => userIsAdmin || isPartnerOn(projectId);
+
     // Helper to fetch urgent pending payments (due within 3 days or overdue)
-    const fetchUrgentPayments = async () => {
+    const fetchUrgentPayments = async (forcePartnerRefresh = false) => {
         try {
             const clientId = await getClientId();
             if (!clientId) return;
+
+            let partnerIds: Set<string> | null = null;
+            if (isStaff && user?._id) {
+                partnerIds = await fetchActivePartnerProjectIds(String(user._id), {
+                    force: forcePartnerRefresh,
+                });
+                if (partnerIds.size === 0) {
+                    setUrgentPayments({ count: 0, totalAmount: 0 });
+                    return;
+                }
+            }
+
             const res = await apiClient.get(`/api/payment-commitment?clientId=${clientId}`);
             const responseData = res.data as any;
             const commitments = Array.isArray(responseData)
                 ? responseData
                 : (responseData?.data && Array.isArray(responseData.data) ? responseData.data : []);
 
+            const scopedCommitments = partnerIds
+                ? commitments.filter((item: any) => item?.projectId && partnerIds!.has(String(item.projectId)))
+                : commitments;
+
             const now = new Date();
             const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
 
-            const urgent = commitments.filter((item: any) => {
+            const urgent = scopedCommitments.filter((item: any) => {
                 if (item.status === 'resolved' || item.status === 'paid') return false;
 
                 const dateStr = item.commitmentDate || item.dueDate;
@@ -104,13 +133,6 @@ const Index: React.FC = () => {
 
     // Refs for capturing QR code views
     const embeddedQRRef = useRef<ViewShot | null>(null);
-
-    // Get user role for access control
-    const { user, refreshUser } = useUser();
-    const userIsAdmin = isAdmin(user);
-
-    // Check if user is staff (has role field)
-    const isStaff = user && 'role' in user;
 
     // Performance optimization
     const isLoadingRef = React.useRef(false);
@@ -449,7 +471,7 @@ const Index: React.FC = () => {
             isInitializedRef.current = false; // Reset initialization flag
             await Promise.all([
                 fetchProjectData(false),
-                fetchUrgentPayments(),
+                fetchUrgentPayments(true),
             ]);
         } finally {
             setRefreshing(false);
@@ -715,21 +737,31 @@ const Index: React.FC = () => {
     const firstName = user?.firstName || 'there';
 
     const ongoingCount = projects.filter(p => !p.isCompleted).length;
-    const completedCount = projects.filter(p => p.isCompleted).length;
+    const viewableCompletedCount = projects.filter(p => p.isCompleted && isAdminForProject(p._id)).length;
+    const completedCount = isStaff ? viewableCompletedCount : projects.filter(p => p.isCompleted).length;
+    const hasAnyPartnerProjects = partnerProjectIds.size > 0;
+    const adminProjects = userIsAdmin
+        ? projects
+        : projects.filter((p) => isPartnerOn(p._id));
+    const hasAnyAdminAccess = userIsAdmin || adminProjects.length > 0;
 
     // Only offer the Ongoing / Completed tabs once there is something completed to switch to.
     // Kept visible while loading so the layout doesn't jump for users who do have completed projects.
-    const showStatusTabs = !isStaff && (loading || completedCount > 0);
+    const showStatusTabs = (!isStaff || hasAnyPartnerProjects) && (loading ? !isStaff : completedCount > 0);
 
     // If the last completed project goes away (e.g. after a refresh), fall back to Ongoing
     useEffect(() => {
         if (!loading && completedCount === 0) setShowCompletedProjects(false);
     }, [loading, completedCount]);
 
-    // Staff always see ongoing projects; everyone else follows the segmented control.
+    // Non-partner staff only see ongoing projects; admins and active partners can switch.
     // Pinned projects first, then alphabetical.
     const visibleProjects = projects
-        .filter(p => (isStaff || !showCompletedProjects) ? !p.isCompleted : p.isCompleted)
+        .filter(p =>
+            !showCompletedProjects
+                ? !p.isCompleted
+                : Boolean(p.isCompleted && isAdminForProject(p._id))
+        )
         .sort((a, b) => {
             if (a.isPinned && !b.isPinned) return -1;
             if (!a.isPinned && b.isPinned) return 1;
@@ -748,9 +780,60 @@ const Index: React.FC = () => {
 
     // Cost Summary: pick a project first, then open the same screen Project Sections uses
     const openCostSummaryPicker = () => {
+        if (loading) return;
+        if (adminProjects.length === 0) {
+            Alert.alert('No projects yet', 'Add a project to see its cost summary.');
+            return;
+        }
         if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
         setShowCostPicker(true);
     };
+
+    // Excel: pick one project for its material purchases, or download every project's overview
+    const openExcelPicker = () => {
+        if (exportingExcel || loading) return;
+        if (adminProjects.length === 0) {
+            Alert.alert('No projects yet', 'Add a project to export it to Excel.');
+            return;
+        }
+        if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+        setShowExcelPicker(true);
+    };
+
+    const runExcelExport = async (task: () => Promise<void>) => {
+        setShowExcelPicker(false);
+        setExportingExcel(true);
+        try {
+            // iOS can't present the share sheet while the picker sheet is still sliding away
+            await new Promise(resolve => setTimeout(resolve, 400));
+            await task();
+        } catch (err) {
+            console.error('❌ Excel export failed:', err);
+            Alert.alert('Export Failed', 'Could not create the Excel file. Please check your connection and try again.');
+        } finally {
+            setExportingExcel(false);
+        }
+    };
+
+    const exportMaterialsExcel = (project: Project) =>
+        runExcelExport(async () => {
+            const count = await exportProjectMaterialsToExcel(project);
+            if (count === 0) {
+                Alert.alert('No materials yet', `No materials have been added to ${project.name} yet.`);
+            }
+        });
+
+    // One workbook: a Summary tab, then a tab of materials for every project
+    const exportAllProjectsExcel = () =>
+        runExcelExport(async () => {
+            const { failedProjects } = await exportAllProjectsToExcel(projects, companyName);
+            if (failedProjects.length > 0) {
+                Alert.alert(
+                    'Some projects were skipped',
+                    `Couldn't load materials for: ${failedProjects.join(', ')}. Their tabs say so — export again to fill them in.`
+                );
+            }
+        });
 
     const openCostSummary = (project: Project) => {
         if (!project._id) return;
@@ -803,23 +886,6 @@ const Index: React.FC = () => {
                             <Text style={homeStyles.sectionCount}>{ongoingCount} ongoing</Text>
                         )}
                     </View>
-
-                    {/* Cost Summary works on the projects below, so it sits in their header:
-                        always visible, and it never pushes the first project down. Admin only,
-                        like the cost screen itself. */}
-                    {userIsAdmin && !loading && !error && projects.length > 0 && (
-                        <Pressable
-                            style={({ pressed }) => [homeStyles.costButton, pressed && homeStyles.costButtonPressed]}
-                            onPress={openCostSummaryPicker}
-                            hitSlop={4}
-                            accessibilityRole="button"
-                            accessibilityLabel="Cost Summary"
-                            accessibilityHint="Choose a project to see what has been spent on it"
-                        >
-                            <Ionicons name="pie-chart-outline" size={16} color={Colors.primaryDark} />
-                            <Text style={homeStyles.costButtonText}>Cost Summary</Text>
-                        </Pressable>
-                    )}
                 </View>
 
                 {/* Ongoing / Completed - Only for non-staff users with at least one completed project */}
@@ -1019,7 +1085,7 @@ const Index: React.FC = () => {
                                 onViewDetails={handleViewDetails}
                                 onPinToggle={handlePinToggle}
                                 onFeaturedToggle={handleFeaturedToggle}
-                                userType={userIsAdmin ? 'admin' : (isStaff ? 'staff' : 'client')}
+                                userType={isAdminForProject(project._id) ? 'admin' : (isStaff ? 'staff' : 'client')}
                                 featured={project.isFeatured || (index === 0 && !anyFeatured)}
                             />
                         </View>
@@ -1070,23 +1136,56 @@ const Index: React.FC = () => {
                 )}
             </ScrollView>
 
-            {/* Floating stats button - admin only, mirrors where the old top stats strip lived */}
-            {userIsAdmin && (
-                <FloatingStatsButton
-                    stats={[
-                        { icon: 'briefcase', color: Colors.primary, value: projects.length, label: 'Total Projects' },
-                        { icon: 'pulse', color: Colors.primary, value: ongoingCount, label: 'Active Projects' },
-                        { icon: 'checkmark-done', color: Colors.success, value: completedCount, label: 'Completed' },
+            {/* Floating analytics menu - admins and active partners (scoped to partnered projects only) */}
+            {hasAnyAdminAccess && (
+                <FloatingActionMenu
+                    actions={[
+                        {
+                            key: 'cost-summary',
+                            icon: 'pie-chart-outline',
+                            color: Colors.primary,
+                            label: 'Cost Summary',
+                            subtitle: 'Pick a project to see its spend',
+                            onPress: openCostSummaryPicker,
+                        },
+                        {
+                            key: 'excel',
+                            icon: 'document-text-outline',
+                            color: Colors.success,
+                            label: exportingExcel ? 'Preparing Excel…' : 'Get Excel File',
+                            subtitle: 'Materials, vendors & bills',
+                            busy: exportingExcel,
+                            onPress: openExcelPicker,
+                        },
                     ]}
                 />
             )}
 
-            {userIsAdmin && (
+            {hasAnyAdminAccess && (
                 <CostSummaryProjectPicker
                     visible={showCostPicker}
-                    projects={projects}
+                    projects={adminProjects}
                     onClose={() => setShowCostPicker(false)}
                     onSelect={openCostSummary}
+                />
+            )}
+
+            {hasAnyAdminAccess && (
+                <CostSummaryProjectPicker
+                    visible={showExcelPicker}
+                    projects={adminProjects}
+                    onClose={() => setShowExcelPicker(false)}
+                    onSelect={exportMaterialsExcel}
+                    title="Get Excel File"
+                    subtitle="Every material with vendor, billing date and bill photo"
+                    selectHint="Download materials Excel"
+                    emptyBody="Add a project first to export it to Excel."
+                    topAction={userIsAdmin ? {
+                        icon: 'albums-outline',
+                        label: 'Download all projects',
+                        subtitle: `${adminProjects.length} project${adminProjects.length === 1 ? '' : 's'} · materials, one tab each`,
+                        onPress: exportAllProjectsExcel,
+                    } : undefined}
                 />
             )}
         </SafeAreaView>
@@ -1195,12 +1294,6 @@ const homeStyles = StyleSheet.create({
     sectionHeader: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        // At large text sizes the Cost Summary button wraps under the title instead of squeezing it
-        flexWrap: 'wrap',
-        rowGap: 8,
-        columnGap: 12,
-        minHeight: 36, // same as the button, so the row doesn't grow when it appears after loading
         marginTop: 24,
         marginBottom: 12,
     },
@@ -1220,25 +1313,6 @@ const homeStyles = StyleSheet.create({
         fontSize: 14,
         fontWeight: '600',
         color: Colors.textSecondary,
-    },
-    // Tinted, not filled: the filled accent is kept for the Add Project tab.
-    // #295E94 on #DCEEFF is 5.7:1.
-    costButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        minHeight: 36, // + 4pt hitSlop each side = 44pt target
-        paddingHorizontal: 14,
-        borderRadius: 18,
-        backgroundColor: Colors.primaryLight,
-    },
-    costButtonPressed: {
-        backgroundColor: '#C7E1FB', // text stays 5.0:1
-    },
-    costButtonText: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: Colors.primaryDark,
     },
     segmented: {
         flexDirection: 'row',

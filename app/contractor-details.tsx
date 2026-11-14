@@ -1,4 +1,5 @@
 import { Colors } from '@/constants/theme';
+import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, useUser } from '@/hooks/useUser';
 import apiClient from '@/utils/axiosConfig';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
@@ -139,17 +140,19 @@ const ContractorDetails = () => {
   // Passed from the list so the header shows the name before the data arrives
   const nameFromList = (params.contractorName as string) || '';
 
-  // Contract money is admin-only, same as the Cost Summary it opens from
+  // Contract money is available to admins and active partners of THIS project only.
   const { user, loading: userLoading } = useUser();
   const userIsAdmin = isAdmin(user);
+  const { myPartner, loading: partnershipLoading } = useProjectPartnership(projectId);
+  const canViewContractor = userIsAdmin || !!myPartner;
 
   useEffect(() => {
-    if (userLoading) return;
-    if (!userIsAdmin) {
+    if (userLoading || (!userIsAdmin && partnershipLoading)) return;
+    if (!canViewContractor) {
       toast.error('Contractor details are available to admins only.');
       router.back();
     }
-  }, [userLoading, userIsAdmin]);
+  }, [userLoading, userIsAdmin, partnershipLoading, canViewContractor]);
 
   const { fontScale } = useWindowDimensions();
   const largeText = fontScale >= LARGE_TEXT_SCALE;
@@ -225,7 +228,7 @@ const ContractorDetails = () => {
   );
 
   const renderContent = () => {
-    if (loading || userLoading || !userIsAdmin) {
+    if (loading || userLoading || (!userIsAdmin && partnershipLoading) || !canViewContractor) {
       return <View style={styles.scrollContent}><DetailsSkeleton /></View>;
     }
     if (!hasIds) {

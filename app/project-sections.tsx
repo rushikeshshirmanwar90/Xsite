@@ -2,6 +2,7 @@ import { domain } from '@/lib/domain';
 import { Colors } from '@/constants/theme';
 import { getClientId } from '@/functions/clientId';
 import { ProjectSection } from '@/types/project';
+import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, isStaff, StaffUser, useUser } from '@/hooks/useUser';
 import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
@@ -368,9 +369,11 @@ const ProjectSections = () => {
   const [reportGenerating, setReportGenerating] = useState(false);
   const [reportGeneratingLabel, setReportGeneratingLabel] = useState('');
 
-  // Permission helpers
+  // Permission helpers — active partners on THIS project get full admin permissions for this project only
   const { user } = useUser();
-  const userIsAdmin = isAdmin(user);
+  const projectIdStr = Array.isArray(id) ? id[0] : (id as string | undefined);
+  const { myPartner } = useProjectPartnership(projectIdStr);
+  const userIsAdmin = isAdmin(user) || !!myPartner;
   const staffPermissions: string[] = isStaff(user) ? ((user as StaffUser).permissions || []) : [];
   const hasPermission = (permission: string) => userIsAdmin || staffPermissions.includes(permission);
 
@@ -446,7 +449,7 @@ const ProjectSections = () => {
       params: {
         projectId: id as string,
         projectName: name as string,
-        sectionId: section._id || section.sectionId,
+        sectionId: section.sectionId || section._id,
         sectionName: section.name,
         materialAvailable: materialAvailable as string,
         materialUsed: materialUsed as string,
@@ -474,7 +477,7 @@ const ProjectSections = () => {
         pathname: '../labor',
         params: {
           projectId: id as string, projectName: name as string,
-          sectionId: section._id || section.sectionId, sectionName: section.name,
+          sectionId: section.sectionId || section._id, sectionName: section.name,
           contractorId: contractorId as string, contractorType: contractorType as string, userId: userId as string,
         },
       });
@@ -484,7 +487,7 @@ const ProjectSections = () => {
       pathname: '../contractor',
       params: {
         projectId: id as string, projectName: name as string,
-        sectionId: section._id || section.sectionId, sectionName: section.name,
+        sectionId: section.sectionId || section._id, sectionName: section.name,
         clientId: resolvedClientId,
       },
     });
@@ -495,7 +498,7 @@ const ProjectSections = () => {
       pathname: '../equipment',
       params: {
         projectId: id as string, projectName: name as string,
-        sectionId: section._id || section.sectionId, sectionName: section.name,
+        sectionId: section.sectionId || section._id, sectionName: section.name,
       },
     });
   };
@@ -524,7 +527,7 @@ const ProjectSections = () => {
           const res = await apiClient.get('/api/equipment', {
             params: {
               projectId: id as string,
-              projectSectionId: section._id || section.sectionId,
+              projectSectionId: section.sectionId || section._id,
               status: 'active'
             }
           });
@@ -726,7 +729,7 @@ const ProjectSections = () => {
         params: {
           projectId: id as string,
           projectName: name as string,
-          sectionId: section._id || section.sectionId,
+          sectionId: section.sectionId || section._id,
           sectionName: section.name,
           materialUsed: materialUsed as string,
           materialAvailable: materialAvailable as string,
