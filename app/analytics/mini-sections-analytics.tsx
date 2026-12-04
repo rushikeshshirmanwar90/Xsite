@@ -20,6 +20,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import apiClient from '@/utils/axiosConfig';
 import { domain } from '@/lib/domain';
+import { Colors, themed } from '@/constants/theme';
 
 interface MiniSectionExpense {
   _id: string;
@@ -1046,7 +1047,7 @@ const MiniSectionsAnalytics: React.FC = () => {
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={24} color="#3A78B5" />
+              <Ionicons name="arrow-back" size={24} color={Colors.primaryText} />
             </TouchableOpacity>
             <View style={styles.projectInfo}>
               <Text style={styles.projectName}>{sectionName}</Text>
@@ -1058,7 +1059,7 @@ const MiniSectionsAnalytics: React.FC = () => {
         {/* Breadcrumb */}
         <View style={styles.breadcrumb}>
           <Text style={styles.breadcrumbText}>{projectName}</Text>
-          <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+          <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbText}>{sectionName}</Text>
         </View>
 
@@ -1080,7 +1081,7 @@ const MiniSectionsAnalytics: React.FC = () => {
             <View style={styles.breakdownStatBox}>
               <View style={styles.breakdownStatItem}>
                 <View style={styles.breakdownStatIconContainer}>
-                  <Ionicons name="cube-outline" size={18} color="#3A78B5" />
+                  <Ionicons name="cube-outline" size={18} color={Colors.primaryText} />
                 </View>
                 <View style={styles.breakdownStatInfo}>
                   <Text style={styles.breakdownStatLabel}>Used Materials</Text>
@@ -1090,7 +1091,7 @@ const MiniSectionsAnalytics: React.FC = () => {
               {totalAvailableMaterials > 0 && (
                 <View style={styles.breakdownStatItem}>
                   <View style={styles.breakdownStatIconContainer}>
-                    <Ionicons name="layers-outline" size={18} color="#10B981" />
+                    <Ionicons name="layers-outline" size={18} color={Colors.successText} />
                   </View>
                   <View style={styles.breakdownStatInfo}>
                     <Text style={styles.breakdownStatLabel}>Available Materials</Text>
@@ -1100,7 +1101,7 @@ const MiniSectionsAnalytics: React.FC = () => {
               )}
               <View style={styles.breakdownStatItem}>
                 <View style={styles.breakdownStatIconContainer}>
-                  <Ionicons name="people-outline" size={18} color="#EF4444" />
+                  <Ionicons name="people-outline" size={18} color={Colors.errorText} />
                 </View>
                 <View style={styles.breakdownStatInfo}>
                   <Text style={styles.breakdownStatLabel}>Labor Costs</Text>
@@ -1110,7 +1111,7 @@ const MiniSectionsAnalytics: React.FC = () => {
               {totalOtherCostExpense > 0 && (
                 <View style={styles.breakdownStatItem}>
                   <View style={styles.breakdownStatIconContainer}>
-                    <Ionicons name="receipt-outline" size={18} color="#3A78B5" />
+                    <Ionicons name="receipt-outline" size={18} color={Colors.primaryText} />
                   </View>
                   <View style={styles.breakdownStatInfo}>
                     <Text style={styles.breakdownStatLabel}>Other Costs</Text>
@@ -1126,15 +1127,15 @@ const MiniSectionsAnalytics: React.FC = () => {
           <AnalyticsDashboardSkeleton />
         ) : (miniSections.length === 0 && equipmentExpenses.length === 0 && buildingLaborExpenses.length === 0 && otherCostExpenses.length === 0) || totalExpense === 0 ? (
           <View style={styles.emptyContainer}>
-            <Ionicons name="grid-outline" size={64} color="#CBD5E1" />
+            <Ionicons name="grid-outline" size={64} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No Expenses Found</Text>
             <Text style={styles.emptySubtitle}>
               No materials have been used, no equipment costs incurred, and no labor costs recorded in this section yet.
               {'\n\n'}
               Check the console logs for detailed debugging information about why expenses might not be showing.
             </Text>
-            <View style={{ marginTop: 20, padding: 15, backgroundColor: '#FEF3C7', borderRadius: 10, width: '100%' }}>
-              <Text style={{ fontSize: 12, color: '#92400E', textAlign: 'left', fontFamily: 'monospace' }}>
+            <View style={{ marginTop: 20, padding: 15, backgroundColor: Colors.warningBorder, borderRadius: 10, width: '100%' }}>
+              <Text style={{ fontSize: 12, color: Colors.orangeText, textAlign: 'left', fontFamily: 'monospace' }}>
                 Debug Info:{'\n'}
                 Section ID: {sectionId}{'\n'}
                 Section Name: {sectionName}{'\n'}
@@ -1157,7 +1158,7 @@ const MiniSectionsAnalytics: React.FC = () => {
             </View>
 
             <View style={styles.tapHint}>
-              <Ionicons name="finger-print-outline" size={15} color="#3A78B5" />
+              <Ionicons name="finger-print-outline" size={15} color={Colors.primaryText} />
               <Text style={styles.tapHintText}>Tap an item to view details</Text>
             </View>
 
@@ -1213,7 +1214,7 @@ const MiniSectionsAnalytics: React.FC = () => {
                           </View>
                         )}
                       </View>
-                      <Ionicons name="chevron-forward" size={16} color="#B0BEC5" style={{ alignSelf: 'center', marginLeft: 2 }} />
+                      <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} style={{ alignSelf: 'center', marginLeft: 2 }} />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -1260,7 +1261,7 @@ const MiniSectionsAnalytics: React.FC = () => {
                           </View>
                         )}
                       </View>
-                      <Ionicons name="chevron-forward" size={16} color="#B0BEC5" style={{ alignSelf: 'center', marginLeft: 2 }} />
+                      <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} style={{ alignSelf: 'center', marginLeft: 2 }} />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -1298,7 +1299,7 @@ const MiniSectionsAnalytics: React.FC = () => {
                           </View>
                         )}
                       </View>
-                      <Ionicons name="chevron-forward" size={16} color="#B0BEC5" style={{ alignSelf: 'center', marginLeft: 2 }} />
+                      <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} style={{ alignSelf: 'center', marginLeft: 2 }} />
                     </TouchableOpacity>
                   ))}
                 </View>
@@ -1361,10 +1362,10 @@ const MiniSectionsAnalytics: React.FC = () => {
 
 export default MiniSectionsAnalytics;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F0F3F7',
+    backgroundColor: Colors.fill,
   },
   scrollView: {
     flex: 1,
@@ -1375,7 +1376,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -1391,20 +1392,20 @@ const styles = StyleSheet.create({
     padding: 8,
     marginRight: 12,
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
   },
   projectInfo: {
     flex: 1,
   },
   projectName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#000',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   projectSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   breadcrumb: {
@@ -1412,12 +1413,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     gap: 8,
   },
   breadcrumbText: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   statsSection: {
@@ -1427,13 +1428,13 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   statBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     padding: 20,
     borderRadius: 12,
     alignItems: 'center',
     flex: 1,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -1441,22 +1442,22 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   statBoxPrimary: {
-    backgroundColor: '#F8FAFC',
-    borderColor: '#CBD5E1',
+    backgroundColor: Colors.background,
+    borderColor: Colors.border,
   },
   statBoxSecondary: {
-    backgroundColor: '#FEF7F0',
-    borderColor: '#FED7AA',
+    backgroundColor: Colors.warningLight,
+    borderColor: Colors.warningBorder,
   },
   statValue: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     textAlign: 'center',
     lineHeight: 16,
@@ -1466,11 +1467,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   breakdownStatBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -1488,7 +1489,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 10,
@@ -1498,22 +1499,22 @@ const styles = StyleSheet.create({
   },
   breakdownStatLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginBottom: 2,
   },
   breakdownStatValue: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     margin: 20,
     borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
@@ -1527,12 +1528,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   chartContainer: {
@@ -1545,18 +1546,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     alignSelf: 'center',
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderWidth: 1,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
     borderRadius: 99,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 7,
     marginTop: 12,
   },
   tapHintText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   loadingContainer: {
     flex: 1,
@@ -1567,7 +1568,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 16,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   emptyContainer: {
@@ -1575,18 +1576,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 100,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   emptyTitle: {
     marginTop: 16,
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   emptySubtitle: {
     marginTop: 8,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -1594,7 +1595,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.border,
   },
   equipmentBreakdownItem: {
     flexDirection: 'row',
@@ -1604,7 +1605,7 @@ const styles = StyleSheet.create({
   },
   equipmentName: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     flex: 1,
     marginLeft: 6,
@@ -1612,11 +1613,11 @@ const styles = StyleSheet.create({
   equipmentCost: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#F59E0B',
+    color: Colors.warningText,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#F0F3F7',
+    backgroundColor: Colors.fill,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1624,51 +1625,51 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.border,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   closeButton: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
   },
   modalContent: {
     flex: 1,
     padding: 20,
   },
   modalStats: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     padding: 20,
     borderRadius: 12,
     marginBottom: 20,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   modalTotalLabel: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginBottom: 8,
   },
   modalTotalValue: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700',
-    color: '#F59E0B',
+    color: Colors.warningText,
   },
   modalEquipmentItem: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 12,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -1680,18 +1681,18 @@ const styles = StyleSheet.create({
   modalEquipmentName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginLeft: 8,
   },
   modalEquipmentCost: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#F59E0B',
+    color: Colors.warningText,
     marginRight: 8,
   },
   modalEquipmentPercentage: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   // Custom Legend Styles
@@ -1706,7 +1707,7 @@ const styles = StyleSheet.create({
   legendSectionTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 8,
     marginLeft: 4,
   },
@@ -1715,11 +1716,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     paddingVertical: 10,
     paddingHorizontal: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     marginBottom: 6,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.03,
@@ -1745,26 +1746,26 @@ const styles = StyleSheet.create({
   legendItemName: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     flex: 1,
     marginRight: 8,
   },
   legendItemValue: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   legendPercentageText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   legendDescriptionContainer: {
     marginTop: 2,
   },
   legendItemDescription: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     lineHeight: 16,
   },
   legendSeparator: {
@@ -1776,12 +1777,12 @@ const styles = StyleSheet.create({
   legendSeparatorLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: Colors.fillStrong,
   },
   legendSeparatorText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginHorizontal: 12,
     letterSpacing: 0.5,
     textTransform: 'uppercase',
@@ -1797,7 +1798,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 10,
-    backgroundColor: '#F5F3FF',
+    backgroundColor: Colors.purpleLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -1805,11 +1806,11 @@ const styles = StyleSheet.create({
   otherCostHeaderTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   otherCostHeaderSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginTop: 2,
   },
@@ -1817,7 +1818,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 2,
-    backgroundColor: '#F5F3FF',
+    backgroundColor: Colors.purpleLight,
     paddingVertical: 6,
     paddingHorizontal: 10,
     borderRadius: 8,
@@ -1825,15 +1826,15 @@ const styles = StyleSheet.create({
   otherCostViewAllText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   otherCostItem: {
-    backgroundColor: '#FAFAFC',
+    backgroundColor: Colors.background,
     borderRadius: 12,
-    padding: 14,
+    padding: 16,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#EEF1F6',
+    borderColor: Colors.border,
   },
   otherCostItemTop: {
     flexDirection: 'row',
@@ -1843,25 +1844,25 @@ const styles = StyleSheet.create({
   otherCostItemTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     flex: 1,
     marginRight: 8,
   },
   otherCostItemAmount: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   otherCostItemDescription: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 4,
     lineHeight: 18,
   },
   otherCostItemMeta: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 14,
+    gap: 16,
     marginTop: 8,
   },
   otherCostMetaRow: {
@@ -1871,7 +1872,7 @@ const styles = StyleSheet.create({
   },
   otherCostMetaText: {
     fontSize: 11,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
-});
+})));

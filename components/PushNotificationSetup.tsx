@@ -9,6 +9,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
+import { Colors, themed } from '@/constants/theme';
 
 interface PushNotificationSetupProps {
   onSetupComplete?: (success: boolean) => void;
@@ -98,10 +99,10 @@ const PushNotificationSetup: React.FC<PushNotificationSetupProps> = ({
   };
 
   const getStatusColor = () => {
-    if (isLoading) return '#FFA500'; // Orange
-    if (error) return '#FF4444'; // Red
-    if (isInitialized && isRegistered) return '#00AA00'; // Green
-    return '#888888'; // Gray
+    if (isLoading) return Colors.warning; // Orange
+    if (error) return Colors.error; // Red
+    if (isInitialized && isRegistered) return Colors.success; // Green
+    return Colors.textSecondary; // Gray
   };
 
   const getStatusText = () => {
@@ -130,21 +131,21 @@ const PushNotificationSetup: React.FC<PushNotificationSetupProps> = ({
       <View style={styles.statusContainer}>
         <View style={styles.statusRow}>
           <Text style={styles.statusLabel}>Initialized:</Text>
-          <Text style={[styles.statusValue, { color: isInitialized ? '#00AA00' : '#FF4444' }]}>
+          <Text style={[styles.statusValue, { color: isInitialized ? Colors.successText : Colors.errorText }]}>
             {isInitialized ? 'Yes' : 'No'}
           </Text>
         </View>
         
         <View style={styles.statusRow}>
           <Text style={styles.statusLabel}>Registered:</Text>
-          <Text style={[styles.statusValue, { color: isRegistered ? '#00AA00' : '#FF4444' }]}>
+          <Text style={[styles.statusValue, { color: isRegistered ? Colors.successText : Colors.errorText }]}>
             {isRegistered ? 'Yes' : 'No'}
           </Text>
         </View>
         
         <View style={styles.statusRow}>
           <Text style={styles.statusLabel}>Permission:</Text>
-          <Text style={[styles.statusValue, { color: hasPermission ? '#00AA00' : '#FF4444' }]}>
+          <Text style={[styles.statusValue, { color: hasPermission ? Colors.successText : Colors.errorText }]}>
             {hasPermission ? 'Granted' : 'Not granted'}
           </Text>
         </View>
@@ -182,7 +183,7 @@ const PushNotificationSetup: React.FC<PushNotificationSetupProps> = ({
             disabled={isLoading}
           >
             {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" size="small" />
+              <ActivityIndicator color={Colors.onPrimary} size="small" />
             ) : (
               <Text style={styles.buttonText}>Set Up Push Notifications</Text>
             )}
@@ -196,7 +197,7 @@ const PushNotificationSetup: React.FC<PushNotificationSetupProps> = ({
             disabled={isLoading}
           >
             {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" size="small" />
+              <ActivityIndicator color={Colors.onPrimary} size="small" />
             ) : (
               <Text style={styles.buttonText}>Register Push Token</Text>
             )}
@@ -210,7 +211,7 @@ const PushNotificationSetup: React.FC<PushNotificationSetupProps> = ({
             disabled={isLoading}
           >
             {isLoading ? (
-              <ActivityIndicator color="#007AFF" size="small" />
+              <ActivityIndicator color={Colors.primaryText} size="small" />
             ) : (
               <Text style={[styles.buttonText, styles.secondaryButtonText]}>
                 Re-register Token
@@ -243,11 +244,11 @@ const PushNotificationSetup: React.FC<PushNotificationSetupProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
     padding: 20,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: Colors.fill,
   },
   header: {
     flexDirection: 'row',
@@ -256,9 +257,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#333333',
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.textPrimary,
   },
   statusBadge: {
     paddingHorizontal: 12,
@@ -266,23 +267,23 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   statusText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 12,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
   infoContainer: {
-    backgroundColor: '#E3F2FD',
+    backgroundColor: Colors.primaryLight,
     padding: 15,
     borderRadius: 8,
     marginBottom: 20,
   },
   infoText: {
     fontSize: 14,
-    color: '#1976D2',
+    color: Colors.primaryText,
     lineHeight: 20,
   },
   statusContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     padding: 15,
     borderRadius: 8,
     marginBottom: 20,
@@ -295,49 +296,49 @@ const styles = StyleSheet.create({
   },
   statusLabel: {
     fontSize: 16,
-    color: '#333333',
+    color: Colors.textPrimary,
     fontWeight: '500',
   },
   statusValue: {
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
   detailsButton: {
     marginTop: 10,
     padding: 10,
-    backgroundColor: '#F0F0F0',
+    backgroundColor: Colors.fill,
     borderRadius: 6,
     alignItems: 'center',
   },
   detailsButtonText: {
-    color: '#007AFF',
+    color: Colors.primaryText,
     fontSize: 14,
     fontWeight: '500',
   },
   tokenContainer: {
     marginTop: 15,
     padding: 10,
-    backgroundColor: '#F8F8F8',
+    backgroundColor: Colors.fill,
     borderRadius: 6,
   },
   tokenLabel: {
     fontSize: 12,
-    color: '#666666',
+    color: Colors.textSecondary,
     marginBottom: 5,
   },
   tokenText: {
-    fontSize: 10,
-    color: '#333333',
+    fontSize: 11,
+    color: Colors.textPrimary,
     fontFamily: 'monospace',
   },
   errorContainer: {
-    backgroundColor: '#FFEBEE',
+    backgroundColor: Colors.errorLight,
     padding: 15,
     borderRadius: 8,
     marginBottom: 20,
   },
   errorText: {
-    color: '#D32F2F',
+    color: Colors.errorText,
     fontSize: 14,
     lineHeight: 20,
   },
@@ -352,32 +353,32 @@ const styles = StyleSheet.create({
     minHeight: 50,
   },
   primaryButton: {
-    backgroundColor: '#007AFF',
+    backgroundColor: Colors.primary,
   },
   secondaryButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: '#007AFF',
+    borderColor: Colors.primary,
   },
   dangerButton: {
-    backgroundColor: '#FF3B30',
+    backgroundColor: Colors.error,
   },
   testButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: '#34C759',
+    borderColor: Colors.success,
   },
   buttonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
   },
   secondaryButtonText: {
-    color: '#007AFF',
+    color: Colors.primaryText,
   },
   testButtonText: {
-    color: '#34C759',
+    color: Colors.successText,
   },
-});
+})));
 
 export default PushNotificationSetup;

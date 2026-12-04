@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface StatCardProps {
     icon: React.ComponentProps<typeof Ionicons>['name'];
@@ -26,11 +27,11 @@ const StatCard: React.FC<StatCardProps> = ({ icon, color, value, label, style })
 
 export default StatCard;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     card: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         paddingVertical: 10,
         paddingHorizontal: 12,
@@ -42,7 +43,7 @@ const styles = StyleSheet.create({
         shadowRadius: 14,
         elevation: 6,
         borderWidth: 1,
-        borderColor: '#F1F5F9',
+        borderColor: Colors.borderLight,
     },
     iconCircle: {
         width: 32,
@@ -56,15 +57,15 @@ const styles = StyleSheet.create({
     },
     value: {
         fontSize: 16,
-        fontWeight: '800',
-        color: '#0F172A',
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.3,
     },
     label: {
-        fontSize: 10.5,
+        fontSize: 11,
         fontWeight: '600',
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         textTransform: 'uppercase',
         letterSpacing: 0.3,
     },
-});
+})));

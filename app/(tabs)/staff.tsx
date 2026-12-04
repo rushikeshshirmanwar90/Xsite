@@ -7,7 +7,7 @@ import AdminCard from '@/components/staff/AdminCard';
 import StaffQRScannerModal from '@/components/staff/StaffQRScannerModal';
 import ManualStaffAssignModal from '@/components/staff/ManualStaffAssignModal';
 import ManagePaymentModal from '@/components/staff/ManagePaymentModal';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { getClientId } from '@/functions/clientId';
 import { addStaff, removeStaff } from '@/functions/staff';
 import { isAdmin, useUser } from '@/hooks/useUser';
@@ -840,14 +840,14 @@ const StaffManagement: React.FC = () => {
                                 {/* Actions — one tint for everything except the destructive one */}
                                 <View style={dd.list}>
                                     <TouchableOpacity style={dd.item} onPress={() => handleViewActivity(staffData)} activeOpacity={0.6} accessibilityRole="button">
-                                        <Ionicons name="time-outline" size={20} color={Colors.primaryDark} />
+                                        <Ionicons name="time-outline" size={20} color={Colors.primaryText} />
                                         <Text style={dd.label}>View Activity</Text>
                                         <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
                                     </TouchableOpacity>
 
                                     {userIsAdmin && (
                                         <TouchableOpacity style={[dd.item, dd.itemDivider]} onPress={() => handleManagePermissionsPress(staffData)} activeOpacity={0.6} accessibilityRole="button">
-                                            <Ionicons name="shield-checkmark-outline" size={20} color={Colors.primaryDark} />
+                                            <Ionicons name="shield-checkmark-outline" size={20} color={Colors.primaryText} />
                                             <Text style={dd.label}>Permissions</Text>
                                             <Text style={dd.detail}>{(staffData.permissions || []).length} of {ALL_PERMISSIONS.length}</Text>
                                             <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
@@ -856,7 +856,7 @@ const StaffManagement: React.FC = () => {
 
                                     {userIsAdmin && filteredProjects.length > 0 && (
                                         <TouchableOpacity style={[dd.item, dd.itemDivider]} onPress={() => handleManagePaymentPress(staffData)} activeOpacity={0.6} accessibilityRole="button">
-                                            <Ionicons name="wallet-outline" size={20} color={Colors.primaryDark} />
+                                            <Ionicons name="wallet-outline" size={20} color={Colors.primaryText} />
                                             <Text style={dd.label}>Monthly Payment</Text>
                                             <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
                                         </TouchableOpacity>
@@ -917,10 +917,10 @@ const StaffManagement: React.FC = () => {
                         <RefreshControl
                             refreshing={refreshing}
                             onRefresh={onRefresh}
-                            colors={['#3A78B5']} // Android
-                            tintColor="#3A78B5" // iOS
+                            colors={[Colors.primary]} // Android
+                            tintColor={Colors.primaryText} // iOS
                             title="Pull to refresh" // iOS
-                            titleColor="#64748B" // iOS
+                            titleColor={Colors.textSecondary} // iOS
                         />
                     }
                 />
@@ -1009,12 +1009,12 @@ const StaffManagement: React.FC = () => {
                                             accessibilityState={{ checked: active }}
                                             accessibilityLabel={p.label}
                                         >
-                                            <Ionicons name={p.icon as any} size={20} color={active ? Colors.primaryDark : Colors.textSecondary} />
+                                            <Ionicons name={p.icon as any} size={20} color={active ? Colors.primaryText : Colors.textSecondary} />
                                             <Text style={[perm.rowLabel, active && perm.rowLabelActive]}>{p.label}</Text>
                                             <Ionicons
                                                 name={active ? 'checkmark-circle' : 'ellipse-outline'}
                                                 size={24}
-                                                color={active ? Colors.primary : Colors.textTertiary}
+                                                color={active ? Colors.primaryText : Colors.textTertiary}
                                             />
                                         </TouchableOpacity>
                                     );
@@ -1031,7 +1031,7 @@ const StaffManagement: React.FC = () => {
                             accessibilityState={{ busy: savingPermissions }}
                         >
                             {savingPermissions
-                                ? <ActivityIndicator size="small" color="#FFFFFF" />
+                                ? <ActivityIndicator size="small" color={Colors.onPrimary} />
                                 : <Text style={perm.saveBtnText}>Save Permissions</Text>
                             }
                         </TouchableOpacity>
@@ -1042,9 +1042,8 @@ const StaffManagement: React.FC = () => {
     );
 };
 
-const INK = '#0F172A';
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: Colors.background,
@@ -1065,9 +1064,9 @@ const styles = StyleSheet.create({
         paddingBottom: 10,
     },
     sectionTitle: {
-        fontSize: 20,
-        fontWeight: '800',
-        color: INK,
+        fontSize: 19,
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.4,
     },
     sectionCount: {
@@ -1079,10 +1078,10 @@ const styles = StyleSheet.create({
     rowContainer: {
         paddingHorizontal: 16,
     },
-});
+})));
 
 // ── Bottom sheet ───────────────────────────────────────────────────────────────
-const sheet = StyleSheet.create({
+const sheet = themed(() => (StyleSheet.create({
     overlay: {
         flex: 1,
         backgroundColor: 'rgba(10,18,38,0.45)',
@@ -1104,16 +1103,16 @@ const sheet = StyleSheet.create({
         paddingBottom: 36,
         maxHeight: '88%',
     },
-});
+})));
 
 // ── Inline action panel under an expanded staff card ───────────────────────────
-const dd = StyleSheet.create({
+const dd = themed(() => (StyleSheet.create({
     dropdown: {
         marginBottom: 10,
         backgroundColor: Colors.surface,
         borderWidth: 1,
         borderTopWidth: 0,
-        borderColor: '#E8EDF4',
+        borderColor: Colors.border,
         borderBottomLeftRadius: 18,
         borderBottomRightRadius: 18,
         padding: 12,
@@ -1146,7 +1145,7 @@ const dd = StyleSheet.create({
         flex: 1,
         fontSize: 15,
         fontWeight: '500',
-        color: INK,
+        color: Colors.textPrimary,
     },
     projNameInactive: {
         color: Colors.textSecondary,
@@ -1154,7 +1153,7 @@ const dd = StyleSheet.create({
     payAmt: {
         fontSize: 14,
         fontWeight: '700',
-        color: INK,
+        color: Colors.textPrimary,
         fontVariant: ['tabular-nums'],
     },
     payUnit: {
@@ -1170,7 +1169,7 @@ const dd = StyleSheet.create({
     statusTagText: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#475569',
+        color: Colors.textSecondary,
         textTransform: 'capitalize',
     },
     list: {
@@ -1183,7 +1182,7 @@ const dd = StyleSheet.create({
         alignItems: 'center',
         gap: 12,
         minHeight: 48,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
     },
     itemDivider: {
         borderTopWidth: StyleSheet.hairlineWidth,
@@ -1193,7 +1192,7 @@ const dd = StyleSheet.create({
         flex: 1,
         fontSize: 15,
         fontWeight: '500',
-        color: INK,
+        color: Colors.textPrimary,
     },
     detail: {
         fontSize: 14,
@@ -1213,10 +1212,10 @@ const dd = StyleSheet.create({
         fontWeight: '600',
         color: Colors.errorText,
     },
-});
+})));
 
 // ── Permissions sheet ──────────────────────────────────────────────────────────
-const perm = StyleSheet.create({
+const perm = themed(() => (StyleSheet.create({
     header: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -1227,9 +1226,9 @@ const perm = StyleSheet.create({
         flex: 1,
     },
     title: {
-        fontSize: 20,
-        fontWeight: '800',
-        color: INK,
+        fontSize: 19,
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.4,
     },
     subtitle: {
@@ -1260,7 +1259,7 @@ const perm = StyleSheet.create({
         backgroundColor: Colors.surface,
         borderRadius: 16,
         borderWidth: 1,
-        borderColor: '#E8EDF4',
+        borderColor: Colors.border,
         overflow: 'hidden',
     },
     row: {
@@ -1268,7 +1267,7 @@ const perm = StyleSheet.create({
         alignItems: 'center',
         gap: 12,
         minHeight: 52,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
     },
     rowDivider: {
         borderTopWidth: StyleSheet.hairlineWidth,
@@ -1278,10 +1277,10 @@ const perm = StyleSheet.create({
         flex: 1,
         fontSize: 16,
         fontWeight: '500',
-        color: '#334155',
+        color: Colors.textPrimary,
     },
     rowLabelActive: {
-        color: INK,
+        color: Colors.textPrimary,
         fontWeight: '600',
     },
     saveBtn: {
@@ -1297,8 +1296,8 @@ const perm = StyleSheet.create({
     saveBtnText: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
-});
+})));
 
 export default StaffManagement;

@@ -1,5 +1,5 @@
 import CustomTextInput from '@/components/common/CustomTextInput';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import {
     addContribution,
     ContributionCategory,
@@ -159,7 +159,7 @@ const AddMoneySheet: React.FC<AddMoneySheetProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     label: {
         fontSize: 15,
         fontWeight: '600',
@@ -198,6 +198,6 @@ const styles = StyleSheet.create({
     segmentTextSelected: {
         color: Colors.textPrimary,
     },
-});
+})));
 
 export default AddMoneySheet;

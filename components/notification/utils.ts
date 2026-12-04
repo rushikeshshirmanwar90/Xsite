@@ -1,3 +1,4 @@
+import { Colors } from '@/constants/theme';
 // Utility functions for notifications
 export const getTimeAgo = (timestamp: string): string => {
     const now = new Date();
@@ -20,21 +21,21 @@ export const formatCurrency = (amount: number): string => {
 export const getNotificationIcon = (type: string, approvalStatus?: string) => {
     if (type === 'permission_request' || type === 'material_request') {
         switch (approvalStatus) {
-            case 'approved': return { icon: 'checkmark-circle', color: '#10B981' };
-            case 'rejected': return { icon: 'close-circle', color: '#EF4444' };
-            case 'imported': return { icon: 'cube', color: '#3A78B5' };
-            default: return { icon: 'time-outline', color: '#F59E0B' };
+            case 'approved': return { icon: 'checkmark-circle', color: Colors.successText };
+            case 'rejected': return { icon: 'close-circle', color: Colors.errorText };
+            case 'imported': return { icon: 'cube', color: Colors.primaryText };
+            default: return { icon: 'time-outline', color: Colors.warningText };
         }
     }
 
     switch (type) {
-        case 'work_update': return { icon: 'checkmark-circle', color: '#10B981' };
-        case 'work_remaining': return { icon: 'time', color: '#F59E0B' };
-        case 'site_engineer': return { icon: 'person', color: '#3A78B5' };
-        case 'material_alert': return { icon: 'cube', color: '#3A78B5' };
-        case 'material_request': return { icon: 'cube-outline', color: '#F59E0B' };
-        case 'safety_alert': return { icon: 'shield-checkmark', color: '#EF4444' };
-        case 'delay_warning': return { icon: 'warning', color: '#DC2626' };
-        default: return { icon: 'information-circle', color: '#6B7280' };
+        case 'work_update': return { icon: 'checkmark-circle', color: Colors.successText };
+        case 'work_remaining': return { icon: 'time', color: Colors.warningText };
+        case 'site_engineer': return { icon: 'person', color: Colors.primaryText };
+        case 'material_alert': return { icon: 'cube', color: Colors.primaryText };
+        case 'material_request': return { icon: 'cube-outline', color: Colors.warningText };
+        case 'safety_alert': return { icon: 'shield-checkmark', color: Colors.errorText };
+        case 'delay_warning': return { icon: 'warning', color: Colors.errorText };
+        default: return { icon: 'information-circle', color: Colors.textSecondary };
     }
 };

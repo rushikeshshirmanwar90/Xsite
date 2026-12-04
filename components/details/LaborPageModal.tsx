@@ -13,6 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { toast } from 'sonner-native';
 import apiClient from '@/utils/axiosConfig';
 import { domain } from '@/lib/domain';
+import { Colors, themed } from '@/constants/theme';
 
 interface LaborEntry {
     _id: string;
@@ -148,12 +149,12 @@ const LaborPageModal: React.FC<LaborPageModalProps> = ({
 
     const getCategoryColor = (category: string) => {
         switch (category) {
-            case 'skilled': return '#10B981';
-            case 'unskilled': return '#6B7280';
-            case 'semi-skilled': return '#F59E0B';
-            case 'supervisor': return '#3A78B5';
-            case 'contractor': return '#3A78B5';
-            default: return '#6B7280';
+            case 'skilled': return Colors.success;
+            case 'unskilled': return Colors.textSecondary;
+            case 'semi-skilled': return Colors.warning;
+            case 'supervisor': return Colors.primary;
+            case 'contractor': return Colors.primary;
+            default: return Colors.textSecondary;
         }
     };
 
@@ -180,7 +181,7 @@ const LaborPageModal: React.FC<LaborPageModalProps> = ({
                     <View style={styles.modalHeader}>
                         <Text style={styles.modalTitle}>Labor Entries</Text>
                         <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-                            <Ionicons name="close" size={24} color="#6B7280" />
+                            <Ionicons name="close" size={24} color={Colors.textSecondary} />
                         </TouchableOpacity>
                     </View>
 
@@ -204,7 +205,7 @@ const LaborPageModal: React.FC<LaborPageModalProps> = ({
 
                     {loading ? (
                         <View style={styles.loadingContainer}>
-                            <ActivityIndicator size="large" color="#F59E0B" />
+                            <ActivityIndicator size="large" color={Colors.warningText} />
                             <Text style={styles.loadingText}>Loading labor entries...</Text>
                         </View>
                     ) : (
@@ -215,13 +216,13 @@ const LaborPageModal: React.FC<LaborPageModalProps> = ({
                                 <RefreshControl
                                     refreshing={refreshing}
                                     onRefresh={handleRefresh}
-                                    colors={['#F59E0B']}
+                                    colors={[Colors.warning]}
                                 />
                             }
                         >
                             {laborEntries.length === 0 ? (
                                 <View style={styles.emptyContainer}>
-                                    <Ionicons name="hammer" size={64} color="#CBD5E1" />
+                                    <Ionicons name="hammer" size={64} color={Colors.textTertiary} />
                                     <Text style={styles.emptyTitle}>No Labor Entries</Text>
                                     <Text style={styles.emptyDescription}>
                                         No labor entries found for this section.
@@ -239,7 +240,7 @@ const LaborPageModal: React.FC<LaborPageModalProps> = ({
                                                     <Ionicons
                                                         name={getCategoryIcon(entry.category) as any}
                                                         size={20}
-                                                        color="#FFFFFF"
+                                                        color={Colors.onPrimary}
                                                     />
                                                 </View>
                                                 <View style={styles.entryDetails}>
@@ -253,7 +254,7 @@ const LaborPageModal: React.FC<LaborPageModalProps> = ({
                                                 onPress={() => deleteLaborEntry(entry._id)}
                                                 style={styles.deleteButton}
                                             >
-                                                <Ionicons name="trash" size={20} color="#EF4444" />
+                                                <Ionicons name="trash" size={20} color={Colors.errorText} />
                                             </TouchableOpacity>
                                         </View>
 
@@ -301,7 +302,7 @@ const LaborPageModal: React.FC<LaborPageModalProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -309,7 +310,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     modalContent: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         width: '90%',
         maxHeight: '90%',
@@ -325,12 +326,12 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         padding: 20,
         borderBottomWidth: 1,
-        borderBottomColor: '#E5E7EB',
+        borderBottomColor: Colors.border,
     },
     modalTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     closeButton: {
         padding: 4,
@@ -342,31 +343,31 @@ const styles = StyleSheet.create({
     },
     statCard: {
         flex: 1,
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         borderRadius: 8,
         padding: 12,
         alignItems: 'center',
     },
     statValue: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#F59E0B',
+        color: Colors.warningText,
         marginBottom: 4,
     },
     statLabel: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     loadingContainer: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        padding: 40,
+        padding: 42,
     },
     loadingText: {
         marginTop: 16,
         fontSize: 16,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     scrollContent: {
         maxHeight: 400,
@@ -374,27 +375,27 @@ const styles = StyleSheet.create({
     },
     emptyContainer: {
         alignItems: 'center',
-        padding: 40,
+        padding: 42,
     },
     emptyTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginTop: 16,
         marginBottom: 8,
     },
     emptyDescription: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         textAlign: 'center',
     },
     entryCard: {
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         padding: 16,
         marginBottom: 12,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     entryHeader: {
         flexDirection: 'row',
@@ -420,11 +421,11 @@ const styles = StyleSheet.create({
     entryType: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     entryCategory: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     deleteButton: {
         padding: 8,
@@ -439,26 +440,26 @@ const styles = StyleSheet.create({
     },
     statItemLabel: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginBottom: 4,
     },
     statItemValue: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     totalCost: {
-        color: '#F59E0B',
+        color: Colors.warningText,
     },
     messageContainer: {
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderRadius: 8,
         padding: 12,
         marginBottom: 12,
     },
     messageText: {
         fontSize: 14,
-        color: '#1F2937',
+        color: Colors.textPrimary,
         fontStyle: 'italic',
     },
     entryFooter: {
@@ -467,16 +468,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingTop: 12,
         borderTopWidth: 1,
-        borderTopColor: '#E5E7EB',
+        borderTopColor: Colors.border,
     },
     entryUser: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     entryDate: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
-});
+})));
 
 export default LaborPageModal;

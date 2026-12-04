@@ -16,6 +16,7 @@ import {
     View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors, themed } from '@/constants/theme';
 
 interface OtherCostDetail {
   _id: string;
@@ -102,7 +103,7 @@ const OtherCostAnalytics: React.FC = () => {
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={24} color="#3A78B5" />
+              <Ionicons name="arrow-back" size={24} color={Colors.primaryText} />
             </TouchableOpacity>
             <View style={styles.projectInfo}>
               <Text style={styles.projectName}>Other Costs</Text>
@@ -114,9 +115,9 @@ const OtherCostAnalytics: React.FC = () => {
         {/* Breadcrumb */}
         <View style={styles.breadcrumb}>
           <Text style={styles.breadcrumbText}>{projectName}</Text>
-          <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+          <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbText}>{sectionName}</Text>
-          <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+          <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbText}>Other Costs</Text>
         </View>
 
@@ -124,7 +125,7 @@ const OtherCostAnalytics: React.FC = () => {
           <AnalyticsDashboardSkeleton />
         ) : details.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Ionicons name="receipt-outline" size={64} color="#CBD5E1" />
+            <Ionicons name="receipt-outline" size={64} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No Other Costs Found</Text>
             <Text style={styles.emptySubtitle}>
               No other cost entries were recorded for this section.
@@ -135,7 +136,7 @@ const OtherCostAnalytics: React.FC = () => {
             {/* Total Expense Card */}
             <View style={styles.totalCard}>
               <View style={styles.totalIconContainer}>
-                <Ionicons name="receipt" size={32} color="#3A78B5" />
+                <Ionicons name="receipt" size={32} color={Colors.primaryText} />
               </View>
               <View style={styles.totalInfo}>
                 <Text style={styles.totalLabel}>TOTAL OTHER COSTS</Text>
@@ -184,7 +185,7 @@ const OtherCostAnalytics: React.FC = () => {
               <View key={entry._id} style={styles.detailCard}>
                 <View style={styles.detailHeader}>
                   <View style={styles.detailIcon}>
-                    <Ionicons name="cash-outline" size={24} color="#3A78B5" />
+                    <Ionicons name="cash-outline" size={24} color={Colors.primaryText} />
                   </View>
                   <View style={styles.detailInfo}>
                     <Text style={styles.detailTitle} numberOfLines={1}>{entry.title}</Text>
@@ -203,7 +204,7 @@ const OtherCostAnalytics: React.FC = () => {
 
                 {!!entry.date && (
                   <View style={styles.detailFooter}>
-                    <Ionicons name="calendar-outline" size={14} color="#94A3B8" />
+                    <Ionicons name="calendar-outline" size={14} color={Colors.textTertiary} />
                     <Text style={styles.dateText}>
                       Added: {new Date(entry.date).toLocaleDateString('en-IN', {
                         day: 'numeric',
@@ -224,10 +225,10 @@ const OtherCostAnalytics: React.FC = () => {
 
 export default OtherCostAnalytics;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F0F3F7',
+    backgroundColor: Colors.fill,
   },
   scrollView: {
     flex: 1,
@@ -238,7 +239,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -254,20 +255,20 @@ const styles = StyleSheet.create({
     marginRight: 12,
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
   },
   projectInfo: {
     flex: 1,
   },
   projectName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   projectSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   breadcrumb: {
@@ -275,25 +276,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
     gap: 8,
   },
   breadcrumbText: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   totalCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     margin: 20,
     borderRadius: 16,
-    padding: 24,
+    padding: 26,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
@@ -304,7 +305,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 16,
-    backgroundColor: '#F5F3FF',
+    backgroundColor: Colors.purpleLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -314,7 +315,7 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     letterSpacing: 0.5,
     marginBottom: 4,
@@ -322,22 +323,22 @@ const styles = StyleSheet.create({
   totalValue: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#3A78B5',
+    color: Colors.primaryText,
     marginBottom: 4,
   },
   totalSubtext: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   chartCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     marginHorizontal: 20,
     borderRadius: 16,
     padding: 20,
-    marginBottom: 24,
+    marginBottom: 26,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
@@ -349,14 +350,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   chartTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   chartSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   chartContainer: {
@@ -364,20 +365,20 @@ const styles = StyleSheet.create({
     marginVertical: 16,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     paddingHorizontal: 20,
     marginBottom: 16,
   },
   detailCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     marginHorizontal: 20,
     marginBottom: 16,
     borderRadius: 16,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -392,7 +393,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 12,
-    backgroundColor: '#F5F3FF',
+    backgroundColor: Colors.purpleLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -403,29 +404,29 @@ const styles = StyleSheet.create({
   detailTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   detailSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   detailCost: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#3A78B5',
+    color: Colors.primaryText,
     marginLeft: 8,
   },
   descriptionContainer: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     padding: 12,
     marginTop: 12,
   },
   descriptionText: {
     fontSize: 13,
-    color: '#475569',
+    color: Colors.textSecondary,
     lineHeight: 18,
   },
   detailFooter: {
@@ -435,11 +436,11 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     marginTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
   },
   dateText: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   loadingContainer: {
@@ -451,7 +452,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 16,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   emptyContainer: {
@@ -459,19 +460,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 100,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   emptyTitle: {
     marginTop: 16,
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   emptySubtitle: {
     marginTop: 8,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
   },
-});
+})));

@@ -1,4 +1,4 @@
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Radius, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -156,7 +156,7 @@ export const AuthButton = ({
     accessibilityLabel,
 }: AuthButtonProps) => {
     const inactive = disabled || loading;
-    const labelColor = variant === 'filled' ? '#FFFFFF' : Colors.primaryDark;
+    const labelColor = variant === 'filled' ? '#FFFFFF' : Colors.primaryText;
     const visibleTitle = loading && loadingTitle ? loadingTitle : title;
 
     return (
@@ -221,7 +221,7 @@ export const PasswordChecklist = ({ password, showErrors = false }: { password: 
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     backdrop: {
         position: 'absolute',
         top: 0,
@@ -245,9 +245,9 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     brandTileText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 16,
-        fontWeight: '800',
+        fontWeight: '700',
         letterSpacing: 0.3,
     },
     brandName: {
@@ -262,9 +262,9 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     title: {
-        fontSize: 30,
+        fontSize: 28,
         lineHeight: 36,
-        fontWeight: '800',
+        fontWeight: '700',
         color: Colors.textPrimary,
         letterSpacing: -0.6,
     },
@@ -282,7 +282,7 @@ const styles = StyleSheet.create({
         minHeight: 54,
         borderRadius: Radius.md,
         paddingHorizontal: 20,
-        paddingVertical: 14,
+        paddingVertical: 16,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
@@ -335,4 +335,4 @@ const styles = StyleSheet.create({
     ruleTextFailed: {
         color: Colors.errorText,
     },
-});
+})));

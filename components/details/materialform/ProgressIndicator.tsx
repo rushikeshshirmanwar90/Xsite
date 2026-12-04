@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface ProgressIndicatorProps {
   currentStep: number;
@@ -65,13 +66,13 @@ type Styles = {
   [key: string]: ViewStyle | TextStyle | any;
 };
 
-const styles = StyleSheet.create<Styles>({
+const styles = themed(() => (StyleSheet.create<Styles>({
   progressContainer: {
-    backgroundColor: '#fff',
-    paddingVertical: 14,
+    backgroundColor: Colors.surface,
+    paddingVertical: 16,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.border,
   },
   progressBar: {
     flexDirection: 'row',
@@ -83,30 +84,30 @@ const styles = StyleSheet.create<Styles>({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },
   progressStepActive: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
   progressStepNumber: {
     fontSize: 14,
     fontWeight: '600' as const,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   progressStepNumberActive: {
-    color: '#fff',
+    color: Colors.onPrimary,
   },
   progressLine: {
     flex: 1,
     maxWidth: 42,
     height: 2,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     marginHorizontal: 4,
   },
   progressLineActive: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
   progressLabels: {
     flexDirection: 'row' as const,
@@ -114,15 +115,15 @@ const styles = StyleSheet.create<Styles>({
   },
   progressLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     flex: 1,
     textAlign: 'center' as const,
     fontWeight: '500' as const,
   },
   progressLabelActive: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
     fontWeight: '700' as const,
   },
-});
+})));
 
 export default ProgressIndicator;

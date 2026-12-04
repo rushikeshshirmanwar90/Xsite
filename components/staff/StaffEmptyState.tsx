@@ -1,5 +1,5 @@
 // components/StaffEmptyState.tsx
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
@@ -9,7 +9,6 @@ import {
     View,
 } from 'react-native';
 
-const INK = '#0F172A';
 
 interface StaffEmptyStateProps {
     hasSearchQuery: boolean;
@@ -20,7 +19,7 @@ const StaffEmptyState: React.FC<StaffEmptyStateProps> = ({ hasSearchQuery, onAdd
     return (
         <View style={styles.emptyState}>
             <View style={styles.iconBadge}>
-                <Ionicons name={hasSearchQuery ? 'search' : 'people-outline'} size={30} color={Colors.primaryDark} />
+                <Ionicons name={hasSearchQuery ? 'search' : 'people-outline'} size={30} color={Colors.primaryText} />
             </View>
             <Text style={styles.title}>
                 {hasSearchQuery ? 'No matching staff' : 'No staff yet'}
@@ -37,7 +36,7 @@ const StaffEmptyState: React.FC<StaffEmptyStateProps> = ({ hasSearchQuery, onAdd
                     activeOpacity={0.8}
                     accessibilityRole="button"
                 >
-                    <Ionicons name="person-add-outline" size={18} color="#FFFFFF" />
+                    <Ionicons name="person-add-outline" size={18} color={Colors.onPrimary} />
                     <Text style={styles.buttonText}>Add Staff Member</Text>
                 </TouchableOpacity>
             )}
@@ -45,12 +44,12 @@ const StaffEmptyState: React.FC<StaffEmptyStateProps> = ({ hasSearchQuery, onAdd
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     emptyState: {
         alignItems: 'center',
-        paddingTop: 40,
-        paddingBottom: 24,
-        paddingHorizontal: 24,
+        paddingTop: 42,
+        paddingBottom: 26,
+        paddingHorizontal: 26,
     },
     iconBadge: {
         width: 64,
@@ -62,9 +61,9 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     title: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: INK,
+        color: Colors.textPrimary,
         letterSpacing: -0.2,
         textAlign: 'center',
     },
@@ -87,10 +86,10 @@ const styles = StyleSheet.create({
         borderRadius: 24,
     },
     buttonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontWeight: '700',
         fontSize: 15,
     },
-});
+})));
 
 export default StaffEmptyState;

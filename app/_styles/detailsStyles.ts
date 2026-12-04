@@ -1,10 +1,11 @@
 import { StyleSheet } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
-export const detailsStyles = StyleSheet.create({
+export const detailsStyles = themed(() => (StyleSheet.create({
   // Container Styles
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   scrollContainer: {
     flex: 1,
@@ -20,7 +21,7 @@ export const detailsStyles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -41,25 +42,25 @@ export const detailsStyles = StyleSheet.create({
     flex: 1,
   },
   projectName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#000',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   totalCostText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#059669',
+    color: Colors.successText,
   },
   searchButton: {
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
   },
 
   // Period Section Styles
@@ -74,10 +75,10 @@ export const detailsStyles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 20,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     marginHorizontal: 5,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -100,12 +101,12 @@ export const detailsStyles = StyleSheet.create({
     elevation: 3,
   },
   periodText: {
-    color: '#6B7280',
+    color: Colors.textSecondary,
     fontSize: 14,
     fontWeight: '600',
   },
   periodTextActive: {
-    color: '#fff',
+    color: Colors.onPrimary,
   },
 
   // Tab Styles
@@ -114,7 +115,7 @@ export const detailsStyles = StyleSheet.create({
     marginHorizontal: 20,
     marginTop: 20,
     marginBottom: 20,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     borderRadius: 16,
     padding: 6,
   },
@@ -123,12 +124,12 @@ export const detailsStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 16,
     borderRadius: 12,
   },
   activeTab: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -139,10 +140,10 @@ export const detailsStyles = StyleSheet.create({
     marginLeft: 8,
     fontSize: 13,
     fontWeight: '600',
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   activeTabText: {
-    color: '#000',
+    color: Colors.textPrimary,
   },
 
   // Materials Section Styles
@@ -150,16 +151,16 @@ export const detailsStyles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 16,
     paddingLeft: 4,
   },
 
   // Material Card Styles
   materialCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     marginBottom: 16,
     padding: 20,
@@ -169,7 +170,7 @@ export const detailsStyles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 6,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: Colors.borderLight,
   },
   materialHeader: {
     flexDirection: 'row',
@@ -186,9 +187,9 @@ export const detailsStyles = StyleSheet.create({
     flex: 1,
   },
   materialNameText: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   iconContainer: {
@@ -210,7 +211,7 @@ export const detailsStyles = StyleSheet.create({
   categoryText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#fff',
+    color: Colors.onPrimary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -219,9 +220,9 @@ export const detailsStyles = StyleSheet.create({
   },
   dateText: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
@@ -242,7 +243,7 @@ export const detailsStyles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     marginBottom: 8,
     textTransform: 'uppercase',
@@ -252,26 +253,26 @@ export const detailsStyles = StyleSheet.create({
     alignItems: 'center',
   },
   detailValue: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#1E293B',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   detailUnit: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
   },
   detailDivider: {
     width: 1,
     height: 40,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     marginHorizontal: 20,
   },
   priceValue: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#059669',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.successText,
   },
 
   // Progress Section Styles
@@ -279,7 +280,7 @@ export const detailsStyles = StyleSheet.create({
     marginTop: 16,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
   },
   progressInfoContainer: {
     flexDirection: 'row',
@@ -290,26 +291,26 @@ export const detailsStyles = StyleSheet.create({
   progressLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 4,
   },
   progressValues: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   progressPercentageContainer: {
-    backgroundColor: '#F0F9FF',
+    backgroundColor: Colors.fill,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E0F2FE',
+    borderColor: Colors.primaryBorder,
   },
   progressPercentage: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   progressBarContainer: {
     marginBottom: 16,
@@ -317,13 +318,13 @@ export const detailsStyles = StyleSheet.create({
   progressBarBackground: {
     flex: 1,
     height: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     borderRadius: 4,
     overflow: 'hidden',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 4,
   },
 
@@ -332,17 +333,17 @@ export const detailsStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F0F9FF',
+    backgroundColor: Colors.fill,
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: 8,
     marginTop: 12,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#BAE6FD',
+    borderColor: Colors.primaryBorder,
   },
   addCharacteristicsButtonText: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
     fontSize: 14,
     fontWeight: '500',
     marginRight: 6,
@@ -351,17 +352,17 @@ export const detailsStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F0F9FF',
+    backgroundColor: Colors.fill,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E0F2FE',
+    borderColor: Colors.primaryBorder,
   },
   viewDetailsButtonText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#3A78B5',
+    color: Colors.primaryText,
     marginRight: 8,
   },
 
@@ -374,7 +375,7 @@ export const detailsStyles = StyleSheet.create({
   progressStartLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#10B981',
+    color: Colors.successText,
     marginBottom: 4,
     alignItems: 'flex-start',
     marginRight: 12,
@@ -383,7 +384,7 @@ export const detailsStyles = StyleSheet.create({
   progressEndLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 4,
     textAlign: 'right',
     alignItems: 'flex-end',
@@ -393,32 +394,32 @@ export const detailsStyles = StyleSheet.create({
   progressLabelText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 2,
     textTransform: 'uppercase',
   },
   progressLabelValue: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
 
   // Simple Progress Bar Styles
   simpleProgressContainer: {
     padding: 16,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
   },
   progressBarFillGreen: {
     height: '100%',
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
     borderRadius: 4,
   },
   progressBarFillRed: {
     height: '100%',
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.error,
     borderRadius: 4,
   },
-});
+})));

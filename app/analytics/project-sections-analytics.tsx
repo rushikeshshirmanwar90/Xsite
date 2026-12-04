@@ -37,6 +37,7 @@ import {
     View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors, themed } from '@/constants/theme';
 
 interface SectionExpense {
   _id: string;
@@ -574,7 +575,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={24} color="#3A78B5" />
+              <Ionicons name="arrow-back" size={24} color={Colors.primaryText} />
             </TouchableOpacity>
             <View style={styles.projectInfo}>
               <Text style={styles.projectName}>{projectName}</Text>
@@ -588,21 +589,21 @@ const ProjectSectionsAnalytics: React.FC = () => {
           <Text style={styles.summaryTitle}>Expenses Breakdown</Text>
           <View style={styles.summaryRow}>
             <View style={styles.summaryItem}>
-              <View style={[styles.summaryDot, { backgroundColor: '#3A78B5' }]} />
+              <View style={[styles.summaryDot, { backgroundColor: Colors.primary }]} />
               <Text style={styles.summaryLabel}>Materials Used</Text>
             </View>
             <Text style={styles.summaryValue}>{formatCurrency(totalUsed)}</Text>
           </View>
           <View style={styles.summaryRow}>
             <View style={styles.summaryItem}>
-              <View style={[styles.summaryDot, { backgroundColor: '#F59E0B' }]} />
+              <View style={[styles.summaryDot, { backgroundColor: Colors.warning }]} />
               <Text style={styles.summaryLabel}>Labor Costs</Text>
             </View>
             <Text style={styles.summaryValue}>{formatCurrency(totalLabor)}</Text>
           </View>
           <View style={styles.summaryRow}>
             <View style={styles.summaryItem}>
-              <View style={[styles.summaryDot, { backgroundColor: '#3A78B5' }]} />
+              <View style={[styles.summaryDot, { backgroundColor: Colors.primary }]} />
               <Text style={styles.summaryLabel}>Equipment Costs</Text>
             </View>
             <Text style={styles.summaryValue}>{formatCurrency(totalEquipment)}</Text>
@@ -613,10 +614,10 @@ const ProjectSectionsAnalytics: React.FC = () => {
           </View>
           <View style={styles.summaryRow}>
             <View style={styles.summaryItem}>
-              <View style={[styles.summaryDot, { backgroundColor: '#10B981' }]} />
+              <View style={[styles.summaryDot, { backgroundColor: Colors.success }]} />
               <Text style={styles.summaryLabel}>Materials Available (Remaining)</Text>
             </View>
-            <Text style={[styles.summaryValue, { color: totalAvailable > 0 ? '#10B981' : '#6B7280' }]}>
+            <Text style={[styles.summaryValue, { color: totalAvailable > 0 ? Colors.successText : Colors.textSecondary }]}>
               {formatCurrency(totalAvailable)}
             </Text>
           </View>
@@ -638,7 +639,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
           <AnalyticsDashboardSkeleton />
         ) : sections.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Ionicons name="layers-outline" size={64} color="#CBD5E1" />
+            <Ionicons name="layers-outline" size={64} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No Sections Found</Text>
             <Text style={styles.emptySubtitle}>
               This project doesn't have any sections yet
@@ -646,14 +647,14 @@ const ProjectSectionsAnalytics: React.FC = () => {
           </View>
         ) : (totalUsed + totalAvailable + totalLabor + totalEquipment) === 0 ? (
           <View style={styles.emptyContainer}>
-            <Ionicons name="cube-outline" size={64} color="#CBD5E1" />
+            <Ionicons name="cube-outline" size={64} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No Expenses Recorded</Text>
             <Text style={styles.emptySubtitle}>
               No materials have been allocated, no labor has been added, and no equipment has been assigned yet.
               Start by importing materials, adding labor, or assigning equipment to see the breakdown.
             </Text>
-            <View style={{ marginTop: 20, padding: 15, backgroundColor: '#FEF3C7', borderRadius: 10 }}>
-              <Text style={{ fontSize: 12, color: '#92400E', textAlign: 'center' }}>
+            <View style={{ marginTop: 20, padding: 15, backgroundColor: Colors.warningBorder, borderRadius: 10 }}>
+              <Text style={{ fontSize: 12, color: Colors.orangeText, textAlign: 'center' }}>
                 Debug Info:{'\n'}
                 Sections: {sections.length}{'\n'}
                 Materials Imported: ₹{totalImported}{'\n'}
@@ -674,7 +675,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
             </View>
 
             <View style={styles.tapHint}>
-              <Ionicons name="finger-print-outline" size={15} color="#3A78B5" />
+              <Ionicons name="finger-print-outline" size={15} color={Colors.primaryText} />
               <Text style={styles.tapHintText}>Tap a section to view its slab expenses</Text>
             </View>
 
@@ -711,10 +712,10 @@ const ProjectSectionsAnalytics: React.FC = () => {
 
 export default ProjectSectionsAnalytics;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F0F3F7',
+    backgroundColor: Colors.fill,
   },
   scrollView: {
     flex: 1,
@@ -725,7 +726,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -742,20 +743,20 @@ const styles = StyleSheet.create({
     padding: 8,
     marginRight: 12,
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
   },
   projectInfo: {
     flex: 1,
   },
   projectName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#000',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   projectSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   statsSection: {
@@ -766,7 +767,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   statBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 16,
     alignItems: 'center',
@@ -780,28 +781,28 @@ const styles = StyleSheet.create({
   },
   statBoxPrimary: {
     borderWidth: 3,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   statBoxSecondary: {
     borderWidth: 3,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   statValue: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#2C3E50',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     marginBottom: 6,
   },
   statLabel: {
     fontSize: 11,
-    color: '#95A5A6',
+    color: Colors.textTertiary,
     fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     textAlign: 'center',
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     margin: 20,
     borderRadius: 24,
     padding: 25,
@@ -815,15 +816,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: '700',
-    color: '#2C3E50',
+    color: Colors.textPrimary,
     letterSpacing: 1,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: '#95A5A6',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   chartContainer: {
@@ -836,18 +837,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     alignSelf: 'center',
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderWidth: 1,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
     borderRadius: 99,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 7,
     marginTop: 12,
   },
   tapHintText: {
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   loadingContainer: {
     flex: 1,
@@ -858,7 +859,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 16,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   emptyContainer: {
@@ -866,23 +867,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 100,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   emptyTitle: {
     marginTop: 16,
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   emptySubtitle: {
     marginTop: 8,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
   },
   summaryCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     marginHorizontal: 20,
     marginTop: 10,
     marginBottom: 10,
@@ -897,7 +898,7 @@ const styles = StyleSheet.create({
   summaryTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 12,
   },
   summaryRow: {
@@ -918,28 +919,28 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   summaryValue: {
     fontSize: 14,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '700',
   },
   summaryTotal: {
     borderTopWidth: 1,
-    borderTopColor: '#CBD5E1',
+    borderTopColor: Colors.border,
     marginTop: 8,
     paddingTop: 12,
   },
   summaryTotalLabel: {
     fontSize: 14,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '700',
   },
   summaryTotalValue: {
     fontSize: 16,
-    color: '#3A78B5',
-    fontWeight: '800',
+    color: Colors.primaryText,
+    fontWeight: '700',
   },
-});
+})));

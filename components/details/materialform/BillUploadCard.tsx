@@ -25,6 +25,7 @@ import {
   recoverPendingBillImage,
   uploadBillImage,
 } from '@/utils/billUpload';
+import { Colors, themed } from '@/constants/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const TOP_SAFE_PADDING = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) + 12 : 54;
@@ -294,7 +295,7 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
     <View style={styles.card}>
       <View style={styles.headerRow}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Ionicons name="receipt" size={16} color="#3A78B5" />
+          <Ionicons name="receipt" size={16} color={Colors.primaryText} />
           <Text style={styles.label}>Bill / Receipt Photos</Text>
         </View>
         <Text style={styles.optional}>Optional</Text>
@@ -326,7 +327,7 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
                 onPress={() => handleRemove(index)}
                 hitSlop={8}
               >
-                <Ionicons name="close" size={12} color="#FFFFFF" />
+                <Ionicons name="close" size={12} color={Colors.onPrimary} />
               </TouchableOpacity>
             </View>
           ))}
@@ -345,12 +346,12 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
       >
         {uploading ? (
           <>
-            <ActivityIndicator size="small" color="#3A78B5" />
+            <ActivityIndicator size="small" color={Colors.primaryText} />
             <Text style={styles.uploadBtnText}>Uploading bill photo…</Text>
           </>
         ) : (
           <>
-            <Ionicons name="camera-outline" size={18} color="#3A78B5" />
+            <Ionicons name="camera-outline" size={18} color={Colors.primaryText} />
             <Text style={styles.uploadBtnText}>
               {bills.length === 0 ? 'Upload Bill / Receipt' : `Add Another Bill (${bills.length}/${MAX_BILLS})`}
             </Text>
@@ -387,14 +388,14 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
               onPress={openInAppBillCamera}
               activeOpacity={0.7}
             >
-              <View style={[styles.sheetIcon, { backgroundColor: '#EFF6FF' }]}>
-                <Ionicons name="camera" size={20} color="#2563EB" />
+              <View style={[styles.sheetIcon, { backgroundColor: Colors.fill }]}>
+                <Ionicons name="camera" size={20} color={Colors.primaryText} />
               </View>
               <View style={styles.sheetTextWrap}>
                 <Text style={styles.sheetOptionLabel}>Take Photo with Camera</Text>
                 <Text style={styles.sheetOptionDesc}>Photograph the bill directly in-app (no restart)</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -402,14 +403,14 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
               onPress={handlePickFromGallery}
               activeOpacity={0.7}
             >
-              <View style={[styles.sheetIcon, { backgroundColor: '#ECFDF5' }]}>
-                <Ionicons name="images" size={20} color="#10B981" />
+              <View style={[styles.sheetIcon, { backgroundColor: Colors.successLight }]}>
+                <Ionicons name="images" size={20} color={Colors.successText} />
               </View>
               <View style={styles.sheetTextWrap}>
                 <Text style={styles.sheetOptionLabel}>Choose from Gallery</Text>
                 <Text style={styles.sheetOptionDesc}>Select an existing receipt from device</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -465,7 +466,7 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
                   <View style={[styles.docCorner, styles.docBR]} />
 
                   <View style={styles.docHintBadge}>
-                    <Ionicons name="scan-outline" size={14} color="#FFFFFF" />
+                    <Ionicons name="scan-outline" size={14} color={Colors.onPrimary} />
                     <Text style={styles.docHintText}>Align bill or receipt within frame</Text>
                   </View>
                 </View>
@@ -479,11 +480,11 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
                   activeOpacity={0.7}
                   style={styles.cameraCircleBtn}
                 >
-                  <Ionicons name="close" size={24} color="#FFFFFF" />
+                  <Ionicons name="close" size={24} color={Colors.onPrimary} />
                 </TouchableOpacity>
 
                 <View style={styles.cameraTitlePill}>
-                  <Ionicons name="receipt-outline" size={14} color="#60A5FA" />
+                  <Ionicons name="receipt-outline" size={14} color={Colors.primaryText} />
                   <Text style={styles.cameraTitleText}>Bill Camera</Text>
                 </View>
 
@@ -499,7 +500,7 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
                   <Ionicons
                     name={flashMode === 'off' ? 'flash-off' : 'flash'}
                     size={20}
-                    color={flashMode === 'off' ? '#94A3B8' : '#FBBF24'}
+                    color={flashMode === 'off' ? Colors.textTertiary : Colors.warning}
                   />
                   {flashMode === 'auto' && <Text style={styles.flashAutoText}>A</Text>}
                 </TouchableOpacity>
@@ -519,9 +520,9 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
                   >
                     <View style={styles.shutterInner}>
                       {isCapturing ? (
-                        <ActivityIndicator size="small" color="#2563EB" />
+                        <ActivityIndicator size="small" color={Colors.primaryText} />
                       ) : (
-                        <Ionicons name="camera" size={28} color="#0F172A" />
+                        <Ionicons name="camera" size={28} color={Colors.textPrimary} />
                       )}
                     </View>
                   </TouchableOpacity>
@@ -541,7 +542,7 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
             <View style={styles.previewRoot}>
               <View style={styles.previewHeader}>
                 <View style={styles.previewBadge}>
-                  <Ionicons name="checkmark-circle" size={13} color="#22C55E" />
+                  <Ionicons name="checkmark-circle" size={13} color={Colors.successText} />
                   <Text style={styles.previewBadgeText}>BILL PHOTO CAPTURED</Text>
                 </View>
                 <Text style={styles.previewHeaderTitle}>Confirm Bill Photo</Text>
@@ -564,7 +565,7 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
                   onPress={handleRetakeBill}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="refresh" size={18} color="#FFFFFF" />
+                  <Ionicons name="refresh" size={18} color={Colors.onPrimary} />
                   <Text style={styles.retakeBtnText}>Retake Photo</Text>
                 </TouchableOpacity>
 
@@ -573,7 +574,7 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
                   onPress={handleConfirmBillUpload}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />
+                  <Ionicons name="checkmark-circle" size={20} color={Colors.onPrimary} />
                   <Text style={styles.confirmBtnText}>Use Bill Photo</Text>
                 </TouchableOpacity>
               </View>
@@ -593,13 +594,13 @@ const BillUploadCard: React.FC<BillUploadCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     gap: 12,
   },
   headerRow: {
@@ -610,12 +611,12 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   optional: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
@@ -632,8 +633,8 @@ const styles = StyleSheet.create({
     height: 68,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#F1F5F9',
+    borderColor: Colors.border,
+    backgroundColor: Colors.fill,
   },
   thumbPill: {
     position: 'absolute',
@@ -645,8 +646,8 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   thumbPillText: {
-    color: '#FFFFFF',
-    fontSize: 9,
+    color: Colors.onPrimary,
+    fontSize: 11,
     fontWeight: '700',
   },
   removeBtn: {
@@ -656,11 +657,11 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.error,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: Colors.surface,
   },
   uploadBtn: {
     flexDirection: 'row',
@@ -668,11 +669,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     borderWidth: 1.5,
-    borderColor: '#2563EB',
+    borderColor: Colors.primary,
     borderStyle: 'dashed',
     borderRadius: 12,
     paddingVertical: 13,
-    backgroundColor: '#F8FAFF',
+    backgroundColor: Colors.background,
   },
   uploadBtnDisabled: {
     opacity: 0.65,
@@ -680,11 +681,11 @@ const styles = StyleSheet.create({
   uploadBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#2563EB',
+    color: Colors.primaryText,
   },
   hint: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     lineHeight: 16,
   },
   sheetBackdrop: {
@@ -693,7 +694,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
@@ -706,19 +707,19 @@ const styles = StyleSheet.create({
   sheetTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   sheetSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   sheetOption: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     padding: 14,
   },
@@ -735,11 +736,11 @@ const styles = StyleSheet.create({
   sheetOptionLabel: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   sheetOptionDesc: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 1,
   },
   sheetCancel: {
@@ -750,7 +751,7 @@ const styles = StyleSheet.create({
   sheetCancelText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   // In-App Bill Camera Modal
   cameraModalRoot: {
@@ -773,7 +774,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 28,
     height: 28,
-    borderColor: '#2563EB',
+    borderColor: Colors.primary,
   },
   docTL: {
     top: 0,
@@ -815,7 +816,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.2)',
   },
   docHintText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 12,
     fontWeight: '600',
   },
@@ -844,15 +845,15 @@ const styles = StyleSheet.create({
   },
   cameraCircleBtnActive: {
     backgroundColor: 'rgba(15, 23, 42, 0.9)',
-    borderColor: '#FBBF24',
+    borderColor: Colors.warning,
   },
   flashAutoText: {
     position: 'absolute',
     bottom: 6,
     right: 7,
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#FBBF24',
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.warningText,
   },
   cameraTitlePill: {
     flexDirection: 'row',
@@ -866,7 +867,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   cameraTitleText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 13,
     fontWeight: '700',
   },
@@ -887,7 +888,7 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 40,
     borderWidth: 4,
-    borderColor: '#FFFFFF',
+    borderColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
@@ -899,7 +900,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -930,25 +931,25 @@ const styles = StyleSheet.create({
     gap: 5,
     backgroundColor: 'rgba(34, 197, 94, 0.2)',
     borderWidth: 1,
-    borderColor: '#22C55E',
+    borderColor: Colors.success,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
     marginBottom: 6,
   },
   previewBadgeText: {
-    color: '#4ADE80',
-    fontSize: 10,
-    fontWeight: '800',
+    color: Colors.successText,
+    fontSize: 11,
+    fontWeight: '700',
     letterSpacing: 0.5,
   },
   previewHeaderTitle: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 17,
     fontWeight: '700',
   },
   previewHeaderSubtitle: {
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontSize: 12,
     marginTop: 2,
     textAlign: 'center',
@@ -982,7 +983,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#334155',
   },
   retakeBtnText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -994,7 +995,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 14,
     borderRadius: 12,
-    backgroundColor: '#16A34A',
+    backgroundColor: Colors.success,
     shadowColor: '#16A34A',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25,
@@ -1002,10 +1003,10 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   confirmBtnText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '700',
   },
-});
+})));
 
 export default BillUploadCard;

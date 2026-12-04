@@ -16,6 +16,7 @@ import {
     View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors, themed } from '@/constants/theme';
 
 interface EquipmentDetail {
   _id: string;
@@ -181,14 +182,14 @@ const EquipmentAnalytics: React.FC = () => {
   // Get equipment icon and color based on category
   const getEquipmentIconAndColor = (category: string) => {
     const categoryMap: { [key: string]: { icon: keyof typeof Ionicons.glyphMap, color: string } } = {
-      'Earthmoving & Excavation Equipment': { icon: 'construct-outline', color: '#3A78B5' },
-      'Material Handling & Lifting': { icon: 'arrow-up-outline', color: '#10B981' },
-      'Concrete & Paving Equipment': { icon: 'cube-outline', color: '#F59E0B' },
-      'Hauling & Transport Vehicles': { icon: 'car-outline', color: '#EF4444' },
-      'Specialty & Finishing Equipment': { icon: 'settings-outline', color: '#3A78B5' },
+      'Earthmoving & Excavation Equipment': { icon: 'construct-outline', color: Colors.primaryText },
+      'Material Handling & Lifting': { icon: 'arrow-up-outline', color: Colors.successText },
+      'Concrete & Paving Equipment': { icon: 'cube-outline', color: Colors.warningText },
+      'Hauling & Transport Vehicles': { icon: 'car-outline', color: Colors.errorText },
+      'Specialty & Finishing Equipment': { icon: 'settings-outline', color: Colors.primaryText },
     };
 
-    return categoryMap[category] || { icon: 'construct-outline', color: '#F59E0B' };
+    return categoryMap[category] || { icon: 'construct-outline', color: Colors.warningText };
   };
 
   const getCostTypeDisplay = (equipment: EquipmentDetail) => {
@@ -205,7 +206,7 @@ const EquipmentAnalytics: React.FC = () => {
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={24} color="#3A78B5" />
+              <Ionicons name="arrow-back" size={24} color={Colors.primaryText} />
             </TouchableOpacity>
             <View style={styles.projectInfo}>
               <Text style={styles.projectName}>Equipment Cost</Text>
@@ -217,9 +218,9 @@ const EquipmentAnalytics: React.FC = () => {
         {/* Breadcrumb */}
         <View style={styles.breadcrumb}>
           <Text style={styles.breadcrumbText}>{projectName}</Text>
-          <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+          <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbText}>{sectionName}</Text>
-          <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+          <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbText}>Equipment Cost</Text>
         </View>
 
@@ -227,7 +228,7 @@ const EquipmentAnalytics: React.FC = () => {
           <AnalyticsDashboardSkeleton />
         ) : equipmentDetails.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Ionicons name="construct-outline" size={64} color="#CBD5E1" />
+            <Ionicons name="construct-outline" size={64} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No Equipment Found</Text>
             <Text style={styles.emptySubtitle}>
               No equipment entries found for this section.
@@ -238,7 +239,7 @@ const EquipmentAnalytics: React.FC = () => {
             {/* Total Expense Card */}
             <View style={styles.totalCard}>
               <View style={styles.totalIconContainer}>
-                <Ionicons name="construct" size={32} color="#F59E0B" />
+                <Ionicons name="construct" size={32} color={Colors.warningText} />
               </View>
               <View style={styles.totalInfo}>
                 <Text style={styles.totalLabel}>TOTAL EXPENSE</Text>
@@ -251,22 +252,22 @@ const EquipmentAnalytics: React.FC = () => {
 
             {/* Stats Cards */}
             <View style={styles.statsRow}>
-              <View style={[styles.statCard, { backgroundColor: '#FEF3C7' }]}>
+              <View style={[styles.statCard, { backgroundColor: Colors.warningBorder }]}>
                 <View style={styles.statIconContainer}>
-                  <Ionicons name="layers-outline" size={20} color="#F59E0B" />
+                  <Ionicons name="layers-outline" size={20} color={Colors.warningText} />
                 </View>
                 <View style={styles.statInfo}>
                   <Text style={styles.statLabel}>Total Items</Text>
-                  <Text style={[styles.statValue, { color: '#F59E0B' }]}>{equipmentDetails.length}</Text>
+                  <Text style={[styles.statValue, { color: Colors.warningText }]}>{equipmentDetails.length}</Text>
                 </View>
               </View>
-              <View style={[styles.statCard, { backgroundColor: '#FEF7F0' }]}>
+              <View style={[styles.statCard, { backgroundColor: Colors.warningLight }]}>
                 <View style={styles.statIconContainer}>
-                  <Ionicons name="cash-outline" size={20} color="#F97316" />
+                  <Ionicons name="cash-outline" size={20} color={Colors.orangeText} />
                 </View>
                 <View style={styles.statInfo}>
                   <Text style={styles.statLabel}>Equipment Cost</Text>
-                  <Text style={[styles.statValue, { color: '#F97316' }]}>{formatCurrency(totalExpense)}</Text>
+                  <Text style={[styles.statValue, { color: Colors.orangeText }]}>{formatCurrency(totalExpense)}</Text>
                 </View>
               </View>
             </View>
@@ -376,7 +377,7 @@ const EquipmentAnalytics: React.FC = () => {
                   )}
 
                   <View style={styles.equipmentFooter}>
-                    <Ionicons name="calendar-outline" size={14} color="#94A3B8" />
+                    <Ionicons name="calendar-outline" size={14} color={Colors.textTertiary} />
                     <Text style={styles.dateText}>
                       Added: {new Date(equipment.createdAt).toLocaleDateString('en-IN', {
                         day: 'numeric',
@@ -397,10 +398,10 @@ const EquipmentAnalytics: React.FC = () => {
 
 export default EquipmentAnalytics;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F0F3F7',
+    backgroundColor: Colors.fill,
   },
   scrollView: {
     flex: 1,
@@ -411,7 +412,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -427,20 +428,20 @@ const styles = StyleSheet.create({
     marginRight: 12,
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
   },
   projectInfo: {
     flex: 1,
   },
   projectName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   projectSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   breadcrumb: {
@@ -448,25 +449,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
     gap: 8,
   },
   breadcrumbText: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   totalCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     margin: 20,
     borderRadius: 16,
-    padding: 24,
+    padding: 26,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
@@ -477,7 +478,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 16,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.warningBorder,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -487,7 +488,7 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     letterSpacing: 0.5,
     marginBottom: 4,
@@ -495,12 +496,12 @@ const styles = StyleSheet.create({
   totalValue: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#F59E0B',
+    color: Colors.warningText,
     marginBottom: 4,
   },
   totalSubtext: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   statsRow: {
@@ -516,7 +517,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   statIconContainer: {
     marginRight: 12,
@@ -526,7 +527,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     marginBottom: 4,
   },
@@ -539,12 +540,12 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   chartCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 20,
-    marginBottom: 24,
+    marginBottom: 26,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
@@ -556,14 +557,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   chartTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   chartSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   chartContainer: {
@@ -571,18 +572,18 @@ const styles = StyleSheet.create({
     marginVertical: 16,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   equipmentCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     marginHorizontal: 20,
     marginBottom: 16,
     borderRadius: 16,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -608,21 +609,21 @@ const styles = StyleSheet.create({
   equipmentType: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   equipmentCategory: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   equipmentCost: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
     marginLeft: 8,
   },
   equipmentDetails: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
@@ -635,36 +636,36 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   detailValue: {
     fontSize: 14,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '600',
   },
   totalCostValue: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#F59E0B',
+    color: Colors.warningText,
   },
   notesContainer: {
-    backgroundColor: '#FEF7F0',
+    backgroundColor: Colors.warningLight,
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
     borderLeftWidth: 3,
-    borderLeftColor: '#F59E0B',
+    borderLeftColor: Colors.warning,
   },
   notesLabel: {
     fontSize: 12,
-    color: '#92400E',
+    color: Colors.orangeText,
     fontWeight: '600',
     marginBottom: 4,
   },
   notesText: {
     fontSize: 13,
-    color: '#78350F',
+    color: Colors.orangeText,
     lineHeight: 18,
   },
   equipmentFooter: {
@@ -673,11 +674,11 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
   },
   dateText: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   loadingContainer: {
@@ -689,7 +690,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 16,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   emptyContainer: {
@@ -697,19 +698,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 100,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   emptyTitle: {
     marginTop: 16,
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   emptySubtitle: {
     marginTop: 8,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
   },
-});
+})));

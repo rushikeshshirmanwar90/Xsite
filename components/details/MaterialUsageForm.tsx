@@ -17,6 +17,7 @@ import {
 import apiClient from '@/utils/axiosConfig';
 import { getClientId } from '@/functions/clientId';
 import { domain } from '@/lib/domain';
+import { Colors, themed } from '@/constants/theme';
 
 interface Material {
     _id?: string;
@@ -242,16 +243,16 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
     // Function to get material icon and color based on material name
     const getMaterialIconAndColor = (materialName: string) => {
         const materialMap: { [key: string]: { icon: keyof typeof import('@expo/vector-icons').Ionicons.glyphMap, color: string } } = {
-            'cement': { icon: 'cube-outline', color: '#3A78B5' },
-            'brick': { icon: 'square-outline', color: '#EF4444' },
-            'steel': { icon: 'barbell-outline', color: '#6B7280' },
-            'sand': { icon: 'layers-outline', color: '#F59E0B' },
-            'gravel': { icon: 'diamond-outline', color: '#10B981' },
-            'concrete': { icon: 'cube', color: '#3A78B5' },
-            'wood': { icon: 'leaf-outline', color: '#84CC16' },
-            'paint': { icon: 'color-palette-outline', color: '#EC4899' },
-            'tile': { icon: 'grid-outline', color: '#06B6D4' },
-            'pipe': { icon: 'ellipse-outline', color: '#3A78B5' },
+            'cement': { icon: 'cube-outline', color: Colors.primaryText },
+            'brick': { icon: 'square-outline', color: Colors.errorText },
+            'steel': { icon: 'barbell-outline', color: Colors.textSecondary },
+            'sand': { icon: 'layers-outline', color: Colors.warningText },
+            'gravel': { icon: 'diamond-outline', color: Colors.successText },
+            'concrete': { icon: 'cube', color: Colors.primaryText },
+            'wood': { icon: 'leaf-outline', color: Colors.successText },
+            'paint': { icon: 'color-palette-outline', color: Colors.pinkText },
+            'tile': { icon: 'grid-outline', color: Colors.tealText },
+            'pipe': { icon: 'ellipse-outline', color: Colors.primaryText },
         };
 
         const lowerName = materialName.toLowerCase();
@@ -260,7 +261,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                 return value;
             }
         }
-        return { icon: 'cube-outline' as keyof typeof import('@expo/vector-icons').Ionicons.glyphMap, color: '#6B7280' };
+        return { icon: 'cube-outline' as keyof typeof import('@expo/vector-icons').Ionicons.glyphMap, color: Colors.textSecondary };
     };
 
     // Loading animation functions
@@ -730,7 +731,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                     <View style={styles.header}>
                         <View style={styles.headerLeft}>
                             <View style={styles.iconContainer}>
-                                <Ionicons name="arrow-forward-circle" size={24} color="#3A78B5" />
+                                <Ionicons name="arrow-forward-circle" size={24} color={Colors.primaryText} />
                             </View>
                             <View>
                                 <Text style={styles.title}>Record Material Usage</Text>
@@ -745,7 +746,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                             </View>
                         </View>
                         <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-                            <Ionicons name="close" size={24} color="#64748B" />
+                            <Ionicons name="close" size={24} color={Colors.textSecondary} />
                         </TouchableOpacity>
                     </View>
 
@@ -878,7 +879,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                                                 <Ionicons 
                                                                     name={isSelected ? "radio-button-on" : "radio-button-off"} 
                                                                     size={20} 
-                                                                    color={isSelected ? "#3A78B5" : "#94A3B8"} 
+                                                                    color={isSelected ? Colors.primaryText : Colors.textTertiary} 
                                                                 />
                                                             </View>
                                                             <View style={styles.sectionItemInfo}>
@@ -893,7 +894,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                                         </View>
                                                         {isSelected && (
                                                             <View style={styles.selectedIndicator}>
-                                                                <Ionicons name="checkmark-circle" size={24} color="#10B981" />
+                                                                <Ionicons name="checkmark-circle" size={24} color={Colors.successText} />
                                                             </View>
                                                         )}
                                                     </TouchableOpacity>
@@ -902,7 +903,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                         </View>
                                     ) : (
                                         <View style={styles.noSectionsWarning}>
-                                            <Ionicons name="alert-circle" size={20} color="#F59E0B" />
+                                            <Ionicons name="alert-circle" size={20} color={Colors.warningText} />
                                             <Text style={styles.helperText}>
                                                 {miniSections.length === 0 
                                                     ? 'No slabs available. Please create one first.'
@@ -935,17 +936,17 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                 {/* Search Section */}
                                 <View style={styles.fieldContainerCompact}>
                                     <View style={styles.searchContainer}>
-                                        <Ionicons name="search" size={20} color="#94A3B8" style={styles.searchIcon} />
+                                        <Ionicons name="search" size={20} color={Colors.textTertiary} style={styles.searchIcon} />
                                         <TextInput
                                             style={styles.searchInput}
                                             value={searchQuery}
                                             onChangeText={setSearchQuery}
                                             placeholder="Search by name or unit..."
-                                            placeholderTextColor="#94A3B8"
+                                            placeholderTextColor={Colors.textTertiary}
                                         />
                                         {searchQuery.length > 0 && (
                                             <TouchableOpacity onPress={() => setSearchQuery('')} style={styles.clearButton}>
-                                                <Ionicons name="close-circle" size={20} color="#94A3B8" />
+                                                <Ionicons name="close-circle" size={20} color={Colors.textTertiary} />
                                             </TouchableOpacity>
                                         )}
                                     </View>
@@ -1028,7 +1029,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                                                 <Ionicons 
                                                                     name={isSelected ? "checkmark" : "add"} 
                                                                     size={20} 
-                                                                    color={isSelected ? "#FFFFFF" : "#94A3B8"} 
+                                                                    color={isSelected ? Colors.onPrimary : Colors.textTertiary} 
                                                                 />
                                                             </View>
                                                         </View>
@@ -1037,7 +1038,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                             })
                                         ) : (
                                             <View style={styles.emptyState}>
-                                                <Ionicons name="search-outline" size={48} color="#CBD5E1" />
+                                                <Ionicons name="search-outline" size={48} color={Colors.textTertiary} />
                                                 <Text style={styles.emptyStateText}>
                                                     {searchQuery ? 'No materials match your search' : 'No materials available'}
                                                 </Text>
@@ -1072,7 +1073,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                                         </View>
                                                         <Text style={styles.previewItemName}>{material.name}</Text>
                                                         <Text style={styles.previewItemUnit}>({material.unit})</Text>
-                                                        <Ionicons name="close-circle" size={16} color="#EF4444" style={styles.previewRemoveIcon} />
+                                                        <Ionicons name="close-circle" size={16} color={Colors.errorText} style={styles.previewRemoveIcon} />
                                                     </TouchableOpacity>
                                                 );
                                             })}
@@ -1091,9 +1092,9 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                             style={styles.backButtonInline}
                                             onPress={handlePreviousStep}
                                         >
-                                            <Ionicons name="arrow-back" size={16} color="#3A78B5" />
+                                            <Ionicons name="arrow-back" size={16} color={Colors.primaryText} />
                                         </TouchableOpacity>
-                                        <Ionicons name="layers" size={20} color="#3A78B5" />
+                                        <Ionicons name="layers" size={20} color={Colors.primaryText} />
                                         <Text style={styles.sectionInfoTitle}>Using materials in:</Text>
                                     </View>
                                     <Text style={styles.sectionInfoName}>
@@ -1177,7 +1178,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                                                 placeholder={`Enter quantity (Max: ${material.quantity})`}
                                                                 keyboardType="numeric"
                                                                 returnKeyType={isLastInput ? "done" : "next"}
-                                                                placeholderTextColor="#94A3B8"
+                                                                placeholderTextColor={Colors.textTertiary}
                                                                 onSubmitEditing={() => {
                                                                     if (!isLastInput) {
                                                                         // Focus next input
@@ -1199,7 +1200,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                                         
                                                         {hasError && (
                                                             <View style={styles.quantityError}>
-                                                                <Ionicons name="warning" size={16} color="#EF4444" />
+                                                                <Ionicons name="warning" size={16} color={Colors.errorText} />
                                                                 <Text style={styles.quantityErrorText}>
                                                                     {quantityNum <= 0 
                                                                         ? 'Please enter a valid quantity'
@@ -1212,7 +1213,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                                         {/* Helpful info when no error and no input */}
                                                         {!hasError && currentQuantity === '' && (
                                                             <View style={styles.quantityHint}>
-                                                                <Ionicons name="information-circle-outline" size={16} color="#3A78B5" />
+                                                                <Ionicons name="information-circle-outline" size={16} color={Colors.primaryText} />
                                                                 <Text style={styles.quantityHintText}>
                                                                     Enter the amount you want to use
                                                                 </Text>
@@ -1264,7 +1265,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                     style={styles.cancelButtonIcon}
                                     onPress={handleClose}
                                 >
-                                    <Ionicons name="close" size={24} color="#64748B" />
+                                    <Ionicons name="close" size={24} color={Colors.textSecondary} />
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     style={[
@@ -1277,7 +1278,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                     <Text style={styles.nextButtonText}>
                                         {selectedMiniSectionId ? 'Continue to Materials' : 'Select Work Area First'}
                                     </Text>
-                                    <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
+                                    <Ionicons name="arrow-forward" size={20} color={Colors.onPrimary} />
                                 </TouchableOpacity>
                             </>
                         ) : currentStep === 'materialSelection' ? (
@@ -1287,7 +1288,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                     style={styles.backButtonIcon}
                                     onPress={handlePreviousStep}
                                 >
-                                    <Ionicons name="arrow-back" size={24} color="#64748B" />
+                                    <Ionicons name="arrow-back" size={24} color={Colors.textSecondary} />
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     style={[
@@ -1303,7 +1304,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                             : 'Select Materials First'
                                         }
                                     </Text>
-                                    <Ionicons name="arrow-forward" size={20} color="#FFFFFF" />
+                                    <Ionicons name="arrow-forward" size={20} color={Colors.onPrimary} />
                                 </TouchableOpacity>
                             </>
                         ) : (
@@ -1313,7 +1314,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                     style={styles.backButtonIcon}
                                     onPress={handlePreviousStep}
                                 >
-                                    <Ionicons name="arrow-back" size={24} color="#64748B" />
+                                    <Ionicons name="arrow-back" size={24} color={Colors.textSecondary} />
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     style={[
@@ -1325,7 +1326,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                     activeOpacity={0.8}
                                 >
                                     <Text style={styles.nextButtonText}>Record Material Usage</Text>
-                                    <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />
+                                    <Ionicons name="checkmark-circle" size={20} color={Colors.onPrimary} />
                                 </TouchableOpacity>
                             </>
                         )}
@@ -1352,7 +1353,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                 },
                             ]}
                         >
-                            <Ionicons name="arrow-forward-circle" size={48} color="#3A78B5" />
+                            <Ionicons name="arrow-forward-circle" size={48} color={Colors.primaryText} />
                         </Animated.View>
                         <Text style={styles.loadingTitle}>Recording Material Usage</Text>
                         <Text style={styles.loadingSubtitle}>Please wait while we process your usage data</Text>
@@ -1388,14 +1389,14 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
         justifyContent: 'flex-end',
     },
     modalContent: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24,
         height: '95%', // Increased height to 95% as requested
@@ -1407,7 +1408,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
         padding: 20,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     headerLeft: {
         flexDirection: 'row',
@@ -1418,19 +1419,19 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 12,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
     },
     title: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     subtitle: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     closeButton: {
@@ -1449,43 +1450,43 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     labelHelper: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '400',
     },
     required: {
-        color: '#EF4444',
+        color: Colors.errorText,
     },
     pickerContainer: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         overflow: 'hidden',
     },
     picker: {
         height: 50,
     },
     input: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
-        padding: 14,
+        borderColor: Colors.border,
+        padding: 16,
         fontSize: 16,
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     searchContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         paddingHorizontal: 12,
     },
     searchIcon: {
@@ -1493,16 +1494,16 @@ const styles = StyleSheet.create({
     },
     searchInput: {
         flex: 1,
-        paddingVertical: 14,
+        paddingVertical: 16,
         fontSize: 16,
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     clearButton: {
         padding: 4,
     },
     searchResultText: {
         fontSize: 12,
-        color: '#3A78B5',
+        color: Colors.primaryText,
         marginTop: 6,
         fontWeight: '500',
     },
@@ -1511,8 +1512,8 @@ const styles = StyleSheet.create({
         marginTop: 12,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
-        backgroundColor: '#FFFFFF',
+        borderColor: Colors.border,
+        backgroundColor: Colors.surface,
         minHeight: 200, // Minimum height to ensure usability
     },
     materialItem: {
@@ -1521,13 +1522,13 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         padding: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
-        backgroundColor: '#FFFFFF',
+        borderBottomColor: Colors.borderLight,
+        backgroundColor: Colors.surface,
     },
     materialItemSelected: {
-        backgroundColor: '#F0F9FF',
+        backgroundColor: Colors.fill,
         borderLeftWidth: 4,
-        borderLeftColor: '#10B981',
+        borderLeftColor: Colors.success,
         shadowColor: '#10B981',
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.1,
@@ -1560,40 +1561,40 @@ const styles = StyleSheet.create({
     materialItemName: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     specsBadgeInline: {
-        backgroundColor: '#FEF3C7',
+        backgroundColor: Colors.warningBorder,
         paddingHorizontal: 6,
         paddingVertical: 2,
         borderRadius: 4,
         borderWidth: 1,
-        borderColor: '#F59E0B',
+        borderColor: Colors.warning,
     },
     specsBadgeText: {
-        fontSize: 10,
-        color: '#92400E',
+        fontSize: 11,
+        color: Colors.orangeText,
         fontWeight: '600',
     },
     materialItemQuantity: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     emptyState: {
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 40,
+        paddingVertical: 42,
     },
     emptyStateText: {
         fontSize: 14,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         marginTop: 12,
     },
     sectionList: {
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
-        backgroundColor: '#FFFFFF',
+        borderColor: Colors.border,
+        backgroundColor: Colors.surface,
         overflow: 'hidden',
     },
     sectionItem: {
@@ -1602,12 +1603,12 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         padding: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     sectionItemSelected: {
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderLeftWidth: 3,
-        borderLeftColor: '#3A78B5',
+        borderLeftColor: Colors.primary,
     },
     sectionItemLeft: {
         flexDirection: 'row',
@@ -1618,15 +1619,15 @@ const styles = StyleSheet.create({
         width: 36,
         height: 36,
         borderRadius: 8,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
     },
     sectionIconBadgeSelected: {
-        backgroundColor: '#C4D8FC',
+        backgroundColor: Colors.primaryBorder,
         borderWidth: 2,
-        borderColor: '#3A78B5',
+        borderColor: Colors.primary,
     },
     sectionItemInfo: {
         flex: 1,
@@ -1634,15 +1635,15 @@ const styles = StyleSheet.create({
     sectionItemName: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     sectionItemNameSelected: {
-        color: '#1E40AF',
+        color: Colors.primaryText,
     },
     sectionItemHelper: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontStyle: 'italic',
     },
     selectedIndicator: {
@@ -1651,16 +1652,16 @@ const styles = StyleSheet.create({
     noSectionsWarning: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FEF3C7',
+        backgroundColor: Colors.warningBorder,
         padding: 12,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#FDE68A',
+        borderColor: Colors.warning,
         gap: 8,
     },
     helperText: {
         fontSize: 12,
-        color: '#92400E',
+        color: Colors.orangeText,
         flex: 1,
     },
     step2HeaderRow: {
@@ -1675,16 +1676,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 8,
         paddingHorizontal: 12,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
         gap: 4,
     },
     compactBackText: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     headerLabelContainer: {
         flex: 1,
@@ -1692,16 +1693,16 @@ const styles = StyleSheet.create({
     labelCompact: {
         fontSize: 15,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     currentAreaText: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 1,
     },
     multiSelectHelper: {
         fontSize: 11,
-        color: '#3A78B5',
+        color: Colors.primaryText,
         marginTop: 2,
         fontWeight: '500',
     },
@@ -1713,25 +1714,25 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 12,
         paddingHorizontal: 16,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         marginBottom: 20,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         gap: 10,
     },
     errorText: {
         fontSize: 12,
-        color: '#EF4444',
+        color: Colors.errorText,
         marginTop: 6,
     },
     materialDetails: {
-        backgroundColor: '#F0F9FF',
+        backgroundColor: Colors.fill,
         borderRadius: 12,
         padding: 16,
         marginBottom: 20,
         borderWidth: 1,
-        borderColor: '#BAE6FD',
+        borderColor: Colors.primaryBorder,
     },
     detailRow: {
         flexDirection: 'row',
@@ -1740,29 +1741,29 @@ const styles = StyleSheet.create({
     },
     detailLabel: {
         fontSize: 14,
-        color: '#0369A1',
+        color: Colors.primaryText,
         fontWeight: '500',
     },
     detailValue: {
         fontSize: 14,
-        color: '#0C4A6E',
+        color: Colors.primaryText,
         fontWeight: '700',
     },
     specsContainer: {
         marginTop: 8,
         paddingTop: 8,
         borderTopWidth: 1,
-        borderTopColor: '#BAE6FD',
+        borderTopColor: Colors.primaryBorder,
     },
     specsTitle: {
         fontSize: 13,
-        color: '#0369A1',
+        color: Colors.primaryText,
         fontWeight: '600',
         marginBottom: 4,
     },
     specItem: {
         fontSize: 12,
-        color: '#0C4A6E',
+        color: Colors.primaryText,
         marginLeft: 8,
         marginTop: 2,
     },
@@ -1773,21 +1774,21 @@ const styles = StyleSheet.create({
         paddingBottom: 8,
         gap: 12,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
     },
     cancelButton: {
         flex: 1,
-        paddingVertical: 14,
+        paddingVertical: 16,
         borderRadius: 12,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
     },
     cancelButtonSmall: {
         flex: 0.4, // Smaller cancel button for Step 1
-        paddingVertical: 14,
+        paddingVertical: 16,
         borderRadius: 12,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -1795,32 +1796,32 @@ const styles = StyleSheet.create({
         width: 48, // Fixed width for icon-only button
         height: 48, // Fixed height for icon-only button
         borderRadius: 12,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
     },
     cancelButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     submitButton: {
         flex: 1,
-        paddingVertical: 14,
+        paddingVertical: 16,
         borderRadius: 12,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'row',
         gap: 8,
     },
     submitButtonDisabled: {
-        backgroundColor: '#CBD5E1',
+        backgroundColor: Colors.fillStrong,
     },
     submitButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     checkboxContainer: {
         padding: 0,
@@ -1829,24 +1830,24 @@ const styles = StyleSheet.create({
         width: 32,
         height: 32,
         borderRadius: 8,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         borderWidth: 2,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         justifyContent: 'center',
         alignItems: 'center',
     },
     materialCheckboxSelected: {
-        backgroundColor: '#10B981',
-        borderColor: '#10B981',
+        backgroundColor: Colors.success,
+        borderColor: Colors.success,
     },
     quantityInputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         marginLeft: 12,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         paddingHorizontal: 8,
         minWidth: 80,
     },
@@ -1854,34 +1855,34 @@ const styles = StyleSheet.create({
         flex: 1,
         paddingVertical: 8,
         fontSize: 14,
-        color: '#1E293B',
+        color: Colors.textPrimary,
         textAlign: 'center',
         minWidth: 40,
     },
     quantityInputError: {
-        borderColor: '#EF4444',
-        backgroundColor: '#FEF2F2',
+        borderColor: Colors.error,
+        backgroundColor: Colors.errorLight,
     },
     quantityUnit: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginLeft: 4,
     },
     errorIndicator: {
         marginLeft: 8,
     },
     selectedSummary: {
-        backgroundColor: '#F0F9FF',
+        backgroundColor: Colors.fill,
         borderRadius: 12,
         padding: 16,
         marginBottom: 20,
         borderWidth: 1,
-        borderColor: '#BAE6FD',
+        borderColor: Colors.primaryBorder,
     },
     summaryTitle: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#0369A1',
+        color: Colors.primaryText,
         marginBottom: 12,
     },
     summaryItem: {
@@ -1890,7 +1891,7 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         paddingVertical: 8,
         borderBottomWidth: 1,
-        borderBottomColor: '#BAE6FD',
+        borderBottomColor: Colors.primaryBorder,
     },
     summaryItemLeft: {
         flexDirection: 'row',
@@ -1908,7 +1909,7 @@ const styles = StyleSheet.create({
     summaryItemName: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#0C4A6E',
+        color: Colors.primaryText,
         flex: 1,
     },
     summaryItemRight: {
@@ -1919,10 +1920,10 @@ const styles = StyleSheet.create({
     summaryQuantity: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#0C4A6E',
+        color: Colors.primaryText,
     },
     summaryQuantityError: {
-        color: '#EF4444',
+        color: Colors.errorText,
     },
     // Step Indicator Styles
     stepIndicator: {
@@ -1931,9 +1932,9 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingHorizontal: 20,
         paddingVertical: 16,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderBottomWidth: 1,
-        borderBottomColor: '#E2E8F0',
+        borderBottomColor: Colors.border,
     },
     stepContainer: {
         alignItems: 'center',
@@ -1948,26 +1949,26 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     stepCircleActive: {
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
     stepCircleCompleted: {
-        backgroundColor: '#10B981',
+        backgroundColor: Colors.success,
     },
     stepCircleInactive: {
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
     },
     stepNumber: {
         fontSize: 14,
         fontWeight: '600',
     },
     stepNumberActive: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     stepNumberCompleted: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     stepNumberInactive: {
-        color: '#94A3B8',
+        color: Colors.textTertiary,
     },
     stepLabel: {
         fontSize: 12,
@@ -1975,44 +1976,44 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
     stepLabelActive: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     stepLabelCompleted: {
-        color: '#10B981',
+        color: Colors.successText,
     },
     stepLabelInactive: {
-        color: '#94A3B8',
+        color: Colors.textTertiary,
     },
     stepConnector: {
         height: 2,
         flex: 0.5,
         marginHorizontal: 8,
-        marginBottom: 24,
+        marginBottom: 26,
     },
     stepConnectorActive: {
-        backgroundColor: '#10B981',
+        backgroundColor: Colors.success,
     },
     stepConnectorInactive: {
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
     },
     // Selection Preview Styles
     selectionPreview: {
-        backgroundColor: '#F0F9FF',
+        backgroundColor: Colors.fill,
         borderRadius: 12,
         padding: 16,
         marginBottom: 20,
         borderWidth: 1,
-        borderColor: '#BAE6FD',
+        borderColor: Colors.primaryBorder,
     },
     previewTitle: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#0369A1',
+        color: Colors.primaryText,
         marginBottom: 4,
     },
     previewSubtitle: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginBottom: 12,
         fontStyle: 'italic',
     },
@@ -2024,12 +2025,12 @@ const styles = StyleSheet.create({
     previewItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 6,
         borderWidth: 1,
-        borderColor: '#BAE6FD',
+        borderColor: Colors.primaryBorder,
     },
     previewIconBadge: {
         width: 20,
@@ -2042,11 +2043,11 @@ const styles = StyleSheet.create({
     previewItemName: {
         fontSize: 12,
         fontWeight: '500',
-        color: '#0C4A6E',
+        color: Colors.primaryText,
     },
     previewItemUnit: {
         fontSize: 11,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginLeft: 4,
     },
     previewRemoveIcon: {
@@ -2054,12 +2055,12 @@ const styles = StyleSheet.create({
     },
     // Section Info Styles
     sectionInfo: {
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderRadius: 12,
         padding: 16,
         marginBottom: 20,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
     },
     sectionInfoHeader: {
         flexDirection: 'row',
@@ -2076,25 +2077,25 @@ const styles = StyleSheet.create({
     },
     sectionInfoTitle: {
         fontSize: 14,
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '500',
         marginLeft: 8,
     },
     sectionInfoName: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1E40AF',
+        color: Colors.primaryText,
     },
     // Quantity Section Styles
     quantitySection: {
         gap: 16,
     },
     quantityCard: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 12,
         padding: 16,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.05,
@@ -2122,12 +2123,12 @@ const styles = StyleSheet.create({
     quantityCardName: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     quantityCardAvailable: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     quantityInputSection: {
         gap: 8,
@@ -2135,27 +2136,27 @@ const styles = StyleSheet.create({
     quantityInputLabel: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#374151',
+        color: Colors.textPrimary,
     },
     quantityInputWrapper: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         paddingHorizontal: 12,
     },
     quantityInputLarge: {
         flex: 1,
         paddingVertical: 12,
         fontSize: 16,
-        color: '#1E293B',
+        color: Colors.textPrimary,
         fontWeight: '500',
     },
     quantityUnitLarge: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
         marginLeft: 8,
     },
@@ -2167,15 +2168,15 @@ const styles = StyleSheet.create({
     },
     quantityErrorText: {
         fontSize: 12,
-        color: '#EF4444',
+        color: Colors.errorText,
         flex: 1,
     },
     // Button Styles
     nextButton: {
         flex: 1,
-        paddingVertical: 14,
+        paddingVertical: 16,
         borderRadius: 12,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'row',
@@ -2185,25 +2186,25 @@ const styles = StyleSheet.create({
         flex: 1.6, // Larger "Enter Quantities" button for Step 1
         paddingVertical: 16, // Slightly larger padding
         borderRadius: 12,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'row',
         gap: 8,
     },
     nextButtonDisabled: {
-        backgroundColor: '#CBD5E1',
+        backgroundColor: Colors.fillStrong,
     },
     nextButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     backButton: {
         flex: 0.4, // Reduced from flex: 1 to make it smaller
-        paddingVertical: 14,
+        paddingVertical: 16,
         borderRadius: 12,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'row',
@@ -2213,7 +2214,7 @@ const styles = StyleSheet.create({
         width: 48, // Fixed width for icon-only button
         height: 48, // Fixed height for icon-only button
         borderRadius: 12,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -2222,10 +2223,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 6,
         paddingHorizontal: 10,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         gap: 4,
         marginBottom: 8,
         alignSelf: 'flex-start',
@@ -2233,19 +2234,19 @@ const styles = StyleSheet.create({
     backButtonCompactText: {
         fontSize: 13,
         fontWeight: '500',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     backButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     // Large Submit Button for Step 2
     submitButtonLarge: {
         flex: 1.6, // Larger than the back button
         paddingVertical: 16, // Slightly larger padding
         borderRadius: 12,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'row',
@@ -2259,24 +2260,24 @@ const styles = StyleSheet.create({
         marginTop: 4,
         paddingHorizontal: 8,
         paddingVertical: 6,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderRadius: 6,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
     },
     quantityHintText: {
         fontSize: 12,
-        color: '#3A78B5',
+        color: Colors.primaryText,
         flex: 1,
     },
     // Quantity Progress Styles
     quantityProgress: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 8,
         padding: 12,
         marginBottom: 16,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     quantityProgressHeader: {
         gap: 8,
@@ -2284,17 +2285,17 @@ const styles = StyleSheet.create({
     quantityProgressText: {
         fontSize: 13,
         fontWeight: '500',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     quantityProgressBar: {
         height: 4,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
         borderRadius: 2,
         overflow: 'hidden',
     },
     quantityProgressFill: {
         height: '100%',
-        backgroundColor: '#10B981',
+        backgroundColor: Colors.success,
         borderRadius: 2,
     },
     // Quick Actions Styles
@@ -2302,12 +2303,12 @@ const styles = StyleSheet.create({
         marginTop: 8,
         paddingTop: 8,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
     },
     quickActionsLabel: {
         fontSize: 12,
         fontWeight: '500',
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginBottom: 6,
     },
     quickActionButtons: {
@@ -2317,17 +2318,17 @@ const styles = StyleSheet.create({
     quickActionButton: {
         paddingHorizontal: 12,
         paddingVertical: 6,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 6,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         minWidth: 50,
         alignItems: 'center',
     },
     quickActionButtonText: {
         fontSize: 12,
         fontWeight: '500',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     // Step 2 Footer Styles
     step2Footer: {
@@ -2336,7 +2337,7 @@ const styles = StyleSheet.create({
         paddingTop: 16,
         paddingBottom: 20, // Reduced padding since we have proper header now
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
         gap: 12,
     },
     step2FooterSimple: {
@@ -2344,7 +2345,7 @@ const styles = StyleSheet.create({
         paddingTop: 8,
         paddingBottom: 12,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
         width: '100%',
     },
     step3FooterFullWidth: {
@@ -2352,7 +2353,7 @@ const styles = StyleSheet.create({
         paddingTop: 8,
         paddingBottom: 12,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
         width: '100%',
     },
     step2BackHeader: {
@@ -2361,13 +2362,13 @@ const styles = StyleSheet.create({
         marginBottom: 16,
         paddingBottom: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
         gap: 12,
     },
     backToEditText: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     swipeContainer: {
         width: '100%',
@@ -2384,8 +2385,8 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     grandTotalLabel: {
-        fontSize: 18,
-        color: '#374151',
+        fontSize: 19,
+        color: Colors.textPrimary,
         fontWeight: '600',
         fontFamily: 'System',
         letterSpacing: 0.3,
@@ -2394,13 +2395,13 @@ const styles = StyleSheet.create({
     grandTotalDivider: {
         width: 2,
         height: 24,
-        backgroundColor: '#D1D5DB',
+        backgroundColor: Colors.fillStrong,
         borderRadius: 1,
     },
     grandTotalValue: {
         fontSize: 28,
-        color: '#000000',
-        fontWeight: '800',
+        color: Colors.textPrimary,
+        fontWeight: '700',
         fontFamily: 'System',
         letterSpacing: 0.8,
         textShadowColor: 'rgba(0, 0, 0, 0.1)',
@@ -2418,7 +2419,7 @@ const styles = StyleSheet.create({
     swipeProgressTrack: {
         width: '100%',
         height: 4,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
         borderRadius: 2,
         overflow: 'hidden',
         marginBottom: 6,
@@ -2490,7 +2491,7 @@ const styles = StyleSheet.create({
         height: 48,
         borderRadius: 24,
         borderWidth: 2,
-        borderColor: '#FFFFFF',
+        borderColor: Colors.surface,
         top: 0,
         left: 0,
     },
@@ -2543,7 +2544,7 @@ const styles = StyleSheet.create({
     },
     swipeSuccessText: {
         fontSize: 14,
-        fontWeight: '800',
+        fontWeight: '700',
         color: 'rgba(255, 255, 255, 0.95)',
         letterSpacing: 1.2,
         textTransform: 'uppercase',
@@ -2564,37 +2565,37 @@ const styles = StyleSheet.create({
     loadingState: {
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 40,
+        paddingVertical: 42,
     },
     loadingText: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 12,
     },
     loadingSubtext: {
         fontSize: 12,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         marginTop: 4,
     },
     errorState: {
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 40,
-        backgroundColor: '#FEF2F2',
+        paddingVertical: 42,
+        backgroundColor: Colors.errorLight,
         borderRadius: 8,
         margin: 8,
         borderWidth: 1,
-        borderColor: '#FECACA',
+        borderColor: Colors.errorBorder,
     },
     loadingErrorText: {
         fontSize: 14,
-        color: '#DC2626',
+        color: Colors.errorText,
         fontWeight: '600',
         textAlign: 'center',
     },
     errorSubtext: {
         fontSize: 12,
-        color: '#7F1D1D',
+        color: Colors.errorText,
         marginTop: 4,
         textAlign: 'center',
     },
@@ -2611,7 +2612,7 @@ const styles = StyleSheet.create({
         zIndex: 1000,
     },
     loadingContainer: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         padding: 32,
         alignItems: 'center',
@@ -2626,15 +2627,15 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     loadingTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 8,
         textAlign: 'center',
     },
     loadingSubtitle: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         textAlign: 'center',
         marginBottom: 20,
     },
@@ -2646,8 +2647,8 @@ const styles = StyleSheet.create({
         width: 8,
         height: 8,
         borderRadius: 4,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
-});
+})));
 
 export default MaterialUsageForm;

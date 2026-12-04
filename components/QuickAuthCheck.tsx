@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '@/contexts/AuthContext';
+import { Colors, themed } from '@/constants/theme';
 
 const QuickAuthCheck: React.FC = () => {
   const [authStatus, setAuthStatus] = useState<any>(null);
@@ -130,15 +131,15 @@ const QuickAuthCheck: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     padding: 16,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: Colors.fill,
     minHeight: 300,
   },
   title: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 19,
+    fontWeight: '700',
     textAlign: 'center',
     marginBottom: 16,
   },
@@ -149,17 +150,17 @@ const styles = StyleSheet.create({
   },
   button: {
     flex: 1,
-    backgroundColor: '#007AFF',
+    backgroundColor: Colors.primary,
     padding: 12,
     borderRadius: 8,
     alignItems: 'center',
   },
   dangerButton: {
-    backgroundColor: '#FF3B30',
+    backgroundColor: Colors.error,
   },
   buttonText: {
     color: 'white',
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
   results: {
     backgroundColor: 'white',
@@ -169,10 +170,10 @@ const styles = StyleSheet.create({
   },
   section: {
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '700',
     marginTop: 12,
     marginBottom: 8,
-    color: '#333',
+    color: Colors.textPrimary,
   },
   row: {
     flexDirection: 'row',
@@ -181,7 +182,7 @@ const styles = StyleSheet.create({
   key: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#666',
+    color: Colors.textSecondary,
     width: 120,
   },
   value: {
@@ -189,18 +190,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   success: {
-    color: '#34C759',
+    color: Colors.successText,
   },
   error: {
-    color: '#FF3B30',
+    color: Colors.errorText,
   },
   timestamp: {
     fontSize: 12,
-    color: '#999',
+    color: Colors.textTertiary,
     textAlign: 'center',
     marginTop: 16,
     fontStyle: 'italic',
   },
-});
+})));
 
 export default QuickAuthCheck;

@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import PushTokenService from '@/services/pushTokenService';
 import SimpleNotificationService from '@/services/SimpleNotificationService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Colors, themed } from '@/constants/theme';
 
 interface PushTokenStatusIndicatorProps {
   showDetails?: boolean;
@@ -93,10 +94,10 @@ const PushTokenStatusIndicator: React.FC<PushTokenStatusIndicatorProps> = ({
   };
 
   const getStatusColor = () => {
-    if (status.loading) return '#9CA3AF';
-    if (status.hasPermissions && status.hasToken && status.isRegistered) return '#10B981';
-    if (status.hasPermissions && status.hasToken) return '#F59E0B';
-    return '#EF4444';
+    if (status.loading) return Colors.textTertiary;
+    if (status.hasPermissions && status.hasToken && status.isRegistered) return Colors.success;
+    if (status.hasPermissions && status.hasToken) return Colors.warning;
+    return Colors.error;
   };
 
   const getStatusIcon = () => {
@@ -132,7 +133,7 @@ const PushTokenStatusIndicator: React.FC<PushTokenStatusIndicatorProps> = ({
           {getStatusText()}
         </Text>
         <TouchableOpacity onPress={checkStatus} style={styles.refreshButton}>
-          <Ionicons name="refresh" size={16} color="#6B7280" />
+          <Ionicons name="refresh" size={16} color={Colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -146,7 +147,7 @@ const PushTokenStatusIndicator: React.FC<PushTokenStatusIndicatorProps> = ({
           <Ionicons 
             name={status.hasPermissions ? 'checkmark-circle' : 'close-circle'} 
             size={16} 
-            color={status.hasPermissions ? '#10B981' : '#EF4444'} 
+            color={status.hasPermissions ? Colors.successText : Colors.error} 
           />
         </View>
         
@@ -155,7 +156,7 @@ const PushTokenStatusIndicator: React.FC<PushTokenStatusIndicatorProps> = ({
           <Ionicons 
             name={status.hasToken ? 'checkmark-circle' : 'close-circle'} 
             size={16} 
-            color={status.hasToken ? '#10B981' : '#EF4444'} 
+            color={status.hasToken ? Colors.successText : Colors.error} 
           />
         </View>
         
@@ -164,7 +165,7 @@ const PushTokenStatusIndicator: React.FC<PushTokenStatusIndicatorProps> = ({
           <Ionicons 
             name={status.isRegistered ? 'checkmark-circle' : 'close-circle'} 
             size={16} 
-            color={status.isRegistered ? '#10B981' : '#EF4444'} 
+            color={status.isRegistered ? Colors.successText : Colors.error} 
           />
         </View>
       </View>
@@ -178,7 +179,7 @@ const PushTokenStatusIndicator: React.FC<PushTokenStatusIndicatorProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   simpleIndicator: {
     width: 24,
     height: 24,
@@ -187,11 +188,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     margin: 8,
   },
   header: {
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
   },
   userText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     marginBottom: 12,
   },
   details: {
@@ -224,19 +225,19 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 14,
-    color: '#4B5563',
+    color: Colors.textSecondary,
   },
   actionButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     padding: 12,
     borderRadius: 6,
     alignItems: 'center',
   },
   actionButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
-});
+})));
 
 export default PushTokenStatusIndicator;

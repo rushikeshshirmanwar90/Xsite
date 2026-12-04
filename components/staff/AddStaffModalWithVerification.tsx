@@ -17,6 +17,7 @@ import {
     KeyboardAvoidingView,
     Platform,
 } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, onClose, onAdd, companyName = 'Your Company' }) => {
     const [firstName, setFirstName] = useState('');
@@ -209,7 +210,7 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                     <View style={styles.modalHeader}>
                         <Text style={styles.modalTitle}>Add New Staff Member</Text>
                         <TouchableOpacity onPress={handleClose}>
-                            <Ionicons name="close" size={24} color="#374151" />
+                            <Ionicons name="close" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                     </View>
 
@@ -218,13 +219,13 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                         <View style={styles.inputGroup}>
                             <Text style={styles.label}>First Name *</Text>
                             <View style={styles.inputContainer}>
-                                <Ionicons name="person-outline" size={20} color="#6B7280" style={styles.inputIcon} />
+                                <Ionicons name="person-outline" size={20} color={Colors.textSecondary} style={styles.inputIcon} />
                                 <TextInput
                                     style={styles.input}
                                     value={firstName}
                                     onChangeText={setFirstName}
                                     placeholder="Enter first name"
-                                    placeholderTextColor="#9CA3AF"
+                                    placeholderTextColor={Colors.textTertiary}
                                 />
                             </View>
                         </View>
@@ -233,13 +234,13 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                         <View style={styles.inputGroup}>
                             <Text style={styles.label}>Last Name *</Text>
                             <View style={styles.inputContainer}>
-                                <Ionicons name="person-outline" size={20} color="#6B7280" style={styles.inputIcon} />
+                                <Ionicons name="person-outline" size={20} color={Colors.textSecondary} style={styles.inputIcon} />
                                 <TextInput
                                     style={styles.input}
                                     value={lastName}
                                     onChangeText={setLastName}
                                     placeholder="Enter last name"
-                                    placeholderTextColor="#9CA3AF"
+                                    placeholderTextColor={Colors.textTertiary}
                                 />
                             </View>
                         </View>
@@ -248,13 +249,13 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                         <View style={styles.inputGroup}>
                             <Text style={styles.label}>Phone Number *</Text>
                             <View style={styles.inputContainer}>
-                                <Ionicons name="call-outline" size={20} color="#6B7280" style={styles.inputIcon} />
+                                <Ionicons name="call-outline" size={20} color={Colors.textSecondary} style={styles.inputIcon} />
                                 <TextInput
                                     style={styles.input}
                                     value={phoneNumber}
                                     onChangeText={setPhoneNumber}
                                     placeholder="+91 98765 43210"
-                                    placeholderTextColor="#9CA3AF"
+                                    placeholderTextColor={Colors.textTertiary}
                                     keyboardType="phone-pad"
                                 />
                             </View>
@@ -264,13 +265,13 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                         <View style={styles.inputGroup}>
                             <Text style={styles.label}>Email Address *</Text>
                             <View style={styles.inputContainer}>
-                                <Ionicons name="mail-outline" size={20} color="#6B7280" style={styles.inputIcon} />
+                                <Ionicons name="mail-outline" size={20} color={Colors.textSecondary} style={styles.inputIcon} />
                                 <TextInput
                                     style={styles.input}
                                     value={email}
                                     onChangeText={setEmail}
                                     placeholder="name@company.com"
-                                    placeholderTextColor="#9CA3AF"
+                                    placeholderTextColor={Colors.textTertiary}
                                     keyboardType="email-address"
                                     autoCapitalize="none"
                                 />
@@ -284,14 +285,14 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                                 style={styles.dropdown}
                                 onPress={() => setShowRoleDropdown(!showRoleDropdown)}
                             >
-                                <Ionicons name="briefcase-outline" size={20} color="#6B7280" style={styles.inputIcon} />
+                                <Ionicons name="briefcase-outline" size={20} color={Colors.textSecondary} style={styles.inputIcon} />
                                 <Text style={role ? styles.dropdownText : styles.dropdownPlaceholder}>
                                     {role || 'Select role'}
                                 </Text>
                                 <Ionicons
                                     name={showRoleDropdown ? "chevron-up" : "chevron-down"}
                                     size={20}
-                                    color="#6B7280"
+                                    color={Colors.textSecondary}
                                 />
                             </TouchableOpacity>
 
@@ -317,7 +318,7 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                                                     {roleOption}
                                                 </Text>
                                                 {role === roleOption && (
-                                                    <Ionicons name="checkmark" size={16} color="#3A78B5" />
+                                                    <Ionicons name="checkmark" size={16} color={Colors.primaryText} />
                                                 )}
                                             </TouchableOpacity>
                                         ))}
@@ -337,7 +338,7 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                                     onPress={handleSendOTP}
                                     disabled={isLoading}
                                 >
-                                    <View style={[styles.verifyButtonGradient, { backgroundColor: isLoading ? '#9CA3AF' : '#3A78B5' }]}>
+                                    <View style={[styles.verifyButtonGradient, { backgroundColor: isLoading ? Colors.textTertiary : Colors.primary }]}>
                                         {isLoading ? (
                                             <ActivityIndicator size="small" color="white" />
                                         ) : (
@@ -351,7 +352,7 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                             ) : (
                                 <View style={styles.sentContainer}>
                                     <View style={styles.sentMessage}>
-                                        <Ionicons name="checkmark-circle" size={20} color="#10B981" />
+                                        <Ionicons name="checkmark-circle" size={20} color={Colors.successText} />
                                         <Text style={styles.sentText}>Verification code sent to {email}</Text>
                                     </View>
                                     <TouchableOpacity 
@@ -359,7 +360,7 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                                         onPress={handleSendOTP}
                                         disabled={isLoading}
                                     >
-                                        <Ionicons name="refresh-outline" size={16} color="#3A78B5" />
+                                        <Ionicons name="refresh-outline" size={16} color={Colors.primaryText} />
                                         <Text style={styles.resendText}>Resend</Text>
                                     </TouchableOpacity>
                                 </View>
@@ -381,7 +382,7 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                                             keyboardType="number-pad"
                                             maxLength={6}
                                             placeholder="000000"
-                                            placeholderTextColor="#9CA3AF"
+                                            placeholderTextColor={Colors.textTertiary}
                                             textAlign="center"
                                         />
                                         {otp.length === 6 && (
@@ -391,9 +392,9 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                                                 disabled={isLoading}
                                             >
                                                 {isLoading ? (
-                                                    <ActivityIndicator size="small" color="#10B981" />
+                                                    <ActivityIndicator size="small" color={Colors.successText} />
                                                 ) : (
-                                                    <Ionicons name="checkmark" size={20} color="#10B981" />
+                                                    <Ionicons name="checkmark" size={20} color={Colors.successText} />
                                                 )}
                                             </TouchableOpacity>
                                         )}
@@ -402,7 +403,7 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                                     {/* Verification Status */}
                                     {isEmailVerified && (
                                         <View style={styles.verifiedContainer}>
-                                            <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                                            <Ionicons name="checkmark-circle" size={16} color={Colors.successText} />
                                             <Text style={styles.verifiedText}>Email verified successfully!</Text>
                                         </View>
                                     )}
@@ -424,7 +425,7 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                             onPress={handleSubmit}
                             disabled={!isEmailVerified || isLoading}
                         >
-                            <View style={[styles.submitButtonGradient, { backgroundColor: (!isEmailVerified || isLoading) ? '#9CA3AF' : '#3A78B5' }]}>
+                            <View style={[styles.submitButtonGradient, { backgroundColor: (!isEmailVerified || isLoading) ? Colors.textTertiary : Colors.primary }]}>
                                 <Ionicons name="add" size={18} color="white" />
                                 <Text style={styles.submitButtonText}>Add Staff</Text>
                             </View>
@@ -436,7 +437,7 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -464,12 +465,12 @@ const styles = StyleSheet.create({
         paddingTop: 20,
         paddingBottom: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#F3F4F6',
+        borderBottomColor: Colors.borderLight,
     },
     modalTitle: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        color: '#111827',
+        fontSize: 19,
+        fontWeight: '700',
+        color: Colors.textPrimary,
     },
     form: {
         paddingHorizontal: 20,
@@ -481,15 +482,15 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 12,
         paddingHorizontal: 12,
         height: 48,
@@ -500,14 +501,14 @@ const styles = StyleSheet.create({
     input: {
         flex: 1,
         fontSize: 16,
-        color: '#111827',
+        color: Colors.textPrimary,
     },
     dropdown: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 12,
         paddingHorizontal: 12,
         height: 48,
@@ -515,17 +516,17 @@ const styles = StyleSheet.create({
     dropdownText: {
         flex: 1,
         fontSize: 16,
-        color: '#111827',
+        color: Colors.textPrimary,
     },
     dropdownPlaceholder: {
         flex: 1,
         fontSize: 16,
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
     },
     dropdownList: {
         backgroundColor: 'white',
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 12,
         marginTop: 4,
         maxHeight: 200,
@@ -545,18 +546,18 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#F3F4F6',
+        borderBottomColor: Colors.borderLight,
     },
     selectedDropdownItem: {
-        backgroundColor: '#EBF8FF',
+        backgroundColor: Colors.primaryLight,
     },
     dropdownItemText: {
         fontSize: 16,
-        color: '#374151',
+        color: Colors.textPrimary,
         flex: 1,
     },
     selectedDropdownItemText: {
-        color: '#1E40AF',
+        color: Colors.primaryText,
         fontWeight: '500',
     },
     // NEW VERIFICATION SECTION STYLES
@@ -564,15 +565,15 @@ const styles = StyleSheet.create({
         marginTop: 20,
         marginBottom: 20,
         padding: 16,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     verificationLabel: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 12,
     },
     verifyButton: {
@@ -607,7 +608,7 @@ const styles = StyleSheet.create({
     },
     sentText: {
         fontSize: 14,
-        color: '#10B981',
+        color: Colors.successText,
         fontWeight: '500',
         flex: 1,
     },
@@ -621,7 +622,7 @@ const styles = StyleSheet.create({
     },
     resendText: {
         fontSize: 14,
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '500',
     },
     otpContainer: {
@@ -630,7 +631,7 @@ const styles = StyleSheet.create({
     otpLabel: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     otpInputContainer: {
@@ -640,15 +641,15 @@ const styles = StyleSheet.create({
     },
     otpInput: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderWidth: 2,
-        borderColor: '#3A78B5',
+        borderColor: Colors.primary,
         borderRadius: 12,
         paddingHorizontal: 16,
         paddingVertical: 12,
-        fontSize: 24,
+        fontSize: 22,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         textAlign: 'center',
         letterSpacing: 8,
         minHeight: 48,
@@ -657,9 +658,9 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 12,
-        backgroundColor: '#ECFDF5',
+        backgroundColor: Colors.successLight,
         borderWidth: 2,
-        borderColor: '#10B981',
+        borderColor: Colors.success,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -669,13 +670,13 @@ const styles = StyleSheet.create({
         marginTop: 8,
         paddingHorizontal: 12,
         paddingVertical: 6,
-        backgroundColor: '#ECFDF5',
+        backgroundColor: Colors.successLight,
         borderRadius: 8,
         gap: 6,
     },
     verifiedText: {
         fontSize: 14,
-        color: '#10B981',
+        color: Colors.successText,
         fontWeight: '500',
     },
     modalActions: {
@@ -689,13 +690,13 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         borderRadius: 12,
         borderWidth: 2,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         alignItems: 'center',
         backgroundColor: 'white',
     },
     cancelButtonText: {
         fontSize: 16,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontWeight: '600',
     },
     submitButton: {
@@ -718,6 +719,6 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
     },
-});
+})));
 
 export default AddStaffModalWithVerification;

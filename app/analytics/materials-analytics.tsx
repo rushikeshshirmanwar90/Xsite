@@ -18,6 +18,7 @@ import {
     View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors, themed } from '@/constants/theme';
 
 interface MaterialUsed {
   _id: string;
@@ -282,55 +283,55 @@ const MaterialsAnalytics: React.FC = () => {
 
   const getMaterialColor = (materialName: string) => {
     const name = materialName.toLowerCase();
-    if (name.includes('cement')) return '#3A78B5';
-    if (name.includes('brick')) return '#EF4444';
-    if (name.includes('steel') || name.includes('rod')) return '#6B7280';
-    if (name.includes('sand')) return '#F59E0B';
-    if (name.includes('paint')) return '#EC4899';
-    if (name.includes('tile')) return '#06B6D4';
-    if (name.includes('pipe')) return '#3A78B5';
-    if (name.includes('wood')) return '#84CC16';
-    return '#3A78B5';
+    if (name.includes('cement')) return Colors.primary;
+    if (name.includes('brick')) return Colors.error;
+    if (name.includes('steel') || name.includes('rod')) return Colors.textSecondary;
+    if (name.includes('sand')) return Colors.warning;
+    if (name.includes('paint')) return Colors.pink;
+    if (name.includes('tile')) return Colors.teal;
+    if (name.includes('pipe')) return Colors.primary;
+    if (name.includes('wood')) return Colors.success;
+    return Colors.primary;
   };
 
   const getLaborIconAndColor = (category: string) => {
     const categoryLower = category.toLowerCase();
     
     if (categoryLower.includes('civil') || categoryLower.includes('structural')) {
-      return { icon: 'hammer-outline', color: '#EF4444' };
+      return { icon: 'hammer-outline', color: Colors.errorText };
     }
     if (categoryLower.includes('electrical')) {
-      return { icon: 'flash-outline', color: '#F59E0B' };
+      return { icon: 'flash-outline', color: Colors.warningText };
     }
     if (categoryLower.includes('plumbing') || categoryLower.includes('sanitary')) {
-      return { icon: 'water-outline', color: '#3A78B5' };
+      return { icon: 'water-outline', color: Colors.primaryText };
     }
     if (categoryLower.includes('finishing')) {
-      return { icon: 'brush-outline', color: '#EC4899' };
+      return { icon: 'brush-outline', color: Colors.pinkText };
     }
     if (categoryLower.includes('hvac') || categoryLower.includes('mechanical')) {
-      return { icon: 'thermometer-outline', color: '#F97316' };
+      return { icon: 'thermometer-outline', color: Colors.orangeText };
     }
     if (categoryLower.includes('fire') || categoryLower.includes('safety')) {
-      return { icon: 'flame-outline', color: '#DC2626' };
+      return { icon: 'flame-outline', color: Colors.errorText };
     }
     if (categoryLower.includes('external') || categoryLower.includes('infrastructure')) {
-      return { icon: 'leaf-outline', color: '#65A30D' };
+      return { icon: 'leaf-outline', color: Colors.successText };
     }
     if (categoryLower.includes('waterproofing') || categoryLower.includes('treatment')) {
-      return { icon: 'shield-outline', color: '#10B981' };
+      return { icon: 'shield-outline', color: Colors.successText };
     }
     if (categoryLower.includes('management') || categoryLower.includes('support')) {
-      return { icon: 'people-outline', color: '#1E40AF' };
+      return { icon: 'people-outline', color: Colors.primaryText };
     }
     if (categoryLower.includes('equipment') || categoryLower.includes('operator')) {
-      return { icon: 'car-outline', color: '#7C2D12' };
+      return { icon: 'car-outline', color: Colors.orangeText };
     }
     if (categoryLower.includes('security') || categoryLower.includes('housekeeping')) {
-      return { icon: 'shield-checkmark-outline', color: '#374151' };
+      return { icon: 'shield-checkmark-outline', color: Colors.textPrimary };
     }
     
-    return { icon: 'person-outline', color: '#6B7280' };
+    return { icon: 'person-outline', color: Colors.textSecondary };
   };
 
   return (
@@ -340,7 +341,7 @@ const MaterialsAnalytics: React.FC = () => {
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={24} color="#3A78B5" />
+              <Ionicons name="arrow-back" size={24} color={Colors.primaryText} />
             </TouchableOpacity>
             <View style={styles.projectInfo}>
               <Text style={styles.projectName}>{miniSectionName}</Text>
@@ -352,16 +353,16 @@ const MaterialsAnalytics: React.FC = () => {
         {/* Breadcrumb */}
         <View style={styles.breadcrumb}>
           <Text style={styles.breadcrumbText}>{projectName}</Text>
-          <Ionicons name="chevron-forward" size={14} color="#94A3B8" />
+          <Ionicons name="chevron-forward" size={14} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbText}>{sectionName}</Text>
-          <Ionicons name="chevron-forward" size={14} color="#94A3B8" />
+          <Ionicons name="chevron-forward" size={14} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbTextActive}>{miniSectionName}</Text>
         </View>
 
         {/* Total Expense Card */}
         <View style={styles.totalCard}>
           <View style={styles.totalIconContainer}>
-            <Ionicons name="receipt-outline" size={24} color="#059669" />
+            <Ionicons name="receipt-outline" size={24} color={Colors.successText} />
           </View>
           <View style={styles.totalInfo}>
             <Text style={styles.totalLabel}>TOTAL EXPENSE</Text>
@@ -381,7 +382,7 @@ const MaterialsAnalytics: React.FC = () => {
                 onPress={() => setActiveTab('materials')}
               >
                 <View style={styles.breakdownIconContainer}>
-                  <Ionicons name="cube-outline" size={20} color="#3A78B5" />
+                  <Ionicons name="cube-outline" size={20} color={Colors.primaryText} />
                 </View>
                 <View style={styles.breakdownInfo}>
                   <Text style={styles.breakdownLabel}>Materials</Text>
@@ -393,7 +394,7 @@ const MaterialsAnalytics: React.FC = () => {
                 onPress={() => setActiveTab('labor')}
               >
                 <View style={styles.breakdownIconContainer}>
-                  <Ionicons name="people-outline" size={20} color="#F59E0B" />
+                  <Ionicons name="people-outline" size={20} color={Colors.warningText} />
                 </View>
                 <View style={styles.breakdownInfo}>
                   <Text style={styles.breakdownLabel}>Labor</Text>
@@ -410,7 +411,7 @@ const MaterialsAnalytics: React.FC = () => {
           </View>
         ) : materials.length === 0 && labors.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Ionicons name="cube-outline" size={64} color="#CBD5E1" />
+            <Ionicons name="cube-outline" size={64} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No Data Available</Text>
             <Text style={styles.emptySubtitle}>
               No materials or labor have been used in this slab yet
@@ -466,7 +467,7 @@ const MaterialsAnalytics: React.FC = () => {
                     {/* Date */}
                     {(material.addedAt || material.createdAt) && (
                       <View style={styles.dateContainer}>
-                        <Ionicons name="calendar-outline" size={14} color="#94A3B8" />
+                        <Ionicons name="calendar-outline" size={14} color={Colors.textTertiary} />
                         <Text style={styles.dateText}>
                           Added: {new Date(material.addedAt || material.createdAt!).toLocaleDateString()}
                         </Text>
@@ -523,7 +524,7 @@ const MaterialsAnalytics: React.FC = () => {
                       {/* Date */}
                       {(labor.addedAt || labor.workDate) && (
                         <View style={styles.dateContainer}>
-                          <Ionicons name="calendar-outline" size={14} color="#94A3B8" />
+                          <Ionicons name="calendar-outline" size={14} color={Colors.textTertiary} />
                           <Text style={styles.dateText}>
                             Added: {new Date(labor.addedAt || labor.workDate!).toLocaleDateString()}
                           </Text>
@@ -542,7 +543,7 @@ const MaterialsAnalytics: React.FC = () => {
                 <Ionicons 
                   name={activeTab === 'materials' ? 'cube-outline' : 'people-outline'} 
                   size={64} 
-                  color="#CBD5E1" 
+                  color={Colors.textTertiary} 
                 />
                 <Text style={styles.emptyTitle}>
                   No {activeTab === 'materials' ? 'Materials' : 'Labor'} Data
@@ -561,10 +562,10 @@ const MaterialsAnalytics: React.FC = () => {
 
 export default MaterialsAnalytics;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F0F3F7',
+    backgroundColor: Colors.fill,
   },
   scrollView: {
     flex: 1,
@@ -575,7 +576,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -591,20 +592,20 @@ const styles = StyleSheet.create({
     padding: 8,
     marginRight: 12,
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
   },
   projectInfo: {
     flex: 1,
   },
   projectName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#000',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   projectSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   breadcrumb: {
@@ -612,28 +613,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     gap: 6,
     flexWrap: 'wrap',
   },
   breadcrumbText: {
     fontSize: 11,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   breadcrumbTextActive: {
     fontSize: 11,
-    color: '#3A78B5',
+    color: Colors.primaryText,
     fontWeight: '600',
   },
   totalCard: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     margin: 20,
     padding: 20,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -644,7 +645,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 10,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.successLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -655,21 +656,21 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     marginBottom: 6,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   totalValue: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.successText,
     marginBottom: 4,
   },
   totalSubtext: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   breakdownContainer: {
@@ -677,11 +678,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   breakdownCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -699,15 +700,15 @@ const styles = StyleSheet.create({
     marginHorizontal: 4,
   },
   breakdownItemActive: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: Colors.border,
   },
   breakdownIconContainer: {
     width: 36,
     height: 36,
     borderRadius: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -717,29 +718,29 @@ const styles = StyleSheet.create({
   },
   breakdownLabel: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginBottom: 2,
   },
   breakdownValue: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   contentContainer: {
     paddingHorizontal: 20,
     paddingBottom: 20,
   },
   sectionContainer: {
-    marginBottom: 24,
+    marginBottom: 26,
   },
   chartCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 20,
-    marginBottom: 24,
+    marginBottom: 26,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
@@ -751,14 +752,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   chartTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   chartSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   chartContainer: {
@@ -770,13 +771,13 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 16,
   },
   materialCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
@@ -805,31 +806,31 @@ const styles = StyleSheet.create({
   materialName: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   materialQuantity: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   materialCostContainer: {
     alignItems: 'flex-end',
   },
   materialCost: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#10B981',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.successText,
     marginBottom: 2,
   },
   materialCostLabel: {
-    fontSize: 10,
-    color: '#94A3B8',
+    fontSize: 11,
+    color: Colors.textTertiary,
     fontWeight: '600',
     textTransform: 'uppercase',
   },
   specsContainer: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     padding: 12,
     borderRadius: 8,
     marginBottom: 8,
@@ -837,7 +838,7 @@ const styles = StyleSheet.create({
   specsTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#475569',
+    color: Colors.textSecondary,
     marginBottom: 8,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -848,14 +849,14 @@ const styles = StyleSheet.create({
   },
   specKey: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     marginRight: 8,
     textTransform: 'capitalize',
   },
   specValue: {
     fontSize: 12,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '500',
     flex: 1,
   },
@@ -866,11 +867,11 @@ const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: 11,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   laborCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
@@ -899,37 +900,37 @@ const styles = StyleSheet.create({
   laborCategory: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   laborType: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginBottom: 4,
   },
   laborDetails: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   laborCostContainer: {
     alignItems: 'flex-end',
   },
   laborCost: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#F59E0B',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.warningText,
     marginBottom: 2,
   },
   laborCostLabel: {
-    fontSize: 10,
-    color: '#94A3B8',
+    fontSize: 11,
+    color: Colors.textTertiary,
     fontWeight: '600',
     textTransform: 'uppercase',
   },
   notesContainer: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     padding: 12,
     borderRadius: 8,
     marginBottom: 8,
@@ -937,14 +938,14 @@ const styles = StyleSheet.create({
   notesTitle: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#475569',
+    color: Colors.textSecondary,
     marginBottom: 6,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   notesText: {
     fontSize: 12,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '500',
     lineHeight: 16,
   },
@@ -957,7 +958,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 16,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   emptyContainer: {
@@ -965,18 +966,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 100,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   emptyTitle: {
     marginTop: 16,
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   emptySubtitle: {
     marginTop: 8,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -985,6 +986,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 60,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
-});
+})));

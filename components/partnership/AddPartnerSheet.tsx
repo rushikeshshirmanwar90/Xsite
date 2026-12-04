@@ -1,5 +1,5 @@
 import CustomTextInput from '@/components/common/CustomTextInput';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Radius, themed } from '@/constants/theme';
 import { invalidateProjectPartnership } from '@/hooks/useProjectPartnership';
 import {
     errorMessage,
@@ -101,7 +101,7 @@ const AddPartnerSheet: React.FC<AddPartnerSheetProps> = ({ visible, clientId, pa
                 <Text style={styles.label}>Team Member</Text>
                 {teamLoading ? (
                     <View style={styles.state}>
-                        <ActivityIndicator color={Colors.primary} />
+                        <ActivityIndicator color={Colors.primaryText} />
                     </View>
                 ) : teamError ? (
                     <Text style={styles.errorText}>{teamError}</Text>
@@ -148,7 +148,7 @@ const AddPartnerSheet: React.FC<AddPartnerSheetProps> = ({ visible, clientId, pa
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     label: {
         fontSize: 15,
         fontWeight: '600',
@@ -180,6 +180,6 @@ const styles = StyleSheet.create({
         color: Colors.errorText,
         marginTop: 8,
     },
-});
+})));
 
 export default AddPartnerSheet;

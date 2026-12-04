@@ -3,6 +3,7 @@ import React, { useRef, useState } from 'react';
 import { Animated, StyleSheet, TouchableOpacity } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import StatCard from './StatCard';
+import { Colors, themed } from '@/constants/theme';
 
 interface StatItem {
     icon: React.ComponentProps<typeof Ionicons>['name'];
@@ -100,7 +101,7 @@ const FloatingStatsButton: React.FC<FloatingStatsButtonProps> = ({ stats }) => {
                 <Svg width={LINE_W} height={LINE_H}>
                     <Path
                         d={CONNECTOR_PATH}
-                        stroke="#3A78B5"
+                        stroke={Colors.primary}
                         strokeWidth={2}
                         fill="none"
                         strokeLinecap="round"
@@ -110,8 +111,8 @@ const FloatingStatsButton: React.FC<FloatingStatsButtonProps> = ({ stats }) => {
                         cx={FAB_CX}
                         cy={NODE_Y}
                         r={5}
-                        fill="#FFFFFF"
-                        stroke="#3A78B5"
+                        fill={Colors.surface}
+                        stroke={Colors.primary}
                         strokeWidth={3}
                     />
                 </Svg>
@@ -165,10 +166,10 @@ const FloatingStatsButton: React.FC<FloatingStatsButtonProps> = ({ stats }) => {
             <TouchableOpacity style={styles.fab} onPress={toggle} activeOpacity={0.85}>
                 <Animated.View style={[styles.iconRotateWrap, { transform: [{ rotate }] }]}>
                     <Animated.View style={[styles.iconLayer, { opacity: chartIconOpacity }]}>
-                        <Ionicons name="stats-chart" size={22} color="#FFFFFF" />
+                        <Ionicons name="stats-chart" size={22} color={Colors.onPrimary} />
                     </Animated.View>
                     <Animated.View style={[styles.iconLayer, { opacity: closeIconOpacity }]}>
-                        <Ionicons name="close" size={24} color="#FFFFFF" />
+                        <Ionicons name="close" size={24} color={Colors.onPrimary} />
                     </Animated.View>
                 </Animated.View>
             </TouchableOpacity>
@@ -178,7 +179,7 @@ const FloatingStatsButton: React.FC<FloatingStatsButtonProps> = ({ stats }) => {
 
 export default FloatingStatsButton;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     wrapper: {
         position: 'absolute',
         bottom: 24,
@@ -200,7 +201,7 @@ const styles = StyleSheet.create({
         width: 56,
         height: 56,
         borderRadius: 28,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         alignItems: 'center',
         justifyContent: 'center',
         shadowColor: '#3A78B5',
@@ -230,4 +231,4 @@ const styles = StyleSheet.create({
     card: {
         width: CARD_WIDTH,
     },
-});
+})));

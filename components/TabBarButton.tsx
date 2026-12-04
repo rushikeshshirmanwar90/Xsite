@@ -7,6 +7,7 @@ import Animated, {
     withSpring
 } from 'react-native-reanimated';
 import { icons } from '@/constants/icons';
+import { Colors } from '@/constants/theme';
 
 interface TabBarButtonProps {
     onPress: () => void;
@@ -75,7 +76,7 @@ const TabBarButton = ({
         >
             <Animated.View style={animatedIconStyle}>
                 {IconComponent({
-                    color: isFocused ? "#222" : "#222"
+                    color: isFocused ? Colors.textPrimary : Colors.textPrimary
                 })}
             </Animated.View>
             <Animated.Text style={[{ color: color, fontSize: 12 }, animatedTextStyle]}>

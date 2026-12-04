@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Material } from '@/types/material';
+import { Colors, themed } from '@/constants/theme';
 
 interface MaterialCardProps {
   material: Material;
@@ -66,15 +67,15 @@ const MaterialCard: React.FC<MaterialCardProps> = ({
           )}
         </View>
         
-        <Ionicons name="chevron-forward" size={20} color="#94A3B8" />
+        <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
       </TouchableOpacity>
     </Animated.View>
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     marginBottom: 12,
     elevation: 1,
@@ -104,12 +105,12 @@ const styles = StyleSheet.create({
   materialName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   materialCategory: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 6,
   },
   priceContainer: {
@@ -122,14 +123,14 @@ const styles = StyleSheet.create({
   },
   priceLabel: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginRight: 4,
     minWidth: 50,
   },
   priceValue: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#059669',
+    color: Colors.successText,
   },
   usageContainer: {
     marginTop: 2,
@@ -141,18 +142,18 @@ const styles = StyleSheet.create({
   },
   usageLabel: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginRight: 4,
     minWidth: 50,
   },
   usageValue: {
     fontSize: 13,
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   wastedValue: {
     fontSize: 13,
-    color: '#DC2626',
+    color: Colors.errorText,
   },
-});
+})));
 
 export default React.memo(MaterialCard);

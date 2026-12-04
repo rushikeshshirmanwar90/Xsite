@@ -25,6 +25,7 @@ import Svg, {
   Stop,
   Text as SvgText
 } from 'react-native-svg';
+import { Colors, themed } from '@/constants/theme';
 
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -239,7 +240,7 @@ const ProjectDetails: React.FC = () => {
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <TouchableOpacity onPress={() => { router.back() }} style={styles.backButton} activeOpacity={0.7}>
-              <Ionicons name="arrow-back" size={24} color="#000" />
+              <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
             </TouchableOpacity>
             <View style={styles.projectInfo}>
               <Text style={styles.projectName}>{info.projectName}</Text>
@@ -354,7 +355,7 @@ const ProjectDetails: React.FC = () => {
                         <Text style={styles.legendTitle}>{item.name}</Text>
                       </View>
                       <Text style={styles.legendSubtitle}>
-                        <Text style={{ fontWeight: 'bold', fontSize: 15 }} > {item.formattedBudget} </Text>  • <Text style={{ fontWeight: 'semibold', fontSize: 15 }} > {item.percentage}% </Text>
+                        <Text style={{ fontWeight: '700', fontSize: 15 }} > {item.formattedBudget} </Text>  • <Text style={{ fontWeight: '600', fontSize: 15 }} > {item.percentage}% </Text>
                       </Text>
                       {project?.description && (
                         <Text style={styles.legendDescription}>{project.description}</Text>
@@ -376,13 +377,13 @@ const ProjectDetails: React.FC = () => {
 
 export default ProjectDetails;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F0F3F7',
+    backgroundColor: Colors.fill,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     margin: 20,
     borderRadius: 24,
     padding: 25,
@@ -396,15 +397,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    color: '#2C3E50',
+    fontSize: 28,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     letterSpacing: 3,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: '#95A5A6',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   chartContainer: {
@@ -421,22 +422,22 @@ const styles = StyleSheet.create({
   },
   centerLabel: {
     fontSize: 12,
-    color: '#95A5A6',
+    color: Colors.textTertiary,
     fontWeight: '600',
     textAlign: 'center',
     letterSpacing: 1,
     marginBottom: 5,
   },
   centerValue: {
-    fontSize: 25,
-    fontWeight: 'bold',
-    color: '#2C3E50',
+    fontSize: 28,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     textAlign: 'center',
     marginBottom: 8,
   },
   centerProjects: {
     fontSize: 14,
-    color: '#7F8C8D',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   legendContainer: {
@@ -444,18 +445,18 @@ const styles = StyleSheet.create({
   },
   legendItem: {
     marginBottom: 16,
-    backgroundColor: '#FAFBFC',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: '#E8ECEF',
+    borderColor: Colors.border,
   },
   legendItemSelected: {
-    backgroundColor: '#F0F7FF',
-    borderColor: '#E2E8F0',
+    backgroundColor: Colors.fill,
+    borderColor: Colors.border,
   },
   legendLeft: {
     flexDirection: 'row',
@@ -480,7 +481,7 @@ const styles = StyleSheet.create({
   legendTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#2C3E50',
+    color: Colors.textPrimary,
     marginRight: 8,
   },
   statusBadge: {
@@ -489,26 +490,26 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   statusText: {
-    fontSize: 10,
-    color: '#FFFFFF',
+    fontSize: 11,
+    color: Colors.onPrimary,
     fontWeight: '600',
   },
   legendSubtitle: {
     fontSize: 14,
-    color: '#7F8C8D',
+    color: Colors.textSecondary,
     marginBottom: 4,
   },
   legendDescription: {
     fontSize: 12,
-    color: '#95A5A6',
+    color: Colors.textTertiary,
     fontStyle: 'italic',
   },
   legendRight: {
     marginLeft: 10,
   },
   arrowIcon: {
-    fontSize: 24,
-    color: '#BDC3C7',
+    fontSize: 22,
+    color: Colors.textTertiary,
   },
   statsSection: {
     marginTop: 5,
@@ -516,7 +517,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   statBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     padding: 8,
     borderRadius: 16,
     alignItems: 'center',
@@ -530,38 +531,38 @@ const styles = StyleSheet.create({
   },
   statBoxPrimary: {
     borderWidth: 3,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   statBoxSecondary: {
     borderWidth: 3,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   statBoxTertiary: {
     borderWidth: 3,
-    borderColor: '#F59E0B',
+    borderColor: Colors.warning,
   },
   statIcon: {
     marginBottom: 8,
   },
   statEmoji: {
-    fontSize: 24,
+    fontSize: 22,
   },
   statValue: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#2C3E50',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     marginBottom: 6,
   },
   statLabel: {
     fontSize: 11,
-    color: '#95A5A6',
+    color: Colors.textTertiary,
     fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     textAlign: 'center',
   },
   insightsCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     marginHorizontal: 20,
     marginBottom: 30,
     borderRadius: 16,
@@ -573,9 +574,9 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   insightsTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#2C3E50',
+    color: Colors.textPrimary,
     marginBottom: 16,
   },
   insightItem: {
@@ -584,22 +585,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F3F7',
+    borderBottomColor: Colors.border,
   },
   insightLabel: {
     fontSize: 14,
-    color: '#7F8C8D',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   insightValue: {
     fontSize: 14,
-    color: '#2C3E50',
+    color: Colors.textPrimary,
     fontWeight: '600',
   },
 
   header: {
     alignItems: 'center',
-    backgroundColor: "#fff",
+    backgroundColor: Colors.surface,
     height: 60
   },
 
@@ -616,11 +617,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   projectName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#000',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
 
 
-});
+})));

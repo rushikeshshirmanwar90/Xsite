@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from 'react';
 import { Modal, View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Material } from '@/types/materialTypes';
+import { Colors, themed } from '@/constants/theme';
 
 export interface SearchModalProps {
   visible: boolean;
@@ -46,16 +47,16 @@ const SearchModal: React.FC<SearchModalProps> = ({
               style={styles.closeButton} 
               onPress={onClose}
             >
-              <Ionicons name="close" size={24} color="#64748B" />
+              <Ionicons name="close" size={24} color={Colors.textSecondary} />
             </TouchableOpacity>
           </View>
           <View style={styles.searchInputContainer}>
-            <Ionicons name="search" size={20} color="#64748B" style={styles.searchIcon} />
+            <Ionicons name="search" size={20} color={Colors.textSecondary} style={styles.searchIcon} />
             <TextInput
               ref={searchInputRef}
               style={styles.searchInput}
               placeholder="Search materials..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Colors.textTertiary}
               value={searchQuery}
               onChangeText={onSearch}
               autoCapitalize="none"
@@ -63,7 +64,7 @@ const SearchModal: React.FC<SearchModalProps> = ({
             />
             {searchQuery.length > 0 && (
               <TouchableOpacity onPress={() => onSearch('')}>
-                <Ionicons name="close-circle" size={20} color="#64748B" />
+                <Ionicons name="close-circle" size={20} color={Colors.textSecondary} />
               </TouchableOpacity>
             )}
           </View>
@@ -87,7 +88,7 @@ const SearchModal: React.FC<SearchModalProps> = ({
                     <Text style={styles.searchResultName}>{material.name}</Text>
                     <Text style={styles.searchResultCategory}>{material.category}</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={16} color="#64748B" />
+                  <Ionicons name="chevron-forward" size={16} color={Colors.textSecondary} />
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -98,7 +99,7 @@ const SearchModal: React.FC<SearchModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   searchModalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -106,7 +107,7 @@ const styles = StyleSheet.create({
     paddingTop: 100,
   },
   searchModal: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     margin: 20,
     borderRadius: 16,
     padding: 20,
@@ -123,9 +124,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   searchModalTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   closeButton: {
     padding: 4,
@@ -135,10 +136,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
   },
   searchIcon: {
     marginRight: 12,
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: '#000',
+    color: Colors.textPrimary,
     fontWeight: '500',
   },
   searchResults: {
@@ -155,7 +156,7 @@ const styles = StyleSheet.create({
   searchResultsTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 12,
   },
   searchResultItem: {
@@ -165,7 +166,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Colors.border,
   },
   searchResultContent: {
     flex: 1,
@@ -173,13 +174,13 @@ const styles = StyleSheet.create({
   searchResultName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   searchResultCategory: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
-});
+})));
 
 export default SearchModal;

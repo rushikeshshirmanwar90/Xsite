@@ -29,6 +29,7 @@ import Header from '@/components/details/Header';
 import PaidByPicker from '@/components/partnership/PaidByPicker';
 import { PaidBy, reportLedgerResult } from '@/functions/partnership';
 import { invalidateProjectPartnership, useProjectPartnership } from '@/hooks/useProjectPartnership';
+import { Colors, themed } from '@/constants/theme';
 
 interface LaborEntry {
   _id: string;
@@ -355,7 +356,7 @@ export default function ContractorScreen() {
     const isActive = (item.status || 'active') === 'active';
     const name = getStaffDisplayName(item);
     const outstanding = calculateOutstandingWorkValue(item);
-    const accentColor = isActive ? '#16A34A' : '#94A3B8';
+    const accentColor = isActive ? Colors.successText : Colors.textTertiary;
 
     return (
       <View style={cStyles.card}>
@@ -379,10 +380,10 @@ export default function ContractorScreen() {
           </View>
           <View style={cStyles.actionIcons}>
             <TouchableOpacity onPress={() => handleEditContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="pencil-outline" size={17} color="#94A3B8" />
+              <Ionicons name="pencil-outline" size={17} color={Colors.textTertiary} />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => handleDeleteContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="trash-outline" size={17} color="#CBD5E1" />
+              <Ionicons name="trash-outline" size={17} color={Colors.textTertiary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -404,12 +405,12 @@ export default function ContractorScreen() {
           <View style={cStyles.statDivider} />
           <View style={cStyles.statCol}>
             <Text style={cStyles.statLabel}>Paid</Text>
-            <Text style={[cStyles.statValue, totalPaid > 0 && { color: '#16A34A' }]}>{formatCurrency(totalPaid)}</Text>
+            <Text style={[cStyles.statValue, totalPaid > 0 && { color: Colors.successText }]}>{formatCurrency(totalPaid)}</Text>
           </View>
           <View style={cStyles.statDivider} />
           <View style={cStyles.statCol}>
             <Text style={cStyles.statLabel}>Remaining</Text>
-            <Text style={[cStyles.statValue, { color: remaining <= 0 ? '#16A34A' : '#EF4444' }]}>
+            <Text style={[cStyles.statValue, { color: remaining <= 0 ? Colors.successText : Colors.errorText }]}>
               {formatCurrency(Math.max(0, remaining))}
             </Text>
           </View>
@@ -418,7 +419,7 @@ export default function ContractorScreen() {
         {/* Payment commitment — overdue is red; pending/reminded is a quieter amber note */}
         {item.commitment?.status === 'overdue' && (
           <View style={cStyles.commitmentOverdueRow}>
-            <Ionicons name="alert-circle" size={14} color="#EF4444" />
+            <Ionicons name="alert-circle" size={14} color={Colors.errorText} />
             <Text style={cStyles.commitmentOverdueText} numberOfLines={1}>
               Payment overdue since {formatDate(item.commitment.commitmentDate)}
             </Text>
@@ -426,7 +427,7 @@ export default function ContractorScreen() {
         )}
         {(item.commitment?.status === 'pending' || item.commitment?.status === 'reminded') && (
           <View style={cStyles.commitmentPendingRow}>
-            <Ionicons name="alarm-outline" size={14} color="#F59E0B" />
+            <Ionicons name="alarm-outline" size={14} color={Colors.warningText} />
             <Text style={cStyles.commitmentPendingText} numberOfLines={1}>
               Payment due {formatDate(item.commitment.commitmentDate)}
             </Text>
@@ -435,20 +436,20 @@ export default function ContractorScreen() {
 
         {/* Action button */}
         <TouchableOpacity
-          style={[cStyles.actionBtn, { backgroundColor: isActive ? '#3A78B5' : '#F1F5F9' }]}
+          style={[cStyles.actionBtn, { backgroundColor: isActive ? Colors.primary : Colors.fill }]}
           onPress={() => handleManagePress(item)}
           activeOpacity={0.8}
         >
-          <Text style={[cStyles.actionBtnText, { color: isActive ? '#FFFFFF' : '#64748B' }]}>
+          <Text style={[cStyles.actionBtnText, { color: isActive ? Colors.onPrimary : Colors.textSecondary }]}>
             {isActive ? 'Payments & Logs' : 'View Details'}
           </Text>
-          <Ionicons name="arrow-forward" size={15} color={isActive ? '#FFFFFF' : '#94A3B8'} />
+          <Ionicons name="arrow-forward" size={15} color={isActive ? Colors.onPrimary : Colors.textTertiary} />
         </TouchableOpacity>
 
         {/* Outstanding amount */}
         <View style={cStyles.outstandingRow}>
           <Text style={cStyles.outstandingLabel}>Outstanding</Text>
-          <Text style={[cStyles.outstandingAmount, { color: outstanding > 0 ? '#F59E0B' : '#16A34A' }]}>
+          <Text style={[cStyles.outstandingAmount, { color: outstanding > 0 ? Colors.warningText : Colors.successText }]}>
             {formatCurrency(outstanding)}
           </Text>
         </View>
@@ -706,7 +707,7 @@ export default function ContractorScreen() {
               <div class="summary-card"><h3>Budget</h3><p>${formatCurrency(c.totalAmount||0)}</p></div>
               <div class="summary-card"><h3>Work Done</h3><p>${formatCurrency(c.usedAmount||0)}</p></div>
               <div class="summary-card"><h3>Paid</h3><p style="color:#059669;">${formatCurrency(c.totalPaid||0)}</p></div>
-              <div class="summary-card"><h3>Outstanding</h3><p style="color:${outstanding>0?'#dc2626':'#059669'};">${formatCurrency(outstanding)}</p></div>
+              <div class="summary-card"><h3>Outstanding</h3><p style="color:${outstanding>0?Colors.errorText:Colors.successText};">${formatCurrency(outstanding)}</p></div>
             </div>
             <div class="section-title">Work Logs (Day-wise)</div>
             ${entries.length ? `<table><thead><tr><th>Worker Type</th><th style="text-align:center;">Count</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Total</th></tr></thead><tbody>${laborRowsHTML(entries)}</tbody></table>` : '<div class="no-data">No work logs recorded.</div>'}
@@ -796,7 +797,7 @@ export default function ContractorScreen() {
             setShowAddModal(true);
           }}
         >
-          <Ionicons name="add" size={17} color="#fff" />
+          <Ionicons name="add" size={17} color={Colors.onPrimary} />
           <Text style={pageBannerStyles.addBtnText}>Add Contractor</Text>
         </TouchableOpacity>
       </View>
@@ -816,7 +817,7 @@ export default function ContractorScreen() {
           ListEmptyComponent={
             <View style={styles.emptyState}>
               <View style={styles.emptyIconContainer}>
-                <Ionicons name="people-outline" size={56} color="#C4D8FC" />
+                <Ionicons name="people-outline" size={56} color={Colors.primaryText} />
               </View>
               <Text style={styles.emptyTitle}>No Contractors Yet</Text>
               <Text style={styles.emptySubtitle}>
@@ -880,7 +881,7 @@ export default function ContractorScreen() {
                 </Text>
               </View>
               <TouchableOpacity style={mStyles.closeBtn} onPress={() => setSelectedContractorForManage(null)} activeOpacity={0.7}>
-                <Ionicons name="close" size={18} color="#64748B" />
+                <Ionicons name="close" size={18} color={Colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -888,8 +889,8 @@ export default function ContractorScreen() {
             {selectedContractorForManage && (
               <View style={mStyles.actionRow}>
                 <View style={[mStyles.statusPill, selectedContractorForManage.status === 'completed' ? mStyles.pillDone : mStyles.pillActive]}>
-                  <View style={[mStyles.pillDot, { backgroundColor: selectedContractorForManage.status === 'completed' ? '#94A3B8' : '#16A34A' }]} />
-                  <Text style={[mStyles.pillText, { color: selectedContractorForManage.status === 'completed' ? '#64748B' : '#15803D' }]}>
+                  <View style={[mStyles.pillDot, { backgroundColor: selectedContractorForManage.status === 'completed' ? Colors.textTertiary : Colors.success }]} />
+                  <Text style={[mStyles.pillText, { color: selectedContractorForManage.status === 'completed' ? Colors.textSecondary : Colors.successText }]}>
                     {selectedContractorForManage.status === 'completed' ? 'Completed' : 'Active'}
                   </Text>
                 </View>
@@ -897,7 +898,7 @@ export default function ContractorScreen() {
                 {selectedContractorForManage.status === 'completed' ? (
                   <>
                     <TouchableOpacity style={mStyles.ghostBtn} onPress={() => { setSelectedContractorForReport(selectedContractorForManage); setShowReportGenerator(true); }} activeOpacity={0.7}>
-                      <Ionicons name="download-outline" size={14} color="#64748B" />
+                      <Ionicons name="download-outline" size={14} color={Colors.textSecondary} />
                       <Text style={mStyles.ghostBtnText}>Report</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={mStyles.ghostBtn} onPress={() => handleReactivateContract(selectedContractorForManage)} activeOpacity={0.7}>
@@ -945,12 +946,12 @@ export default function ContractorScreen() {
                       <View style={mStyles.summaryDivider} />
                       <View style={mStyles.summaryItem}>
                         <Text style={mStyles.summaryLabel}>Paid</Text>
-                        <Text style={[mStyles.summaryValue, totalPaid > 0 && { color: '#16A34A' }]}>{formatCurrency(totalPaid)}</Text>
+                        <Text style={[mStyles.summaryValue, totalPaid > 0 && { color: Colors.successText }]}>{formatCurrency(totalPaid)}</Text>
                       </View>
                       <View style={mStyles.summaryDivider} />
                       <View style={mStyles.summaryItem}>
                         <Text style={mStyles.summaryLabel}>Remaining</Text>
-                        <Text style={[mStyles.summaryValue, { color: remaining < 0 ? '#EF4444' : '#0F172A' }]}>{formatCurrency(remaining)}</Text>
+                        <Text style={[mStyles.summaryValue, { color: remaining < 0 ? Colors.errorText : Colors.textPrimary }]}>{formatCurrency(remaining)}</Text>
                       </View>
                     </View>
                   );
@@ -963,7 +964,7 @@ export default function ContractorScreen() {
                     activeOpacity={0.85}
                   >
                     <Text style={mStyles.recordBtnText}>Record Payment</Text>
-                    <Ionicons name="add" size={18} color="#fff" />
+                    <Ionicons name="add" size={18} color={Colors.onPrimary} />
                   </TouchableOpacity>
                 )}
 
@@ -996,7 +997,7 @@ export default function ContractorScreen() {
               /* Work Logs tab */
               loadingLabor ? (
                 <View style={mStyles.loadingWrap}>
-                  <ActivityIndicator size="large" color="#0F172A" />
+                  <ActivityIndicator size="large" color={Colors.textPrimary} />
                 </View>
               ) : (
                 <FlatList
@@ -1072,7 +1073,7 @@ export default function ContractorScreen() {
                   setPaymentType('weekly');
                 }}
               >
-                <Ionicons name="close" size={18} color="#64748B" />
+                <Ionicons name="close" size={18} color={Colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
@@ -1087,7 +1088,7 @@ export default function ContractorScreen() {
                 <TextInput
                   style={pStyles.amountInput}
                   placeholder="0"
-                  placeholderTextColor="#CBD5E1"
+                  placeholderTextColor={Colors.textTertiary}
                   keyboardType="numeric"
                   value={paymentAmount}
                   onChangeText={setPaymentAmount}
@@ -1159,11 +1160,11 @@ export default function ContractorScreen() {
               />
 
               {/* Notes */}
-              <Text style={pStyles.fieldLabel}>Note  <Text style={{ color: '#CBD5E1', fontWeight: '400' }}>(optional)</Text></Text>
+              <Text style={pStyles.fieldLabel}>Note  <Text style={{ color: Colors.textTertiary, fontWeight: '400' }}>(optional)</Text></Text>
               <TextInput
                 style={pStyles.notesInput}
                 placeholder="Add a note about this payment…"
-                placeholderTextColor="#CBD5E1"
+                placeholderTextColor={Colors.textTertiary}
                 multiline
                 numberOfLines={3}
                 value={paymentNotes}
@@ -1196,7 +1197,7 @@ export default function ContractorScreen() {
                 activeOpacity={0.85}
               >
                 {recordingPayment
-                  ? <ActivityIndicator size="small" color="#FFFFFF" />
+                  ? <ActivityIndicator size="small" color={Colors.onPrimary} />
                   : <Text style={pStyles.submitText}>Record Payment</Text>}
               </TouchableOpacity>
             </View>
@@ -1235,14 +1236,14 @@ export default function ContractorScreen() {
                 </Text>
               </View>
               <TouchableOpacity style={pickerStyles.closeBtn} onPress={() => { setShowContractorPicker(false); setSelectedForReport(new Set()); }}>
-                <Ionicons name="close" size={22} color="#64748B" />
+                <Ionicons name="close" size={22} color={Colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
             {/* Select All row */}
             <TouchableOpacity style={pickerStyles.selectAllRow} activeOpacity={0.7} onPress={toggleSelectAll}>
               <View style={[pickerStyles.checkbox, allSelected && pickerStyles.checkboxChecked]}>
-                {allSelected && <Ionicons name="checkmark" size={14} color="#fff" />}
+                {allSelected && <Ionicons name="checkmark" size={14} color={Colors.onPrimary} />}
               </View>
               <Text style={pickerStyles.selectAllText}>Select All ({contractors.length})</Text>
             </TouchableOpacity>
@@ -1264,7 +1265,7 @@ export default function ContractorScreen() {
                     onPress={() => toggleContractorSelection(c._id)}
                   >
                     <View style={[pickerStyles.checkbox, checked && pickerStyles.checkboxChecked]}>
-                      {checked && <Ionicons name="checkmark" size={14} color="#fff" />}
+                      {checked && <Ionicons name="checkmark" size={14} color={Colors.onPrimary} />}
                     </View>
                     <View style={pickerStyles.avatar}>
                       <Text style={pickerStyles.avatarText}>{(c.contractType || 'C').charAt(0).toUpperCase()}</Text>
@@ -1297,7 +1298,7 @@ export default function ContractorScreen() {
                 disabled={selectedForReport.size === 0}
                 onPress={generateReportDirectly}
               >
-                <Ionicons name="document-text" size={18} color="#fff" />
+                <Ionicons name="document-text" size={18} color={Colors.onPrimary} />
                 <Text style={pickerStyles.generateBtnText}>
                   Generate PDF{selectedForReport.size > 0 ? ` (${selectedForReport.size})` : ''}
                 </Text>
@@ -1311,7 +1312,7 @@ export default function ContractorScreen() {
       {isGeneratingReport && (
         <View style={pickerStyles.generatingOverlay}>
           <View style={pickerStyles.generatingCard}>
-            <Ionicons name="document-text" size={40} color="#3A78B5" />
+            <Ionicons name="document-text" size={40} color={Colors.primaryText} />
             <Text style={pickerStyles.generatingTitle}>Generating PDF...</Text>
             <Text style={pickerStyles.generatingSubtitle}>Fetching work logs & building report</Text>
           </View>
@@ -1347,10 +1348,10 @@ export default function ContractorScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   loadingContainer: {
     flex: 1,
@@ -1360,7 +1361,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 15,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   listContent: {
     padding: 16,
@@ -1376,30 +1377,30 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#334155',
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     elevation: 3,
     shadowColor: '#000000',
     shadowOpacity: 0.04,
@@ -1422,30 +1423,30 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
   },
   avatarText: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#2563EB',
+    color: Colors.primaryText,
   },
   contractorName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   contractType: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 2,
   },
   manageButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#295E94',
+    backgroundColor: Colors.primary,
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 8,
@@ -1453,7 +1454,7 @@ const styles = StyleSheet.create({
   manageButtonText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     marginRight: 4,
   },
   progressContainer: {
@@ -1467,16 +1468,16 @@ const styles = StyleSheet.create({
   progressLabel: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   progressValue: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   progressBarTrack: {
     height: 6,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     borderRadius: 3,
     overflow: 'hidden',
   },
@@ -1486,12 +1487,12 @@ const styles = StyleSheet.create({
   },
   financialStats: {
     flexDirection: 'row',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 8,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: Colors.borderLight,
   },
   statItem: {
     flex: 1,
@@ -1499,13 +1500,13 @@ const styles = StyleSheet.create({
   },
   statDivider: {
     width: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     marginVertical: 4,
   },
   statLabel: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.textSecondary,
     letterSpacing: 0.5,
     marginBottom: 4,
   },
@@ -1519,36 +1520,36 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   statusActive: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: Colors.successLight,
   },
   statusCompleted: {
-    backgroundColor: '#E0E7FF',
+    backgroundColor: Colors.primaryLight,
   },
   statusText: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
   },
   statusTextActive: {
-    color: '#15803D',
+    color: Colors.successText,
   },
   statusTextCompleted: {
-    color: '#4338CA',
+    color: Colors.primaryText,
   },
   workDoneContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 8,
     gap: 4,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     paddingVertical: 6,
     paddingHorizontal: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   workDoneText: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   fab: {
     position: 'absolute',
@@ -1557,7 +1558,7 @@ const styles = StyleSheet.create({
     right: '10%',
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#2563EB',
+    backgroundColor: Colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1568,7 +1569,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   fabText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
@@ -1578,7 +1579,7 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
     paddingTop: 10,
   },
   cardEditBtn: {
@@ -1586,13 +1587,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderRadius: 8,
     paddingVertical: 8,
     gap: 6,
   },
   cardEditBtnText: {
-    color: '#295E94',
+    color: Colors.primaryText,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -1601,13 +1602,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.errorLight,
     borderRadius: 8,
     paddingVertical: 8,
     gap: 6,
   },
   cardDeleteBtnText: {
-    color: '#EF4444',
+    color: Colors.errorText,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -1616,7 +1617,7 @@ const styles = StyleSheet.create({
   dragHandle: {
     width: 48,
     height: 5,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     borderRadius: 2.5,
     alignSelf: 'center',
     marginTop: 12,
@@ -1626,29 +1627,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingVertical: 18,
+    paddingHorizontal: 26,
+    paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   modalFormHeaderTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
   },
   modalFormHeaderSubtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 2,
   },
   formContent: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 26,
     paddingVertical: 8,
   },
   inputLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.textSecondary,
     letterSpacing: 0.8,
     marginBottom: 8,
     marginTop: 16,
@@ -1656,49 +1657,49 @@ const styles = StyleSheet.create({
   amountInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     paddingHorizontal: 16,
   },
   currencySymbol: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#475569',
+    color: Colors.textSecondary,
     marginRight: 8,
   },
   amountInput: {
     flex: 1,
     fontSize: 16,
-    color: '#0F172A',
-    paddingVertical: 14,
+    color: Colors.textPrimary,
+    paddingVertical: 16,
     fontWeight: '600',
   },
   dropdownSelector: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
   },
   dropdownActive: {
-    borderColor: '#3A78B5',
-    backgroundColor: '#FFFFFF',
+    borderColor: Colors.primary,
+    backgroundColor: Colors.surface,
   },
   selectorText: {
     fontSize: 15,
-    color: '#0F172A',
+    color: Colors.textPrimary,
     fontWeight: '500',
   },
   dropdownListContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     marginTop: 4,
     shadowColor: '#000',
@@ -1713,59 +1714,59 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   dropdownItemSelected: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
   },
   categoryText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#334155',
+    color: Colors.textPrimary,
   },
   footer: {
     flexDirection: 'row',
-    paddingHorizontal: 24,
+    paddingHorizontal: 26,
     paddingTop: 12,
     paddingBottom: 8,
-    marginBottom: 40,
+    marginBottom: 42,
     gap: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
   },
   cancelButton: {
     flex: 1,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: Colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelButtonText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#475569',
+    color: Colors.textSecondary,
   },
   submitButton: {
     flex: 2,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 12,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   submitButtonText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
   },
   infoContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderRadius: 8,
     padding: 12,
     marginTop: 8,
@@ -1774,7 +1775,7 @@ const styles = StyleSheet.create({
   infoText: {
     flex: 1,
     fontSize: 12,
-    color: '#1E40AF',
+    color: Colors.primaryText,
     lineHeight: 16,
   },
   quickAmountContainer: {
@@ -1783,7 +1784,7 @@ const styles = StyleSheet.create({
   quickAmountLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.textSecondary,
     letterSpacing: 0.8,
     marginBottom: 8,
   },
@@ -1793,9 +1794,9 @@ const styles = StyleSheet.create({
   },
   quickAmountBtn: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     padding: 12,
     alignItems: 'center',
@@ -1804,25 +1805,25 @@ const styles = StyleSheet.create({
   quickAmountBtnText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#334155',
+    color: Colors.textPrimary,
     textAlign: 'center',
   },
   quickAmountValue: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   
-});
+})));
 
-const cStyles = StyleSheet.create({
+const cStyles = themed(() => (StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 20,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: Colors.borderLight,
     shadowColor: '#0F172A',
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 2 },
@@ -1832,7 +1833,7 @@ const cStyles = StyleSheet.create({
   cardTop: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginBottom: 18,
+    marginBottom: 16,
   },
   identityBlock: {
     flexDirection: 'row',
@@ -1845,7 +1846,7 @@ const cStyles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -1853,7 +1854,7 @@ const cStyles = StyleSheet.create({
   avatarInitial: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#334155',
+    color: Colors.textPrimary,
   },
   nameRow: {
     flexDirection: 'row',
@@ -1870,18 +1871,18 @@ const cStyles = StyleSheet.create({
   personName: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
     flex: 1,
   },
   contractMeta: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
     textTransform: 'capitalize',
   },
   actionIcons: {
     flexDirection: 'row',
-    gap: 14,
+    gap: 16,
     paddingTop: 2,
   },
   progressWrap: {
@@ -1893,7 +1894,7 @@ const cStyles = StyleSheet.create({
   progressTrack: {
     flex: 1,
     height: 3,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     borderRadius: 2,
     overflow: 'hidden',
   },
@@ -1904,7 +1905,7 @@ const cStyles = StyleSheet.create({
   progressLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     minWidth: 32,
     textAlign: 'right',
   },
@@ -1921,20 +1922,20 @@ const cStyles = StyleSheet.create({
   statDivider: {
     width: 1,
     height: 36,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     alignSelf: 'center',
   },
   statLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
   statValue: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
     textAlign: 'center',
   },
   actionBtn: {
@@ -1957,7 +1958,7 @@ const cStyles = StyleSheet.create({
     marginTop: 10,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
   },
   commitmentOverdueRow: {
     flexDirection: 'row',
@@ -1967,15 +1968,15 @@ const cStyles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#FECACA',
-    backgroundColor: '#FEF2F2',
+    borderColor: Colors.errorBorder,
+    backgroundColor: Colors.errorLight,
     marginTop: 10,
   },
   commitmentOverdueText: {
     flex: 1,
     fontSize: 12,
     fontWeight: '700',
-    color: '#EF4444',
+    color: Colors.errorText,
   },
   commitmentPendingRow: {
     flexDirection: 'row',
@@ -1985,35 +1986,35 @@ const cStyles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#FDE68A',
-    backgroundColor: '#FFFBEB',
+    borderColor: Colors.warning,
+    backgroundColor: Colors.warningLight,
     marginTop: 10,
   },
   commitmentPendingText: {
     flex: 1,
     fontSize: 12,
     fontWeight: '600',
-    color: '#B45309',
+    color: Colors.orangeText,
   },
   outstandingLabel: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#94A3B8',
+    color: Colors.textTertiary,
   },
   outstandingAmount: {
     fontSize: 13,
     fontWeight: '700',
   },
-});
+})));
 
-const mStyles = StyleSheet.create({
+const mStyles = themed(() => (StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.4)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     height: '88%',
@@ -2023,7 +2024,7 @@ const mStyles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     alignSelf: 'center',
     marginTop: 12,
     marginBottom: 4,
@@ -2032,25 +2033,25 @@ const mStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     paddingHorizontal: 20,
-    paddingTop: 14,
+    paddingTop: 16,
     paddingBottom: 10,
   },
   title: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
     marginBottom: 3,
   },
   subtitle: {
     fontSize: 13,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   closeBtn: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 12,
@@ -2060,7 +2061,7 @@ const mStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingBottom: 14,
+    paddingBottom: 16,
     gap: 8,
   },
   statusPill: {
@@ -2071,8 +2072,8 @@ const mStyles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 20,
   },
-  pillActive: { backgroundColor: '#F0FDF4' },
-  pillDone:   { backgroundColor: '#F1F5F9' },
+  pillActive: { backgroundColor: Colors.successLight },
+  pillDone:   { backgroundColor: Colors.fill },
   pillDot: { width: 6, height: 6, borderRadius: 3 },
   pillText: { fontSize: 12, fontWeight: '600' },
   ghostBtn: {
@@ -2083,23 +2084,23 @@ const mStyles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
-  ghostBtnText: { fontSize: 12, fontWeight: '600', color: '#475569' },
+  ghostBtnText: { fontSize: 12, fontWeight: '600', color: Colors.textSecondary },
   solidBtn: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 7,
     borderRadius: 8,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
-  solidBtnText: { fontSize: 12, fontWeight: '600', color: '#FFFFFF' },
+  solidBtnText: { fontSize: 12, fontWeight: '600', color: Colors.onPrimary },
   tabBar: {
     flexDirection: 'row',
     marginHorizontal: 20,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     borderRadius: 10,
     padding: 3,
-    marginBottom: 14,
+    marginBottom: 16,
   },
   tab: {
     flex: 1,
@@ -2108,65 +2109,65 @@ const mStyles = StyleSheet.create({
     borderRadius: 8,
   },
   tabActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     shadowColor: '#000',
     shadowOpacity: 0.06,
     shadowOffset: { width: 0, height: 1 },
     shadowRadius: 4,
     elevation: 2,
   },
-  tabText: { fontSize: 13, fontWeight: '600', color: '#94A3B8' },
-  tabTextActive: { color: '#0F172A' },
+  tabText: { fontSize: 13, fontWeight: '600', color: Colors.textTertiary },
+  tabTextActive: { color: Colors.textPrimary },
   summaryStrip: {
     flexDirection: 'row',
     marginHorizontal: 20,
     marginBottom: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 12,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: Colors.borderLight,
   },
   summaryItem: { flex: 1, alignItems: 'center', gap: 4 },
-  summaryDivider: { width: 1, backgroundColor: '#E2E8F0', marginVertical: 4 },
-  summaryLabel: { fontSize: 10, fontWeight: '600', color: '#94A3B8', textTransform: 'uppercase', letterSpacing: 0.5 },
-  summaryValue: { fontSize: 14, fontWeight: '700', color: '#0F172A' },
+  summaryDivider: { width: 1, backgroundColor: Colors.fillStrong, marginVertical: 4 },
+  summaryLabel: { fontSize: 11, fontWeight: '600', color: Colors.textTertiary, textTransform: 'uppercase', letterSpacing: 0.5 },
+  summaryValue: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary },
   recordBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
     marginHorizontal: 20,
-    marginBottom: 14,
-    backgroundColor: '#3A78B5',
+    marginBottom: 16,
+    backgroundColor: Colors.primary,
     paddingVertical: 13,
     borderRadius: 12,
   },
-  recordBtnText: { fontSize: 14, fontWeight: '600', color: '#FFFFFF' },
-  listPad: { paddingHorizontal: 20, paddingBottom: 40 },
+  recordBtnText: { fontSize: 14, fontWeight: '600', color: Colors.onPrimary },
+  listPad: { paddingHorizontal: 20, paddingBottom: 42 },
   emptyWrap: {
     paddingVertical: 60,
     alignItems: 'center',
     gap: 6,
   },
-  emptyTitle: { fontSize: 15, fontWeight: '600', color: '#334155' },
-  emptyDesc: { fontSize: 13, color: '#94A3B8', textAlign: 'center', lineHeight: 18 },
+  emptyTitle: { fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
+  emptyDesc: { fontSize: 13, color: Colors.textTertiary, textAlign: 'center', lineHeight: 18 },
   loadingWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   paymentRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   logRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   rowTopLine: {
     flexDirection: 'row',
@@ -2174,14 +2175,14 @@ const mStyles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 3,
   },
-  paymentType: { fontSize: 13, fontWeight: '700', color: '#0F172A', textTransform: 'capitalize' },
-  logWorkerType: { fontSize: 13, fontWeight: '700', color: '#0F172A' },
-  rowDate: { fontSize: 11, color: '#94A3B8', fontWeight: '500' },
-  rowNote: { fontSize: 12, color: '#94A3B8' },
-  rowAmount: { fontSize: 15, fontWeight: '700', color: '#0F172A', flexShrink: 0 },
-});
+  paymentType: { fontSize: 13, fontWeight: '700', color: Colors.textPrimary, textTransform: 'capitalize' },
+  logWorkerType: { fontSize: 13, fontWeight: '700', color: Colors.textPrimary },
+  rowDate: { fontSize: 11, color: Colors.textTertiary, fontWeight: '500' },
+  rowNote: { fontSize: 12, color: Colors.textTertiary },
+  rowAmount: { fontSize: 15, fontWeight: '700', color: Colors.textPrimary, flexShrink: 0 },
+})));
 
-const modalStyles = StyleSheet.create({
+const modalStyles = themed(() => (StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -2189,7 +2190,7 @@ const modalStyles = StyleSheet.create({
   },
   modalContainer: {
     height: '80%',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     marginTop: '20%',
@@ -2203,13 +2204,13 @@ const modalStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingTop: 20, // Extra padding for visual spacing
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderBottomWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     elevation: 2,
     shadowColor: '#000000',
     shadowOpacity: 0.05,
@@ -2223,20 +2224,20 @@ const modalStyles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     marginRight: 12,
   },
   headerTitleContainer: {
     flex: 1,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   headerSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 2,
   },
   loadingContainer: {
@@ -2247,7 +2248,7 @@ const modalStyles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 15,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   listContent: {
     padding: 16,
@@ -2262,7 +2263,7 @@ const modalStyles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -2270,22 +2271,22 @@ const modalStyles = StyleSheet.create({
   emptyTitle: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#334155',
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
   },
   logCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
-    padding: 14,
+    padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   logCardHeader: {
     flexDirection: 'row',
@@ -2301,7 +2302,7 @@ const modalStyles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 8,
@@ -2309,15 +2310,15 @@ const modalStyles = StyleSheet.create({
   logType: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   logDate: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   logStats: {
     flexDirection: 'row',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 10,
     paddingVertical: 8,
     paddingHorizontal: 6,
@@ -2328,18 +2329,18 @@ const modalStyles = StyleSheet.create({
   },
   logStatDivider: {
     width: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     marginVertical: 2,
   },
   logStatLabel: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 2,
   },
   logStatValue: {
     fontSize: 13,
-    color: '#334155',
+    color: Colors.textPrimary,
   },
   statusActionButton: {
     paddingHorizontal: 12,
@@ -2354,53 +2355,53 @@ const modalStyles = StyleSheet.create({
     gap: 8,
   },
   completeBtn: {
-    backgroundColor: '#059669',
+    backgroundColor: Colors.success,
   },
   reactivateBtn: {
-    backgroundColor: '#295E94',
+    backgroundColor: Colors.primary,
   },
   downloadBtn: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
   },
   statusActionText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 12,
     fontWeight: '600',
   },
   tabContainer: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.border,
   },
   tabButton: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
   },
   activeTabButton: {
-    borderBottomColor: '#3A78B5',
+    borderBottomColor: Colors.primary,
   },
   tabButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   activeTabButtonText: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   summaryCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     margin: 16,
     marginBottom: 8,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     elevation: 2,
     shadowColor: '#000000',
     shadowOpacity: 0.05,
@@ -2410,40 +2411,40 @@ const modalStyles = StyleSheet.create({
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 16,
   },
   summaryLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 4,
     letterSpacing: 0.5,
   },
   summaryValue: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   addPaymentBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     paddingVertical: 12,
     borderRadius: 10,
   },
   addPaymentBtnText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
   paymentCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
-    padding: 14,
+    padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   paymentHeader: {
     flexDirection: 'row',
@@ -2457,12 +2458,12 @@ const modalStyles = StyleSheet.create({
     borderRadius: 6,
   },
   paymentTypeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
   },
   paymentDateText: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   paymentDetailsRow: {
     flexDirection: 'row',
@@ -2473,13 +2474,13 @@ const modalStyles = StyleSheet.create({
   paymentNotes: {
     flex: 1,
     fontSize: 13,
-    color: '#475569',
+    color: Colors.textSecondary,
     lineHeight: 18,
   },
   paymentAmountText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   recordOverlay: {
     flex: 1,
@@ -2487,7 +2488,7 @@ const modalStyles = StyleSheet.create({
     backgroundColor: 'rgba(15, 23, 42, 0.65)',
   },
   recordContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     maxHeight: '90%',
@@ -2498,16 +2499,16 @@ const modalStyles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 20,
   },
-});
+})));
 
-const pStyles = StyleSheet.create({
+const pStyles = themed(() => (StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
     backgroundColor: 'rgba(15,23,42,0.5)',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     maxHeight: '92%',
@@ -2517,7 +2518,7 @@ const pStyles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     alignSelf: 'center',
     marginTop: 12,
     marginBottom: 4,
@@ -2526,20 +2527,20 @@ const pStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     paddingHorizontal: 20,
-    paddingTop: 14,
+    paddingTop: 16,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   title: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
     marginBottom: 3,
   },
   subtitle: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
     textTransform: 'capitalize',
   },
@@ -2547,7 +2548,7 @@ const pStyles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 12,
@@ -2559,15 +2560,15 @@ const pStyles = StyleSheet.create({
   amountBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 24,
+    paddingVertical: 26,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
     marginBottom: 16,
   },
   currencySign: {
-    fontSize: 32,
+    fontSize: 34,
     fontWeight: '300',
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     marginRight: 6,
     marginTop: 4,
   },
@@ -2575,40 +2576,40 @@ const pStyles = StyleSheet.create({
     flex: 1,
     fontSize: 40,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
     padding: 0,
   },
   chipsRow: {
     flexDirection: 'row',
     gap: 10,
-    marginBottom: 24,
+    marginBottom: 26,
   },
   chip: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     paddingVertical: 10,
     paddingHorizontal: 12,
     gap: 3,
   },
   chipLabel: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   chipValue: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
   },
   fieldLabel: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 10,
   },
   typePills: {
@@ -2618,34 +2619,34 @@ const pStyles = StyleSheet.create({
     marginBottom: 22,
   },
   typePill: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 7,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#F8FAFC',
+    borderColor: Colors.border,
+    backgroundColor: Colors.background,
   },
   typePillActive: {
-    backgroundColor: '#3A78B5',
-    borderColor: '#3A78B5',
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   typePillText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   typePillTextActive: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
   },
   notesInput: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 14,
-    color: '#0F172A',
+    color: Colors.textPrimary,
     minHeight: 88,
     marginBottom: 8,
   },
@@ -2655,43 +2656,43 @@ const pStyles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
   },
   cancelBtn: {
     flex: 1,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     alignItems: 'center',
   },
   cancelText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   submitBtn: {
     flex: 2,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 12,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     alignItems: 'center',
   },
   submitText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
   },
-});
+})));
 
-const pickerStyles = StyleSheet.create({
+const pickerStyles = themed(() => (StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(10,18,38,0.55)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -2707,25 +2708,25 @@ const pickerStyles = StyleSheet.create({
     width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     alignSelf: 'center',
-    marginBottom: 18,
+    marginBottom: 16,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-    marginBottom: 14,
+    marginBottom: 16,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     letterSpacing: -0.4,
   },
   subtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginTop: 3,
   },
@@ -2733,7 +2734,7 @@ const pickerStyles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 11,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2748,11 +2749,11 @@ const pickerStyles = StyleSheet.create({
   selectAllText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   dividerLine: {
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     marginBottom: 8,
   },
   // Checkbox
@@ -2761,30 +2762,30 @@ const pickerStyles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: Colors.border,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
   },
   checkboxChecked: {
-    backgroundColor: '#3A78B5',
-    borderColor: '#3A78B5',
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   // Contractor rows
   contractorRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 14,
-    padding: 14,
+    padding: 16,
     marginBottom: 8,
   },
   contractorRowSelected: {
-    backgroundColor: '#EAF0FE',
-    borderColor: '#C4D8FC',
+    backgroundColor: Colors.primaryLight,
+    borderColor: Colors.primaryBorder,
   },
   cardText: {
     flex: 1,
@@ -2793,16 +2794,16 @@ const pickerStyles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderWidth: 1,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   nameRow: {
     flexDirection: 'row',
@@ -2814,12 +2815,12 @@ const pickerStyles = StyleSheet.create({
   contractorName: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
     flex: 1,
   },
   contractorMeta: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   statusPill: {
@@ -2828,44 +2829,44 @@ const pickerStyles = StyleSheet.create({
     borderRadius: 6,
   },
   statusActive: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: Colors.successLight,
   },
   statusDone: {
-    backgroundColor: '#E0E7FF',
+    backgroundColor: Colors.primaryLight,
   },
   statusPillText: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.4,
   },
   statusActiveText: {
-    color: '#15803D',
+    color: Colors.successText,
   },
   statusDoneText: {
-    color: '#4338CA',
+    color: Colors.primaryText,
   },
   // Footer
   footer: {
     paddingTop: 12,
     borderTopWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   generateBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 14,
     paddingVertical: 15,
   },
   generateBtnDisabled: {
-    backgroundColor: '#CBD5E1',
+    backgroundColor: Colors.fillStrong,
   },
   generateBtnText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#fff',
+    color: Colors.onPrimary,
     letterSpacing: 0.2,
   },
   // Generating overlay
@@ -2878,7 +2879,7 @@ const pickerStyles = StyleSheet.create({
     zIndex: 9999,
   },
   generatingCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 20,
     padding: 32,
     alignItems: 'center',
@@ -2892,40 +2893,40 @@ const pickerStyles = StyleSheet.create({
   },
   generatingTitle: {
     fontSize: 17,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontWeight: '700',
+    color: Colors.textPrimary,
     textAlign: 'center',
   },
   generatingSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     fontWeight: '500',
   },
-});
+})));
 
-const pageBannerStyles = StyleSheet.create({
+const pageBannerStyles = themed(() => (StyleSheet.create({
   headingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     marginHorizontal: 16,
-    marginTop: 14,
+    marginTop: 16,
     marginBottom: 4,
   },
   headingTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     paddingVertical: 9,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     flexShrink: 0,
     shadowColor: '#3A78B5',
     shadowOffset: { width: 0, height: 3 },
@@ -2934,8 +2935,8 @@ const pageBannerStyles = StyleSheet.create({
     elevation: 4,
   },
   addBtnText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 13,
     fontWeight: '700',
   },
-});
+})));

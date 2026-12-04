@@ -1,4 +1,4 @@
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { PartnerSummary } from '@/functions/partnership';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -36,12 +36,12 @@ const ShareBar: React.FC<ShareBarProps> = ({ partners, colorFor, height = 10 }) 
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     track: {
         flexDirection: 'row',
         overflow: 'hidden',
         backgroundColor: Colors.fill,
     },
-});
+})));
 
 export default ShareBar;

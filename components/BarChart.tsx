@@ -1,5 +1,6 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface BarChartData {
     id: string;
@@ -73,10 +74,10 @@ export default function BarChart({ data, onBarPress, title }: Props) {
                                             {
                                                 backgroundColor:
                                                     item.status === 'completed'
-                                                        ? '#4CAF50'
+                                                        ? Colors.success
                                                         : item.status === 'in-progress'
-                                                            ? '#FF9800'
-                                                            : '#757575',
+                                                            ? Colors.warning
+                                                            : Colors.textSecondary,
                                             },
                                         ]}
                                     />
@@ -90,14 +91,14 @@ export default function BarChart({ data, onBarPress, title }: Props) {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         marginVertical: 16,
     },
     title: {
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: '#fff',
+        fontSize: 19,
+        fontWeight: '700',
+        color: Colors.onPrimary,
         marginBottom: 16,
         paddingHorizontal: 16,
     },
@@ -138,12 +139,12 @@ const styles = StyleSheet.create({
     },
     valueText: {
         fontSize: 12,
-        fontWeight: 'bold',
-        color: '#fff',
+        fontWeight: '700',
+        color: Colors.onPrimary,
     },
     labelText: {
         fontSize: 12,
-        color: '#ccc',
+        color: Colors.textTertiary,
         textAlign: 'center',
         marginTop: 8,
         width: 70,
@@ -154,4 +155,4 @@ const styles = StyleSheet.create({
         borderRadius: 4,
         marginTop: 4,
     },
-});
+})));

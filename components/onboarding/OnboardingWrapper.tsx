@@ -75,7 +75,7 @@ const OnboardingWrapper: React.FC<OnboardingWrapperProps> = ({ children }) => {
                 alignItems: 'center',
                 backgroundColor: Colors.background,
             }}>
-                <ActivityIndicator size="large" color={Colors.primary} accessibilityLabel="Loading" />
+                <ActivityIndicator size="large" color={Colors.primaryText} accessibilityLabel="Loading" />
             </View>
         );
     }

@@ -1,7 +1,7 @@
-import { Colors } from "@/constants/theme";
+import { Colors, themed } from "@/constants/theme";
 import { StyleSheet } from "react-native";
 
-export const styles = StyleSheet.create({
+export const styles = themed(() => (StyleSheet.create({
   // Custom Spec Modal Styles
   modalOverlay: {
     flex: 1,
@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
   },
   customSpecModalContainer: {
     width: '90%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 20,
     shadowColor: '#000',
@@ -27,22 +27,22 @@ export const styles = StyleSheet.create({
     marginBottom: 16,
   },
   customSpecModalTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   customSpecFormGroup: {
     marginBottom: 16,
   },
   addSpecButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 8,
     paddingVertical: 12,
     alignItems: 'center',
     marginTop: 8,
   },
   addSpecButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontWeight: '600',
     fontSize: 14,
   },
@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
   addSpecButtonSmall: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 6,
@@ -67,7 +67,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     borderRadius: 8,
     padding: 12,
     marginBottom: 8,
@@ -78,11 +78,11 @@ export const styles = StyleSheet.create({
   customSpecName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   customSpecValue: {
     fontSize: 13,
-    color: '#4B5563',
+    color: Colors.textSecondary,
     marginTop: 2,
   },
   removeSpecButton: {
@@ -91,17 +91,17 @@ export const styles = StyleSheet.create({
   emptySpecsContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 24,
+    paddingVertical: 26,
   },
   emptySpecsText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#6B7280',
+    color: Colors.textSecondary,
     marginTop: 12,
   },
   emptySpecsSubtext: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: Colors.textTertiary,
     marginTop: 4,
     textAlign: 'center',
   },
@@ -109,17 +109,17 @@ export const styles = StyleSheet.create({
     marginTop: 6,
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
   },
   materialSpecsTitle: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#6B7280',
+    color: Colors.textSecondary,
     marginBottom: 2,
   },
   materialSpecItem: {
     fontSize: 12,
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   container: {
     flex: 1,
@@ -187,9 +187,9 @@ export const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   breadcrumbTextActive: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: "700",
-    color: "#0F172A",
+    color: Colors.textPrimary,
     letterSpacing: -0.35,
   },
   breadcrumbSeparator: {
@@ -200,14 +200,14 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 8,
     paddingVertical: 4,
-    backgroundColor: '#C4D8FC',
+    backgroundColor: Colors.primaryBorder,
     borderRadius: 6,
     gap: 4,
   },
   selectSectionText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   sectionDropdownContainer: {
     marginTop: 10,
@@ -220,7 +220,7 @@ export const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 22,
     fontWeight: "700",
-    color: "#1F2937",
+    color: Colors.textPrimary,
     marginBottom: 6,
   },
   costContainer: {
@@ -230,7 +230,7 @@ export const styles = StyleSheet.create({
   costLabel: {
     fontSize: 13,
     fontWeight: "500",
-    color: "#6B7280",
+    color: Colors.textSecondary,
   },
   projectInfo: {
     flex: 1,
@@ -238,19 +238,19 @@ export const styles = StyleSheet.create({
   projectNameSmall: {
     fontSize: 12,
     fontWeight: "500",
-    color: "#6B7280",
+    color: Colors.textSecondary,
     marginBottom: 4,
   },
   sectionNameMedium: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: "700",
-    color: "#1F2937",
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   totalCostText: {
     fontSize: 14,
     fontWeight: "700",
-    color: "#059669",
+    color: Colors.successText,
   },
   floatingActionButton: {
     position: "absolute",
@@ -259,7 +259,7 @@ export const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: "#3A78B5",
+    backgroundColor: Colors.primary,
     alignItems: "center",
     justifyContent: "center",
     elevation: 8,
@@ -274,7 +274,7 @@ export const styles = StyleSheet.create({
   },
   formContainer: {
     flex: 1,
-    backgroundColor: "#F3F4F6",
+    backgroundColor: Colors.fill,
   },
   formScrollContent: {
     paddingBottom: 48,
@@ -285,19 +285,19 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: Colors.border,
   },
   formTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: "700",
-    color: "#1F2937",
+    color: Colors.textPrimary,
   },
   addedMaterialsSection: {
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     marginHorizontal: 12,
     borderRadius: 12,
     marginBottom: 12,
@@ -310,11 +310,11 @@ export const styles = StyleSheet.create({
   addedMaterialItem: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 14,
-    paddingHorizontal: 18,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
-    backgroundColor: "#FFFFFF",
+    borderBottomColor: Colors.borderLight,
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     marginBottom: 12,
     shadowColor: "#000",
@@ -324,8 +324,8 @@ export const styles = StyleSheet.create({
     elevation: 2,
   },
   editingMaterialItem: {
-    backgroundColor: "#EAF0FE",
-    borderColor: "#3A78B5",
+    backgroundColor: Colors.primaryLight,
+    borderColor: Colors.primary,
     borderWidth: 1,
   },
   addedMaterialIcon: {
@@ -338,12 +338,12 @@ export const styles = StyleSheet.create({
   addedMaterialName: {
     fontSize: 17,
     fontWeight: "700",
-    color: "#1F2937",
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   addedMaterialDetails: {
     fontSize: 14,
-    color: "#6B7280",
+    color: Colors.textSecondary,
     marginTop: 4,
   },
   materialActionButtons: {
@@ -360,7 +360,7 @@ export const styles = StyleSheet.create({
   templateSection: {
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     marginHorizontal: 12,
     marginBottom: 12,
@@ -373,7 +373,7 @@ export const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#4B5563",
+    color: Colors.textSecondary,
     marginBottom: 12,
   },
   templateContainer: {
@@ -386,28 +386,28 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderRadius: 12,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderColor: Colors.border,
     marginHorizontal: 4,
   },
   templateButtonActive: {
-    backgroundColor: "#3A78B5",
-    borderColor: "#3A78B5",
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   templateButtonText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#4B5563",
+    color: Colors.textSecondary,
     marginLeft: 8,
   },
   templateButtonTextActive: {
-    color: "#FFFFFF",
+    color: Colors.onPrimary,
   },
   formSection: {
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     marginHorizontal: 12,
     borderRadius: 12,
     marginBottom: 12,
@@ -423,45 +423,45 @@ export const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#1F2937",
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   input: {
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: Colors.border,
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
-    color: "#1F2937",
-    backgroundColor: "#FFFFFF",
+    color: Colors.textPrimary,
+    backgroundColor: Colors.surface,
   },
   selectInput: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: Colors.border,
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
   },
   selectInputText: {
     fontSize: 16,
-    color: "#1F2937",
+    color: Colors.textPrimary,
     fontWeight: "500",
     flex: 1,
   },
   placeholderText: {
-    color: "#94A3B8",
+    color: Colors.textTertiary,
   },
   dropdown: {
     marginTop: 8,
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: Colors.border,
     borderRadius: 10,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     overflow: "hidden",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
@@ -473,11 +473,11 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
+    borderBottomColor: Colors.borderLight,
   },
   dropdownItemText: {
     fontSize: 14,
-    color: "#1F2937",
+    color: Colors.textPrimary,
     fontWeight: "500",
   },
   textArea: {
@@ -489,7 +489,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     gap: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     marginHorizontal: 12,
     shadowColor: "#000",
@@ -499,7 +499,7 @@ export const styles = StyleSheet.create({
     elevation: 2,
   },
   addMaterialButton: {
-    backgroundColor: "#3A78B5",
+    backgroundColor: Colors.primary,
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: "center",
@@ -508,10 +508,10 @@ export const styles = StyleSheet.create({
   addMaterialButtonText: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#FFFFFF",
+    color: Colors.onPrimary,
   },
   sendRequestButton: {
-    backgroundColor: "#10B981",
+    backgroundColor: Colors.success,
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: "center",
@@ -520,10 +520,10 @@ export const styles = StyleSheet.create({
   sendRequestButtonText: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#FFFFFF",
+    color: Colors.onPrimary,
   },
   shortcutButton: {
-    backgroundColor: "#6B7280",
+    backgroundColor: Colors.textSecondary,
     paddingVertical: 12,
     borderRadius: 12,
     alignItems: "center",
@@ -532,7 +532,7 @@ export const styles = StyleSheet.create({
   shortcutButtonText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#FFFFFF",
+    color: Colors.onPrimary,
   },
   scrollContainer: {
     flex: 1,
@@ -551,10 +551,10 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 20,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     marginHorizontal: 5,
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: Colors.border,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
@@ -577,12 +577,12 @@ export const styles = StyleSheet.create({
     elevation: 3,
   },
   periodText: {
-    color: "#6B7280",
+    color: Colors.textSecondary,
     fontSize: 14,
     fontWeight: "600",
   },
   periodTextActive: {
-    color: "#FFFFFF",
+    color: Colors.onPrimary,
   },
   tabContainer: {
     flexDirection: "row",
@@ -603,7 +603,7 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
   },
   activeTab: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.08,
@@ -617,20 +617,20 @@ export const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   activeTabText: {
-    color: "#0F172A",
+    color: Colors.textPrimary,
   },
   materialsSection: {
     paddingHorizontal: 20,
   },
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: "700",
-    color: "#1F2937",
+    color: Colors.textPrimary,
     marginBottom: 16,
     paddingLeft: 4,
   },
   materialCard: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     marginBottom: 16,
     padding: 20,
@@ -640,7 +640,7 @@ export const styles = StyleSheet.create({
     shadowRadius: 12,
     elevation: 6,
     borderWidth: 1,
-    borderColor: "#F1F5F9",
+    borderColor: Colors.borderLight,
   },
   materialHeader: {
     flexDirection: "row",
@@ -657,9 +657,9 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
   materialNameText: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: "700",
-    color: "#1F2937",
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   iconContainer: {
@@ -681,7 +681,7 @@ export const styles = StyleSheet.create({
   categoryText: {
     fontSize: 11,
     fontWeight: "700",
-    color: "#FFFFFF",
+    color: Colors.onPrimary,
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
@@ -690,9 +690,9 @@ export const styles = StyleSheet.create({
   },
   dateText: {
     fontSize: 13,
-    color: "#6B7280",
+    color: Colors.textSecondary,
     fontWeight: "600",
-    backgroundColor: "#F9FAFB",
+    backgroundColor: Colors.background,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 12,
@@ -703,10 +703,10 @@ export const styles = StyleSheet.create({
   },
   simpleProgressContainer: {
     padding: 16,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: Colors.background,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: Colors.border,
   },
   progressBarWithLabels: {
     flexDirection: "row",
@@ -716,7 +716,7 @@ export const styles = StyleSheet.create({
   progressStartLabel: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#10B981",
+    color: Colors.successText,
     marginBottom: 4,
     alignItems: "flex-start",
     marginRight: 12,
@@ -725,7 +725,7 @@ export const styles = StyleSheet.create({
   progressEndLabel: {
     fontSize: 12,
     fontWeight: "600",
-    color: "#6B7280",
+    color: Colors.textSecondary,
     marginBottom: 4,
     textAlign: "right",
     alignItems: "flex-end",
@@ -735,27 +735,27 @@ export const styles = StyleSheet.create({
   progressBarBackground: {
     flex: 1,
     height: 8,
-    backgroundColor: "#D1D5DB",
+    backgroundColor: Colors.fillStrong,
     borderRadius: 4,
     overflow: "hidden",
   },
   progressBarFillGreen: {
     height: "100%",
-    backgroundColor: "#10B981",
+    backgroundColor: Colors.success,
     borderRadius: 4,
   },
   progressBarFillRed: {
     height: "100%",
-    backgroundColor: "#EF4444",
+    backgroundColor: Colors.error,
     borderRadius: 4,
   },
   // Progress Indicator Styles
   progressContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     paddingHorizontal: 20,
     paddingVertical: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Colors.border,
   },
   progressBar: {
     flexDirection: 'row',
@@ -767,32 +767,32 @@ export const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.border,
   },
   progressStepActive: {
-    backgroundColor: '#3A78B5',
-    borderColor: '#3A78B5',
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   progressStepNumber: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#9CA3AF',
+    color: Colors.textTertiary,
   },
   progressStepNumberActive: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
   },
   progressLine: {
     width: 80,
     height: 3,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Colors.fillStrong,
     marginHorizontal: 8,
   },
   progressLineActive: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
   progressLabels: {
     flexDirection: 'row',
@@ -802,12 +802,12 @@ export const styles = StyleSheet.create({
   progressLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#9CA3AF',
+    color: Colors.textTertiary,
     flex: 1,
     textAlign: 'center',
   },
   progressLabelActive: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   // Step 2 Review Section Styles
   reviewSection: {
@@ -816,7 +816,7 @@ export const styles = StyleSheet.create({
   },
   reviewHeader: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     paddingVertical: 32,
     paddingHorizontal: 20,
     borderRadius: 16,
@@ -828,20 +828,20 @@ export const styles = StyleSheet.create({
     elevation: 3,
   },
   reviewTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     marginTop: 16,
     textAlign: 'center',
   },
   reviewSubtitle: {
     fontSize: 15,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     marginTop: 8,
     textAlign: 'center',
   },
   materialsSummary: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
@@ -852,18 +852,18 @@ export const styles = StyleSheet.create({
     elevation: 3,
   },
   summaryTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     marginBottom: 16,
   },
   summaryItem: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
     borderLeftWidth: 4,
-    borderLeftColor: '#3A78B5',
+    borderLeftColor: Colors.primary,
   },
   summaryItemHeader: {
     flexDirection: 'row',
@@ -871,37 +871,37 @@ export const styles = StyleSheet.create({
     marginBottom: 8,
   },
   summaryItemNumber: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#3A78B5',
+    color: Colors.primaryText,
     marginRight: 12,
   },
   summaryItemName: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     flex: 1,
   },
   summaryItemDetails: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     fontWeight: '600',
     marginBottom: 8,
   },
   summarySpecs: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 8,
     padding: 12,
     marginTop: 8,
   },
   summarySpecItem: {
     fontSize: 13,
-    color: '#4B5563',
+    color: Colors.textSecondary,
     marginBottom: 4,
     fontWeight: '500',
   },
   messageSection: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
@@ -919,18 +919,18 @@ export const styles = StyleSheet.create({
   messageLabel: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     marginLeft: 8,
   },
   messageInput: {
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.border,
     borderRadius: 12,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     fontSize: 15,
-    color: '#1F2937',
-    backgroundColor: '#F9FAFB',
+    color: Colors.textPrimary,
+    backgroundColor: Colors.background,
     minHeight: 120,
     textAlignVertical: 'top',
   },
@@ -942,12 +942,12 @@ export const styles = StyleSheet.create({
   backButtonText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginLeft: 8,
   },
   finalSendButton: {
     flex: 2,
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
@@ -962,7 +962,7 @@ export const styles = StyleSheet.create({
   finalSendButtonText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     marginRight: 8,
   },
   floatingButtonContainer: {
@@ -973,8 +973,8 @@ export const styles = StyleSheet.create({
     zIndex: 1000,
   },
   floatingNextButton: {
-    backgroundColor: '#3A78B5',
-    paddingVertical: 18,
+    backgroundColor: Colors.primary,
+    paddingVertical: 16,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
@@ -988,7 +988,7 @@ export const styles = StyleSheet.create({
   floatingNextButtonText: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     marginRight: 12,
   },
   // Empty state styles
@@ -997,41 +997,41 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 60,
     paddingHorizontal: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     marginHorizontal: 12,
     marginTop: 20,
   },
   noSectionTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 8,
   },
   noSectionDescription: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: Colors.textTertiary,
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: 26,
     lineHeight: 20,
   },
   selectSectionButtonLarge: {
-    backgroundColor: '#3A78B5',
-    paddingHorizontal: 24,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 26,
     paddingVertical: 12,
     borderRadius: 8,
   },
   selectSectionButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
   noMaterialsContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 40,
+    paddingVertical: 42,
     paddingHorizontal: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     marginHorizontal: 12,
     marginTop: 20,
@@ -1039,12 +1039,12 @@ export const styles = StyleSheet.create({
   noMaterialsTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 8,
   },
   noMaterialsDescription: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: Colors.textTertiary,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 20,
@@ -1053,9 +1053,9 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     paddingVertical: 12,
-    paddingHorizontal: 24,
+    paddingHorizontal: 26,
     borderRadius: 10,
     gap: 8,
     marginTop: 16,
@@ -1068,7 +1068,7 @@ export const styles = StyleSheet.create({
   addSectionButtonText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
   },
   // Header completion button styles
   headerActions: {
@@ -1079,18 +1079,18 @@ export const styles = StyleSheet.create({
   completionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: Colors.border,
     gap: 6,
   },
   completionButtonText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   addContractorButton: {
     width: 44,
@@ -1106,15 +1106,15 @@ export const styles = StyleSheet.create({
     elevation: 4,
   },
   addContractorButtonDisabled: {
-    backgroundColor: '#94A3B8',
+    backgroundColor: Colors.textTertiary,
     shadowColor: '#94A3B8',
     shadowOpacity: 0.2,
   },
   notificationButton: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
   },
-});
+})));

@@ -17,6 +17,7 @@ import {
     TouchableOpacity,
     View
 } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 
 const PROJECT_TYPES = ['ongoing', 'upcoming', 'completed'];
@@ -76,11 +77,11 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({ selectedDate, onSel
         <View style={dpStyles.container}>
             <View style={dpStyles.header}>
                 <TouchableOpacity onPress={prevMonth} style={dpStyles.navBtn} activeOpacity={0.7}>
-                    <Ionicons name="chevron-back" size={18} color="#374151" />
+                    <Ionicons name="chevron-back" size={18} color={Colors.textPrimary} />
                 </TouchableOpacity>
                 <Text style={dpStyles.monthYear}>{MONTH_NAMES[viewMonth]} {viewYear}</Text>
                 <TouchableOpacity onPress={nextMonth} style={dpStyles.navBtn} activeOpacity={0.7}>
-                    <Ionicons name="chevron-forward" size={18} color="#374151" />
+                    <Ionicons name="chevron-forward" size={18} color={Colors.textPrimary} />
                 </TouchableOpacity>
             </View>
 
@@ -123,11 +124,11 @@ const CustomDatePicker: React.FC<CustomDatePickerProps> = ({ selectedDate, onSel
     );
 };
 
-const dpStyles = StyleSheet.create({
+const dpStyles = themed(() => (StyleSheet.create({
     container: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 16,
         padding: 12,
         marginTop: -8,
@@ -143,16 +144,16 @@ const dpStyles = StyleSheet.create({
         width: 32,
         height: 32,
         borderRadius: 10,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         alignItems: 'center',
         justifyContent: 'center',
     },
     monthYear: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
     },
     dayNamesRow: {
         flexDirection: 'row',
@@ -163,7 +164,7 @@ const dpStyles = StyleSheet.create({
         textAlign: 'center',
         fontSize: 11,
         fontWeight: '600',
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         paddingVertical: 4,
     },
     weekRow: {
@@ -178,27 +179,27 @@ const dpStyles = StyleSheet.create({
         borderRadius: 10,
     },
     dayCellSelected: {
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
     dayCellToday: {
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
     },
     dayText: {
         fontSize: 13,
         fontWeight: '500',
-        color: '#374151',
+        color: Colors.textPrimary,
     },
     dayTextSelected: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontWeight: '700',
     },
     dayTextToday: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '700',
     },
-});
+})));
 
 const STEPS = [
     { id: 1, label: 'Project Info' },
@@ -464,7 +465,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                 </Text>
                             </View>
                             <TouchableOpacity style={styles.closeButton} onPress={onClose} activeOpacity={0.7}>
-                                <Ionicons name="close" size={20} color="#374151" />
+                                <Ionicons name="close" size={20} color={Colors.textPrimary} />
                             </TouchableOpacity>
                         </View>
 
@@ -487,7 +488,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                 state === 'upcoming' && styles.stepCircleUpcoming,
                                             ]}>
                                                 {state === 'done' ? (
-                                                    <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                                                    <Ionicons name="checkmark" size={16} color={Colors.onPrimary} />
                                                 ) : (
                                                     <Text style={[
                                                         styles.stepCircleText,
@@ -539,20 +540,20 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                             value={projectName}
                                             onChangeText={setProjectName}
                                             placeholder="Enter project name"
-                                            placeholderTextColor="#9CA3AF"
+                                            placeholderTextColor={Colors.textTertiary}
                                             onFocus={() => setFocusedField('name')}
                                             onBlur={() => setFocusedField(null)}
                                         />
 
                                         <Text style={styles.fieldLabel}>Project Location *</Text>
                                         <View style={[styles.iconInputWrap, focusedField === 'address' && styles.inputFocused]}>
-                                            <Ionicons name="location-outline" size={17} color="#94A3B8" style={styles.iconInputIcon} />
+                                            <Ionicons name="location-outline" size={17} color={Colors.textTertiary} style={styles.iconInputIcon} />
                                             <TextInput
                                                 style={styles.iconInputField}
                                                 value={projectAddress}
                                                 onChangeText={setProjectAddress}
                                                 placeholder="Enter project location"
-                                                placeholderTextColor="#9CA3AF"
+                                                placeholderTextColor={Colors.textTertiary}
                                                 onFocus={() => setFocusedField('address')}
                                                 onBlur={() => setFocusedField(null)}
                                             />
@@ -564,7 +565,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                             value={projectDescription}
                                             onChangeText={setProjectDescription}
                                             placeholder="Optional — add a short description"
-                                            placeholderTextColor="#9CA3AF"
+                                            placeholderTextColor={Colors.textTertiary}
                                             multiline
                                             textAlignVertical="top"
                                             onFocus={() => setFocusedField('description')}
@@ -581,7 +582,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                 value={estimatedBudget}
                                                 onChangeText={setEstimatedBudget}
                                                 placeholder="0"
-                                                placeholderTextColor="#9CA3AF"
+                                                placeholderTextColor={Colors.textTertiary}
                                                 keyboardType="numeric"
                                                 onFocus={() => setFocusedField('budget')}
                                                 onBlur={() => setFocusedField(null)}
@@ -608,7 +609,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                 {buildingType === 'single' && <View style={styles.radioInner} />}
                                             </View>
                                             <View style={styles.radioIconChip}>
-                                                <Ionicons name="business-outline" size={18} color="#3A78B5" />
+                                                <Ionicons name="business-outline" size={18} color={Colors.primaryText} />
                                             </View>
                                             <View style={styles.radioTextBlock}>
                                                 <Text style={styles.radioTitle}>Single Building</Text>
@@ -625,7 +626,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                 {buildingType === 'multiple' && <View style={styles.radioInner} />}
                                             </View>
                                             <View style={styles.radioIconChip}>
-                                                <Ionicons name="layers-outline" size={18} color="#3A78B5" />
+                                                <Ionicons name="layers-outline" size={18} color={Colors.primaryText} />
                                             </View>
                                             <View style={styles.radioTextBlock}>
                                                 <Text style={styles.radioTitle}>Multiple Buildings</Text>
@@ -650,7 +651,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                             disabled={slabsCount <= 1}
                                                             activeOpacity={0.7}
                                                         >
-                                                            <Ionicons name="remove" size={16} color={slabsCount <= 1 ? "#94A3B8" : "#3A78B5"} />
+                                                            <Ionicons name="remove" size={16} color={slabsCount <= 1 ? Colors.textTertiary : Colors.primary} />
                                                         </TouchableOpacity>
                                                         <Text style={styles.counterValue}>{slabsCount}</Text>
                                                         <TouchableOpacity
@@ -659,7 +660,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                             disabled={slabsCount >= 15}
                                                             activeOpacity={0.7}
                                                         >
-                                                            <Ionicons name="add" size={16} color={slabsCount >= 15 ? "#94A3B8" : "#3A78B5"} />
+                                                            <Ionicons name="add" size={16} color={slabsCount >= 15 ? Colors.textTertiary : Colors.primary} />
                                                         </TouchableOpacity>
                                                     </View>
                                                 </View>
@@ -671,7 +672,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                     activeOpacity={0.75}
                                                 >
                                                     <View style={[styles.checkboxBox, hasTerrace && styles.checkboxBoxSelected]}>
-                                                        {hasTerrace && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+                                                        {hasTerrace && <Ionicons name="checkmark" size={14} color={Colors.onPrimary} />}
                                                     </View>
                                                     <View style={styles.checkboxLabelBlock}>
                                                         <Text style={styles.checkboxLabel}>Include Terrace</Text>
@@ -693,7 +694,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                                     onPress={() => deleteBuildingConfig(item.key)}
                                                                     activeOpacity={0.7}
                                                                 >
-                                                                    <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                                                                    <Ionicons name="trash-outline" size={16} color={Colors.errorText} />
                                                                 </TouchableOpacity>
                                                             )}
                                                         </View>
@@ -704,7 +705,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                             value={item.name}
                                                             onChangeText={(text) => updateBuildingConfig(item.key, 'name', text)}
                                                             placeholder={`Building ${index + 1}`}
-                                                            placeholderTextColor="#9CA3AF"
+                                                            placeholderTextColor={Colors.textTertiary}
                                                         />
 
                                                         {/* Slabs counter */}
@@ -719,7 +720,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                                     disabled={item.slabsCount <= 1}
                                                                     activeOpacity={0.7}
                                                                 >
-                                                                    <Ionicons name="remove" size={16} color={item.slabsCount <= 1 ? "#94A3B8" : "#3A78B5"} />
+                                                                    <Ionicons name="remove" size={16} color={item.slabsCount <= 1 ? Colors.textTertiary : Colors.primary} />
                                                                 </TouchableOpacity>
                                                                 <Text style={styles.counterValue}>{item.slabsCount}</Text>
                                                                 <TouchableOpacity
@@ -728,7 +729,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                                     disabled={item.slabsCount >= 15}
                                                                     activeOpacity={0.7}
                                                                 >
-                                                                    <Ionicons name="add" size={16} color={item.slabsCount >= 15 ? "#94A3B8" : "#3A78B5"} />
+                                                                    <Ionicons name="add" size={16} color={item.slabsCount >= 15 ? Colors.textTertiary : Colors.primary} />
                                                                 </TouchableOpacity>
                                                             </View>
                                                         </View>
@@ -740,7 +741,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                             activeOpacity={0.75}
                                                         >
                                                             <View style={[styles.checkboxBox, item.hasTerrace && styles.checkboxBoxSelected]}>
-                                                                {item.hasTerrace && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
+                                                                {item.hasTerrace && <Ionicons name="checkmark" size={14} color={Colors.onPrimary} />}
                                                             </View>
                                                             <View style={styles.checkboxLabelBlock}>
                                                                 <Text style={styles.checkboxLabel}>Include Terrace</Text>
@@ -754,7 +755,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                     onPress={addBuildingConfig}
                                                     activeOpacity={0.8}
                                                 >
-                                                    <Ionicons name="add-circle-outline" size={18} color="#3A78B5" />
+                                                    <Ionicons name="add-circle-outline" size={18} color={Colors.primaryText} />
                                                     <Text style={styles.addBuildingBtnText}>Add Another Building</Text>
                                                 </TouchableOpacity>
                                             </View>
@@ -767,7 +768,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                         {/* Review summary — what will be created */}
                                         <View style={styles.summaryCard}>
                                             <View style={styles.summaryIconWrap}>
-                                                <Ionicons name="business" size={18} color="#3A78B5" />
+                                                <Ionicons name="business" size={18} color={Colors.primaryText} />
                                             </View>
                                             <View style={{ flex: 1 }}>
                                                 <Text style={styles.summaryName} numberOfLines={1}>
@@ -792,17 +793,17 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                         </View>
 
                                         <View style={styles.iconInputWrap}>
-                                            <Ionicons name="search-outline" size={17} color="#94A3B8" style={styles.iconInputIcon} />
+                                            <Ionicons name="search-outline" size={17} color={Colors.textTertiary} style={styles.iconInputIcon} />
                                             <TextInput
                                                 style={styles.iconInputField}
                                                 value={searchQuery}
                                                 onChangeText={setSearchQuery}
                                                 placeholder="Search staff by name"
-                                                placeholderTextColor="#9CA3AF"
+                                                placeholderTextColor={Colors.textTertiary}
                                             />
                                             {searchQuery.length > 0 && (
                                                 <TouchableOpacity onPress={() => setSearchQuery('')} hitSlop={8}>
-                                                    <Ionicons name="close-circle" size={16} color="#CBD5E1" />
+                                                    <Ionicons name="close-circle" size={16} color={Colors.textTertiary} />
                                                 </TouchableOpacity>
                                             )}
                                         </View>
@@ -824,25 +825,25 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                         <View style={styles.staffTextBlock}>
                                                             <Text style={styles.staffName} numberOfLines={1}>{staff.fullName}</Text>
                                                             <View style={styles.staffStatusRow}>
-                                                                <View style={[styles.staffStatusDot, { backgroundColor: selected ? '#3A78B5' : '#10B981' }]} />
+                                                                <View style={[styles.staffStatusDot, { backgroundColor: selected ? Colors.primary : Colors.success }]} />
                                                                 <Text style={styles.staffStatusText}>{selected ? 'Assigned' : 'Available'}</Text>
                                                             </View>
                                                         </View>
                                                         <View style={[styles.checkbox, selected && styles.checkboxSelected]}>
-                                                            {selected && <Ionicons name="checkmark" size={15} color="#FFFFFF" />}
+                                                            {selected && <Ionicons name="checkmark" size={15} color={Colors.onPrimary} />}
                                                         </View>
                                                     </TouchableOpacity>
 
                                                     {selected && (
                                                         <View style={styles.paymentRow}>
-                                                            <Ionicons name="wallet-outline" size={15} color="#3A78B5" />
+                                                            <Ionicons name="wallet-outline" size={15} color={Colors.primaryText} />
                                                             <Text style={styles.paymentLabel}>Monthly Payment (₹)</Text>
                                                             <TextInput
                                                                 style={styles.paymentInput}
                                                                 value={getMonthlyPayment(staff._id)}
                                                                 onChangeText={(value) => handleMonthlyPaymentChange(staff._id, value)}
                                                                 placeholder="0"
-                                                                placeholderTextColor="#9CA3AF"
+                                                                placeholderTextColor={Colors.textTertiary}
                                                                 keyboardType="numeric"
                                                             />
                                                         </View>
@@ -854,7 +855,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                         {filteredStaff.length === 0 && (
                                             <View style={styles.emptyStaffContainer}>
                                                 <View style={styles.emptyStaffIconWrap}>
-                                                    <Ionicons name="people-outline" size={26} color="#94A3B8" />
+                                                    <Ionicons name="people-outline" size={26} color={Colors.textTertiary} />
                                                 </View>
                                                 <Text style={styles.emptyStaffText}>
                                                     {staffMembers.length === 0 ? 'No staff members available' : 'No matches found'}
@@ -882,24 +883,24 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                         activeOpacity={0.85}
                                     >
                                         <Text style={styles.primaryButtonText}>Next</Text>
-                                        <Ionicons name="arrow-forward" size={17} color="#FFFFFF" />
+                                        <Ionicons name="arrow-forward" size={17} color={Colors.onPrimary} />
                                     </TouchableOpacity>
                                 </>
                             ) : currentStep === 2 ? (
                                 <>
                                     <TouchableOpacity style={styles.secondaryButton} onPress={goBack} activeOpacity={0.7}>
-                                        <Ionicons name="arrow-back" size={16} color="#374151" />
+                                        <Ionicons name="arrow-back" size={16} color={Colors.textPrimary} />
                                         <Text style={styles.secondaryButtonText}>Back</Text>
                                     </TouchableOpacity>
                                     <TouchableOpacity style={[styles.primaryButtonWrap, styles.primaryButtonSolid]} onPress={goNext} activeOpacity={0.85}>
                                         <Text style={styles.primaryButtonText}>Next</Text>
-                                        <Ionicons name="arrow-forward" size={17} color="#FFFFFF" />
+                                        <Ionicons name="arrow-forward" size={17} color={Colors.onPrimary} />
                                     </TouchableOpacity>
                                 </>
                             ) : (
                                 <>
                                     <TouchableOpacity style={styles.secondaryButton} onPress={goBack} activeOpacity={0.7} disabled={isSubmitting}>
-                                        <Ionicons name="arrow-back" size={16} color="#374151" />
+                                        <Ionicons name="arrow-back" size={16} color={Colors.textPrimary} />
                                         <Text style={styles.secondaryButtonText}>Back</Text>
                                     </TouchableOpacity>
                                     <TouchableOpacity
@@ -923,7 +924,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                             </Animated.View>
                                         ) : (
                                             <>
-                                                <Ionicons name="checkmark-circle" size={18} color="#FFFFFF" />
+                                                <Ionicons name="checkmark-circle" size={18} color={Colors.onPrimary} />
                                                 <Text style={styles.primaryButtonText}>Create Project</Text>
                                             </>
                                         )}
@@ -938,7 +939,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     overlay: {
         flex: 1,
         backgroundColor: 'rgba(15,23,42,0.45)',
@@ -949,7 +950,7 @@ const styles = StyleSheet.create({
     },
     sheet: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderTopLeftRadius: 28,
         borderTopRightRadius: 28,
         paddingBottom: Platform.OS === 'ios' ? 24 : 12,
@@ -963,7 +964,7 @@ const styles = StyleSheet.create({
         width: 40,
         height: 4,
         borderRadius: 2,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
         alignSelf: 'center',
         marginTop: 10,
         marginBottom: 4,
@@ -978,20 +979,20 @@ const styles = StyleSheet.create({
         paddingTop: 12,
         paddingBottom: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     headerTextBlock: {
         flex: 1,
     },
     headerTitle: {
         fontSize: 19,
-        fontWeight: '800',
-        color: '#0F172A',
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.3,
     },
     headerSubtitle: {
-        fontSize: 12.5,
-        color: '#94A3B8',
+        fontSize: 13,
+        color: Colors.textTertiary,
         fontWeight: '500',
         marginTop: 2,
     },
@@ -999,9 +1000,9 @@ const styles = StyleSheet.create({
         width: 34,
         height: 34,
         borderRadius: 12,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -1012,7 +1013,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
         paddingHorizontal: 20,
         paddingTop: 16,
-        paddingBottom: 14,
+        paddingBottom: 16,
     },
     stepCol: {
         alignItems: 'center',
@@ -1027,48 +1028,48 @@ const styles = StyleSheet.create({
         marginBottom: 6,
     },
     stepCircleDone: {
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
     stepCircleActive: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderWidth: 2,
-        borderColor: '#3A78B5',
+        borderColor: Colors.primary,
     },
     stepCircleUpcoming: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderWidth: 1.5,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     stepCircleText: {
-        fontSize: 12.5,
+        fontSize: 13,
         fontWeight: '700',
-        color: '#94A3B8',
+        color: Colors.textTertiary,
     },
     stepCircleTextActive: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     stepLabel: {
-        fontSize: 10.5,
+        fontSize: 11,
         fontWeight: '600',
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         textAlign: 'center',
     },
     stepLabelActive: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '700',
     },
     stepLineTrack: {
         flex: 1,
         height: 3,
         borderRadius: 2,
-        backgroundColor: '#E2E8F0',
-        marginTop: 14,
+        backgroundColor: Colors.fillStrong,
+        marginTop: 16,
         marginHorizontal: -8,
         overflow: 'hidden',
     },
     stepLineFill: {
         height: '100%',
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         borderRadius: 2,
     },
 
@@ -1082,12 +1083,12 @@ const styles = StyleSheet.create({
     scrollContent: {
         paddingHorizontal: 20,
         paddingTop: 4,
-        paddingBottom: 24,
+        paddingBottom: 26,
     },
     sectionLabel: {
         fontSize: 11,
         fontWeight: '700',
-        color: '#64748B',
+        color: Colors.textSecondary,
         textTransform: 'uppercase',
         letterSpacing: 0.5,
         marginBottom: 12,
@@ -1102,28 +1103,28 @@ const styles = StyleSheet.create({
         marginBottom: 12,
     },
     sectionLabelCount: {
-        fontSize: 11.5,
+        fontSize: 12,
         fontWeight: '700',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     fieldLabel: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 6,
     },
     fieldLabelSpaced: {
         marginTop: 16,
     },
     input: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 16,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         paddingVertical: 13,
-        fontSize: 14.5,
-        color: '#0F172A',
+        fontSize: 15,
+        color: Colors.textPrimary,
         marginBottom: 16,
     },
     textArea: {
@@ -1131,17 +1132,17 @@ const styles = StyleSheet.create({
         paddingTop: 12,
     },
     inputFocused: {
-        borderColor: '#3A78B5',
-        backgroundColor: '#FFFFFF',
+        borderColor: Colors.primary,
+        backgroundColor: Colors.surface,
     },
     iconInputWrap: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 16,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         marginBottom: 16,
         gap: 8,
     },
@@ -1151,41 +1152,41 @@ const styles = StyleSheet.create({
     iconInputField: {
         flex: 1,
         paddingVertical: 13,
-        fontSize: 14.5,
-        color: '#0F172A',
+        fontSize: 15,
+        color: Colors.textPrimary,
     },
     rupeeIcon: {
         fontSize: 15,
         fontWeight: '700',
-        color: '#94A3B8',
+        color: Colors.textTertiary,
     },
     helperText: {
         fontSize: 12,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         fontWeight: '500',
         marginTop: -10,
         marginBottom: 4,
     },
     helperTextValue: {
-        fontSize: 12.5,
-        color: '#3A78B5',
+        fontSize: 13,
+        color: Colors.primaryText,
         fontWeight: '700',
         marginTop: -10,
         marginBottom: 4,
     },
     placeholderText: {
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
     },
     dropdownTriggerText: {
         flex: 1,
         paddingVertical: 13,
-        fontSize: 14.5,
-        color: '#0F172A',
+        fontSize: 15,
+        color: Colors.textPrimary,
     },
     dropdownMenu: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 16,
         marginTop: -10,
         marginBottom: 16,
@@ -1198,15 +1199,15 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 13,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     dropdownOptionText: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#374151',
+        color: Colors.textPrimary,
     },
     dropdownOptionTextSelected: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '700',
     },
 
@@ -1215,40 +1216,40 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderWidth: 1.5,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         borderRadius: 18,
-        padding: 14,
+        padding: 16,
         marginBottom: 12,
     },
     radioCardSelected: {
-        borderColor: '#3A78B5',
-        backgroundColor: '#EAF0FE',
+        borderColor: Colors.primary,
+        backgroundColor: Colors.primaryLight,
     },
     radioOuter: {
         width: 20,
         height: 20,
         borderRadius: 10,
         borderWidth: 2,
-        borderColor: '#CBD5E1',
+        borderColor: Colors.border,
         alignItems: 'center',
         justifyContent: 'center',
     },
     radioOuterSelected: {
-        borderColor: '#3A78B5',
+        borderColor: Colors.primary,
     },
     radioInner: {
         width: 10,
         height: 10,
         borderRadius: 5,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
     radioIconChip: {
         width: 36,
         height: 36,
         borderRadius: 12,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -1256,14 +1257,14 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     radioTitle: {
-        fontSize: 14.5,
+        fontSize: 15,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     radioSubtitle: {
         fontSize: 12,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         fontWeight: '500',
     },
 
@@ -1272,43 +1273,43 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderWidth: 1.5,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         borderRadius: 16,
         padding: 12,
         marginBottom: 10,
     },
     staffCardSelected: {
-        borderColor: '#3A78B5',
-        backgroundColor: '#EAF0FE',
+        borderColor: Colors.primary,
+        backgroundColor: Colors.primaryLight,
     },
     avatarCircle: {
         width: 40,
         height: 40,
         borderRadius: 14,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         alignItems: 'center',
         justifyContent: 'center',
     },
     avatarCircleSelected: {
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
     avatarText: {
         fontSize: 13,
-        fontWeight: '800',
-        color: '#3A78B5',
+        fontWeight: '700',
+        color: Colors.primaryText,
     },
     avatarTextSelected: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     staffTextBlock: {
         flex: 1,
     },
     staffName: {
-        fontSize: 14.5,
+        fontSize: 15,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         marginBottom: 3,
     },
     staffStatusRow: {
@@ -1322,8 +1323,8 @@ const styles = StyleSheet.create({
         borderRadius: 3,
     },
     staffStatusText: {
-        fontSize: 11.5,
-        color: '#94A3B8',
+        fontSize: 12,
+        color: Colors.textTertiary,
         fontWeight: '500',
     },
     checkbox: {
@@ -1331,32 +1332,32 @@ const styles = StyleSheet.create({
         height: 24,
         borderRadius: 7,
         borderWidth: 1.5,
-        borderColor: '#CBD5E1',
+        borderColor: Colors.border,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
     },
     checkboxSelected: {
-        backgroundColor: '#3A78B5',
-        borderColor: '#3A78B5',
+        backgroundColor: Colors.primary,
+        borderColor: Colors.primary,
     },
     paymentRow: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         borderRadius: 12,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         paddingVertical: 10,
         marginTop: -4,
         marginBottom: 12,
     },
     paymentLabel: {
         flex: 1,
-        fontSize: 12.5,
-        color: '#475569',
+        fontSize: 13,
+        color: Colors.textSecondary,
         fontWeight: '600',
     },
     paymentInput: {
@@ -1364,11 +1365,11 @@ const styles = StyleSheet.create({
         textAlign: 'right',
         fontSize: 14,
         fontWeight: '700',
-        color: '#1E293B',
-        backgroundColor: '#FFFFFF',
+        color: Colors.textPrimary,
+        backgroundColor: Colors.surface,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
         paddingHorizontal: 10,
         paddingVertical: 6,
     },
@@ -1380,19 +1381,19 @@ const styles = StyleSheet.create({
         width: 60,
         height: 60,
         borderRadius: 30,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
     },
     emptyStaffText: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginTop: 10,
     },
     emptyStaffSubText: {
-        fontSize: 12.5,
-        color: '#94A3B8',
+        fontSize: 13,
+        color: Colors.textTertiary,
         marginTop: 4,
     },
 
@@ -1401,9 +1402,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         gap: 12,
         paddingHorizontal: 20,
-        paddingTop: 14,
+        paddingTop: 16,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
     },
     secondaryButton: {
         flex: 1,
@@ -1411,16 +1412,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 16,
-        paddingVertical: 14,
+        paddingVertical: 16,
     },
     secondaryButtonText: {
-        fontSize: 14.5,
+        fontSize: 15,
         fontWeight: '700',
-        color: '#374151',
+        color: Colors.textPrimary,
     },
     primaryButtonWrap: {
         flex: 1.4,
@@ -1437,21 +1438,21 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-        paddingVertical: 14,
+        paddingVertical: 16,
     },
     primaryButtonSolid: {
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-        paddingVertical: 14,
+        paddingVertical: 16,
         borderRadius: 16,
     },
     primaryButtonText: {
-        fontSize: 14.5,
+        fontSize: 15,
         fontWeight: '700',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     primaryButtonDimmed: {
         opacity: 0.5,
@@ -1464,41 +1465,41 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
         borderRadius: 16,
-        padding: 14,
-        marginBottom: 18,
+        padding: 16,
+        marginBottom: 16,
     },
     summaryIconWrap: {
         width: 38,
         height: 38,
         borderRadius: 12,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         alignItems: 'center',
         justifyContent: 'center',
     },
     summaryName: {
-        fontSize: 14.5,
+        fontSize: 15,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     summaryMeta: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     summaryEditLink: {
         fontSize: 13,
         fontWeight: '700',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     buildingConfigCard: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 16,
         padding: 16,
         marginBottom: 16,
@@ -1513,7 +1514,7 @@ const styles = StyleSheet.create({
     buildingConfigCardTitle: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#374151',
+        color: Colors.textPrimary,
     },
     deleteBuildingBtn: {
         padding: 4,
@@ -1521,7 +1522,7 @@ const styles = StyleSheet.create({
     buildingConfigTitle: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         marginBottom: 16,
     },
     counterRow: {
@@ -1530,20 +1531,20 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 8,
         borderBottomWidth: 1,
-        borderBottomColor: '#E2E8F0',
+        borderBottomColor: Colors.border,
         marginBottom: 12,
     },
     counterLabelBlock: {
         flex: 1,
     },
     counterLabel: {
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
     },
     counterSublabel: {
         fontSize: 11,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         marginTop: 2,
     },
     counterControlWrap: {
@@ -1555,20 +1556,20 @@ const styles = StyleSheet.create({
         width: 32,
         height: 32,
         borderRadius: 16,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
         alignItems: 'center',
         justifyContent: 'center',
     },
     counterBtnDisabled: {
-        backgroundColor: '#F1F5F9',
-        borderColor: '#E2E8F0',
+        backgroundColor: Colors.fill,
+        borderColor: Colors.border,
     },
     counterValue: {
         fontSize: 15,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         minWidth: 20,
         textAlign: 'center',
     },
@@ -1584,26 +1585,26 @@ const styles = StyleSheet.create({
         height: 20,
         borderRadius: 6,
         borderWidth: 2,
-        borderColor: '#CBD5E1',
+        borderColor: Colors.border,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
     },
     checkboxBoxSelected: {
-        backgroundColor: '#3A78B5',
-        borderColor: '#3A78B5',
+        backgroundColor: Colors.primary,
+        borderColor: Colors.primary,
     },
     checkboxLabelBlock: {
         flex: 1,
     },
     checkboxLabel: {
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
     },
     checkboxSublabel: {
         fontSize: 11,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         marginTop: 2,
     },
     addBuildingBtnWrap: {
@@ -1612,19 +1613,19 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         gap: 8,
         borderWidth: 1.5,
-        borderColor: '#3A78B5',
+        borderColor: Colors.primary,
         borderStyle: 'dashed',
         borderRadius: 16,
         paddingVertical: 12,
         marginTop: 4,
         marginBottom: 16,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
     },
     addBuildingBtnText: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
-});
+})));
 
 export default AddProjectModal;

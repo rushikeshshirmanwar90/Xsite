@@ -7,6 +7,7 @@ export interface Project {
   name: string;
   address: string;
   description?: string;
+  images?: string[]; // Project photos (Cloudinary URLs); the first is the cover
   assignedStaff?: StaffMembers[] | string;
   budget?: number;
   spent?: number;

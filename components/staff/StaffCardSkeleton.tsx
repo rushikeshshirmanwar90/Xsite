@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Skeleton } from 'moti/skeleton';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
+import { Colors, themed } from '@/constants/theme';
 
 // Placeholder mirroring StaffCard's layout (accent bar, avatar, name/role/meta
 // lines) shown while the staff list loads.
@@ -33,11 +34,11 @@ export const StaffListSkeleton: React.FC<{ count?: number }> = ({ count = 5 }) =
   </>
 );
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     marginBottom: 10,
     overflow: 'hidden',
@@ -46,18 +47,18 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 10,
     elevation: 2,
-    paddingVertical: 14,
-    paddingRight: 14,
+    paddingVertical: 16,
+    paddingRight: 16,
   },
   accent: {
     width: 4,
     alignSelf: 'stretch',
-    backgroundColor: '#EEF2F8',
+    backgroundColor: Colors.fill,
   },
   info: {
     flex: 1,
-    marginLeft: 14,
+    marginLeft: 16,
   },
-});
+})));
 
 export default StaffCardSkeleton;

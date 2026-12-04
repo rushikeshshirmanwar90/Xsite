@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Colors, themed } from '@/constants/theme';
 
 interface CompletionBadgeProps {
   size?: 'small' | 'medium' | 'large';
@@ -45,7 +46,7 @@ const CompletionBadge: React.FC<CompletionBadgeProps> = ({
     <View style={[styles.container, styleSet.container]}>
       {showIcon && (
         <View style={[styles.iconContainer, styleSet.icon]}>
-          <Ionicons name="checkmark" size={styleSet.iconSize} color="#FFFFFF" />
+          <Ionicons name="checkmark" size={styleSet.iconSize} color={Colors.onPrimary} />
         </View>
       )}
       <Text style={[styles.text, styleSet.text]}>{text}</Text>
@@ -53,14 +54,14 @@ const CompletionBadge: React.FC<CompletionBadgeProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ECFDF5',
+    backgroundColor: Colors.successLight,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#10B981',
+    borderColor: Colors.success,
     shadowColor: '#10B981',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
@@ -80,7 +81,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   iconContainer: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
     borderRadius: 10,
     padding: 2,
     marginRight: 6,
@@ -99,12 +100,12 @@ const styles = StyleSheet.create({
   },
   text: {
     fontWeight: '700',
-    color: '#059669',
+    color: Colors.successText,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   textSmall: {
-    fontSize: 10,
+    fontSize: 11,
   },
   textMedium: {
     fontSize: 12,
@@ -112,6 +113,6 @@ const styles = StyleSheet.create({
   textLarge: {
     fontSize: 14,
   },
-});
+})));
 
 export default CompletionBadge;

@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Skeleton } from 'moti/skeleton';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
+import { Colors, themed } from '@/constants/theme';
 
 // Placeholder mirroring the contractor card layout (avatar + name, progress bar,
 // three-column stats row, action button) shown while the contractor list loads.
@@ -46,19 +47,19 @@ export const ContractorListSkeleton: React.FC<{ count?: number }> = ({ count = 4
   </>
 );
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 20,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: Colors.borderLight,
   },
   cardTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 18,
+    marginBottom: 16,
   },
   identityText: {
     flex: 1,
@@ -75,6 +76,6 @@ const styles = StyleSheet.create({
   statCol: {
     flex: 1,
   },
-});
+})));
 
 export default ContractorCardSkeleton;

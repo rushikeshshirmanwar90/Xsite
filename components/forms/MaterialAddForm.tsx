@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useSimpleNotifications } from '@/hooks/useSimpleNotifications';
 import { useAuth } from '@/contexts/AuthContext';
+import { Colors, themed } from '@/constants/theme';
 
 interface MaterialAddFormProps {
   projectId: string;
@@ -145,7 +146,7 @@ const MaterialAddForm: React.FC<MaterialAddFormProps> = ({
             value={materialName}
             onChangeText={setMaterialName}
             placeholder="e.g., Cement, Steel, Bricks"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={Colors.textTertiary}
             returnKeyType="next"
             onSubmitEditing={() => quantityRef.current?.focus()}
             blurOnSubmit={false}
@@ -160,7 +161,7 @@ const MaterialAddForm: React.FC<MaterialAddFormProps> = ({
             onChangeText={setQuantity}
             placeholder="e.g., 50"
             keyboardType="numeric"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={Colors.textTertiary}
             returnKeyType="next"
             onSubmitEditing={() => unitRef.current?.focus()}
             blurOnSubmit={false}
@@ -174,7 +175,7 @@ const MaterialAddForm: React.FC<MaterialAddFormProps> = ({
             value={unit}
             onChangeText={setUnit}
             placeholder="e.g., bags, tons, pieces"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={Colors.textTertiary}
             returnKeyType="next"
             onSubmitEditing={() => costRef.current?.focus()}
             blurOnSubmit={false}
@@ -189,7 +190,7 @@ const MaterialAddForm: React.FC<MaterialAddFormProps> = ({
             onChangeText={setCost}
             placeholder="e.g., 5000"
             keyboardType="numeric"
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor={Colors.textTertiary}
             returnKeyType="done"
             onSubmitEditing={handleAddMaterial}
             blurOnSubmit={true}
@@ -217,15 +218,15 @@ const MaterialAddForm: React.FC<MaterialAddFormProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -235,25 +236,25 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 8,
     marginTop: 16,
   },
   input: {
     backgroundColor: 'white',
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
-    color: '#111827',
+    color: Colors.textPrimary,
   },
   button: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: 26,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -266,20 +267,20 @@ const styles = StyleSheet.create({
   buttonText: {
     color: 'white',
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
   info: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: Colors.successLight,
     padding: 12,
     borderRadius: 8,
     marginTop: 16,
     borderLeftWidth: 4,
-    borderLeftColor: '#10B981',
+    borderLeftColor: Colors.success,
   },
   infoText: {
-    color: '#065F46',
+    color: Colors.successText,
     fontSize: 14,
   },
-});
+})));
 
 export default MaterialAddForm;

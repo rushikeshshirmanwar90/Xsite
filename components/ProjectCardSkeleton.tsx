@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Skeleton } from 'moti/skeleton';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 
 // Placeholder mirroring ProjectCard's layout (title + status, people line,
 // budget figure and bar, footer action) so the home screen doesn't jump once
@@ -51,7 +51,7 @@ export const ProjectListSkeleton: React.FC<{ count?: number }> = ({ count = 3 })
   </>
 );
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   cardShadowWrap: {
     borderRadius: 20,
     backgroundColor: Colors.surface,
@@ -67,9 +67,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: '#E8EDF4',
-    paddingTop: 18,
-    paddingHorizontal: 18,
+    borderColor: Colors.border,
+    paddingTop: 16,
+    paddingHorizontal: 16,
   },
   headerRow: {
     flexDirection: 'row',
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   budget: {
-    marginTop: 18,
+    marginTop: 16,
     paddingTop: 16,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
@@ -95,6 +95,6 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
   },
-});
+})));
 
 export default ProjectCardSkeleton;

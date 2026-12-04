@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Skeleton } from 'moti/skeleton';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 
 // Placeholder mirroring the activity card — badge, location chips, one item row
 // and the user footer — so the feed doesn't jump when real activity arrives.
@@ -43,14 +43,14 @@ export const ActivityListSkeleton: React.FC<{ count?: number }> = ({ count = 3 }
   </>
 );
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   card: {
     backgroundColor: Colors.surface,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#E8EDF4',
+    borderColor: Colors.border,
     padding: 16,
-    marginBottom: 14,
+    marginBottom: 16,
   },
   chips: {
     flexDirection: 'row',
@@ -77,6 +77,6 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: Colors.border,
   },
-});
+})));
 
 export default ActivityCardSkeleton;

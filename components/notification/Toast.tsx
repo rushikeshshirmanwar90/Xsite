@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { ToastProps } from './types';
+import { Colors, themed } from '@/constants/theme';
 
 const Toast: React.FC<ToastProps> = ({ visible, message, onUndo, onHide, type = 'info' }) => {
     const translateY = useRef(new Animated.Value(100)).current;
@@ -38,9 +39,9 @@ const Toast: React.FC<ToastProps> = ({ visible, message, onUndo, onHide, type = 
 
     const getToastColor = () => {
         switch (type) {
-            case 'success': return '#10B981';
-            case 'error': return '#EF4444';
-            default: return '#1F2937';
+            case 'success': return Colors.success;
+            case 'error': return Colors.error;
+            default: return Colors.textPrimary;
         }
     };
 
@@ -64,7 +65,7 @@ const Toast: React.FC<ToastProps> = ({ visible, message, onUndo, onHide, type = 
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     toastContainer: {
         position: 'absolute',
         bottom: 24,
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
         right: 16,
         borderRadius: 12,
         paddingHorizontal: 16,
-        paddingVertical: 14,
+        paddingVertical: 16,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
         zIndex: 1000,
     },
     toastMessage: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 14,
         flex: 1,
     },
@@ -95,10 +96,10 @@ const styles = StyleSheet.create({
         marginLeft: 16,
     },
     undoText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 14,
         fontWeight: '600',
     },
-});
+})));
 
 export default Toast;

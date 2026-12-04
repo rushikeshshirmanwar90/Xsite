@@ -20,6 +20,7 @@ import apiClient from '@/utils/axiosConfig';
 import PaidByPicker from '@/components/partnership/PaidByPicker';
 import { PaidBy } from '@/functions/partnership';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
+import { Colors, themed } from '@/constants/theme';
 
 interface EquipmentFormModalProps {
   visible: boolean;
@@ -303,7 +304,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
       rentalPeriod: costType === 'rental' ? rentalPeriod : undefined,
       rentalDuration: costType === 'rental' ? parseInt(rentalDuration) : undefined,
       icon: selectedEquipmentType?.icon || 'construct',
-      color: selectedEquipmentType?.color || '#3A78B5',
+      color: selectedEquipmentType?.color || Colors.primaryText,
       unit: selectedEquipmentType?.unit || 'units',
       calculationDetails: calculationDetails, // Store calculation details for debugging
     };
@@ -419,7 +420,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
               <Text style={styles.modalTitle}>Enter Equipment Details</Text>
             </View>
             <TouchableOpacity onPress={handleClose}>
-              <Ionicons name="close" size={24} color="#374151" />
+              <Ionicons name="close" size={24} color={Colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -442,14 +443,14 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                     <View key={index} style={styles.compactEquipmentEntryCard}>
                       <View style={styles.compactEquipmentEntryHeader}>
                         <View style={styles.compactEquipmentEntryLeft}>
-                          <View style={[styles.compactEquipmentIcon, { backgroundColor: `${entry.color || '#3A78B5'}20` }]}>
-                            <Ionicons name={entry.icon || 'construct'} size={18} color={entry.color || '#3A78B5'} />
+                          <View style={[styles.compactEquipmentIcon, { backgroundColor: `${entry.color || Colors.primaryText}20` }]}>
+                            <Ionicons name={entry.icon || 'construct'} size={18} color={entry.color || Colors.primaryText} />
                           </View>
                           <View style={styles.compactEquipmentInfo}>
                             <Text style={styles.compactEquipmentType}>{entry.type}</Text>
                             <Text style={styles.compactEquipmentCategory}>{entry.category}</Text>
                             <View style={styles.compactCostTypeInfo}>
-                              <Ionicons name={entry.costType === 'rental' ? 'time' : 'card'} size={12} color="#3A78B5" />
+                              <Ionicons name={entry.costType === 'rental' ? 'time' : 'card'} size={12} color={Colors.primaryText} />
                               <Text style={styles.compactCostTypeText}>
                                 {entry.costType === 'rental' 
                                   ? `${entry.rentalDuration} ${getPeriodNoun(entry.rentalPeriod)}` 
@@ -465,26 +466,26 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                             onPress={() => editEquipmentEntry(index)}
                             activeOpacity={0.7}
                           >
-                            <Ionicons name="pencil" size={14} color="#3A78B5" />
+                            <Ionicons name="pencil" size={14} color={Colors.primaryText} />
                           </TouchableOpacity>
                           <TouchableOpacity 
                             style={styles.compactRemoveButton}
                             onPress={() => confirmRemoveEquipmentEntry(index, entry.type)}
                             activeOpacity={0.7}
                           >
-                            <Ionicons name="trash" size={14} color="#EF4444" />
+                            <Ionicons name="trash" size={14} color={Colors.errorText} />
                           </TouchableOpacity>
                         </View>
                       </View>
                       
                       <View style={styles.compactEquipmentMetrics}>
                         <View style={styles.compactMetricItem}>
-                          <Ionicons name="layers" size={14} color="#64748B" />
+                          <Ionicons name="layers" size={14} color={Colors.textSecondary} />
                           <Text style={styles.compactMetricValue}>{entry.quantity}</Text>
                         </View>
                         <View style={styles.compactMetricDivider} />
                         <View style={styles.compactMetricItem}>
-                          <Ionicons name="cash" size={14} color="#64748B" />
+                          <Ionicons name="cash" size={14} color={Colors.textSecondary} />
                           <Text style={styles.compactMetricValue}>₹{entry.perUnitCost.toLocaleString()}</Text>
                         </View>
                         <View style={styles.compactMetricDivider} />
@@ -513,7 +514,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                   activeOpacity={0.7}
                 >
                   <View style={styles.addEquipmentButtonContent}>
-                    <Ionicons name="add-circle" size={20} color="#10B981" />
+                    <Ionicons name="add-circle" size={20} color={Colors.successText} />
                     <Text style={styles.addEquipmentButtonText}>Add Equipment Entry</Text>
                   </View>
                 </TouchableOpacity>
@@ -545,8 +546,8 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                     <View style={styles.editingBanner}>
                       <View style={styles.editingBannerHeader}>
                         <View style={styles.editingBannerLeft}>
-                          <View style={[styles.editingBannerIcon, { backgroundColor: `${editingEntry.color || '#3A78B5'}20` }]}>
-                            <Ionicons name="pencil" size={16} color={editingEntry.color || '#3A78B5'} />
+                          <View style={[styles.editingBannerIcon, { backgroundColor: `${editingEntry.color || Colors.primaryText}20` }]}>
+                            <Ionicons name="pencil" size={16} color={editingEntry.color || Colors.primaryText} />
                           </View>
                           <View style={styles.editingBannerInfo}>
                             <Text style={styles.editingBannerTitle}>Editing Equipment Entry</Text>
@@ -568,18 +569,18 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                           }}
                           activeOpacity={0.7}
                         >
-                          <Ionicons name="close" size={18} color="#6B7280" />
+                          <Ionicons name="close" size={18} color={Colors.textSecondary} />
                         </TouchableOpacity>
                       </View>
                       
                       <View style={styles.editingBannerDetails}>
                         <View style={styles.editingBannerMetric}>
-                          <Ionicons name="layers" size={14} color="#64748B" />
+                          <Ionicons name="layers" size={14} color={Colors.textSecondary} />
                           <Text style={styles.editingBannerMetricText}>{editingEntry.quantity} units</Text>
                         </View>
                         <View style={styles.editingBannerDivider} />
                         <View style={styles.editingBannerMetric}>
-                          <Ionicons name="cash" size={14} color="#64748B" />
+                          <Ionicons name="cash" size={14} color={Colors.textSecondary} />
                           <Text style={styles.editingBannerMetricText}>₹{editingEntry.perUnitCost.toLocaleString()}/each</Text>
                         </View>
                         <View style={styles.editingBannerDivider} />
@@ -596,18 +597,18 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                   {!selectedType ? (
                     <View style={styles.searchContainer}>
                       <View style={styles.searchInputWrapper}>
-                        <Ionicons name="search" size={20} color="#9CA3AF" />
+                        <Ionicons name="search" size={20} color={Colors.textTertiary} />
                         <TextInput
                           style={styles.searchInput}
                           value={searchQuery}
                           onChangeText={setSearchQuery}
                           placeholder="Search equipment types..."
-                          placeholderTextColor="#9CA3AF"
+                          placeholderTextColor={Colors.textTertiary}
                           returnKeyType="search"
                         />
                         {searchQuery.length > 0 && (
                           <TouchableOpacity onPress={() => setSearchQuery('')}>
-                            <Ionicons name="close-circle" size={20} color="#9CA3AF" />
+                            <Ionicons name="close-circle" size={20} color={Colors.textTertiary} />
                           </TouchableOpacity>
                         )}
                       </View>
@@ -624,7 +625,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                         }}
                         activeOpacity={0.7}
                       >
-                        <Ionicons name="arrow-undo-outline" size={16} color="#EA580C" />
+                        <Ionicons name="arrow-undo-outline" size={16} color={Colors.orangeText} />
                         <Text style={styles.undoButtonText}>Undo</Text>
                       </TouchableOpacity>
                     </View>
@@ -654,7 +655,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                                   <Text style={styles.typeCardCategory}>{equipment.category}</Text>
                                 </View>
                               </View>
-                              <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+                              <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
                             </TouchableOpacity>
                           ))
                         ) : (
@@ -682,7 +683,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                                   <Text style={styles.typeCardCategory}>{equipment.category}</Text>
                                 </View>
                               </View>
-                              <Ionicons name="checkmark-circle" size={22} color="#3A78B5" />
+                              <Ionicons name="checkmark-circle" size={22} color={Colors.primaryText} />
                             </View>
                           </View>
                         </View>
@@ -720,7 +721,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                                 <Ionicons 
                                   name="card" 
                                   size={16} 
-                                  color={costType === 'purchase' ? '#FFFFFF' : '#64748B'} 
+                                  color={costType === 'purchase' ? '#FFFFFF' : Colors.textSecondary} 
                                 />
                                 <Text style={[
                                   styles.costTypeButtonText,
@@ -741,7 +742,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                                 <Ionicons 
                                   name="time" 
                                   size={16} 
-                                  color={costType === 'rental' ? '#FFFFFF' : '#64748B'} 
+                                  color={costType === 'rental' ? '#FFFFFF' : Colors.textSecondary} 
                                 />
                                 <Text style={[
                                   styles.costTypeButtonText,
@@ -792,14 +793,14 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                                   placeholder={`Enter number of ${rentalPeriod} periods`}
                                   keyboardType="numeric"
                                   returnKeyType="next"
-                                  placeholderTextColor="#94A3B8"
+                                  placeholderTextColor={Colors.textTertiary}
                                 />
                                 <Text style={styles.equipmentUnitLarge}>{getPeriodNoun(rentalPeriod)}</Text>
                               </View>
                               
                               {costType === 'rental' && rentalDuration && parseInt(rentalDuration) <= 0 && (
                                 <View style={styles.equipmentError}>
-                                  <Ionicons name="warning" size={16} color="#EF4444" />
+                                  <Ionicons name="warning" size={16} color={Colors.errorText} />
                                   <Text style={styles.equipmentErrorText}>
                                     Please enter a valid duration (must be greater than 0)
                                   </Text>
@@ -808,7 +809,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                               
                               {costType === 'rental' && rentalDuration && parseInt(rentalDuration) > 0 && (
                                 <View style={styles.equipmentSuccess}>
-                                  <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                                  <Ionicons name="checkmark-circle" size={16} color={Colors.successText} />
                                   <Text style={styles.equipmentSuccessText}>
                                     Duration: {rentalDuration} {getPeriodNoun(rentalPeriod)}
                                   </Text>
@@ -827,14 +828,14 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                                 placeholder="Enter quantity"
                                 keyboardType="numeric"
                                 returnKeyType="next"
-                                placeholderTextColor="#94A3B8"
+                                placeholderTextColor={Colors.textTertiary}
                               />
                               <Text style={styles.equipmentUnitLarge}>units</Text>
                             </View>
                             
                             {quantity && parseInt(quantity) <= 0 && (
                               <View style={styles.equipmentError}>
-                                <Ionicons name="warning" size={16} color="#EF4444" />
+                                <Ionicons name="warning" size={16} color={Colors.errorText} />
                                 <Text style={styles.equipmentErrorText}>
                                   Please enter a valid quantity (must be greater than 0)
                                 </Text>
@@ -843,7 +844,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                             
                             {quantity && parseInt(quantity) > 0 && (
                               <View style={styles.equipmentSuccess}>
-                                <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                                <Ionicons name="checkmark-circle" size={16} color={Colors.successText} />
                                 <Text style={styles.equipmentSuccessText}>
                                   Quantity: {quantity} units
                                 </Text>
@@ -876,13 +877,13 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                                 }
                                 keyboardType="numeric"
                                 returnKeyType="done"
-                                placeholderTextColor="#94A3B8"
+                                placeholderTextColor={Colors.textTertiary}
                               />
                             </View>
                             
                             {perUnitCost && parseFloat(perUnitCost) <= 0 && (
                               <View style={styles.equipmentError}>
-                                <Ionicons name="warning" size={16} color="#EF4444" />
+                                <Ionicons name="warning" size={16} color={Colors.errorText} />
                                 <Text style={styles.equipmentErrorText}>
                                   Please enter a valid cost (must be greater than 0)
                                 </Text>
@@ -891,7 +892,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                             
                             {perUnitCost && parseFloat(perUnitCost) > 0 && (
                               <View style={styles.equipmentSuccess}>
-                                <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                                <Ionicons name="checkmark-circle" size={16} color={Colors.successText} />
                                 <Text style={styles.equipmentSuccessText}>
                                   Cost per unit: ₹{parseFloat(perUnitCost).toLocaleString()}
                                 </Text>
@@ -902,7 +903,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                             {costType === 'rental' && quantity && perUnitCost && rentalDuration && (
                               <View style={styles.costPreviewContainer}>
                                 <View style={styles.costPreviewHeader}>
-                                  <Ionicons name="calculator" size={16} color="#3A78B5" />
+                                  <Ionicons name="calculator" size={16} color={Colors.primaryText} />
                                   <Text style={styles.costPreviewTitle}>Total Cost Calculation:</Text>
                                 </View>
                                 <View style={styles.costPreviewBreakdown}>
@@ -926,7 +927,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                             {costType === 'purchase' && quantity && perUnitCost && (
                               <View style={styles.costPreviewContainer}>
                                 <View style={styles.costPreviewHeader}>
-                                  <Ionicons name="calculator" size={16} color="#3A78B5" />
+                                  <Ionicons name="calculator" size={16} color={Colors.primaryText} />
                                   <Text style={styles.costPreviewTitle}>Total Cost Calculation:</Text>
                                 </View>
                                 <View style={styles.costPreviewBreakdown}>
@@ -970,7 +971,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                   }}
                   activeOpacity={0.7} 
                 >
-                  <Ionicons name="close" size={16} color="#6B7280" />
+                  <Ionicons name="close" size={16} color={Colors.textSecondary} />
                   <Text style={styles.cancelAddFormText}>
                     {editingEntry ? "Cancel Edit" : "Cancel"}
                   </Text>
@@ -983,7 +984,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
             <View style={[styles.modalActions, { paddingBottom: safeBottomPadding + 8 }]}>
               <TouchableOpacity style={styles.submitButton} onPress={handleAddEquipment}>
                 <View style={styles.submitButtonContainer}>
-                  <Ionicons name={editingEntry ? "checkmark" : "add"} size={20} color="#10B981" />
+                  <Ionicons name={editingEntry ? "checkmark" : "add"} size={20} color={Colors.successText} />
                   <Text style={styles.submitButtonText}>
                     {editingEntry ? "Update Equipment" : "Add Equipment"}
                   </Text>
@@ -1045,7 +1046,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                         }),
                         backgroundColor: swipeAnimation.interpolate({
                           inputRange: [0, 0.3, 0.7, 1],
-                          outputRange: ['#64748B', '#3A78B5', '#10B981', '#059669'],
+                          outputRange: [Colors.textSecondary, Colors.primary, Colors.success, Colors.success],
                           extrapolate: 'clamp',
                         })
                       }
@@ -1069,7 +1070,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                         }],
                         backgroundColor: swipeAnimation.interpolate({
                           inputRange: [0, 0.3, 0.7, 1],
-                          outputRange: ['#3A78B5', '#3A78B5', '#10B981', '#059669'],
+                          outputRange: [Colors.primary, Colors.primary, Colors.success, Colors.success],
                           extrapolate: 'clamp',
                         })
                       }
@@ -1089,8 +1090,8 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                         }
                       ]}
                     >
-                      <Ionicons name="chevron-forward" size={20} color="#FFFFFF" style={styles.chevronFirst} />
-                      <Ionicons name="chevron-forward" size={20} color="#FFFFFF" style={styles.chevronSecond} />
+                      <Ionicons name="chevron-forward" size={20} color={Colors.onPrimary} style={styles.chevronFirst} />
+                      <Ionicons name="chevron-forward" size={20} color={Colors.onPrimary} style={styles.chevronSecond} />
                     </Animated.View>
                   </Animated.View>
                   
@@ -1119,14 +1120,14 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
     </Modal>
   );
 };
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     width: '100%',
@@ -1144,7 +1145,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Colors.border,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -1154,7 +1155,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#111827',
+    color: Colors.textPrimary,
     lineHeight: 20,
   },
   scrollContent: {
@@ -1170,7 +1171,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
   },
   firstSectionContainer: {
-    marginTop: 14,
+    marginTop: 16,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -1182,7 +1183,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#111827',
+    color: Colors.textPrimary,
     flex: 1,
     lineHeight: 18,
   },
@@ -1190,12 +1191,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 10,
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: '#FDBA74',
+    borderColor: Colors.warning,
     gap: 4,
     shadowColor: '#F97316',
     shadowOffset: { width: 0, height: 1 },
@@ -1205,7 +1206,7 @@ const styles = StyleSheet.create({
   },
   undoButtonText: {
     fontSize: 12,
-    color: '#EA580C',
+    color: Colors.orangeText,
     fontWeight: '600',
   },
   // Search styles
@@ -1215,10 +1216,10 @@ const styles = StyleSheet.create({
   searchInputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 12,
@@ -1227,7 +1228,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: '#111827',
+    color: Colors.textPrimary,
     fontWeight: '400',
     paddingVertical: 0,
   },
@@ -1240,23 +1241,23 @@ const styles = StyleSheet.create({
   typesList: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
     overflow: 'hidden',
   },
   typeCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 14,
+    padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
     minHeight: 64,
   },
   typeCardSelected: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderLeftWidth: 3,
-    borderLeftColor: '#3A78B5',
+    borderLeftColor: Colors.primary,
   },
   typeCardLeft: {
     flexDirection: 'row',
@@ -1268,10 +1269,10 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 14,
+    marginRight: 16,
     flexShrink: 0,
   },
   typeCardInfo: {
@@ -1281,25 +1282,25 @@ const styles = StyleSheet.create({
   typeCardName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     lineHeight: 18,
     marginBottom: 2,
   },
   typeCardNameSelected: {
-    color: '#1E40AF',
+    color: Colors.primaryText,
   },
   typeCardCategory: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     lineHeight: 14,
     fontWeight: '500',
   },
   selectedTypeWrapper: {
-    backgroundColor: '#FFF7ED',
+    backgroundColor: Colors.warningLight,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#FDBA74',
+    borderColor: Colors.warning,
     shadowColor: '#F97316',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -1316,7 +1317,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   noResultsContainer: {
     padding: 20,
@@ -1324,11 +1325,11 @@ const styles = StyleSheet.create({
   },
   noResultsText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   // Equipment details styles
   equipmentDetailsCard: {
-    gap: 14,
+    gap: 16,
   },
   equipmentDetailsHeader: {
     marginBottom: 6,
@@ -1336,25 +1337,25 @@ const styles = StyleSheet.create({
   equipmentDetailsTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 3,
     lineHeight: 17,
   },
   equipmentDetailsSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '400',
     lineHeight: 15,
   },
   equipmentDetailsSection: {
-    gap: 14,
+    gap: 16,
   },
   equipmentDetailsInputCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
-    padding: 14,
+    padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -1363,17 +1364,17 @@ const styles = StyleSheet.create({
   },
   equipmentInputSection: {
     gap: 6,
-    marginBottom: 14,
+    marginBottom: 16,
   },
   equipmentInputLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   equipmentInputHint: {
     fontSize: 11,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     fontStyle: 'italic',
     marginBottom: 4,
     lineHeight: 14,
@@ -1381,10 +1382,10 @@ const styles = StyleSheet.create({
   equipmentInputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     paddingHorizontal: 12,
     minHeight: 48,
   },
@@ -1392,20 +1393,20 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     fontSize: 15,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '500',
     paddingHorizontal: 0,
   },
   equipmentUnitLarge: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginLeft: 8,
     flexShrink: 0,
   },
   equipmentCurrencySymbol: {
     fontSize: 15,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     marginRight: 8,
     flexShrink: 0,
@@ -1418,7 +1419,7 @@ const styles = StyleSheet.create({
   },
   equipmentErrorText: {
     fontSize: 12,
-    color: '#EF4444',
+    color: Colors.errorText,
     flex: 1,
   },
   equipmentSuccess: {
@@ -1429,19 +1430,19 @@ const styles = StyleSheet.create({
   },
   equipmentSuccessText: {
     fontSize: 12,
-    color: '#10B981',
+    color: Colors.successText,
     flex: 1,
     fontWeight: '500',
   },
   
   // Cost preview styles
   costPreviewContainer: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderRadius: 8,
     padding: 12,
     marginTop: 8,
     borderWidth: 1,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
   },
   costPreviewHeader: {
     flexDirection: 'row',
@@ -1452,7 +1453,7 @@ const styles = StyleSheet.create({
   costPreviewTitle: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#1E40AF',
+    color: Colors.primaryText,
   },
   costPreviewBreakdown: {
     gap: 4,
@@ -1460,25 +1461,25 @@ const styles = StyleSheet.create({
   },
   costPreviewStep: {
     fontSize: 12,
-    color: '#374151',
+    color: Colors.textPrimary,
     fontWeight: '500',
   },
   costPreviewFormulaDivider: {
     height: 1,
-    backgroundColor: '#C4D8FC',
+    backgroundColor: Colors.primaryBorder,
     marginVertical: 8,
   },
   costPreviewFormula: {
     fontSize: 14,
-    color: '#1E40AF',
+    color: Colors.primaryText,
     fontWeight: '700',
     fontFamily: 'monospace',
     textAlign: 'center',
-    backgroundColor: '#F0F9FF',
+    backgroundColor: Colors.fill,
     padding: 8,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
   },
   
   // Cost type styles
@@ -1491,27 +1492,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     paddingVertical: 10,
     paddingHorizontal: 12,
     gap: 6,
     minHeight: 44,
   },
   costTypeButtonSelected: {
-    backgroundColor: '#3A78B5',
-    borderColor: '#3A78B5',
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   costTypeButtonText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
   },
   costTypeButtonTextSelected: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
   },
   // Rental period styles
   rentalPeriodContainer: {
@@ -1520,27 +1521,27 @@ const styles = StyleSheet.create({
   },
   rentalPeriodButton: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     paddingVertical: 8,
     paddingHorizontal: 8,
     alignItems: 'center',
     minHeight: 36,
   },
   rentalPeriodButtonSelected: {
-    backgroundColor: '#EAF0FE',
-    borderColor: '#3A78B5',
+    backgroundColor: Colors.primaryLight,
+    borderColor: Colors.primary,
   },
   rentalPeriodButtonText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
   },
   rentalPeriodButtonTextSelected: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
 
   // Add equipment button styles
@@ -1549,11 +1550,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   addEquipmentButton: {
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.successLight,
     borderRadius: 10,
     padding: 12,
     borderWidth: 2,
-    borderColor: '#BBF7D0',
+    borderColor: Colors.successBorder,
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1566,7 +1567,7 @@ const styles = StyleSheet.create({
   addEquipmentButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#10B981',
+    color: Colors.successText,
   },
 
   // Editing banner styles
@@ -1574,11 +1575,11 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   editingBanner: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.warningBorder,
     borderRadius: 12,
     padding: 16,
     borderWidth: 2,
-    borderColor: '#F59E0B',
+    borderColor: Colors.warning,
     shadowColor: '#F59E0B',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -1610,32 +1611,32 @@ const styles = StyleSheet.create({
   editingBannerTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#92400E',
+    color: Colors.orangeText,
     marginBottom: 2,
   },
   editingBannerSubtitle: {
     fontSize: 13,
-    color: '#A16207',
+    color: Colors.warningText,
     fontWeight: '500',
   },
   editingBannerClose: {
     width: 28,
     height: 28,
     borderRadius: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: '#F59E0B',
+    borderColor: Colors.warning,
     justifyContent: 'center',
     alignItems: 'center',
   },
   editingBannerDetails: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 8,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#F59E0B',
+    borderColor: Colors.warning,
   },
   editingBannerMetric: {
     flexDirection: 'row',
@@ -1645,23 +1646,23 @@ const styles = StyleSheet.create({
   },
   editingBannerMetricText: {
     fontSize: 12,
-    color: '#374151',
+    color: Colors.textPrimary,
     fontWeight: '600',
   },
   editingBannerDivider: {
     width: 1,
     height: 16,
-    backgroundColor: '#F59E0B',
+    backgroundColor: Colors.warning,
     marginHorizontal: 8,
   },
   editingBannerTotalLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   editingBannerTotalValue: {
     fontSize: 12,
-    color: '#F59E0B',
+    color: Colors.warningText,
     fontWeight: '700',
   },
   // Compact equipment entries styles
@@ -1669,11 +1670,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   compactEquipmentEntryCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
@@ -1711,14 +1712,14 @@ const styles = StyleSheet.create({
   compactEquipmentType: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 3,
     lineHeight: 18,
     letterSpacing: 0.2,
   },
   compactEquipmentCategory: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 6,
     fontWeight: '600',
     textTransform: 'uppercase',
@@ -1728,19 +1729,19 @@ const styles = StyleSheet.create({
   compactCostTypeInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 16,
     alignSelf: 'flex-start',
     gap: 4,
     borderWidth: 1,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
     maxWidth: '100%',
   },
   compactCostTypeText: {
-    fontSize: 10,
-    color: '#1E40AF',
+    fontSize: 11,
+    color: Colors.primaryText,
     fontWeight: '700',
     letterSpacing: 0.1,
   },
@@ -1755,9 +1756,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderWidth: 1.5,
-    borderColor: '#3A78B5',
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#3A78B5',
@@ -1770,9 +1771,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.errorLight,
     borderWidth: 1.5,
-    borderColor: '#EF4444',
+    borderColor: Colors.error,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#EF4444',
@@ -1784,11 +1785,11 @@ const styles = StyleSheet.create({
   compactEquipmentMetrics: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 8,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   compactMetricItem: {
     flexDirection: 'row',
@@ -1799,14 +1800,14 @@ const styles = StyleSheet.create({
   },
   compactMetricValue: {
     fontSize: 13,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '700',
     flexShrink: 1,
   },
   compactMetricDivider: {
     width: 1,
     height: 16,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     marginHorizontal: 6,
   },
   compactTotalMetric: {
@@ -1819,13 +1820,13 @@ const styles = StyleSheet.create({
   },
   compactTotalLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
   },
   compactTotalValue: {
     fontSize: 13,
-    color: '#10B981',
-    fontWeight: '800',
+    color: Colors.successText,
+    fontWeight: '700',
     flexShrink: 1,
   },
   // Cancel add form styles
@@ -1837,17 +1838,17 @@ const styles = StyleSheet.create({
   cancelAddFormButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     gap: 6,
   },
   cancelAddFormText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
 
@@ -1856,15 +1857,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Colors.border,
   },
   submitButton: {
-    backgroundColor: '#F0FDF4',
-    paddingVertical: 14,
+    backgroundColor: Colors.successLight,
+    paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#10B981',
+    borderColor: Colors.success,
     shadowColor: '#10B981',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -1879,13 +1880,13 @@ const styles = StyleSheet.create({
   submitButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#10B981',
+    color: Colors.successText,
   },
 
   // Grand total styles
   grandTotalContainer: {
     paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingVertical: 16,
     marginBottom: 6,
   },
   grandTotalContent: {
@@ -1896,7 +1897,7 @@ const styles = StyleSheet.create({
   },
   grandTotalLabel: {
     fontSize: 16,
-    color: '#374151',
+    color: Colors.textPrimary,
     fontWeight: '600',
     fontFamily: 'System',
     letterSpacing: 0.2,
@@ -1905,13 +1906,13 @@ const styles = StyleSheet.create({
   grandTotalDivider: {
     width: 2,
     height: 20,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: Colors.fillStrong,
     borderRadius: 1,
   },
   grandTotalValue: {
-    fontSize: 24,
-    color: '#000000',
-    fontWeight: '800',
+    fontSize: 22,
+    color: Colors.textPrimary,
+    fontWeight: '700',
     fontFamily: 'System',
     letterSpacing: 0.5,
     textShadowColor: 'rgba(0, 0, 0, 0.1)',
@@ -1932,7 +1933,7 @@ const styles = StyleSheet.create({
   progressIndicatorText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 8,
     textAlign: 'center',
     letterSpacing: 0.2,
@@ -1940,7 +1941,7 @@ const styles = StyleSheet.create({
   progressBarContainer: {
     width: '100%',
     height: 4,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: Colors.fillStrong,
     borderRadius: 2,
     overflow: 'hidden',
   },
@@ -1968,7 +1969,7 @@ const styles = StyleSheet.create({
     top: 4,
     width: 48,
     height: 48,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 24,
     justifyContent: 'center',
     alignItems: 'center',
@@ -1999,10 +2000,10 @@ const styles = StyleSheet.create({
   swipeText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     letterSpacing: 0.3,
     textAlign: 'center',
   },
-});
+})));
 
 export default EquipmentFormModal;

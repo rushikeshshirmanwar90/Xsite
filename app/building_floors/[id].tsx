@@ -6,6 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface Floor {
     _id: string;
@@ -556,7 +557,7 @@ const BuildingFloorsPage = () => {
             <View style={styles.header}>
                 <View style={styles.headerLeft}>
                     <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-                        <Ionicons name="arrow-back" size={24} color="#000" />
+                        <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
                     </TouchableOpacity>
                     <View style={styles.headerInfo}>
                         <Text style={styles.headerTitle}>Building Floors</Text>
@@ -567,7 +568,7 @@ const BuildingFloorsPage = () => {
                     style={styles.addButton}
                     onPress={() => setShowAddFloorModal(true)}
                 >
-                    <Ionicons name="add-circle" size={24} color="#1F2937" />
+                    <Ionicons name="add-circle" size={24} color={Colors.textPrimary} />
                     <Text style={styles.addButtonText}>Add Floor</Text>
                 </TouchableOpacity>
             </View>
@@ -579,10 +580,10 @@ const BuildingFloorsPage = () => {
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        colors={['#3A78B5']}
-                        tintColor="#3A78B5"
+                        colors={[Colors.primary]}
+                        tintColor={Colors.primaryText}
                         title="Pull to refresh"
-                        titleColor="#64748b"
+                        titleColor={Colors.textSecondary}
                     />
                 }
                 showsVerticalScrollIndicator={false}
@@ -595,13 +596,13 @@ const BuildingFloorsPage = () => {
                 {loading ? (
                     <View style={styles.centered}>
                         <View style={{ alignItems: 'center', marginBottom: 16 }}>
-                            <Ionicons name="sync" size={48} color="#3A78B5" />
+                            <Ionicons name="sync" size={48} color={Colors.primaryText} />
                         </View>
                         <Text style={styles.loadingText}>Loading floors...</Text>
                     </View>
                 ) : floors.length === 0 ? (
                     <View style={styles.centered}>
-                        <Ionicons name="layers-outline" size={64} color="#CBD5E1" />
+                        <Ionicons name="layers-outline" size={64} color={Colors.textTertiary} />
                         <Text style={styles.emptyTitle}>No floors found</Text>
                         <Text style={styles.emptySubtitle}>Tap "Add Floor" to create your first floor</Text>
                     </View>
@@ -638,7 +639,7 @@ const BuildingFloorsPage = () => {
                                             style={styles.manageUnitsButton}
                                             onPress={() => handleManageUnits(floor)}
                                         >
-                                            <Ionicons name="grid-outline" size={18} color="#3A78B5" />
+                                            <Ionicons name="grid-outline" size={18} color={Colors.primaryText} />
                                             <Text style={styles.manageUnitsText}>Manage Units</Text>
                                         </TouchableOpacity>
 
@@ -650,14 +651,14 @@ const BuildingFloorsPage = () => {
                                                     setShowEditFloorModal(true);
                                                 }}
                                             >
-                                                <Ionicons name="create-outline" size={18} color="#F59E0B" />
+                                                <Ionicons name="create-outline" size={18} color={Colors.warningText} />
                                             </TouchableOpacity>
 
                                             <TouchableOpacity
                                                 style={styles.deleteButton}
                                                 onPress={() => handleDeleteFloor(floor)}
                                             >
-                                                <Ionicons name="trash-outline" size={18} color="#EF4444" />
+                                                <Ionicons name="trash-outline" size={18} color={Colors.errorText} />
                                             </TouchableOpacity>
                                         </View>
                                     </View>
@@ -683,7 +684,7 @@ const BuildingFloorsPage = () => {
                                 onPress={() => setShowAddFloorModal(false)}
                                 style={styles.closeButton}
                             >
-                                <Ionicons name="close" size={24} color="#64748B" />
+                                <Ionicons name="close" size={24} color={Colors.textSecondary} />
                             </TouchableOpacity>
                         </View>
 
@@ -698,7 +699,7 @@ const BuildingFloorsPage = () => {
                                     value={newFloor.floorNumber.toString()}
                                     onChangeText={(text) => setNewFloor(prev => ({ ...prev, floorNumber: parseInt(text) || 0 }))}
                                     placeholder="Enter floor number"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                     keyboardType="numeric"
                                 />
                             </View>
@@ -710,7 +711,7 @@ const BuildingFloorsPage = () => {
                                     value={newFloor.floorName}
                                     onChangeText={(text) => setNewFloor(prev => ({ ...prev, floorName: text }))}
                                     placeholder="e.g., Ground Floor, First Floor"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                 />
                             </View>
 
@@ -738,7 +739,7 @@ const BuildingFloorsPage = () => {
                                     value={newFloor.totalUnits.toString()}
                                     onChangeText={(text) => setNewFloor(prev => ({ ...prev, totalUnits: parseInt(text) || 0 }))}
                                     placeholder="Enter total units on this floor"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                     keyboardType="numeric"
                                 />
                             </View>
@@ -750,7 +751,7 @@ const BuildingFloorsPage = () => {
                                     value={newFloor.description}
                                     onChangeText={(text) => setNewFloor(prev => ({ ...prev, description: text }))}
                                     placeholder="Enter floor description"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                     multiline
                                     numberOfLines={3}
                                 />
@@ -799,7 +800,7 @@ const BuildingFloorsPage = () => {
                                 }}
                                 style={styles.closeButton}
                             >
-                                <Ionicons name="close" size={24} color="#64748B" />
+                                <Ionicons name="close" size={24} color={Colors.textSecondary} />
                             </TouchableOpacity>
                         </View>
 
@@ -812,14 +813,14 @@ const BuildingFloorsPage = () => {
                                     style={styles.bulkAddButton}
                                     onPress={() => setShowBulkAddModal(true)}
                                 >
-                                    <Ionicons name="add-circle" size={16} color="#FFFFFF" />
+                                    <Ionicons name="add-circle" size={16} color={Colors.onPrimary} />
                                     <Text style={styles.bulkAddButtonText}>Bulk Add</Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     style={styles.addUnitButton}
                                     onPress={() => setShowAddUnitModal(true)}
                                 >
-                                    <Ionicons name="add" size={16} color="#FFFFFF" />
+                                    <Ionicons name="add" size={16} color={Colors.onPrimary} />
                                     <Text style={styles.addUnitButtonText}>Add Unit</Text>
                                 </TouchableOpacity>
                             </View>
@@ -871,14 +872,14 @@ const BuildingFloorsPage = () => {
                                                     style={styles.editUnitButton}
                                                     onPress={() => handleEditUnit(unit)}
                                                 >
-                                                    <Ionicons name="create-outline" size={16} color="#F59E0B" />
+                                                    <Ionicons name="create-outline" size={16} color={Colors.warningText} />
                                                 </TouchableOpacity>
                                                 
                                                 <TouchableOpacity
                                                     style={styles.deleteUnitButton}
                                                     onPress={() => handleDeleteUnit(unit)}
                                                 >
-                                                    <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                                                    <Ionicons name="trash-outline" size={16} color={Colors.errorText} />
                                                 </TouchableOpacity>
                                             </View>
                                         </View>
@@ -886,7 +887,7 @@ const BuildingFloorsPage = () => {
                                 ))
                             ) : (
                                 <View style={styles.emptyUnitsContainer}>
-                                    <Ionicons name="grid-outline" size={48} color="#CBD5E1" />
+                                    <Ionicons name="grid-outline" size={48} color={Colors.textTertiary} />
                                     <Text style={styles.emptyUnitsTitle}>No units found</Text>
                                     <Text style={styles.emptyUnitsSubtitle}>Tap "Add Unit" to create your first unit</Text>
                                 </View>
@@ -923,7 +924,7 @@ const BuildingFloorsPage = () => {
                                 onPress={() => setShowBulkAddModal(false)}
                                 style={styles.closeButton}
                             >
-                                <Ionicons name="close" size={24} color="#64748B" />
+                                <Ionicons name="close" size={24} color={Colors.textSecondary} />
                             </TouchableOpacity>
                         </View>
 
@@ -933,7 +934,7 @@ const BuildingFloorsPage = () => {
                             showsVerticalScrollIndicator={false}
                         >
                             <View style={styles.bulkInfoCard}>
-                                <Ionicons name="information-circle" size={20} color="#3A78B5" />
+                                <Ionicons name="information-circle" size={20} color={Colors.primaryText} />
                                 <Text style={styles.bulkInfoText}>
                                     Units will be numbered automatically: Ground floor (001, 002...), 1st floor (101, 102...), 2nd floor (201, 202...), etc.
                                 </Text>
@@ -963,7 +964,7 @@ const BuildingFloorsPage = () => {
                                     value={bulkUnit.unitCount.toString()}
                                     onChangeText={(text) => setBulkUnit(prev => ({ ...prev, unitCount: parseInt(text) || 1 }))}
                                     placeholder="Enter number of units to create"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                     keyboardType="numeric"
                                 />
                             </View>
@@ -975,7 +976,7 @@ const BuildingFloorsPage = () => {
                                     value={bulkUnit.area.toString()}
                                     onChangeText={(text) => setBulkUnit(prev => ({ ...prev, area: parseFloat(text) || 0 }))}
                                     placeholder="Enter area for each unit"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                     keyboardType="numeric"
                                 />
                             </View>
@@ -987,7 +988,7 @@ const BuildingFloorsPage = () => {
                                     value={bulkUnit.description}
                                     onChangeText={(text) => setBulkUnit(prev => ({ ...prev, description: text }))}
                                     placeholder="Enter description for all units"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                     multiline
                                     numberOfLines={3}
                                 />
@@ -1053,7 +1054,7 @@ const BuildingFloorsPage = () => {
                                 onPress={() => setShowAddUnitModal(false)}
                                 style={styles.closeButton}
                             >
-                                <Ionicons name="close" size={24} color="#64748B" />
+                                <Ionicons name="close" size={24} color={Colors.textSecondary} />
                             </TouchableOpacity>
                         </View>
 
@@ -1069,7 +1070,7 @@ const BuildingFloorsPage = () => {
                                     value={newUnit.unitNumber}
                                     onChangeText={(text) => setNewUnit(prev => ({ ...prev, unitNumber: text }))}
                                     placeholder="e.g., A101, B205"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                 />
                             </View>
 
@@ -1097,7 +1098,7 @@ const BuildingFloorsPage = () => {
                                     value={newUnit.area.toString()}
                                     onChangeText={(text) => setNewUnit(prev => ({ ...prev, area: parseFloat(text) || 0 }))}
                                     placeholder="Enter unit area"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                     keyboardType="numeric"
                                 />
                             </View>
@@ -1131,7 +1132,7 @@ const BuildingFloorsPage = () => {
                                                 customerInfo: { ...prev.customerInfo, name: text }
                                             }))}
                                             placeholder="Enter customer name"
-                                            placeholderTextColor="#94A3B8"
+                                            placeholderTextColor={Colors.textTertiary}
                                         />
                                     </View>
 
@@ -1145,7 +1146,7 @@ const BuildingFloorsPage = () => {
                                                 customerInfo: { ...prev.customerInfo, phone: text }
                                             }))}
                                             placeholder="Enter customer phone"
-                                            placeholderTextColor="#94A3B8"
+                                            placeholderTextColor={Colors.textTertiary}
                                             keyboardType="phone-pad"
                                         />
                                     </View>
@@ -1160,7 +1161,7 @@ const BuildingFloorsPage = () => {
                                                 customerInfo: { ...prev.customerInfo, email: text }
                                             }))}
                                             placeholder="Enter customer email"
-                                            placeholderTextColor="#94A3B8"
+                                            placeholderTextColor={Colors.textTertiary}
                                             keyboardType="email-address"
                                             autoCapitalize="none"
                                         />
@@ -1175,7 +1176,7 @@ const BuildingFloorsPage = () => {
                                     value={newUnit.description}
                                     onChangeText={(text) => setNewUnit(prev => ({ ...prev, description: text }))}
                                     placeholder="Enter unit description"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                     multiline
                                     numberOfLines={3}
                                 />
@@ -1216,7 +1217,7 @@ const BuildingFloorsPage = () => {
                                 onPress={() => setShowEditUnitModal(false)}
                                 style={styles.closeButton}
                             >
-                                <Ionicons name="close" size={24} color="#64748B" />
+                                <Ionicons name="close" size={24} color={Colors.textSecondary} />
                             </TouchableOpacity>
                         </View>
 
@@ -1231,7 +1232,7 @@ const BuildingFloorsPage = () => {
                                     value={editUnit.unitNumber}
                                     onChangeText={(text) => setEditUnit(prev => ({ ...prev, unitNumber: text }))}
                                     placeholder="e.g., A101, B205"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                 />
                             </View>
 
@@ -1259,7 +1260,7 @@ const BuildingFloorsPage = () => {
                                     value={editUnit.area.toString()}
                                     onChangeText={(text) => setEditUnit(prev => ({ ...prev, area: parseFloat(text) || 0 }))}
                                     placeholder="Enter unit area"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                     keyboardType="numeric"
                                 />
                             </View>
@@ -1293,7 +1294,7 @@ const BuildingFloorsPage = () => {
                                                 customerInfo: { ...prev.customerInfo, name: text }
                                             }))}
                                             placeholder="Enter customer name"
-                                            placeholderTextColor="#94A3B8"
+                                            placeholderTextColor={Colors.textTertiary}
                                         />
                                     </View>
 
@@ -1307,7 +1308,7 @@ const BuildingFloorsPage = () => {
                                                 customerInfo: { ...prev.customerInfo, phone: text }
                                             }))}
                                             placeholder="Enter customer phone"
-                                            placeholderTextColor="#94A3B8"
+                                            placeholderTextColor={Colors.textTertiary}
                                             keyboardType="phone-pad"
                                         />
                                     </View>
@@ -1322,7 +1323,7 @@ const BuildingFloorsPage = () => {
                                                 customerInfo: { ...prev.customerInfo, email: text }
                                             }))}
                                             placeholder="Enter customer email"
-                                            placeholderTextColor="#94A3B8"
+                                            placeholderTextColor={Colors.textTertiary}
                                             keyboardType="email-address"
                                             autoCapitalize="none"
                                         />
@@ -1337,7 +1338,7 @@ const BuildingFloorsPage = () => {
                                     value={editUnit.description}
                                     onChangeText={(text) => setEditUnit(prev => ({ ...prev, description: text }))}
                                     placeholder="Enter unit description"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                     multiline
                                     numberOfLines={3}
                                 />
@@ -1368,10 +1369,10 @@ const BuildingFloorsPage = () => {
 
 export default BuildingFloorsPage;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
     },
     header: {
         flexDirection: 'row',
@@ -1379,7 +1380,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 20,
         paddingVertical: 16,
-        backgroundColor: '#fff',
+        backgroundColor: Colors.surface,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,
@@ -1401,20 +1402,20 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     headerTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#000',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     headerSubtitle: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     addButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Colors.fillStrong,
         paddingHorizontal: 12,
         paddingVertical: 8,
         borderRadius: 8,
@@ -1422,7 +1423,7 @@ const styles = StyleSheet.create({
     addButtonText: {
         marginLeft: 4,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     content: {
         flex: 1,
@@ -1435,20 +1436,20 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     sectionTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     sectionDivider: {
         height: 1,
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Colors.fillStrong,
     },
     floorsContainer: {
         paddingBottom: 20, // Extra padding for the floors container
     },
     floorCard: {
-        backgroundColor: '#fff',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         marginBottom: 12,
         shadowColor: '#000',
@@ -1458,10 +1459,10 @@ const styles = StyleSheet.create({
         elevation: 2,
         overflow: 'hidden',
         borderWidth: 1,
-        borderColor: '#F1F5F9',
+        borderColor: Colors.borderLight,
     },
     lastFloorCard: {
-        marginBottom: 40, // Extra margin for the last floor card
+        marginBottom: 42, // Extra margin for the last floor card
     },
     floorCardHeader: {
         flexDirection: 'row',
@@ -1470,8 +1471,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
-        backgroundColor: '#FAFBFC',
+        borderBottomColor: Colors.borderLight,
+        backgroundColor: Colors.background,
     },
     floorInfo: {
         flex: 1,
@@ -1479,12 +1480,12 @@ const styles = StyleSheet.create({
     floorName: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     floorType: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
         textTransform: 'uppercase',
         letterSpacing: 0.5,
@@ -1495,7 +1496,7 @@ const styles = StyleSheet.create({
     statText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     floorCardBody: {
         padding: 16,
@@ -1505,7 +1506,7 @@ const styles = StyleSheet.create({
     },
     floorDescription: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         lineHeight: 20,
     },
     actionButtonsRow: {
@@ -1517,17 +1518,17 @@ const styles = StyleSheet.create({
     manageUnitsButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         paddingVertical: 8,
         paddingHorizontal: 12,
         borderRadius: 8,
         gap: 6,
         flex: 1,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
     },
     manageUnitsText: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '600',
         fontSize: 14,
     },
@@ -1539,44 +1540,44 @@ const styles = StyleSheet.create({
         width: 36,
         height: 36,
         borderRadius: 8,
-        backgroundColor: '#FFFBEB',
+        backgroundColor: Colors.warningLight,
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#FEF3C7',
+        borderColor: Colors.warningBorder,
     },
     deleteButton: {
         width: 36,
         height: 36,
         borderRadius: 8,
-        backgroundColor: '#FEF2F2',
+        backgroundColor: Colors.errorLight,
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#FEE2E2',
+        borderColor: Colors.errorBorder,
     },
     centered: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        padding: 40,
+        padding: 42,
         minHeight: 300,
     },
     loadingText: {
         fontSize: 14,
-        color: '#64748b',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     emptyTitle: {
         marginTop: 16,
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1e293b',
+        color: Colors.textPrimary,
     },
     emptySubtitle: {
         marginTop: 8,
         fontSize: 14,
-        color: '#64748b',
+        color: Colors.textSecondary,
         textAlign: 'center',
     },
     // Modal Styles
@@ -1587,7 +1588,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     modalContent: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         width: '95%',
         maxWidth: 450,
@@ -1606,12 +1607,12 @@ const styles = StyleSheet.create({
         paddingTop: 20,
         paddingBottom: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     modalTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         flex: 1,
     },
     closeButton: {
@@ -1627,18 +1628,18 @@ const styles = StyleSheet.create({
     inputLabel: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#475569',
+        color: Colors.textSecondary,
         marginBottom: 8,
     },
     input: {
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         borderRadius: 8,
         paddingHorizontal: 12,
         paddingVertical: 12,
         fontSize: 16,
-        color: '#1E293B',
-        backgroundColor: '#F8FAFC',
+        color: Colors.textPrimary,
+        backgroundColor: Colors.background,
     },
     textArea: {
         height: 80,
@@ -1654,20 +1655,20 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         borderRadius: 6,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
-        backgroundColor: '#F8FAFC',
+        borderColor: Colors.border,
+        backgroundColor: Colors.background,
     },
     pickerButtonActive: {
-        backgroundColor: '#3A78B5',
-        borderColor: '#3A78B5',
+        backgroundColor: Colors.primary,
+        borderColor: Colors.primary,
     },
     pickerButtonText: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     pickerButtonTextActive: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     modalFooter: {
         flexDirection: 'row',
@@ -1677,44 +1678,44 @@ const styles = StyleSheet.create({
         paddingBottom: 20,
         paddingTop: 16,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
     },
     cancelButton: {
         paddingVertical: 10,
         paddingHorizontal: 20,
         borderRadius: 8,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
     },
     cancelButtonText: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     saveButton: {
         paddingVertical: 10,
         paddingHorizontal: 20,
         borderRadius: 8,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
     saveButtonText: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     comingSoonContainer: {
         alignItems: 'center',
-        paddingVertical: 40,
+        paddingVertical: 42,
     },
     comingSoonTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 16,
         marginBottom: 8,
     },
     comingSoonText: {
         fontSize: 14,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         textAlign: 'center',
         lineHeight: 20,
     },
@@ -1726,13 +1727,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingVertical: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
-        backgroundColor: '#F8FAFC',
+        borderBottomColor: Colors.borderLight,
+        backgroundColor: Colors.background,
     },
     unitsStats: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     addUnitsButtonGroup: {
         flexDirection: 'row',
@@ -1741,65 +1742,65 @@ const styles = StyleSheet.create({
     bulkAddButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         paddingVertical: 6,
         paddingHorizontal: 12,
         borderRadius: 6,
         gap: 4,
     },
     bulkAddButtonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 13,
         fontWeight: '600',
     },
     addUnitButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#10B981',
+        backgroundColor: Colors.success,
         paddingVertical: 6,
         paddingHorizontal: 12,
         borderRadius: 6,
         gap: 4,
     },
     addUnitButtonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 13,
         fontWeight: '600',
     },
     bulkInfoCard: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         padding: 12,
         borderRadius: 8,
         marginBottom: 16,
         gap: 8,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
     },
     bulkInfoText: {
         flex: 1,
         fontSize: 13,
-        color: '#1E40AF',
+        color: Colors.primaryText,
         lineHeight: 18,
     },
     previewCard: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         padding: 12,
         borderRadius: 8,
         marginTop: 8,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     previewTitle: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     previewText: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginBottom: 2,
     },
     unitsContainer: {
@@ -1807,14 +1808,14 @@ const styles = StyleSheet.create({
     },
     unitsScrollContent: {
         padding: 16,
-        paddingBottom: 40, // Extra bottom padding for units
+        paddingBottom: 42, // Extra bottom padding for units
     },
     unitCard: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 12,
         marginBottom: 12,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.05,
@@ -1828,7 +1829,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     unitInfo: {
         flex: 1,
@@ -1836,12 +1837,12 @@ const styles = StyleSheet.create({
     unitNumber: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     unitType: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     statusBadge: {
@@ -1851,16 +1852,16 @@ const styles = StyleSheet.create({
         borderWidth: 1,
     },
     statusAvailable: {
-        backgroundColor: '#ECFDF5',
-        borderColor: '#10B981',
+        backgroundColor: Colors.successLight,
+        borderColor: Colors.success,
     },
     statusBooked: {
-        backgroundColor: '#FEF2F2',
-        borderColor: '#EF4444',
+        backgroundColor: Colors.errorLight,
+        borderColor: Colors.error,
     },
     statusReserved: {
-        backgroundColor: '#FEF3C7',
-        borderColor: '#F59E0B',
+        backgroundColor: Colors.warningBorder,
+        borderColor: Colors.warning,
     },
     statusText: {
         fontSize: 11,
@@ -1869,13 +1870,13 @@ const styles = StyleSheet.create({
         letterSpacing: 0.5,
     },
     statusTextAvailable: {
-        color: '#10B981',
+        color: Colors.successText,
     },
     statusTextBooked: {
-        color: '#EF4444',
+        color: Colors.errorText,
     },
     statusTextReserved: {
-        color: '#F59E0B',
+        color: Colors.warningText,
     },
     unitCardBody: {
         padding: 16,
@@ -1883,17 +1884,17 @@ const styles = StyleSheet.create({
     unitArea: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     customerInfo: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginBottom: 4,
     },
     unitDescription: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         lineHeight: 18,
         marginBottom: 8,
     },
@@ -1906,36 +1907,36 @@ const styles = StyleSheet.create({
         width: 32,
         height: 32,
         borderRadius: 6,
-        backgroundColor: '#FFFBEB',
+        backgroundColor: Colors.warningLight,
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#FEF3C7',
+        borderColor: Colors.warningBorder,
     },
     deleteUnitButton: {
         width: 32,
         height: 32,
         borderRadius: 6,
-        backgroundColor: '#FEF2F2',
+        backgroundColor: Colors.errorLight,
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#FEE2E2',
+        borderColor: Colors.errorBorder,
     },
     emptyUnitsContainer: {
         alignItems: 'center',
-        paddingVertical: 40,
+        paddingVertical: 42,
     },
     emptyUnitsTitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 12,
         marginBottom: 4,
     },
     emptyUnitsSubtitle: {
         fontSize: 14,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         textAlign: 'center',
     },
-});
+})));

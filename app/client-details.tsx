@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import { domain } from '@/lib/domain';
 import ClientStaffsManager from '@/components/client/ClientStaffsManager';
+import { Colors, themed } from '@/constants/theme';
 
 interface ClientData {
   _id: string;
@@ -81,7 +82,7 @@ const ClientDetailsPage: React.FC = () => {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#3A78B5" />
+          <ActivityIndicator size="large" color={Colors.primaryText} />
           <Text style={styles.loadingText}>Loading client details...</Text>
         </View>
       </SafeAreaView>
@@ -92,7 +93,7 @@ const ClientDetailsPage: React.FC = () => {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.errorContainer}>
-          <Ionicons name="alert-circle-outline" size={48} color="#EF4444" />
+          <Ionicons name="alert-circle-outline" size={48} color={Colors.errorText} />
           <Text style={styles.errorText}>Client not found</Text>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
             <Text style={styles.backButtonText}>Go Back</Text>
@@ -110,7 +111,7 @@ const ClientDetailsPage: React.FC = () => {
         <View style={styles.infoCard}>
           <View style={styles.infoRow}>
             <View style={styles.infoIconContainer}>
-              <Ionicons name="business-outline" size={20} color="#3A78B5" />
+              <Ionicons name="business-outline" size={20} color={Colors.primaryText} />
             </View>
             <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Company Name</Text>
@@ -120,7 +121,7 @@ const ClientDetailsPage: React.FC = () => {
 
           <View style={styles.infoRow}>
             <View style={styles.infoIconContainer}>
-              <Ionicons name="mail-outline" size={20} color="#3A78B5" />
+              <Ionicons name="mail-outline" size={20} color={Colors.primaryText} />
             </View>
             <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Email</Text>
@@ -130,7 +131,7 @@ const ClientDetailsPage: React.FC = () => {
 
           <View style={styles.infoRow}>
             <View style={styles.infoIconContainer}>
-              <Ionicons name="call-outline" size={20} color="#3A78B5" />
+              <Ionicons name="call-outline" size={20} color={Colors.primaryText} />
             </View>
             <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Phone Number</Text>
@@ -140,7 +141,7 @@ const ClientDetailsPage: React.FC = () => {
 
           <View style={styles.infoRow}>
             <View style={styles.infoIconContainer}>
-              <Ionicons name="location-outline" size={20} color="#3A78B5" />
+              <Ionicons name="location-outline" size={20} color={Colors.primaryText} />
             </View>
             <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Address</Text>
@@ -158,7 +159,7 @@ const ClientDetailsPage: React.FC = () => {
         <View style={styles.statsContainer}>
           <View style={styles.statCard}>
             <View style={styles.statIconContainer}>
-              <Ionicons name="people" size={24} color="#10B981" />
+              <Ionicons name="people" size={24} color={Colors.successText} />
             </View>
             <Text style={styles.statValue}>{client.staffs?.length || 0}</Text>
             <Text style={styles.statLabel}>Staff Members</Text>
@@ -166,7 +167,7 @@ const ClientDetailsPage: React.FC = () => {
 
           <View style={styles.statCard}>
             <View style={styles.statIconContainer}>
-              <Ionicons name="calendar" size={24} color="#F59E0B" />
+              <Ionicons name="calendar" size={24} color={Colors.warningText} />
             </View>
             <Text style={styles.statValue}>
               {new Date(client.createdAt).toLocaleDateString()}
@@ -193,7 +194,7 @@ const ClientDetailsPage: React.FC = () => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color="#1F2937" />
+          <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
         </TouchableOpacity>
         <View style={styles.headerContent}>
           <Text style={styles.headerTitle}>{client.name}</Text>
@@ -210,7 +211,7 @@ const ClientDetailsPage: React.FC = () => {
           <Ionicons 
             name="information-circle-outline" 
             size={20} 
-            color={activeTab === 'info' ? '#3A78B5' : '#6B7280'} 
+            color={activeTab === 'info' ? Colors.primaryText : Colors.textSecondary} 
           />
           <Text style={[styles.tabText, activeTab === 'info' && styles.activeTabText]}>
             Information
@@ -224,7 +225,7 @@ const ClientDetailsPage: React.FC = () => {
           <Ionicons 
             name="people-outline" 
             size={20} 
-            color={activeTab === 'staffs' ? '#3A78B5' : '#6B7280'} 
+            color={activeTab === 'staffs' ? Colors.primaryText : Colors.textSecondary} 
           />
           <Text style={[styles.tabText, activeTab === 'staffs' && styles.activeTabText]}>
             Staff ({client.staffs?.length || 0})
@@ -238,10 +239,10 @@ const ClientDetailsPage: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   loadingContainer: {
     flex: 1,
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 16,
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   errorContainer: {
     flex: 1,
@@ -260,26 +261,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   errorText: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#EF4444',
+    color: Colors.errorText,
     marginTop: 16,
-    marginBottom: 24,
+    marginBottom: 26,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Colors.border,
   },
   backButton: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -287,25 +288,25 @@ const styles = StyleSheet.create({
   backButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   headerContent: {
     flex: 1,
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   headerSubtitle: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   tabsContainer: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Colors.border,
   },
   tab: {
     flex: 1,
@@ -317,32 +318,32 @@ const styles = StyleSheet.create({
   },
   activeTab: {
     borderBottomWidth: 2,
-    borderBottomColor: '#3A78B5',
+    borderBottomColor: Colors.primary,
   },
   tabText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#6B7280',
+    color: Colors.textSecondary,
     marginLeft: 8,
   },
   activeTabText: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   tabContent: {
     flex: 1,
   },
   infoSection: {
-    marginBottom: 24,
+    marginBottom: 26,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     marginBottom: 12,
     paddingHorizontal: 16,
   },
   infoCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     marginHorizontal: 16,
     borderRadius: 12,
     padding: 16,
@@ -357,13 +358,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Colors.borderLight,
   },
   infoIconContainer: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -373,13 +374,13 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginBottom: 2,
   },
   infoValue: {
     fontSize: 15,
-    color: '#1F2937',
+    color: Colors.textPrimary,
     fontWeight: '600',
   },
   statsContainer: {
@@ -389,7 +390,7 @@ const styles = StyleSheet.create({
   },
   statCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
@@ -403,17 +404,17 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   statValue: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     fontWeight: '500',
     textAlign: 'center',
   },
-});
+})));
 
 export default ClientDetailsPage;

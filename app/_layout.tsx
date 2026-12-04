@@ -7,6 +7,7 @@ import { Toaster } from "sonner-native";
 import OnboardingWrapper from '@/components/onboarding/OnboardingWrapper';
 import AppNavigator from '@/components/AppNavigator';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { ThemeRoot } from '@/components/ThemeRoot';
 
 export const unstable_settings = {
   initialRouteName: 'index',
@@ -14,12 +15,14 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   return (
-    <ErrorBoundary>
-      <OnboardingWrapper>
-        <AuthProvider>
-          <AppNavigator />
-        </AuthProvider>
-      </OnboardingWrapper>
-    </ErrorBoundary>
+    <ThemeRoot>
+      <ErrorBoundary>
+        <OnboardingWrapper>
+          <AuthProvider>
+            <AppNavigator />
+          </AuthProvider>
+        </OnboardingWrapper>
+      </ErrorBoundary>
+    </ThemeRoot>
   );
 }

@@ -15,6 +15,7 @@ import {
     View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors, themed } from '@/constants/theme';
 
 interface Activity {
     _id: string;
@@ -213,17 +214,17 @@ const MyActivitiesScreen: React.FC = () => {
     const getActivityColor = (action: string) => {
         switch (action) {
             case 'create':
-                return '#10B981'; // Green
+                return Colors.success; // Green
             case 'update':
-                return '#3A78B5'; // Blue
+                return Colors.primary; // Blue
             case 'delete':
-                return '#EF4444'; // Red
+                return Colors.error; // Red
             case 'assign':
-                return '#3A78B5'; // Purple
+                return Colors.primary; // Purple
             case 'import':
-                return '#F59E0B'; // Orange
+                return Colors.warning; // Orange
             default:
-                return '#6B7280'; // Gray
+                return Colors.textSecondary; // Gray
         }
     };
 
@@ -246,7 +247,7 @@ const MyActivitiesScreen: React.FC = () => {
 
     return (
         <SafeAreaView style={styles.container}>
-            <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+            <StatusBar barStyle="dark-content" backgroundColor={Colors.surface} />
             
             {/* Header */}
             <View style={styles.header}>
@@ -254,7 +255,7 @@ const MyActivitiesScreen: React.FC = () => {
                     style={styles.backButton}
                     onPress={() => router.back()}
                 >
-                    <Ionicons name="arrow-back" size={24} color="#1F2937" />
+                    <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
                 </TouchableOpacity>
                 
                 <View style={styles.headerContent}>
@@ -292,8 +293,8 @@ const MyActivitiesScreen: React.FC = () => {
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        colors={['#3A78B5']}
-                        tintColor="#3A78B5"
+                        colors={[Colors.primary]}
+                        tintColor={Colors.primaryText}
                     />
                 }
             >
@@ -301,7 +302,7 @@ const MyActivitiesScreen: React.FC = () => {
                     <TimelineActivityListSkeleton count={5} />
                 ) : error ? (
                     <View style={styles.centerContainer}>
-                        <Ionicons name="alert-circle" size={48} color="#EF4444" />
+                        <Ionicons name="alert-circle" size={48} color={Colors.errorText} />
                         <Text style={styles.errorText}>{error}</Text>
                         <TouchableOpacity 
                             style={styles.retryButton}
@@ -312,7 +313,7 @@ const MyActivitiesScreen: React.FC = () => {
                     </View>
                 ) : activities.length === 0 ? (
                     <View style={styles.centerContainer}>
-                        <Ionicons name="document-text-outline" size={64} color="#CBD5E1" />
+                        <Ionicons name="document-text-outline" size={64} color={Colors.textTertiary} />
                         <Text style={styles.emptyTitle}>No Activities Found</Text>
                         <Text style={styles.emptySubtitle}>
                             You haven't performed any activities yet. Start working on projects to see your activity history here.
@@ -391,19 +392,19 @@ const MyActivitiesScreen: React.FC = () => {
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
     },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 16,
         paddingVertical: 12,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderBottomWidth: 1,
-        borderBottomColor: '#E5E7EB',
+        borderBottomColor: Colors.border,
     },
     backButton: {
         padding: 8,
@@ -413,19 +414,19 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     headerTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     headerSubtitle: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     userCard: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         margin: 16,
         padding: 16,
         borderRadius: 12,
@@ -439,46 +440,46 @@ const styles = StyleSheet.create({
         width: 60,
         height: 60,
         borderRadius: 30,
-        backgroundColor: '#10B981',
+        backgroundColor: Colors.success,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 16,
     },
     userAvatarText: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     userInfo: {
         flex: 1,
     },
     userName: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     userRole: {
         fontSize: 14,
-        color: '#10B981',
+        color: Colors.successText,
         fontWeight: '500',
         marginBottom: 2,
     },
     userEmail: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     activityCount: {
         alignItems: 'center',
     },
     activityCountNumber: {
-        fontSize: 24,
+        fontSize: 22,
         fontWeight: '700',
-        color: '#10B981',
+        color: Colors.successText,
     },
     activityCountLabel: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     activitiesList: {
@@ -494,35 +495,35 @@ const styles = StyleSheet.create({
     loadingText: {
         marginTop: 16,
         fontSize: 16,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     errorText: {
         marginTop: 16,
         fontSize: 16,
-        color: '#EF4444',
+        color: Colors.errorText,
         textAlign: 'center',
     },
     retryButton: {
         marginTop: 16,
-        paddingHorizontal: 24,
+        paddingHorizontal: 26,
         paddingVertical: 12,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         borderRadius: 8,
     },
     retryButtonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontWeight: '600',
     },
     emptyTitle: {
         marginTop: 16,
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     emptySubtitle: {
         marginTop: 8,
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         textAlign: 'center',
         lineHeight: 20,
     },
@@ -530,12 +531,12 @@ const styles = StyleSheet.create({
         padding: 16,
     },
     dateGroup: {
-        marginBottom: 24,
+        marginBottom: 26,
     },
     dateHeader: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 12,
         paddingLeft: 4,
     },
@@ -557,12 +558,12 @@ const styles = StyleSheet.create({
     timelineLine: {
         width: 2,
         flex: 1,
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Colors.fillStrong,
         marginTop: 8,
     },
     activityContent: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         padding: 16,
         borderRadius: 12,
         shadowColor: '#000',
@@ -581,16 +582,16 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: 14,
         fontWeight: '500',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginRight: 8,
     },
     activityTime: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     activityMessage: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginBottom: 8,
         fontStyle: 'italic',
     },
@@ -605,16 +606,16 @@ const styles = StyleSheet.create({
         borderRadius: 12,
     },
     categoryText: {
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: '600',
         textTransform: 'uppercase',
     },
     projectName: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         flex: 1,
         textAlign: 'right',
     },
-});
+})));
 
 export default MyActivitiesScreen;

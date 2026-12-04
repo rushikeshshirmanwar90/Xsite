@@ -1,13 +1,14 @@
 import { ImageStyle, StyleSheet, TextStyle, ViewStyle } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 type Styles = {
   [key: string]: ViewStyle | TextStyle | ImageStyle | any;
 };
 
-export const sharedStyles = StyleSheet.create<Styles>({
+export const sharedStyles = themed(() => (StyleSheet.create<Styles>({
   formContainer: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   formScrollContent: {
     padding: 20,
@@ -16,26 +17,26 @@ export const sharedStyles = StyleSheet.create<Styles>({
     flexDirection: 'row' as const,
     justifyContent: 'space-between' as const,
     alignItems: 'center' as const,
-    marginBottom: 24,
+    marginBottom: 26,
   },
   formTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700' as const,
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   closeButton: {
     fontSize: 28,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '300' as const,
   },
   sectionLabel: {
     fontSize: 16,
     fontWeight: '600' as const,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 12,
   },
   formSection: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
@@ -53,22 +54,22 @@ export const sharedStyles = StyleSheet.create<Styles>({
   label: {
     fontSize: 14,
     fontWeight: '600' as const,
-    color: '#334155',
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   input: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 15,
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   selectInput: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 12,
     flexDirection: 'row' as const,
@@ -77,19 +78,19 @@ export const sharedStyles = StyleSheet.create<Styles>({
   },
   selectInputText: {
     fontSize: 15,
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   placeholderText: {
-    color: '#94A3B8',
+    color: Colors.textTertiary,
   },
   dropdownIcon: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   dropdown: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 8,
     marginTop: 4,
     maxHeight: 200,
@@ -105,10 +106,10 @@ export const sharedStyles = StyleSheet.create<Styles>({
   dropdownItem: {
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   dropdownItemText: {
     fontSize: 15,
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
-});
+})));

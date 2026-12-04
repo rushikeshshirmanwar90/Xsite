@@ -1,4 +1,4 @@
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import Header from '@/components/details/Header';
 import { fetchMaterialStockRows } from '@/utils/materialStockReport';
 import MaterialCardEnhanced from '@/components/details/MaterialCardEnhanced';
@@ -62,7 +62,7 @@ const USED_SORT_OPTIONS: { key: 'date-newest' | 'date-oldest' | 'name-asc' | 'na
     { key: 'name-desc', label: 'Name (Z–A)' },
 ];
 
-const dropdownStyles = StyleSheet.create({
+const dropdownStyles = themed(() => (StyleSheet.create({
     trigger: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -75,9 +75,9 @@ const dropdownStyles = StyleSheet.create({
         flexShrink: 1,
     },
     triggerText: {
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '600',
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
         flexShrink: 1,
     },
     fullScreenBackdrop: {
@@ -85,11 +85,11 @@ const dropdownStyles = StyleSheet.create({
     },
     floatingMenu: {
         position: 'absolute',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 14,
         paddingVertical: 4,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.2,
@@ -106,13 +106,13 @@ const dropdownStyles = StyleSheet.create({
     menuItemText: {
         fontSize: 15,
         fontWeight: '500',
-        color: '#0F172A',
+        color: Colors.textPrimary,
     },
     menuItemTextActive: {
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
         fontWeight: '700',
     },
-});
+})));
 
 const phaseTemplateForSection = (sectionName: string): string[] => {
     const lower = (sectionName || '').toLowerCase();
@@ -219,16 +219,16 @@ const SwipeableMiniSection = ({
                     top: 0,
                     bottom: 0,
                     width: 70,
-                    backgroundColor: '#EF4444',
+                    backgroundColor: Colors.error,
                     borderRadius: 9,
                     alignItems: 'center',
                     justifyContent: 'center',
                 }}
             >
-                <Ionicons name="trash-outline" size={16} color="#FFFFFF" />
+                <Ionicons name="trash-outline" size={16} color={Colors.onPrimary} />
                 <Text style={{
-                    color: '#FFFFFF',
-                    fontSize: 9,
+                    color: Colors.onPrimary,
+                    fontSize: 11,
                     fontWeight: '600',
                     marginTop: 2,
                 }}>
@@ -245,7 +245,7 @@ const SwipeableMiniSection = ({
                 <Animated.View
                     style={{
                         transform: [{ translateX }],
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: Colors.surface,
                         borderRadius: 9,
                     }}
                 >
@@ -255,10 +255,10 @@ const SwipeableMiniSection = ({
                             alignItems: 'center',
                             paddingHorizontal: 11,
                             paddingVertical: 9,
-                            backgroundColor: selectedMiniSection === section._id ? '#EAF0FE' : '#FFFFFF',
+                            backgroundColor: selectedMiniSection === section._id ? Colors.primaryLight : Colors.surface,
                             borderRadius: 9,
                             borderWidth: selectedMiniSection === section._id ? 2 : 1,
-                            borderColor: selectedMiniSection === section._id ? '#3A78B5' : '#E2E8F0',
+                            borderColor: selectedMiniSection === section._id ? Colors.primary : Colors.border,
                             shadowColor: '#000',
                             shadowOffset: { width: 0, height: 1 },
                             shadowOpacity: 0.04,
@@ -280,7 +280,7 @@ const SwipeableMiniSection = ({
                                 width: 28,
                                 height: 28,
                                 borderRadius: 14,
-                                backgroundColor: miniSectionCompletions[section._id] ? '#10B981' : '#F3F4F6',
+                                backgroundColor: miniSectionCompletions[section._id] ? Colors.success : Colors.fill,
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 marginRight: 8,
@@ -295,10 +295,10 @@ const SwipeableMiniSection = ({
                                 size={14}
                                 color={
                                     miniSectionLoadingStates[section._id]
-                                        ? "#94A3B8"
+                                        ? Colors.textTertiary
                                         : miniSectionCompletions[section._id]
                                             ? "#FFFFFF"
-                                            : "#6B7280"
+                                            : Colors.textSecondary
                                 }
                             />
                         </TouchableOpacity>
@@ -309,7 +309,7 @@ const SwipeableMiniSection = ({
                                 style={{
                                     fontSize: 12,
                                     fontWeight: '600',
-                                    color: selectedMiniSection === section._id ? '#3A78B5' : '#374151',
+                                    color: selectedMiniSection === section._id ? Colors.primaryText : Colors.textPrimary,
                                     marginBottom: 1,
                                 }}
                                 numberOfLines={1}
@@ -317,8 +317,8 @@ const SwipeableMiniSection = ({
                                 {section.name}
                             </Text>
                             <Text style={{
-                                fontSize: 10,
-                                color: '#6B7280',
+                                fontSize: 11,
+                                color: Colors.textSecondary,
                             }}>
                                 {miniSectionCompletions[section._id] ? 'Completed' : 'In Progress'}
                             </Text>
@@ -326,7 +326,7 @@ const SwipeableMiniSection = ({
 
                         {/* Selection Indicator */}
                         {selectedMiniSection === section._id && (
-                            <Ionicons name="checkmark-circle" size={18} color="#3A78B5" />
+                            <Ionicons name="checkmark-circle" size={18} color={Colors.primaryText} />
                         )}
                     </TouchableOpacity>
                 </Animated.View>
@@ -351,10 +351,10 @@ const PhaseListRow = ({
     return (
         <TouchableOpacity
             style={{
-                flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 13,
+                flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 13,
                 borderRadius: 12, borderWidth: isActive ? 2 : 1,
-                borderColor: isActive ? '#3A78B5' : '#E2E8F0',
-                backgroundColor: isActive ? '#EAF0FE' : '#FFFFFF', marginBottom: 8,
+                borderColor: isActive ? Colors.primary : Colors.border,
+                backgroundColor: isActive ? Colors.primaryLight : Colors.surface, marginBottom: 8,
                 shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 2, elevation: 1,
             }}
             onPress={onPress}
@@ -364,22 +364,22 @@ const PhaseListRow = ({
                 width: 36, height: 36, borderRadius: 10,
                 backgroundColor: meta?.color + '18', alignItems: 'center', justifyContent: 'center', marginRight: 12,
             }}>
-                <Ionicons name={meta?.icon as any || 'ellipse-outline'} size={18} color={meta?.color || '#94A3B8'} />
+                <Ionicons name={meta?.icon as any || 'ellipse-outline'} size={18} color={meta?.color || Colors.textTertiary} />
             </View>
             <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 14, fontWeight: '700', color: isActive ? '#3A78B5' : '#1E293B' }}>{phase.name}</Text>
-                <Text style={{ fontSize: 11, color: '#94A3B8', marginTop: 2 }}>
+                <Text style={{ fontSize: 14, fontWeight: '700', color: isActive ? Colors.primaryText : Colors.textPrimary }}>{phase.name}</Text>
+                <Text style={{ fontSize: 11, color: Colors.textTertiary, marginTop: 2 }}>
                     {meta?.label} · {phase.progress}% complete
                     {phase.subPhases?.length > 0 ? ` · ${phase.subPhases.length} sub-phases` : ''}
                 </Text>
             </View>
             <View style={{ alignItems: 'flex-end', marginLeft: 8 }}>
-                <View style={{ height: 4, width: 50, backgroundColor: '#E2E8F0', borderRadius: 2, overflow: 'hidden' }}>
-                    <View style={{ height: '100%', width: `${phase.progress}%` as any, backgroundColor: meta?.color || '#94A3B8', borderRadius: 2 }} />
+                <View style={{ height: 4, width: 50, backgroundColor: Colors.fillStrong, borderRadius: 2, overflow: 'hidden' }}>
+                    <View style={{ height: '100%', width: `${phase.progress}%` as any, backgroundColor: meta?.color || Colors.textTertiary, borderRadius: 2 }} />
                 </View>
-                <Text style={{ fontSize: 11, fontWeight: '700', color: meta?.color || '#94A3B8', marginTop: 3 }}>{phase.progress}%</Text>
+                <Text style={{ fontSize: 11, fontWeight: '700', color: meta?.color || Colors.textTertiary, marginTop: 3 }}>{phase.progress}%</Text>
             </View>
-            {isActive && <Ionicons name="checkmark-circle" size={20} color="#3A78B5" style={{ marginLeft: 8 }} />}
+            {isActive && <Ionicons name="checkmark-circle" size={20} color={Colors.primaryText} style={{ marginLeft: 8 }} />}
         </TouchableOpacity>
     );
 };
@@ -432,8 +432,8 @@ const SwipeToConfirmBar = ({
         <View
             onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
             style={{
-                height: 52, borderRadius: 26, backgroundColor: '#F1F5F9',
-                borderWidth: 1, borderColor: '#E2E8F0', justifyContent: 'center', overflow: 'hidden',
+                height: 52, borderRadius: 26, backgroundColor: Colors.fill,
+                borderWidth: 1, borderColor: Colors.border, justifyContent: 'center', overflow: 'hidden',
             }}
         >
             <Animated.View
@@ -443,7 +443,7 @@ const SwipeToConfirmBar = ({
                 }}
             />
             <Text style={{
-                position: 'absolute', alignSelf: 'center', fontSize: 13, fontWeight: '700', color: '#64748B',
+                position: 'absolute', alignSelf: 'center', fontSize: 13, fontWeight: '700', color: Colors.textSecondary,
             }}>
                 {label}
             </Text>
@@ -461,7 +461,7 @@ const SwipeToConfirmBar = ({
                         shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 3, elevation: 3,
                     }}
                 >
-                    <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
+                    <Ionicons name="chevron-forward" size={22} color={Colors.onPrimary} />
                 </Animated.View>
             </PanGestureHandler>
         </View>
@@ -2618,7 +2618,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
     // Icon shape still varies by material type, but the color is fixed to the app's
     // primary blue for every material so the cards read consistently instead of
     // rainbow-colored.
-    const MATERIAL_ICON_COLOR = '#3A78B5';
+    const MATERIAL_ICON_COLOR = Colors.primaryText;
 
     const getMaterialIconAndColor = (materialName: string) => {
         const materialIconMap: { [key: string]: keyof typeof import('@expo/vector-icons').Ionicons.glyphMap } = {
@@ -4723,8 +4723,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                         }}
                     >
                         {isAddingMaterial
-                            ? <Ionicons name="sync" size={16} color="#fff" />
-                            : <Ionicons name="add" size={17} color="#fff" />}
+                            ? <Ionicons name="sync" size={16} color={Colors.onPrimary} />
+                            : <Ionicons name="add" size={17} color={Colors.onPrimary} />}
                         <Text style={pageBannerStyles.addMaterialBtnText}>Add Purchase Material</Text>
                     </TouchableOpacity>
                 ) : (
@@ -4740,7 +4740,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             setShowUsageForm(true);
                         }}
                     >
-                        <Ionicons name="add" size={17} color="#fff" />
+                        <Ionicons name="add" size={17} color={Colors.onPrimary} />
                         <Text style={pageBannerStyles.addMaterialBtnText}>Add Usage</Text>
                     </TouchableOpacity>
                 )}
@@ -4766,7 +4766,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                 <Text style={dropdownStyles.triggerText} numberOfLines={1}>
                                     Sort: {AVAILABLE_SORT_OPTIONS.find(o => o.key === availableSortOrder)?.label}
                                 </Text>
-                                <Ionicons name={showAvailableSortMenu ? 'chevron-up' : 'chevron-down'} size={14} color="#3A78B5" />
+                                <Ionicons name={showAvailableSortMenu ? 'chevron-up' : 'chevron-down'} size={14} color={Colors.primaryText} />
                             </TouchableOpacity>
 
                             {isProjectAdmin && (
@@ -4779,7 +4779,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     <Text style={dropdownStyles.triggerText} numberOfLines={1}>
                                         Payment: {PAYMENT_FILTER_OPTIONS.find(o => o.key === availablePaymentFilter)?.label}
                                     </Text>
-                                    <Ionicons name={showAvailablePaymentMenu ? 'chevron-up' : 'chevron-down'} size={14} color="#3A78B5" />
+                                    <Ionicons name={showAvailablePaymentMenu ? 'chevron-up' : 'chevron-down'} size={14} color={Colors.primaryText} />
                                 </TouchableOpacity>
                             )}
                         </View>
@@ -4799,7 +4799,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                         <Text style={[dropdownStyles.menuItemText, availableSortOrder === opt.key && dropdownStyles.menuItemTextActive]}>
                                             {opt.label}
                                         </Text>
-                                        {availableSortOrder === opt.key && <Ionicons name="checkmark" size={16} color="#3A78B5" />}
+                                        {availableSortOrder === opt.key && <Ionicons name="checkmark" size={16} color={Colors.primaryText} />}
                                     </TouchableOpacity>
                                 ))}
                             </View>
@@ -4821,7 +4821,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                             <Text style={[dropdownStyles.menuItemText, availablePaymentFilter === opt.key && dropdownStyles.menuItemTextActive]}>
                                                 {opt.label}
                                             </Text>
-                                            {availablePaymentFilter === opt.key && <Ionicons name="checkmark" size={16} color="#3A78B5" />}
+                                            {availablePaymentFilter === opt.key && <Ionicons name="checkmark" size={16} color={Colors.primaryText} />}
                                         </TouchableOpacity>
                                     ))}
                                 </View>
@@ -4863,12 +4863,12 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     size={22}
                                     color={
                                         !selectedMiniSection
-                                            ? "#CBD5E1" // Very light gray when no selection (disabled)
+                                            ? Colors.textTertiary // Very light gray when no selection (disabled)
                                             : miniSectionLoadingStates[selectedMiniSection || '']
-                                                ? "#94A3B8" // Medium gray when loading
+                                                ? Colors.textTertiary // Medium gray when loading
                                                 : miniSectionCompletions[selectedMiniSection]
                                                     ? Colors.successText // Green for completed
-                                                    : "#64748B" // Gray for not completed
+                                                    : Colors.textSecondary // Gray for not completed
                                     }
                                 />
                             </TouchableOpacity>
@@ -4890,10 +4890,10 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                     justifyContent: 'space-between',
                                                     paddingHorizontal: 10,
                                                     paddingVertical: 8,
-                                                    backgroundColor: '#FFFFFF', // Always white background
+                                                    backgroundColor: Colors.surface, // Always white background
                                                     borderRadius: 12,
                                                     borderWidth: 1,
-                                                    borderColor: '#E2E8F0', // Always show border
+                                                    borderColor: Colors.border, // Always show border
                                                     minHeight: 40,
                                                     shadowColor: '#000',
                                                     shadowOffset: { width: 0, height: 1 },
@@ -4911,7 +4911,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 <Text style={{
                                                     flex: 1,
                                                     fontSize: 14,
-                                                    color: '#0F172A',
+                                                    color: Colors.textPrimary,
                                                     fontWeight: '600',
                                                     marginRight: 6,
                                                 }} numberOfLines={1}>
@@ -4920,7 +4920,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 <Ionicons
                                                     name="chevron-down"
                                                     size={14}
-                                                    color="#64748B"
+                                                    color={Colors.textSecondary}
                                                 />
                                             </TouchableOpacity>
 
@@ -4939,7 +4939,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 accessibilityRole="button"
                                                 accessibilityLabel="Add slab"
                                             >
-                                                <Ionicons name="add" size={20} color="#fff" />
+                                                <Ionicons name="add" size={20} color={Colors.onPrimary} />
                                             </TouchableOpacity>
                                         </View>
 
@@ -4949,7 +4949,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             ) : (
                                 <View style={sectionStyles.noSectionsWrapper}>
                                     <View style={sectionStyles.noSectionsCompact}>
-                                        <Ionicons name="alert-circle-outline" size={16} color="#D97706" />
+                                        <Ionicons name="alert-circle-outline" size={16} color={Colors.warningText} />
                                         <Text style={sectionStyles.noSectionsTextCompact}>No slabs</Text>
                                     </View>
                                     <SectionManager
@@ -5003,7 +5003,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     <Text style={dropdownStyles.triggerText} numberOfLines={1}>
                                         Sort: {USED_SORT_OPTIONS.find(o => o.key === usedSortOrder)?.label}
                                     </Text>
-                                    <Ionicons name={showUsedSortMenu ? 'chevron-up' : 'chevron-down'} size={14} color="#3A78B5" />
+                                    <Ionicons name={showUsedSortMenu ? 'chevron-up' : 'chevron-down'} size={14} color={Colors.primaryText} />
                                 </TouchableOpacity>
 
                                 <TouchableOpacity
@@ -5014,8 +5014,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                         backgroundColor: usedDateFilter ? Colors.primary : Colors.primaryLight,
                                     }}
                                 >
-                                    <Ionicons name="calendar-outline" size={15} color={usedDateFilter ? '#fff' : Colors.primaryDark} />
-                                    <Text style={{ fontSize: 13.5, fontWeight: '700', color: usedDateFilter ? '#fff' : Colors.primaryDark }}>
+                                    <Ionicons name="calendar-outline" size={15} color={usedDateFilter ? Colors.onPrimary : Colors.primaryText} />
+                                    <Text style={{ fontSize: 14, fontWeight: '700', color: usedDateFilter ? Colors.onPrimary : Colors.primaryText }}>
                                         {usedDateFilter ? usedDateFilter.toLocaleDateString('en-IN') : 'Date'}
                                     </Text>
                                 </TouchableOpacity>
@@ -5041,7 +5041,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 <Text style={[dropdownStyles.menuItemText, usedSortOrder === opt.key && dropdownStyles.menuItemTextActive]}>
                                                     {opt.label}
                                                 </Text>
-                                                {usedSortOrder === opt.key && <Ionicons name="checkmark" size={16} color="#3A78B5" />}
+                                                {usedSortOrder === opt.key && <Ionicons name="checkmark" size={16} color={Colors.primaryText} />}
                                             </TouchableOpacity>
                                         ))}
                                     </View>
@@ -5082,7 +5082,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             const STATUS_META: Record<string, { label: string; color: string }> = {
                                 // Text-safe tones (≥4.5:1 on white and on their own 10% tint)
                                 NOT_STARTED: { label: 'Not Started', color: Colors.textSecondary },
-                                IN_PROGRESS: { label: 'In Progress', color: Colors.primaryDark },
+                                IN_PROGRESS: { label: 'In Progress', color: Colors.primaryText },
                                 ON_HOLD: { label: 'On Hold', color: Colors.warningText },
                                 COMPLETED: { label: 'Completed', color: Colors.successText },
                             };
@@ -5090,7 +5090,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             return (
                                 <>
                                     {/* Divider between mini-section selector and active phase */}
-                                    <View style={{ height: 1, backgroundColor: '#E2E8F0', marginTop: 8, marginBottom: 8 }} />
+                                    <View style={{ height: 1, backgroundColor: Colors.fillStrong, marginTop: 8, marginBottom: 8 }} />
 
                                     {/* Header — tap most of the row to expand/collapse; tap the phase name itself to change it */}
                                     <TouchableOpacity
@@ -5103,10 +5103,10 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                             backgroundColor: Colors.primaryLight,
                                             alignItems: 'center', justifyContent: 'center', marginRight: 12,
                                         }}>
-                                            <Ionicons name="construct-outline" size={19} color={Colors.primary} />
+                                            <Ionicons name="construct-outline" size={19} color={Colors.primaryText} />
                                         </View>
                                         <View style={{ flex: 1 }}>
-                                            <Text style={{ fontSize: 12.5, color: Colors.textSecondary, fontWeight: '500', marginBottom: 2 }}>
+                                            <Text style={{ fontSize: 13, color: Colors.textSecondary, fontWeight: '500', marginBottom: 2 }}>
                                                 Active phase
                                             </Text>
                                             {/* Plain text name + a small "Change" link next to it — no box, reads naturally */}
@@ -5122,10 +5122,10 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                     flexDirection: 'row', alignItems: 'baseline', alignSelf: 'flex-start', maxWidth: '100%',
                                                 }}
                                             >
-                                                <Text style={{ fontSize: 17, fontWeight: '700', color: '#0F172A', letterSpacing: -0.3, marginRight: 8, flexShrink: 1 }} numberOfLines={1}>
+                                                <Text style={{ fontSize: 17, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.3, marginRight: 8, flexShrink: 1 }} numberOfLines={1}>
                                                     {activePhase.name}
                                                 </Text>
-                                                <Text style={{ fontSize: 13, fontWeight: '600', color: Colors.primary }}>
+                                                <Text style={{ fontSize: 13, fontWeight: '600', color: Colors.primaryText }}>
                                                     Change ›
                                                 </Text>
                                             </TouchableOpacity>
@@ -5161,7 +5161,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 auto-advancing. Phases with sub-phases (e.g. Slab Work) are driven entirely
                                                 by completing each sub-phase individually. */}
                                             {(!activePhase.subPhases || activePhase.subPhases.length === 0) && (
-                                                <View style={{ marginTop: 13, borderTopWidth: 1, borderTopColor: '#F1F5F9', paddingTop: 11 }}>
+                                                <View style={{ marginTop: 13, borderTopWidth: 1, borderTopColor: Colors.borderLight, paddingTop: 11 }}>
                                                     <View style={{ flexDirection: 'row', gap: 6 }}>
                                                         {[0, 25, 50, 75, 100].map(pct => {
                                                             const isSelected = activePhase.progress === pct;
@@ -5172,8 +5172,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                                     style={{
                                                                         flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40,
                                                                         borderRadius: 10, borderWidth: 1,
-                                                                        borderColor: isSelected ? STATUS_META[activePhase.status]?.color || '#3A78B5' : '#E2E8F0',
-                                                                        backgroundColor: isSelected ? (STATUS_META[activePhase.status]?.color || '#3A78B5') + '15' : 'transparent',
+                                                                        borderColor: isSelected ? STATUS_META[activePhase.status]?.color || Colors.primaryText : Colors.border,
+                                                                        backgroundColor: isSelected ? (STATUS_META[activePhase.status]?.color || Colors.primaryText) + '15' : 'transparent',
                                                                     }}
                                                                     onPress={() => updatePhaseProgress(activePhase, pct)}
                                                                     disabled={isSaving}
@@ -5184,7 +5184,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                                 >
                                                                     <Text style={{
                                                                         fontSize: 13, fontWeight: '700',
-                                                                        color: isSelected ? STATUS_META[activePhase.status]?.color || '#3A78B5' : '#64748B',
+                                                                        color: isSelected ? STATUS_META[activePhase.status]?.color || Colors.primaryText : Colors.textSecondary,
                                                                     }}>{pct}%</Text>
                                                                 </TouchableOpacity>
                                                             );
@@ -5196,8 +5196,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                             {/* ── Sub-phase breakdown (own toggle), nested within the same card ── */}
                                             {activePhase.subPhases && activePhase.subPhases.length > 0 && (
                                                 <View style={{
-                                                    backgroundColor: '#F8FAFC', borderRadius: 10, borderWidth: 1,
-                                                    borderColor: '#E2E8F0', marginTop: 10, overflow: 'hidden',
+                                                    backgroundColor: Colors.background, borderRadius: 10, borderWidth: 1,
+                                                    borderColor: Colors.border, marginTop: 10, overflow: 'hidden',
                                                 }}>
                                                     {/* Section header — toggles the whole breakdown list at once */}
                                                     <TouchableOpacity
@@ -5208,10 +5208,10 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                             paddingHorizontal: 12, minHeight: 44,
                                                         }}
                                                     >
-                                                        <Text style={{ flex: 1, fontSize: 14, fontWeight: '700', color: '#0F172A' }}>
+                                                        <Text style={{ flex: 1, fontSize: 14, fontWeight: '700', color: Colors.textPrimary }}>
                                                             {activePhase.name} Breakdown
                                                         </Text>
-                                                        <Text style={{ fontSize: 12.5, color: Colors.textSecondary, fontWeight: '600', marginRight: 8, fontVariant: ['tabular-nums'] }}>
+                                                        <Text style={{ fontSize: 13, color: Colors.textSecondary, fontWeight: '600', marginRight: 8, fontVariant: ['tabular-nums'] }}>
                                                             {activePhase.subPhases.filter(sp => sp.status === 'COMPLETED').length}/{activePhase.subPhases.length}
                                                         </Text>
                                                         <View style={{
@@ -5228,19 +5228,19 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                                 const isSaving = savingSubPhase === sp._id;
                                                                 return (
                                                                     <View key={sp._id} style={{
-                                                                        backgroundColor: '#FFFFFF', borderRadius: 9,
-                                                                        padding: 11, marginBottom: 7, borderWidth: 1, borderColor: '#E2E8F0',
+                                                                        backgroundColor: Colors.surface, borderRadius: 9,
+                                                                        padding: 11, marginBottom: 7, borderWidth: 1, borderColor: Colors.border,
                                                                     }}>
                                                                         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 7 }}>
-                                                                            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: spMeta?.color || '#94A3B8', marginRight: 8 }} />
-                                                                            <Text style={{ flex: 1, fontSize: 13, fontWeight: '600', color: '#1E293B' }}>{sp.name}</Text>
+                                                                            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: spMeta?.color || Colors.textTertiary, marginRight: 8 }} />
+                                                                            <Text style={{ flex: 1, fontSize: 13, fontWeight: '600', color: Colors.textPrimary }}>{sp.name}</Text>
                                                                             {isSaving
                                                                                 ? <Text style={{ fontSize: 12, color: Colors.textSecondary }}>Saving…</Text>
-                                                                                : <Text style={{ fontSize: 13, fontWeight: '700', color: spMeta?.color || '#94A3B8' }}>{sp.progress}%</Text>
+                                                                                : <Text style={{ fontSize: 13, fontWeight: '700', color: spMeta?.color || Colors.textTertiary }}>{sp.progress}%</Text>
                                                                             }
                                                                         </View>
                                                                         <View style={{ height: 6, backgroundColor: Colors.fill, borderRadius: 3, overflow: 'hidden', marginBottom: 10 }}>
-                                                                            <View style={{ height: '100%', borderRadius: 3, width: `${sp.progress}%` as any, backgroundColor: spMeta?.color || '#94A3B8' }} />
+                                                                            <View style={{ height: '100%', borderRadius: 3, width: `${sp.progress}%` as any, backgroundColor: spMeta?.color || Colors.textTertiary }} />
                                                                         </View>
                                                                         <View style={{ flexDirection: 'row', gap: 6 }}>
                                                                             {[0, 25, 50, 75, 100].map(pct => (
@@ -5249,8 +5249,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                                                     style={{
                                                                                         flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 36,
                                                                                         borderRadius: 8, borderWidth: 1,
-                                                                                        borderColor: sp.progress === pct ? spMeta?.color || '#3A78B5' : '#E2E8F0',
-                                                                                        backgroundColor: sp.progress === pct ? (spMeta?.color || '#3A78B5') + '15' : 'transparent',
+                                                                                        borderColor: sp.progress === pct ? spMeta?.color || Colors.primaryText : Colors.border,
+                                                                                        backgroundColor: sp.progress === pct ? (spMeta?.color || Colors.primaryText) + '15' : 'transparent',
                                                                                     }}
                                                                                     onPress={() => updateSubPhaseProgress(activePhase, sp, pct)}
                                                                                     disabled={isSaving}
@@ -5260,8 +5260,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                                                     activeOpacity={0.7}
                                                                                 >
                                                                                     <Text style={{
-                                                                                        fontSize: 12.5, fontWeight: '700',
-                                                                                        color: sp.progress === pct ? spMeta?.color || '#3A78B5' : '#64748B',
+                                                                                        fontSize: 13, fontWeight: '700',
+                                                                                        color: sp.progress === pct ? spMeta?.color || Colors.primaryText : Colors.textSecondary,
                                                                                     }}>{pct}%</Text>
                                                                                 </TouchableOpacity>
                                                                             ))}
@@ -5308,7 +5308,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     <View style={styles.noMaterialsContainer}>
                                         {miniSections.length === 0 && sectionName !== 'Project Stock' && !!sectionId ? (
                                             <>
-                                                <Ionicons name="layers-outline" size={64} color="#CBD5E1" />
+                                                <Ionicons name="layers-outline" size={64} color={Colors.textTertiary} />
                                                 <Text style={styles.noMaterialsTitle}>No Slabs Found</Text>
                                                 <Text style={[styles.noMaterialsDescription, { marginBottom: 20 }]}>
                                                     Create slabs to organize and track material usage in different areas of your project.
@@ -5318,9 +5318,9 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                         flexDirection: 'row',
                                                         alignItems: 'center',
                                                         justifyContent: 'center',
-                                                        backgroundColor: '#3A78B5',
+                                                        backgroundColor: Colors.primary,
                                                         paddingVertical: 12,
-                                                        paddingHorizontal: 24,
+                                                        paddingHorizontal: 26,
                                                         borderRadius: 10,
                                                         gap: 8,
                                                         marginTop: 8,
@@ -5332,15 +5332,15 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                     }}
                                                     onPress={handleAutoAddSlab}
                                                 >
-                                                    <Ionicons name="add-circle" size={20} color="#FFFFFF" />
-                                                    <Text style={{ fontSize: 15, fontWeight: '600', color: '#FFFFFF' }}>
+                                                    <Ionicons name="add-circle" size={20} color={Colors.onPrimary} />
+                                                    <Text style={{ fontSize: 15, fontWeight: '600', color: Colors.onPrimary }}>
                                                         Add Slab
                                                     </Text>
                                                 </TouchableOpacity>
                                             </>
                                         ) : (
                                             <>
-                                                <Ionicons name="cube-outline" size={64} color="#CBD5E1" />
+                                                <Ionicons name="cube-outline" size={64} color={Colors.textTertiary} />
                                                 <Text style={styles.noMaterialsTitle}>No Materials Found</Text>
                                                 <Text style={styles.noMaterialsDescription}>
                                                     {sectionName === 'Project Stock' || !sectionId
@@ -5360,7 +5360,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                 if (flatSorted.length === 0) {
                                     return (
                                         <View style={styles.noMaterialsContainer}>
-                                            <Ionicons name="cube-outline" size={64} color="#CBD5E1" />
+                                            <Ionicons name="cube-outline" size={64} color={Colors.textTertiary} />
                                             <Text style={styles.noMaterialsTitle}>No Materials Found</Text>
                                             <Text style={styles.noMaterialsDescription}>
                                                 {usedDateFilter
@@ -5396,7 +5396,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             if (!groupedByDate || groupedByDate.length === 0) {
                                 return (
                                     <View style={styles.noMaterialsContainer}>
-                                        <Ionicons name="cube-outline" size={64} color="#CBD5E1" />
+                                        <Ionicons name="cube-outline" size={64} color={Colors.textTertiary} />
                                         <Text style={styles.noMaterialsTitle}>No Materials Found</Text>
                                         <Text style={styles.noMaterialsDescription}>
                                             {usedDateFilter
@@ -5413,7 +5413,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     <View style={dateGroupStyles.dateHeader}>
                                         {/* Left: Material count */}
                                         <View style={dateGroupStyles.dateHeaderLeft}>
-                                            <Ionicons name="cube-outline" size={16} color="#64748B" />
+                                            <Ionicons name="cube-outline" size={16} color={Colors.textSecondary} />
                                             <Text style={dateGroupStyles.materialCountText}>
                                                 {dateGroup.materials.length} {dateGroup.materials.length === 1 ? 'Material' : 'Materials'}
                                             </Text>
@@ -5424,7 +5424,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                             <Text style={dateGroupStyles.dateHeaderText}>
                                                 {formatDateHeader(dateGroup.date)}
                                             </Text>
-                                            <Ionicons name="calendar-outline" size={16} color="#64748B" />
+                                            <Ionicons name="calendar-outline" size={16} color={Colors.textSecondary} />
                                         </View>
                                     </View>
 
@@ -5458,7 +5458,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             if (availableFiltered.length === 0) {
                                 return (
                                     <View style={styles.noMaterialsContainer}>
-                                        <Ionicons name="filter-outline" size={64} color="#CBD5E1" />
+                                        <Ionicons name="filter-outline" size={64} color={Colors.textTertiary} />
                                         <Text style={styles.noMaterialsTitle}>No Materials Match</Text>
                                         <Text style={styles.noMaterialsDescription}>
                                             No materials match the selected payment filter.
@@ -5488,7 +5488,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                         })()
                     ) : (
                         <View style={styles.noMaterialsContainer}>
-                            <Ionicons name="cube-outline" size={64} color="#CBD5E1" />
+                            <Ionicons name="cube-outline" size={64} color={Colors.textTertiary} />
                             <Text style={styles.noMaterialsTitle}>No Materials Available</Text>
                             <Text style={styles.noMaterialsDescription}>
                                 No material available in this project.
@@ -5514,7 +5514,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                 { translateX: Animated.add(stockButtonBase.x, stockButtonPan.x) },
                                 { translateY: Animated.add(stockButtonBase.y, stockButtonPan.y) },
                             ],
-                            backgroundColor: '#EF4444',
+                            backgroundColor: Colors.error,
                             borderRadius: 25,
                             width: STOCK_BUTTON_SIZE,
                             height: STOCK_BUTTON_SIZE,
@@ -5528,22 +5528,22 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             zIndex: 1000,
                         }}
                     >
-                        <Ionicons name="warning" size={24} color="#fff" />
+                        <Ionicons name="warning" size={24} color={Colors.onPrimary} />
                         <View style={{
                             position: 'absolute',
                             top: -5,
                             right: -5,
-                            backgroundColor: '#fff',
+                            backgroundColor: Colors.surface,
                             borderRadius: 10,
                             minWidth: 20,
                             height: 20,
                             alignItems: 'center',
                             justifyContent: 'center',
                             borderWidth: 2,
-                            borderColor: '#EF4444',
+                            borderColor: Colors.error,
                         }}>
                             <Text style={{
-                                color: '#EF4444',
+                                color: Colors.errorText,
                                 fontSize: 11,
                                 fontWeight: '700',
                             }}>
@@ -5570,7 +5570,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             style={sectionStyles.dateButton}
                             onPress={() => setShowStartPicker(true)}
                         >
-                            <Ionicons name="calendar" size={20} color="#3A78B5" />
+                            <Ionicons name="calendar" size={20} color={Colors.primaryText} />
                             <Text style={sectionStyles.dateButtonText}>
                                 {customStartDate.toLocaleDateString()}
                             </Text>
@@ -5581,7 +5581,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             style={sectionStyles.dateButton}
                             onPress={() => setShowEndPicker(true)}
                         >
-                            <Ionicons name="calendar" size={20} color="#3A78B5" />
+                            <Ionicons name="calendar" size={20} color={Colors.primaryText} />
                             <Text style={sectionStyles.dateButtonText}>
                                 {customEndDate.toLocaleDateString()}
                             </Text>
@@ -5663,7 +5663,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             value={newSectionName}
                             onChangeText={setNewSectionName}
                             placeholder="e.g., Slab 5, Basement, Terrace"
-                            placeholderTextColor="#94A3B8"
+                            placeholderTextColor={Colors.textTertiary}
                         />
 
                         <Text style={sectionStyles.dateLabel}>Description (Optional)</Text>
@@ -5672,7 +5672,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             value={newSectionDesc}
                             onChangeText={setNewSectionDesc}
                             placeholder="Add a description for this section"
-                            placeholderTextColor="#94A3B8"
+                            placeholderTextColor={Colors.textTertiary}
                             multiline
                             numberOfLines={3}
                         />
@@ -5717,19 +5717,19 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             marginBottom: 16,
                             paddingBottom: 12,
                             borderBottomWidth: 1,
-                            borderBottomColor: '#F1F5F9'
+                            borderBottomColor: Colors.borderLight
                         }}>
                             <View style={{
-                                backgroundColor: '#FEF2F2',
+                                backgroundColor: Colors.errorLight,
                                 borderRadius: 10,
                                 padding: 6,
                                 marginRight: 10
                             }}>
-                                <Ionicons name="warning" size={20} color="#EF4444" />
+                                <Ionicons name="warning" size={20} color={Colors.errorText} />
                             </View>
                             <View style={{ flex: 1 }}>
                                 <Text style={[sectionStyles.modalTitle, { marginBottom: 2, fontSize: 16 }]}>Low Stock Alert</Text>
-                                <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '500' }}>
+                                <Text style={{ fontSize: 12, color: Colors.textSecondary, fontWeight: '500' }}>
                                     {lowStockMaterials.length} material{lowStockMaterials.length > 1 ? 's need' : ' needs'} attention
                                 </Text>
                             </View>
@@ -5743,12 +5743,12 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                         >
                             {lowStockMaterials.map((material, index) => (
                                 <View key={material.materialKey} style={{
-                                    backgroundColor: '#FFFFFF',
+                                    backgroundColor: Colors.surface,
                                     borderRadius: 12,
                                     marginBottom: 12,
                                     padding: 16,
                                     borderWidth: 1,
-                                    borderColor: material.alertLevel === 'critical' ? '#FECACA' : '#FED7AA',
+                                    borderColor: material.alertLevel === 'critical' ? Colors.errorBorder : Colors.warningBorder,
                                     shadowColor: material.alertLevel === 'critical' ? '#EF4444' : '#F59E0B',
                                     shadowOffset: { width: 0, height: 1 },
                                     shadowOpacity: 0.08,
@@ -5771,30 +5771,30 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 elevation: 1,
                                             }
                                         ]}>
-                                            <Ionicons name={material.icon} size={18} color="#fff" />
+                                            <Ionicons name={material.icon} size={18} color={Colors.onPrimary} />
                                         </View>
                                         <View style={{ flex: 1 }}>
                                             <Text style={{
                                                 fontSize: 14,
                                                 fontWeight: '700',
-                                                color: '#1E293B',
+                                                color: Colors.textPrimary,
                                                 marginBottom: 4
                                             }}>
                                                 {material.name}
                                             </Text>
                                             <View style={{
-                                                backgroundColor: material.alertLevel === 'critical' ? '#FEF2F2' : '#FFFBEB',
+                                                backgroundColor: material.alertLevel === 'critical' ? Colors.errorLight : Colors.warningLight,
                                                 paddingHorizontal: 8,
                                                 paddingVertical: 4,
                                                 borderRadius: 12,
                                                 alignSelf: 'flex-start',
                                                 borderWidth: 1,
-                                                borderColor: material.alertLevel === 'critical' ? '#FECACA' : '#FED7AA',
+                                                borderColor: material.alertLevel === 'critical' ? Colors.errorBorder : Colors.warningBorder,
                                             }}>
                                                 <Text style={{
-                                                    fontSize: 10,
+                                                    fontSize: 11,
                                                     fontWeight: '600',
-                                                    color: material.alertLevel === 'critical' ? '#DC2626' : '#D97706',
+                                                    color: material.alertLevel === 'critical' ? Colors.errorText : Colors.warningText,
                                                     textTransform: 'uppercase',
                                                     letterSpacing: 0.3
                                                 }}>
@@ -5806,7 +5806,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
 
                                     {/* Stock Information */}
                                     <View style={{
-                                        backgroundColor: '#F8FAFC',
+                                        backgroundColor: Colors.background,
                                         borderRadius: 10,
                                         padding: 12,
                                         marginBottom: 12
@@ -5814,8 +5814,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 }}>
                                             <View style={{ alignItems: 'center', flex: 1 }}>
                                                 <Text style={{
-                                                    fontSize: 9,
-                                                    color: '#64748B',
+                                                    fontSize: 11,
+                                                    color: Colors.textSecondary,
                                                     fontWeight: '600',
                                                     textTransform: 'uppercase',
                                                     letterSpacing: 0.3,
@@ -5826,25 +5826,25 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 <Text style={{
                                                     fontSize: 13,
                                                     fontWeight: '700',
-                                                    color: '#1E293B'
+                                                    color: Colors.textPrimary
                                                 }}>
                                                     {material.totalImported}
                                                 </Text>
                                                 <Text style={{
-                                                    fontSize: 10,
-                                                    color: '#64748B',
+                                                    fontSize: 11,
+                                                    color: Colors.textSecondary,
                                                     fontWeight: '500'
                                                 }}>
                                                     {material.unit}
                                                 </Text>
                                             </View>
 
-                                            <View style={{ width: 1, backgroundColor: '#E2E8F0', marginHorizontal: 12 }} />
+                                            <View style={{ width: 1, backgroundColor: Colors.fillStrong, marginHorizontal: 12 }} />
 
                                             <View style={{ alignItems: 'center', flex: 1 }}>
                                                 <Text style={{
-                                                    fontSize: 9,
-                                                    color: '#64748B',
+                                                    fontSize: 11,
+                                                    color: Colors.textSecondary,
                                                     fontWeight: '600',
                                                     textTransform: 'uppercase',
                                                     letterSpacing: 0.3,
@@ -5855,13 +5855,13 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 <Text style={{
                                                     fontSize: 13,
                                                     fontWeight: '700',
-                                                    color: material.alertLevel === 'critical' ? '#DC2626' : '#D97706'
+                                                    color: material.alertLevel === 'critical' ? Colors.errorText : Colors.warningText
                                                 }}>
                                                     {material.currentAvailable}
                                                 </Text>
                                                 <Text style={{
-                                                    fontSize: 10,
-                                                    color: '#64748B',
+                                                    fontSize: 11,
+                                                    color: Colors.textSecondary,
                                                     fontWeight: '500'
                                                 }}>
                                                     {material.unit}
@@ -5872,7 +5872,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                         {/* Enhanced Progress Bar */}
                                         <View style={{
                                             height: 6,
-                                            backgroundColor: '#E2E8F0',
+                                            backgroundColor: Colors.fillStrong,
                                             borderRadius: 3,
                                             overflow: 'hidden',
                                             marginBottom: 6
@@ -5880,14 +5880,14 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                             <View style={{
                                                 height: '100%',
                                                 width: `${Math.max(material.stockPercentage, 3)}%`,
-                                                backgroundColor: material.alertLevel === 'critical' ? '#DC2626' : '#D97706',
+                                                backgroundColor: material.alertLevel === 'critical' ? Colors.error : Colors.warning,
                                                 borderRadius: 3,
                                             }} />
                                         </View>
 
                                         <Text style={{
                                             fontSize: 11,
-                                            color: '#64748B',
+                                            color: Colors.textSecondary,
                                             textAlign: 'center',
                                             fontWeight: '500',
                                             lineHeight: 14
@@ -5907,12 +5907,12 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 flexDirection: 'row',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                backgroundColor: '#F1F5F9',
+                                                backgroundColor: Colors.fill,
                                                 paddingVertical: 8,
                                                 paddingHorizontal: 12,
                                                 borderRadius: 8,
                                                 borderWidth: 1,
-                                                borderColor: '#E2E8F0',
+                                                borderColor: Colors.border,
                                             }}
                                             onPress={() => {
                                                 ignoreMaterial(material.materialKey, material.name);
@@ -5921,9 +5921,9 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                             }}
                                             activeOpacity={0.7}
                                         >
-                                            <Ionicons name="eye-off-outline" size={14} color="#64748B" style={{ marginRight: 6 }} />
+                                            <Ionicons name="eye-off-outline" size={14} color={Colors.textSecondary} style={{ marginRight: 6 }} />
                                             <Text style={{
-                                                color: '#64748B',
+                                                color: Colors.textSecondary,
                                                 fontSize: 12,
                                                 fontWeight: '600'
                                             }}>
@@ -5937,12 +5937,12 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 flexDirection: 'row',
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                backgroundColor: '#EAF0FE',
+                                                backgroundColor: Colors.primaryLight,
                                                 paddingVertical: 8,
                                                 paddingHorizontal: 12,
                                                 borderRadius: 8,
                                                 borderWidth: 1,
-                                                borderColor: '#3A78B5',
+                                                borderColor: Colors.primary,
                                             }}
                                             onPress={() => {
                                                 setShowLowStockAlert(false);
@@ -5950,9 +5950,9 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                             }}
                                             activeOpacity={0.7}
                                         >
-                                            <Ionicons name="add-circle" size={14} color="#3A78B5" style={{ marginRight: 6 }} />
+                                            <Ionicons name="add-circle" size={14} color={Colors.primaryText} style={{ marginRight: 6 }} />
                                             <Text style={{
-                                                color: '#3A78B5',
+                                                color: Colors.primaryText,
                                                 fontSize: 12,
                                                 fontWeight: '600'
                                             }}>
@@ -5965,10 +5965,10 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                         </ScrollView>
 
                         {/* Close Button */}
-                        <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
+                        <View style={{ marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: Colors.borderLight }}>
                             <TouchableOpacity
                                 style={{
-                                    backgroundColor: '#3A78B5',
+                                    backgroundColor: Colors.primary,
                                     paddingVertical: 12,
                                     paddingHorizontal: 20,
                                     borderRadius: 10,
@@ -5983,7 +5983,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                 activeOpacity={0.9}
                             >
                                 <Text style={{
-                                    color: '#FFFFFF',
+                                    color: Colors.onPrimary,
                                     fontSize: 14,
                                     fontWeight: '600'
                                 }}>
@@ -6014,7 +6014,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                 },
                             ]}
                         >
-                            <Ionicons name="cube" size={48} color="#059669" />
+                            <Ionicons name="cube" size={48} color={Colors.successText} />
                         </Animated.View>
                         <Text style={loadingStyles.loadingTitle}>Adding Materials</Text>
                         <Text style={loadingStyles.loadingSubtitle}>Please wait while we process your request...</Text>
@@ -6078,7 +6078,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                 },
                             ]}
                         >
-                            <Ionicons name="arrow-forward-circle" size={48} color="#DC2626" />
+                            <Ionicons name="arrow-forward-circle" size={48} color={Colors.errorText} />
                         </Animated.View>
                         <Text style={loadingStyles.loadingTitle}>Recording Material Usage</Text>
                         <Text style={loadingStyles.loadingSubtitle}>Please wait while we process your request...</Text>
@@ -6136,7 +6136,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             <Ionicons
                                 name={sectionCompleted ? "refresh-circle" : "checkmark-circle"}
                                 size={48}
-                                color={sectionCompleted ? "#F59E0B" : "#059669"}
+                                color={sectionCompleted ? Colors.warningText : Colors.success}
                             />
                             <Text style={confirmModalStyles.modalTitle}>
                                 {sectionCompleted ? 'Reopen Section?' : 'Complete Section?'}
@@ -6169,7 +6169,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             >
                                 {isUpdatingCompletion ? (
                                     <View style={confirmModalStyles.loadingContainer}>
-                                        <Ionicons name="sync" size={16} color="#FFFFFF" />
+                                        <Ionicons name="sync" size={16} color={Colors.onPrimary} />
                                         <Text style={confirmModalStyles.confirmButtonText}>
                                             {sectionCompleted ? 'Reopening...' : 'Completing...'}
                                         </Text>
@@ -6193,7 +6193,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 onRequestClose={() => setShowSectionModal(false)}
             >
                 <GestureHandlerRootView style={{ flex: 1 }}>
-                    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
+                    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }}>
                         {/* Header */}
                         <View style={{
                             flexDirection: 'row',
@@ -6201,9 +6201,9 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             justifyContent: 'space-between',
                             paddingHorizontal: 20,
                             paddingVertical: 16,
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: Colors.surface,
                             borderBottomWidth: 1,
-                            borderBottomColor: '#E2E8F0',
+                            borderBottomColor: Colors.border,
                             shadowColor: '#000',
                             shadowOffset: { width: 0, height: 2 },
                             shadowOpacity: 0.1,
@@ -6212,15 +6212,15 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                         }}>
                             <View style={{ flex: 1 }}>
                                 <Text style={{
-                                    fontSize: 18,
+                                    fontSize: 19,
                                     fontWeight: '600',
-                                    color: '#1F2937',
+                                    color: Colors.textPrimary,
                                 }}>
                                     Select Slab
                                 </Text>
                                 <Text style={{
                                     fontSize: 14,
-                                    color: '#6B7280',
+                                    color: Colors.textSecondary,
                                     marginTop: 2,
                                 }}>
                                     Swipe left to delete
@@ -6231,11 +6231,11 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                 style={{
                                     padding: 8,
                                     borderRadius: 8,
-                                    backgroundColor: '#F3F4F6',
+                                    backgroundColor: Colors.fill,
                                 }}
                                 activeOpacity={0.7}
                             >
-                                <Ionicons name="close" size={20} color="#6B7280" />
+                                <Ionicons name="close" size={20} color={Colors.textSecondary} />
                             </TouchableOpacity>
                         </View>
 
@@ -6244,7 +6244,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             style={{ flex: 1 }}
                             contentContainerStyle={{
                                 padding: 12,
-                                paddingBottom: 28,
+                                paddingBottom: 26,
                             }}
                             showsVerticalScrollIndicator={false}
                         >
@@ -6255,10 +6255,10 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     alignItems: 'center',
                                     paddingHorizontal: 11,
                                     paddingVertical: 9,
-                                    backgroundColor: !selectedMiniSection ? '#EAF0FE' : '#FFFFFF',
+                                    backgroundColor: !selectedMiniSection ? Colors.primaryLight : Colors.surface,
                                     borderRadius: 9,
                                     borderWidth: !selectedMiniSection ? 2 : 1,
-                                    borderColor: !selectedMiniSection ? '#3A78B5' : '#E2E8F0',
+                                    borderColor: !selectedMiniSection ? Colors.primary : Colors.border,
                                     marginBottom: 8,
                                     shadowColor: '#000',
                                     shadowOffset: { width: 0, height: 1 },
@@ -6275,7 +6275,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     width: 28,
                                     height: 28,
                                     borderRadius: 14,
-                                    backgroundColor: !selectedMiniSection ? '#3A78B5' : '#F3F4F6',
+                                    backgroundColor: !selectedMiniSection ? Colors.primary : Colors.fill,
                                     alignItems: 'center',
                                     justifyContent: 'center',
                                     marginRight: 8,
@@ -6283,27 +6283,27 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     <Ionicons
                                         name="apps-outline"
                                         size={14}
-                                        color={!selectedMiniSection ? '#FFFFFF' : '#6B7280'}
+                                        color={!selectedMiniSection ? '#FFFFFF' : Colors.textSecondary}
                                     />
                                 </View>
                                 <View style={{ flex: 1 }}>
                                     <Text style={{
                                         fontSize: 12,
                                         fontWeight: '600',
-                                        color: !selectedMiniSection ? '#3A78B5' : '#374151',
+                                        color: !selectedMiniSection ? Colors.primaryText : Colors.textPrimary,
                                         marginBottom: 1,
                                     }}>
                                         All Sections
                                     </Text>
                                     <Text style={{
-                                        fontSize: 10,
-                                        color: '#6B7280',
+                                        fontSize: 11,
+                                        color: Colors.textSecondary,
                                     }}>
                                         Show materials from all slabs
                                     </Text>
                                 </View>
                                 {!selectedMiniSection && (
-                                    <Ionicons name="checkmark-circle" size={18} color="#3A78B5" />
+                                    <Ionicons name="checkmark-circle" size={18} color={Colors.primaryText} />
                                 )}
                             </TouchableOpacity>
 
@@ -6324,7 +6324,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     <Text style={{
                                         fontSize: 12,
                                         fontWeight: '600',
-                                        color: '#374151',
+                                        color: Colors.textPrimary,
                                         marginBottom: 8,
                                         marginTop: 4,
                                     }}>
@@ -6352,30 +6352,30 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             {miniSections.length === 0 && (
                                 <View style={{
                                     alignItems: 'center',
-                                    paddingVertical: 40,
+                                    paddingVertical: 42,
                                 }}>
                                     <View style={{
                                         width: 80,
                                         height: 80,
                                         borderRadius: 40,
-                                        backgroundColor: '#F3F4F6',
+                                        backgroundColor: Colors.fill,
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                         marginBottom: 16,
                                     }}>
-                                        <Ionicons name="folder-outline" size={32} color="#9CA3AF" />
+                                        <Ionicons name="folder-outline" size={32} color={Colors.textTertiary} />
                                     </View>
                                     <Text style={{
-                                        fontSize: 18,
+                                        fontSize: 19,
                                         fontWeight: '600',
-                                        color: '#374151',
+                                        color: Colors.textPrimary,
                                         marginBottom: 8,
                                     }}>
                                         No Slabs
                                     </Text>
                                     <Text style={{
                                         fontSize: 14,
-                                        color: '#6B7280',
+                                        color: Colors.textSecondary,
                                         textAlign: 'center',
                                         lineHeight: 20,
                                     }}>
@@ -6396,14 +6396,14 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 onRequestClose={() => setShowPhaseSelectorModal(false)}
             >
                 <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' }}>
-                    <View style={{ backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: '80%' }}>
+                    <View style={{ backgroundColor: Colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, maxHeight: '80%' }}>
                         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                             <View>
-                                <Text style={{ fontSize: 17, fontWeight: '700', color: '#1E293B' }}>Change Phase</Text>
-                                <Text style={{ fontSize: 12, color: '#64748B', marginTop: 2 }}>Tap a phase to switch to it</Text>
+                                <Text style={{ fontSize: 17, fontWeight: '700', color: Colors.textPrimary }}>Change Phase</Text>
+                                <Text style={{ fontSize: 12, color: Colors.textSecondary, marginTop: 2 }}>Tap a phase to switch to it</Text>
                             </View>
-                            <TouchableOpacity onPress={() => setShowPhaseSelectorModal(false)} style={{ padding: 6, borderRadius: 8, backgroundColor: '#F3F4F6' }}>
-                                <Ionicons name="close" size={20} color="#64748B" />
+                            <TouchableOpacity onPress={() => setShowPhaseSelectorModal(false)} style={{ padding: 6, borderRadius: 8, backgroundColor: Colors.fill }}>
+                                <Ionicons name="close" size={20} color={Colors.textSecondary} />
                             </TouchableOpacity>
                         </View>
 
@@ -6411,17 +6411,17 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             {(() => {
                                 const miniSec = getActiveMiniSection();
                                 const STATUS_META: Record<string, { label: string; color: string; icon: string }> = {
-                                    NOT_STARTED: { label: 'Not Started', color: '#94A3B8', icon: 'ellipse-outline' },
-                                    IN_PROGRESS: { label: 'In Progress', color: '#3A78B5', icon: 'time-outline' },
-                                    ON_HOLD: { label: 'On Hold', color: '#F59E0B', icon: 'pause-circle-outline' },
-                                    COMPLETED: { label: 'Completed', color: '#10B981', icon: 'checkmark-circle-outline' },
+                                    NOT_STARTED: { label: 'Not Started', color: Colors.textTertiary, icon: 'ellipse-outline' },
+                                    IN_PROGRESS: { label: 'In Progress', color: Colors.primaryText, icon: 'time-outline' },
+                                    ON_HOLD: { label: 'On Hold', color: Colors.warningText, icon: 'pause-circle-outline' },
+                                    COMPLETED: { label: 'Completed', color: Colors.successText, icon: 'checkmark-circle-outline' },
                                 };
                                 if (!tracker || !tracker.phases || tracker.phases.length === 0) {
                                     return (
                                         <View style={{ alignItems: 'center', paddingVertical: 32 }}>
-                                            <Ionicons name="construct-outline" size={40} color="#CBD5E1" />
-                                            <Text style={{ fontSize: 14, color: '#94A3B8', marginTop: 12, fontWeight: '500' }}>No phases found</Text>
-                                            <Text style={{ fontSize: 12, color: '#CBD5E1', marginTop: 4, textAlign: 'center' }}>
+                                            <Ionicons name="construct-outline" size={40} color={Colors.textTertiary} />
+                                            <Text style={{ fontSize: 14, color: Colors.textTertiary, marginTop: 12, fontWeight: '500' }}>No phases found</Text>
+                                            <Text style={{ fontSize: 12, color: Colors.textTertiary, marginTop: 4, textAlign: 'center' }}>
                                                 Initialize the construction tracker for this slab first.
                                             </Text>
                                         </View>
@@ -6460,13 +6460,13 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 style={{
                                                     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
                                                     gap: 8, marginTop: 8, paddingVertical: 12,
-                                                    borderRadius: 12, borderWidth: 1.5, borderColor: '#3A78B5',
-                                                    borderStyle: 'dashed', backgroundColor: '#EAF0FE',
+                                                    borderRadius: 12, borderWidth: 1.5, borderColor: Colors.primary,
+                                                    borderStyle: 'dashed', backgroundColor: Colors.primaryLight,
                                                 }}
                                                 activeOpacity={0.7}
                                             >
-                                                <Ionicons name="add-circle-outline" size={18} color="#3A78B5" />
-                                                <Text style={{ fontSize: 14, fontWeight: '700', color: '#3A78B5' }}>Add Next Phase</Text>
+                                                <Ionicons name="add-circle-outline" size={18} color={Colors.primaryText} />
+                                                <Text style={{ fontSize: 14, fontWeight: '700', color: Colors.primaryText }}>Add Next Phase</Text>
                                             </TouchableOpacity>
                                         )}
                                     </>
@@ -6485,13 +6485,13 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 onRequestClose={() => setPhaseChangeTarget(null)}
             >
                 <GestureHandlerRootView style={{ flex: 1 }}>
-                    <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.55)', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+                    <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.55)', justifyContent: 'center', alignItems: 'center', padding: 26 }}>
                         {phaseChangeTarget && (() => {
                             const STATUS_META: Record<string, { label: string; color: string; icon: string }> = {
-                                NOT_STARTED: { label: 'Not Started', color: '#94A3B8', icon: 'ellipse-outline' },
-                                IN_PROGRESS: { label: 'In Progress', color: '#3A78B5', icon: 'time-outline' },
-                                ON_HOLD: { label: 'On Hold', color: '#F59E0B', icon: 'pause-circle-outline' },
-                                COMPLETED: { label: 'Completed', color: '#10B981', icon: 'checkmark-circle-outline' },
+                                NOT_STARTED: { label: 'Not Started', color: Colors.textTertiary, icon: 'ellipse-outline' },
+                                IN_PROGRESS: { label: 'In Progress', color: Colors.primaryText, icon: 'time-outline' },
+                                ON_HOLD: { label: 'On Hold', color: Colors.warningText, icon: 'pause-circle-outline' },
+                                COMPLETED: { label: 'Completed', color: Colors.successText, icon: 'checkmark-circle-outline' },
                             };
                             // Same rule as handleLinkPhase: only treat the current phase as a deliberate
                             // choice (and thus gate-worthy) if the mini-section has actually been linked.
@@ -6512,48 +6512,48 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
 
                             return (
                                 <View style={{
-                                    width: '100%', maxWidth: 380, backgroundColor: '#FFFFFF', borderRadius: 24,
+                                    width: '100%', maxWidth: 380, backgroundColor: Colors.surface, borderRadius: 24,
                                     padding: 22, shadowColor: '#000', shadowOffset: { width: 0, height: 8 },
                                     shadowOpacity: 0.25, shadowRadius: 20, elevation: 10,
                                 }}>
                                     <TouchableOpacity
                                         onPress={() => setPhaseChangeTarget(null)}
-                                        style={{ position: 'absolute', top: 14, right: 14, padding: 6, borderRadius: 8, backgroundColor: '#F3F4F6', zIndex: 1 }}
+                                        style={{ position: 'absolute', top: 14, right: 14, padding: 6, borderRadius: 8, backgroundColor: Colors.fill, zIndex: 1 }}
                                     >
-                                        <Ionicons name="close" size={18} color="#64748B" />
+                                        <Ionicons name="close" size={18} color={Colors.textSecondary} />
                                     </TouchableOpacity>
 
                                     {/* Icon header */}
-                                    <View style={{ alignItems: 'center', marginBottom: 14 }}>
+                                    <View style={{ alignItems: 'center', marginBottom: 16 }}>
                                         <View style={{
                                             width: 56, height: 56, borderRadius: 28,
-                                            backgroundColor: (isBlocked ? '#F59E0B' : targetMeta?.color || '#3A78B5') + '18',
+                                            backgroundColor: (isBlocked ? Colors.warning : targetMeta?.color || Colors.primaryText) + '18',
                                             alignItems: 'center', justifyContent: 'center', marginBottom: 12,
                                         }}>
                                             <Ionicons
                                                 name={isBlocked ? 'alert-circle-outline' : 'swap-horizontal-outline'}
                                                 size={28}
-                                                color={isBlocked ? '#F59E0B' : targetMeta?.color || '#3A78B5'}
+                                                color={isBlocked ? Colors.warningText : targetMeta?.color || Colors.primaryText}
                                             />
                                         </View>
-                                        <Text style={{ fontSize: 17, fontWeight: '800', color: '#1E293B' }}>Switch Phase?</Text>
+                                        <Text style={{ fontSize: 17, fontWeight: '700', color: Colors.textPrimary }}>Switch Phase?</Text>
                                     </View>
 
                                     {/* From -> To */}
                                     <View style={{
                                         flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-                                        backgroundColor: '#F8FAFC', borderRadius: 14, padding: 12, marginBottom: 14,
+                                        backgroundColor: Colors.background, borderRadius: 14, padding: 12, marginBottom: 16,
                                     }}>
                                         <View style={{ flex: 1, alignItems: 'center' }}>
-                                            <Text style={{ fontSize: 10, color: '#94A3B8', fontWeight: '600', textTransform: 'uppercase' }}>From</Text>
-                                            <Text style={{ fontSize: 13, fontWeight: '700', color: '#1E293B', marginTop: 2 }} numberOfLines={1}>
+                                            <Text style={{ fontSize: 11, color: Colors.textTertiary, fontWeight: '600', textTransform: 'uppercase' }}>From</Text>
+                                            <Text style={{ fontSize: 13, fontWeight: '700', color: Colors.textPrimary, marginTop: 2 }} numberOfLines={1}>
                                                 {currentPhase ? currentPhase.name : '—'}
                                             </Text>
                                         </View>
-                                        <Ionicons name="arrow-forward" size={18} color="#CBD5E1" style={{ marginHorizontal: 8 }} />
+                                        <Ionicons name="arrow-forward" size={18} color={Colors.textTertiary} style={{ marginHorizontal: 8 }} />
                                         <View style={{ flex: 1, alignItems: 'center' }}>
-                                            <Text style={{ fontSize: 10, color: '#94A3B8', fontWeight: '600', textTransform: 'uppercase' }}>To</Text>
-                                            <Text style={{ fontSize: 13, fontWeight: '700', color: '#3A78B5', marginTop: 2 }} numberOfLines={1}>
+                                            <Text style={{ fontSize: 11, color: Colors.textTertiary, fontWeight: '600', textTransform: 'uppercase' }}>To</Text>
+                                            <Text style={{ fontSize: 13, fontWeight: '700', color: Colors.primaryText, marginTop: 2 }} numberOfLines={1}>
                                                 {phaseChangeTarget.name}
                                             </Text>
                                         </View>
@@ -6562,11 +6562,11 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     {/* Warning banner when skipping ahead */}
                                     {isBlocked && currentPhase && (
                                         <View style={{
-                                            flexDirection: 'row', backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FDE68A',
+                                            flexDirection: 'row', backgroundColor: Colors.warningLight, borderWidth: 1, borderColor: Colors.warning,
                                             borderRadius: 12, padding: 12, marginBottom: 16,
                                         }}>
-                                            <Ionicons name="warning-outline" size={16} color="#D97706" style={{ marginRight: 8, marginTop: 1 }} />
-                                            <Text style={{ flex: 1, fontSize: 12, color: '#92400E', lineHeight: 17 }}>
+                                            <Ionicons name="warning-outline" size={16} color={Colors.warningText} style={{ marginRight: 8, marginTop: 1 }} />
+                                            <Text style={{ flex: 1, fontSize: 12, color: Colors.orangeText, lineHeight: 17 }}>
                                                 "{currentPhase.name}" is only {currentPhase.progress}% complete. Switching now will skip ahead before it's finished.
                                             </Text>
                                         </View>
@@ -6575,7 +6575,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
 
                                     <SwipeToConfirmBar
                                         label={isBlocked ? 'Slide to switch anyway' : 'Slide to confirm'}
-                                        color={isBlocked ? '#F59E0B' : '#3A78B5'}
+                                        color={isBlocked ? Colors.warningText : Colors.primary}
                                         onConfirm={confirmSwitch}
                                     />
                                 </View>
@@ -6592,51 +6592,51 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 animationType="fade"
                 onRequestClose={closeNextPhaseSuggestion}
             >
-                <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.6)', justifyContent: 'center', alignItems: 'center', padding: 24 }}>
+                <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.6)', justifyContent: 'center', alignItems: 'center', padding: 26 }}>
                     {nextPhaseSuggestion && (() => {
                         const miniSec = getActiveMiniSection();
                         const activePhase = getActivePhaseForMiniSection();
                         const STATUS_META: Record<string, { label: string; color: string; icon: string }> = {
-                            NOT_STARTED: { label: 'Not Started', color: '#94A3B8', icon: 'ellipse-outline' },
-                            IN_PROGRESS: { label: 'In Progress', color: '#3A78B5', icon: 'time-outline' },
-                            ON_HOLD: { label: 'On Hold', color: '#F59E0B', icon: 'pause-circle-outline' },
-                            COMPLETED: { label: 'Completed', color: '#10B981', icon: 'checkmark-circle-outline' },
+                            NOT_STARTED: { label: 'Not Started', color: Colors.textTertiary, icon: 'ellipse-outline' },
+                            IN_PROGRESS: { label: 'In Progress', color: Colors.primaryText, icon: 'time-outline' },
+                            ON_HOLD: { label: 'On Hold', color: Colors.warningText, icon: 'pause-circle-outline' },
+                            COMPLETED: { label: 'Completed', color: Colors.successText, icon: 'checkmark-circle-outline' },
                         };
 
                         return (
                             <Animated.View style={{
-                                width: '100%', maxWidth: 380, maxHeight: '85%', backgroundColor: '#FFFFFF', borderRadius: 28,
-                                paddingTop: 24, paddingBottom: 16, paddingHorizontal: 22,
+                                width: '100%', maxWidth: 380, maxHeight: '85%', backgroundColor: Colors.surface, borderRadius: 28,
+                                paddingTop: 26, paddingBottom: 16, paddingHorizontal: 22,
                                 shadowColor: '#000', shadowOffset: { width: 0, height: 14 }, shadowOpacity: 0.3, shadowRadius: 26, elevation: 14,
                                 opacity: nextPhaseModalOpacity,
                                 transform: [{ scale: nextPhaseModalScale }],
                             }}>
                                 <TouchableOpacity
                                     onPress={closeNextPhaseSuggestion}
-                                    style={{ position: 'absolute', top: 14, right: 14, padding: 6, borderRadius: 8, backgroundColor: '#F3F4F6', zIndex: 1 }}
+                                    style={{ position: 'absolute', top: 14, right: 14, padding: 6, borderRadius: 8, backgroundColor: Colors.fill, zIndex: 1 }}
                                 >
-                                    <Ionicons name="close" size={18} color="#64748B" />
+                                    <Ionicons name="close" size={18} color={Colors.textSecondary} />
                                 </TouchableOpacity>
 
                                 {/* Success badge with halo ring */}
                                 <View style={{ alignItems: 'center' }}>
                                     <View style={{
-                                        width: 68, height: 68, borderRadius: 34, backgroundColor: '#D1FAE5',
-                                        alignItems: 'center', justifyContent: 'center', marginBottom: 14,
+                                        width: 68, height: 68, borderRadius: 34, backgroundColor: Colors.successBorder,
+                                        alignItems: 'center', justifyContent: 'center', marginBottom: 16,
                                     }}>
                                         <View style={{
-                                            width: 48, height: 48, borderRadius: 24, backgroundColor: '#10B981',
+                                            width: 48, height: 48, borderRadius: 24, backgroundColor: Colors.success,
                                             alignItems: 'center', justifyContent: 'center',
                                             shadowColor: '#10B981', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8, elevation: 5,
                                         }}>
-                                            <Ionicons name="checkmark" size={26} color="#FFFFFF" />
+                                            <Ionicons name="checkmark" size={26} color={Colors.onPrimary} />
                                         </View>
                                     </View>
 
-                                    <Text style={{ fontSize: 18, fontWeight: '800', color: '#1E293B', textAlign: 'center' }} numberOfLines={2}>
+                                    <Text style={{ fontSize: 19, fontWeight: '700', color: Colors.textPrimary, textAlign: 'center' }} numberOfLines={2}>
                                         {nextPhaseSuggestion.completedPhaseName} Completed!
                                     </Text>
-                                    <Text style={{ fontSize: 12, color: '#64748B', textAlign: 'center', marginTop: 4, marginBottom: 16, lineHeight: 17 }}>
+                                    <Text style={{ fontSize: 12, color: Colors.textSecondary, textAlign: 'center', marginTop: 4, marginBottom: 16, lineHeight: 17 }}>
                                         Great work! Add the next phase to continue
                                     </Text>
                                 </View>
@@ -6653,20 +6653,20 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                     onPress={() => addPhaseToTracker(name)}
                                                     style={{
                                                         flexDirection: 'row', alignItems: 'center', gap: 10,
-                                                        paddingVertical: 12, paddingHorizontal: 14,
-                                                        borderRadius: 12, borderWidth: 1, borderColor: '#E2E8F0',
-                                                        backgroundColor: '#F8FAFC', marginBottom: 8,
+                                                        paddingVertical: 12, paddingHorizontal: 16,
+                                                        borderRadius: 12, borderWidth: 1, borderColor: Colors.border,
+                                                        backgroundColor: Colors.background, marginBottom: 8,
                                                     }}
                                                     activeOpacity={0.7}
                                                 >
-                                                    <Ionicons name="add-circle-outline" size={18} color="#3A78B5" />
-                                                    <Text style={{ flex: 1, fontSize: 14, fontWeight: '600', color: '#1E293B' }}>{name}</Text>
-                                                    <Ionicons name="chevron-forward" size={15} color="#94A3B8" />
+                                                    <Ionicons name="add-circle-outline" size={18} color={Colors.primaryText} />
+                                                    <Text style={{ flex: 1, fontSize: 14, fontWeight: '600', color: Colors.textPrimary }}>{name}</Text>
+                                                    <Ionicons name="chevron-forward" size={15} color={Colors.textTertiary} />
                                                 </TouchableOpacity>
                                             ))}
                                             {remaining.length === 0 && (
                                                 <View style={{ alignItems: 'center', paddingVertical: 16 }}>
-                                                    <Text style={{ fontSize: 13, color: '#94A3B8', fontWeight: '500' }}>All predefined phases added</Text>
+                                                    <Text style={{ fontSize: 13, color: Colors.textTertiary, fontWeight: '500' }}>All predefined phases added</Text>
                                                 </View>
                                             )}
                                         </ScrollView>
@@ -6674,32 +6674,32 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                 })()}
 
                                 {/* Custom phase input */}
-                                <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: '#F1F5F9', paddingTop: 12 }}>
-                                    <Text style={{ fontSize: 11, fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>
+                                <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: Colors.borderLight, paddingTop: 12 }}>
+                                    <Text style={{ fontSize: 11, fontWeight: '700', color: Colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>
                                         Custom Phase
                                     </Text>
                                     <View style={{ flexDirection: 'row', gap: 8 }}>
                                         <TextInput
                                             style={{
-                                                flex: 1, borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 10,
-                                                paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#1E293B',
-                                                backgroundColor: '#F8FAFC',
+                                                flex: 1, borderWidth: 1, borderColor: Colors.border, borderRadius: 10,
+                                                paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: Colors.textPrimary,
+                                                backgroundColor: Colors.background,
                                             }}
                                             value={customPhaseName}
                                             onChangeText={setCustomPhaseName}
                                             placeholder="e.g. Waterproofing..."
-                                            placeholderTextColor="#94A3B8"
+                                            placeholderTextColor={Colors.textTertiary}
                                         />
                                         <TouchableOpacity
                                             style={{
-                                                backgroundColor: customPhaseName.trim() ? '#3A78B5' : '#E2E8F0',
+                                                backgroundColor: customPhaseName.trim() ? Colors.primary : Colors.fillStrong,
                                                 paddingHorizontal: 16, borderRadius: 10, justifyContent: 'center',
                                             }}
                                             onPress={() => customPhaseName.trim() && addPhaseToTracker(customPhaseName.trim())}
                                             activeOpacity={0.8}
                                             disabled={!customPhaseName.trim()}
                                         >
-                                            <Text style={{ fontSize: 13, fontWeight: '700', color: customPhaseName.trim() ? '#FFFFFF' : '#94A3B8' }}>Add</Text>
+                                            <Text style={{ fontSize: 13, fontWeight: '700', color: customPhaseName.trim() ? Colors.onPrimary : Colors.textTertiary }}>Add</Text>
                                         </TouchableOpacity>
                                     </View>
                                 </View>
@@ -6715,30 +6715,30 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                     pointerEvents="none"
                     style={{
                         position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-                        alignItems: 'center', justifyContent: 'center', padding: 24,
+                        alignItems: 'center', justifyContent: 'center', padding: 26,
                     }}
                 >
                     <Animated.View style={{
-                        alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 20,
-                        paddingVertical: 22, paddingHorizontal: 28, maxWidth: 280,
+                        alignItems: 'center', backgroundColor: Colors.surface, borderRadius: 20,
+                        paddingVertical: 22, paddingHorizontal: 26, maxWidth: 280,
                         shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.25, shadowRadius: 20, elevation: 12,
                         opacity: progressToastOpacity,
                         transform: [{ scale: progressToastScale }],
                     }}>
                         <View style={{
-                            width: 56, height: 56, borderRadius: 28, backgroundColor: '#D1FAE5',
+                            width: 56, height: 56, borderRadius: 28, backgroundColor: Colors.successBorder,
                             alignItems: 'center', justifyContent: 'center', marginBottom: 12,
                         }}>
                             <Animated.View style={{ transform: [{ scale: progressToastCheckScale }] }}>
                                 <View style={{
-                                    width: 38, height: 38, borderRadius: 19, backgroundColor: '#10B981',
+                                    width: 38, height: 38, borderRadius: 19, backgroundColor: Colors.success,
                                     alignItems: 'center', justifyContent: 'center',
                                 }}>
-                                    <Ionicons name="checkmark" size={22} color="#FFFFFF" />
+                                    <Ionicons name="checkmark" size={22} color={Colors.onPrimary} />
                                 </View>
                             </Animated.View>
                         </View>
-                        <Text style={{ fontSize: 14, fontWeight: '700', color: '#1E293B', textAlign: 'center' }} numberOfLines={2}>
+                        <Text style={{ fontSize: 14, fontWeight: '700', color: Colors.textPrimary, textAlign: 'center' }} numberOfLines={2}>
                             {progressToast.message}
                         </Text>
                     </Animated.View>
@@ -6748,7 +6748,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
     );
 };
 
-const actionStyles = StyleSheet.create({
+const actionStyles = themed(() => (StyleSheet.create({
     stickyActionButtonsContainer: {
         flexDirection: 'row',
         marginHorizontal: 16,
@@ -6757,8 +6757,8 @@ const actionStyles = StyleSheet.create({
         borderRadius: 10,
         overflow: 'hidden',
         borderWidth: 1,
-        borderColor: '#E5E7EB',
-        backgroundColor: '#FFFFFF',
+        borderColor: Colors.border,
+        backgroundColor: Colors.surface,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.06,
@@ -6770,55 +6770,55 @@ const actionStyles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#F0FDF4',
+        backgroundColor: Colors.successLight,
         paddingVertical: 9,
         paddingHorizontal: 10,
         borderRightWidth: 0.5,
-        borderRightColor: '#E5E7EB',
+        borderRightColor: Colors.border,
         gap: 6,
     },
     addMaterialButtonText: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#059669',
+        color: Colors.successText,
     },
     addUsageButton: {
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#FEF2F2',
+        backgroundColor: Colors.errorLight,
         paddingVertical: 9,
         paddingHorizontal: 10,
         borderLeftWidth: 0.5,
-        borderLeftColor: '#E5E7EB',
+        borderLeftColor: Colors.border,
         gap: 6,
     },
     addUsageButtonText: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#DC2626',
+        color: Colors.errorText,
     },
     addMaterialButtonDisabled: {
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         opacity: 0.7,
     },
     addMaterialButtonTextDisabled: {
-        color: '#94A3B8',
+        color: Colors.textTertiary,
     },
     addUsageButtonDisabled: {
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         opacity: 0.7,
     },
     addUsageButtonTextDisabled: {
-        color: '#94A3B8',
+        color: Colors.textTertiary,
     },
     sectionCompletedBanner: {
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: Colors.successLight,
         paddingVertical: 10,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         marginBottom: 8,
         borderRadius: 14,
         borderWidth: 1,
@@ -6836,10 +6836,10 @@ const actionStyles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         padding: 16,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
@@ -6848,8 +6848,8 @@ const actionStyles = StyleSheet.create({
         elevation: 3,
     },
     completionStatusCardCompleted: {
-        backgroundColor: '#F0FDF4',
-        borderColor: '#BBF7D0',
+        backgroundColor: Colors.successLight,
+        borderColor: Colors.successBorder,
     },
     completionStatusLeft: {
         flexDirection: 'row',
@@ -6863,33 +6863,33 @@ const actionStyles = StyleSheet.create({
     completionStatusTitle: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     completionStatusSubtitle: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     completionToggleButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#059669',
+        backgroundColor: Colors.success,
         paddingVertical: 8,
         paddingHorizontal: 16,
         borderRadius: 8,
         gap: 6,
     },
     completionToggleButtonUndo: {
-        backgroundColor: '#F59E0B',
+        backgroundColor: Colors.warning,
     },
     completionToggleButtonText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
-});
+})));
 
-const dateGroupStyles = StyleSheet.create({
+const dateGroupStyles = themed(() => (StyleSheet.create({
     dateGroupContainer: {
         marginBottom: 20,
     },
@@ -6900,9 +6900,9 @@ const dateGroupStyles = StyleSheet.create({
         paddingVertical: 12,
         paddingHorizontal: 16,
         marginBottom: 8,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderBottomWidth: 1,
-        borderBottomColor: '#E2E8F0',
+        borderBottomColor: Colors.border,
         width: '100%',
     },
     dateHeaderLeft: {
@@ -6918,16 +6918,16 @@ const dateGroupStyles = StyleSheet.create({
     materialCountText: {
         fontSize: 13,
         fontWeight: '500',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     dateHeaderText: {
         fontSize: 13,
         fontWeight: '500',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
-});
+})));
 
-const sectionStyles = StyleSheet.create({
+const sectionStyles = themed(() => (StyleSheet.create({
     filtersContainer: {
         backgroundColor: Colors.surface,
         borderRadius: 18,
@@ -6936,7 +6936,7 @@ const sectionStyles = StyleSheet.create({
         marginBottom: 6,
         marginHorizontal: 16,
         borderWidth: 1,
-        borderColor: '#E8EDF4',
+        borderColor: Colors.border,
         gap: 8,
     },
     filterRow: {
@@ -6961,17 +6961,17 @@ const sectionStyles = StyleSheet.create({
     noSectionsCompact: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FFFBEB',
+        backgroundColor: Colors.warningLight,
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 6,
         borderWidth: 1,
-        borderColor: '#FDE68A',
+        borderColor: Colors.warning,
         gap: 4,
     },
     noSectionsTextCompact: {
         fontSize: 11,
-        color: '#92400E',
+        color: Colors.orangeText,
         fontWeight: '500',
     },
     modalOverlay: {
@@ -6982,77 +6982,77 @@ const sectionStyles = StyleSheet.create({
         padding: 20,
     },
     modalContent: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
-        padding: 24,
+        padding: 26,
         width: '100%',
         maxWidth: 400,
     },
     modalTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 20,
     },
     dateLabel: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#334155',
+        color: Colors.textPrimary,
         marginBottom: 8,
         marginTop: 12,
     },
     dateButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
-        padding: 14,
+        borderColor: Colors.border,
+        padding: 16,
         gap: 12,
     },
     dateButtonText: {
         fontSize: 15,
-        color: '#1E293B',
+        color: Colors.textPrimary,
         flex: 1,
     },
     modalButtons: {
         flexDirection: 'row',
         justifyContent: 'flex-end',
-        marginTop: 24,
+        marginTop: 26,
         gap: 12,
     },
     modalCancelButton: {
         paddingVertical: 10,
         paddingHorizontal: 20,
         borderRadius: 8,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
     },
     modalCancelText: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     modalApplyButton: {
         paddingVertical: 10,
         paddingHorizontal: 20,
         borderRadius: 8,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
     modalApplyText: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
-});
+})));
 
-const paginationStyles = StyleSheet.create({
+const paginationStyles = themed(() => (StyleSheet.create({
     headerContainer: {
         marginBottom: 10,
     },
     filteredText: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '400',
         paddingLeft: 4,
     },
@@ -7063,13 +7063,13 @@ const paginationStyles = StyleSheet.create({
         paddingHorizontal: 4,
     },
     infoText: {
-        fontSize: 13.5,
+        fontSize: 14,
         color: Colors.textSecondary,
         fontWeight: '500',
     },
-});
+})));
 
-const loadingStyles = StyleSheet.create({
+const loadingStyles = themed(() => (StyleSheet.create({
     loadingOverlay: {
         position: 'absolute',
         top: 0,
@@ -7082,7 +7082,7 @@ const loadingStyles = StyleSheet.create({
         zIndex: 1000,
     },
     loadingContainer: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 20,
         padding: 32,
         alignItems: 'center',
@@ -7097,17 +7097,17 @@ const loadingStyles = StyleSheet.create({
         marginBottom: 20,
     },
     loadingTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 8,
         textAlign: 'center',
     },
     loadingSubtitle: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         textAlign: 'center',
-        marginBottom: 24,
+        marginBottom: 26,
         lineHeight: 20,
     },
     dotsContainer: {
@@ -7119,21 +7119,21 @@ const loadingStyles = StyleSheet.create({
         width: 8,
         height: 8,
         borderRadius: 4,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
-});
+})));
 
 // Completion styles
-const completionStyles = StyleSheet.create({
+const completionStyles = themed(() => (StyleSheet.create({
     miniSectionCompletionButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         paddingHorizontal: 10,
         paddingVertical: 6,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#CBD5E1',
+        borderColor: Colors.border,
         marginTop: 8,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
@@ -7142,8 +7142,8 @@ const completionStyles = StyleSheet.create({
         elevation: 1,
     },
     miniSectionCompletionButtonCompleted: {
-        backgroundColor: '#ECFDF5',
-        borderColor: '#10B981',
+        backgroundColor: Colors.successLight,
+        borderColor: Colors.success,
         shadowColor: '#10B981',
         shadowOpacity: 0.15,
     },
@@ -7151,15 +7151,15 @@ const completionStyles = StyleSheet.create({
         marginLeft: 4,
         fontSize: 12,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     miniSectionCompletionButtonTextCompleted: {
-        color: '#059669',
+        color: Colors.successText,
     },
-});
+})));
 
 // Confirmation Modal Styles
-const confirmModalStyles = StyleSheet.create({
+const confirmModalStyles = themed(() => (StyleSheet.create({
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.6)',
@@ -7168,7 +7168,7 @@ const confirmModalStyles = StyleSheet.create({
         padding: 20,
     },
     modalContainer: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 20,
         width: '100%',
         maxWidth: 400,
@@ -7180,21 +7180,21 @@ const confirmModalStyles = StyleSheet.create({
     },
     modalHeader: {
         alignItems: 'center',
-        padding: 24,
+        padding: 26,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     modalTitle: {
         fontSize: 22,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginTop: 16,
         marginBottom: 12,
         textAlign: 'center',
     },
     modalMessage: {
         fontSize: 15,
-        color: '#64748B',
+        color: Colors.textSecondary,
         textAlign: 'center',
         lineHeight: 22,
     },
@@ -7205,8 +7205,8 @@ const confirmModalStyles = StyleSheet.create({
     },
     cancelButton: {
         flex: 1,
-        backgroundColor: '#F1F5F9',
-        paddingVertical: 14,
+        backgroundColor: Colors.fill,
+        paddingVertical: 16,
         borderRadius: 12,
         alignItems: 'center',
         justifyContent: 'center',
@@ -7214,32 +7214,32 @@ const confirmModalStyles = StyleSheet.create({
     cancelButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#475569',
+        color: Colors.textSecondary,
     },
     confirmButton: {
         flex: 1,
-        backgroundColor: '#059669',
-        paddingVertical: 14,
+        backgroundColor: Colors.success,
+        paddingVertical: 16,
         borderRadius: 12,
         alignItems: 'center',
         justifyContent: 'center',
     },
     confirmButtonReopen: {
-        backgroundColor: '#F59E0B',
+        backgroundColor: Colors.warning,
     },
     confirmButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     loadingContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
     },
-});
+})));
 
-const pageBannerStyles = StyleSheet.create({
+const pageBannerStyles = themed(() => (StyleSheet.create({
     headingRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -7250,8 +7250,8 @@ const pageBannerStyles = StyleSheet.create({
     },
     headingTitle: {
         fontSize: 22,
-        fontWeight: '800',
-        color: '#0F172A',
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.5,
     },
     addMaterialBtn: {
@@ -7265,11 +7265,11 @@ const pageBannerStyles = StyleSheet.create({
         flexShrink: 0,
     },
     addMaterialBtnText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 14,
         fontWeight: '700',
     },
-});
+})));
 
 export { Details };
 export default Details;

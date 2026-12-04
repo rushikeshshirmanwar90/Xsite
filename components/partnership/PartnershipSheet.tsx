@@ -1,5 +1,5 @@
 import { AuthButton } from '@/components/auth/AuthUI';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
@@ -96,7 +96,7 @@ const PartnershipSheet: React.FC<PartnershipSheetProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     overlay: {
         flex: 1,
         justifyContent: 'flex-end',
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
         paddingTop: 6,
     },
     title: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
         color: Colors.textPrimary,
         letterSpacing: -0.3,
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     body: {
         paddingHorizontal: 20,
         paddingTop: 12,
-        paddingBottom: 24,
+        paddingBottom: 26,
         gap: 20,
     },
     footer: {
@@ -165,6 +165,6 @@ const styles = StyleSheet.create({
         borderTopColor: Colors.border,
         backgroundColor: Colors.background,
     },
-});
+})));
 
 export default PartnershipSheet;

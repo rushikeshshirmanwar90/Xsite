@@ -1,4 +1,4 @@
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { Project } from '@/types/project';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
@@ -101,7 +101,7 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
             accessibilityLabel={`${item.name}${item.isCompleted ? ', completed' : ''}. ${selectHint}`}
         >
             <View style={styles.rowIcon}>
-                <Ionicons name="business-outline" size={19} color={Colors.primary} />
+                <Ionicons name="business-outline" size={19} color={Colors.primaryText} />
             </View>
             <View style={styles.rowText}>
                 <Text style={styles.rowName} numberOfLines={1}>{item.name}</Text>
@@ -172,7 +172,7 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
                                     accessibilityHint={topAction.subtitle}
                                 >
                                     <View style={styles.topActionIcon}>
-                                        <Ionicons name={topAction.icon} size={19} color="#FFFFFF" />
+                                        <Ionicons name={topAction.icon} size={19} color={Colors.onPrimary} />
                                     </View>
                                     <View style={styles.rowText}>
                                         <Text style={styles.topActionLabel} numberOfLines={1}>{topAction.label}</Text>
@@ -180,7 +180,7 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
                                             <Text style={styles.topActionSubtitle} numberOfLines={1}>{topAction.subtitle}</Text>
                                         )}
                                     </View>
-                                    <Ionicons name="download-outline" size={19} color={Colors.primaryDark} />
+                                    <Ionicons name="download-outline" size={19} color={Colors.primaryText} />
                                 </Pressable>
                                 <Text style={styles.sectionLabel}>Or pick one project</Text>
                             </>
@@ -237,7 +237,7 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
 
 export default CostSummaryProjectPicker;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     overlay: {
         flex: 1,
         backgroundColor: 'rgba(15,23,42,0.45)',
@@ -282,8 +282,8 @@ const styles = StyleSheet.create({
     },
     headerTitle: {
         fontSize: 19,
-        fontWeight: '800',
-        color: '#0F172A',
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.3,
     },
     headerSubtitle: {
@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
         width: 34,
         height: 34,
         borderRadius: 17,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.primaryLight,
     },
     topActionPressed: {
-        backgroundColor: '#C7E1FB',
+        backgroundColor: Colors.primaryBorder,
     },
     topActionIcon: {
         width: 40,
@@ -328,13 +328,13 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     topActionLabel: {
-        fontSize: 15.5,
+        fontSize: 16,
         fontWeight: '700',
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
     topActionSubtitle: {
-        fontSize: 12.5,
-        color: Colors.primaryDark,
+        fontSize: 13,
+        color: Colors.primaryText,
         opacity: 0.8,
         marginTop: 2,
     },
@@ -358,12 +358,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         minHeight: 44,
         borderRadius: 12,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
     },
     searchInput: {
         flex: 1,
         fontSize: 15,
-        color: '#0F172A',
+        color: Colors.textPrimary,
         paddingVertical: Platform.OS === 'ios' ? 10 : 6,
     },
 
@@ -378,7 +378,7 @@ const styles = StyleSheet.create({
     },
     separator: {
         height: 1,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         marginLeft: 52,
     },
     row: {
@@ -403,12 +403,12 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     rowName: {
-        fontSize: 15.5,
+        fontSize: 16,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
     },
     rowAddress: {
-        fontSize: 12.5,
+        fontSize: 13,
         color: Colors.textSecondary,
         marginTop: 2,
     },
@@ -416,12 +416,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         paddingVertical: 3,
         borderRadius: 8,
-        backgroundColor: '#ECFDF5',
+        backgroundColor: Colors.successLight,
     },
     completedBadgeText: {
-        fontSize: 11.5,
+        fontSize: 12,
         fontWeight: '700',
-        color: '#047857',
+        color: Colors.successText,
     },
 
     // Empty
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
     emptyTitle: {
         fontSize: 15,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         marginTop: 4,
     },
     emptyBody: {
@@ -441,4 +441,4 @@ const styles = StyleSheet.create({
         color: Colors.textSecondary,
         textAlign: 'center',
     },
-});
+})));

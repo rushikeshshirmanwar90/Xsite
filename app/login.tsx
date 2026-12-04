@@ -14,7 +14,7 @@ import {
     signalSuccess,
 } from '@/components/auth/AuthUI';
 import CustomTextInput from '@/components/common/CustomTextInput';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
 import { addPassword, confirmMail, findUserType, forgetPassword, getUser, login, sendOtp, verifyOtp } from '@/functions/login';
 import { setAuthToken } from '@/utils/axiosConfig';
@@ -691,7 +691,7 @@ export default function LoginScreen() {
                     accessibilityRole="progressbar"
                     accessibilityLabel="Logging in"
                 >
-                    <ActivityIndicator size="large" color={Colors.primary} />
+                    <ActivityIndicator size="large" color={Colors.primaryText} />
                     <Text style={styles.navigatingText}>Logging in…</Text>
                 </View>
             )}
@@ -699,7 +699,7 @@ export default function LoginScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     screen: {
         flex: 1,
         backgroundColor: Colors.background,
@@ -724,10 +724,10 @@ const styles = StyleSheet.create({
     },
     form: {
         gap: 20,
-        marginTop: 40,
+        marginTop: 42,
     },
     codeInput: {
-        fontSize: 24,
+        fontSize: 22,
         fontWeight: '600',
         letterSpacing: 6,
         fontVariant: ['tabular-nums'],
@@ -776,4 +776,4 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         color: Colors.textPrimary,
     },
-});
+})));

@@ -34,6 +34,7 @@ import {
   resizeCapturedPhoto,
   uploadMaterialSiteImage,
 } from '@/utils/locationPhoto';
+import { Colors, themed } from '@/constants/theme';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 const MAX_PHOTOS = 5;
@@ -502,7 +503,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
       <View style={styles.headerContainer}>
         <View style={styles.headerTitleGroup}>
           <TouchableOpacity onPress={onBack} activeOpacity={0.7} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={22} color="#1E293B" />
+            <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
           </TouchableOpacity>
           <View>
             <Text style={sharedStyles.formTitle}>Material Photos</Text>
@@ -515,7 +516,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
           </View>
         </View>
         <TouchableOpacity onPress={onClose} activeOpacity={0.7} style={styles.closeButtonContainer}>
-          <Ionicons name="close" size={22} color="#64748B" />
+          <Ionicons name="close" size={22} color={Colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -528,7 +529,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
         <View style={styles.infoCard}>
           <View style={styles.infoCardHeader}>
             <View style={styles.infoIconBadge}>
-              <Ionicons name="shield-checkmark" size={18} color="#2563EB" />
+              <Ionicons name="shield-checkmark" size={18} color={Colors.primaryText} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.infoCardTitle}>Site-Verified Photo Capture</Text>
@@ -540,20 +541,20 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
 
           <View style={styles.featurePillsRow}>
             <View style={styles.featurePill}>
-              <Ionicons name="camera" size={12} color="#2563EB" />
+              <Ionicons name="camera" size={12} color={Colors.primaryText} />
               <Text style={styles.featurePillText}>Camera Only</Text>
             </View>
             <View style={styles.featurePill}>
-              <Ionicons name="navigate" size={12} color="#2563EB" />
+              <Ionicons name="navigate" size={12} color={Colors.primaryText} />
               <Text style={styles.featurePillText}>GPS Watermark</Text>
             </View>
             <View style={styles.featurePill}>
-              <Ionicons name="time" size={12} color="#16A34A" />
-              <Text style={[styles.featurePillText, { color: '#16A34A' }]}>Timestamp</Text>
+              <Ionicons name="time" size={12} color={Colors.successText} />
+              <Text style={[styles.featurePillText, { color: Colors.successText }]}>Timestamp</Text>
             </View>
             <View style={styles.featurePill}>
-              <Ionicons name="cloud-upload" size={12} color="#475569" />
-              <Text style={[styles.featurePillText, { color: '#475569' }]}>Cloud Stored</Text>
+              <Ionicons name="cloud-upload" size={12} color={Colors.textSecondary} />
+              <Text style={[styles.featurePillText, { color: Colors.textSecondary }]}>Cloud Stored</Text>
             </View>
           </View>
         </View>
@@ -568,7 +569,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
           >
             {isBusy ? (
               <View style={styles.busyContainer}>
-                <ActivityIndicator size="large" color="#2563EB" />
+                <ActivityIndicator size="large" color={Colors.primaryText} />
                 <Text style={styles.busyTitle}>
                   {isCheckingPermissions
                     ? 'Checking Camera & Location...'
@@ -583,9 +584,9 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
             ) : (
               <View style={styles.captureCardInner}>
                 <View style={styles.cameraIconCircle}>
-                  <Ionicons name="camera" size={32} color="#FFFFFF" />
+                  <Ionicons name="camera" size={32} color={Colors.onPrimary} />
                   <View style={styles.cameraIconPulseBadge}>
-                    <Ionicons name="location" size={11} color="#FFFFFF" />
+                    <Ionicons name="location" size={11} color={Colors.onPrimary} />
                   </View>
                 </View>
 
@@ -596,9 +597,9 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
 
                 {/* Primary Button Inside Card */}
                 <View style={styles.openCameraButton}>
-                  <Ionicons name="aperture-outline" size={18} color="#FFFFFF" />
+                  <Ionicons name="aperture-outline" size={18} color={Colors.onPrimary} />
                   <Text style={styles.openCameraButtonText}>Open In-App Camera</Text>
-                  <Ionicons name="chevron-forward" size={16} color="#93C5FD" />
+                  <Ionicons name="chevron-forward" size={16} color={Colors.primaryText} />
                 </View>
 
                 {/* Status Indicator Badges */}
@@ -607,7 +608,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                     <View
                       style={[
                         styles.statusDot,
-                        { backgroundColor: cameraPermission?.granted ? '#22C55E' : '#94A3B8' },
+                        { backgroundColor: cameraPermission?.granted ? Colors.success : Colors.textTertiary },
                       ]}
                     />
                     <Text style={styles.statusPillText}>
@@ -616,7 +617,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                   </View>
 
                   <View style={styles.permissionStatusPill}>
-                    <View style={[styles.statusDot, { backgroundColor: '#22C55E' }]} />
+                    <View style={[styles.statusDot, { backgroundColor: Colors.success }]} />
                     <Text style={styles.statusPillText}>Auto GPS Geotag</Text>
                   </View>
                 </View>
@@ -665,7 +666,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
 
                     {/* Verified Geotag Pill */}
                     <View style={styles.geoPill}>
-                      <Ionicons name="shield-checkmark" size={12} color="#FFFFFF" />
+                      <Ionicons name="shield-checkmark" size={12} color={Colors.onPrimary} />
                       <Text style={styles.geoPillText}>GPS STAMPED</Text>
                     </View>
                   </TouchableOpacity>
@@ -675,7 +676,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                     {/* Project Name */}
                     {img.location?.projectName ? (
                       <View style={styles.photoProjectRow}>
-                        <Ionicons name="business" size={13} color="#D97706" />
+                        <Ionicons name="business" size={13} color={Colors.warningText} />
                         <Text style={styles.photoProjectText} numberOfLines={1}>
                           {img.location.projectName}
                         </Text>
@@ -684,7 +685,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
 
                     {/* Address */}
                     <View style={styles.photoLocationRow}>
-                      <Ionicons name="location-sharp" size={14} color="#EF4444" style={{ marginTop: 1 }} />
+                      <Ionicons name="location-sharp" size={14} color={Colors.errorText} style={{ marginTop: 1 }} />
                       <Text style={styles.photoAddressText} numberOfLines={2}>
                         {img.location?.address || 'Site Location Stamped'}
                       </Text>
@@ -693,7 +694,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                     {/* Coordinates Chip */}
                     {img.location?.latitude !== undefined && img.location?.longitude !== undefined && (
                       <View style={styles.coordinatesChip}>
-                        <Ionicons name="navigate-outline" size={11} color="#475569" />
+                        <Ionicons name="navigate-outline" size={11} color={Colors.textSecondary} />
                         <Text style={styles.photoCoordsText}>
                           {img.location.latitude.toFixed(5)}°, {img.location.longitude.toFixed(5)}°
                         </Text>
@@ -703,7 +704,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                     {/* Footer Row: Timestamp & Delete */}
                     <View style={styles.photoFooterRow}>
                       <View style={styles.photoTimeGroup}>
-                        <Ionicons name="time-outline" size={13} color="#64748B" />
+                        <Ionicons name="time-outline" size={13} color={Colors.textSecondary} />
                         <Text style={styles.photoTimeText}>
                           {img.location?.timestamp || formatPhotoTimestamp()}
                         </Text>
@@ -714,7 +715,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                         style={styles.deletePhotoButton}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       >
-                        <Ionicons name="trash-outline" size={14} color="#EF4444" />
+                        <Ionicons name="trash-outline" size={14} color={Colors.errorText} />
                         <Text style={styles.deletePhotoText}>Delete</Text>
                       </TouchableOpacity>
                     </View>
@@ -728,7 +729,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
         {/* Max Photos Reached Notice */}
         {materialImages.length >= MAX_PHOTOS && (
           <View style={styles.limitBanner}>
-            <Ionicons name="information-circle" size={18} color="#2563EB" />
+            <Ionicons name="information-circle" size={18} color={Colors.primaryText} />
             <Text style={styles.limitBannerText}>
               Maximum limit of {MAX_PHOTOS} photos reached. Delete any photo to capture a new one.
             </Text>
@@ -739,7 +740,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
         {materialImages.length === 0 && !isBusy && (
           <View style={styles.emptyContainer}>
             <View style={styles.emptyIconCircle}>
-              <Ionicons name="camera-outline" size={36} color="#94A3B8" />
+              <Ionicons name="camera-outline" size={36} color={Colors.textTertiary} />
             </View>
             <Text style={styles.emptyTitle}>No Photos Added Yet</Text>
             <Text style={styles.emptyDesc}>
@@ -758,7 +759,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
             <Text style={styles.continueButtonText}>
               Proceed to Review ({materialImages.length} Photo{materialImages.length > 1 ? 's' : ''})
             </Text>
-            <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+            <Ionicons name="arrow-forward" size={18} color={Colors.onPrimary} />
           </TouchableOpacity>
         )}
       </ScrollView>
@@ -817,7 +818,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                   activeOpacity={0.7}
                   style={styles.cameraCircleBtn}
                 >
-                  <Ionicons name="close" size={24} color="#FFFFFF" />
+                  <Ionicons name="close" size={24} color={Colors.onPrimary} />
                 </TouchableOpacity>
 
                 {/* Live GPS Status Pill */}
@@ -839,11 +840,11 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                   ]}
                 >
                   {locatingLive ? (
-                    <ActivityIndicator size="small" color="#60A5FA" style={{ transform: [{ scale: 0.75 }] }} />
+                    <ActivityIndicator size="small" color={Colors.primaryText} style={{ transform: [{ scale: 0.75 }] }} />
                   ) : liveLocation ? (
                     <View style={styles.livePulseDot} />
                   ) : (
-                    <Ionicons name="warning" size={13} color="#F59E0B" />
+                    <Ionicons name="warning" size={13} color={Colors.warningText} />
                   )}
 
                   <Text style={styles.cameraStatusText} numberOfLines={1}>
@@ -872,7 +873,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                   <Ionicons
                     name={flashMode === 'off' ? 'flash-off' : 'flash'}
                     size={20}
-                    color={flashMode === 'off' ? '#94A3B8' : '#FBBF24'}
+                    color={flashMode === 'off' ? Colors.textTertiary : Colors.warning}
                   />
                   {flashMode === 'auto' && <Text style={styles.flashAutoText}>A</Text>}
                 </TouchableOpacity>
@@ -887,7 +888,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                       <Ionicons
                         name={liveLocation ? 'shield-checkmark' : 'location-sharp'}
                         size={15}
-                        color={liveLocation ? '#22C55E' : '#F59E0B'}
+                        color={liveLocation ? Colors.successText : Colors.warning}
                       />
                       <Text style={styles.liveLocationLabel} numberOfLines={1}>
                         {projectName || 'CONSTRUCTION SITE'}
@@ -900,9 +901,9 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                       style={styles.refreshLocButton}
                     >
                       {locatingLive ? (
-                        <ActivityIndicator size="small" color="#60A5FA" />
+                        <ActivityIndicator size="small" color={Colors.primaryText} />
                       ) : (
-                        <Ionicons name="refresh" size={14} color="#94A3B8" />
+                        <Ionicons name="refresh" size={14} color={Colors.textTertiary} />
                       )}
                     </TouchableOpacity>
                   </View>
@@ -938,7 +939,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                           onPress={handleTurnOnLocationInCamera}
                           activeOpacity={0.8}
                         >
-                          <Ionicons name="navigate" size={13} color="#FFFFFF" />
+                          <Ionicons name="navigate" size={13} color={Colors.onPrimary} />
                           <Text style={styles.fixLocationText}>Turn On GPS</Text>
                         </TouchableOpacity>
                       )}
@@ -949,7 +950,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                           onPress={handleGrantPermissionInCamera}
                           activeOpacity={0.8}
                         >
-                          <Ionicons name="shield-outline" size={13} color="#FFFFFF" />
+                          <Ionicons name="shield-outline" size={13} color={Colors.onPrimary} />
                           <Text style={styles.fixLocationText}>Allow Location</Text>
                         </TouchableOpacity>
                       )}
@@ -970,7 +971,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                   >
                     <View style={styles.shutterInner}>
                       {isCapturing ? (
-                        <ActivityIndicator size="small" color="#2563EB" />
+                        <ActivityIndicator size="small" color={Colors.primaryText} />
                       ) : (
                         <View style={styles.shutterCore} />
                       )}
@@ -992,7 +993,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
             <View style={styles.previewRoot}>
               <View style={styles.previewHeader}>
                 <View style={styles.previewBadge}>
-                  <Ionicons name="eye" size={13} color="#60A5FA" />
+                  <Ionicons name="eye" size={13} color={Colors.primaryText} />
                   <Text style={styles.previewBadgeText}>CONFIRM WATERMARK</Text>
                 </View>
                 <Text style={styles.previewHeaderTitle}>Review Geo-Stamped Photo</Text>
@@ -1026,13 +1027,13 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                       <View style={styles.watermarkBadge}>
                         <View style={styles.watermarkTopRow}>
                           <View style={styles.watermarkProjectGroup}>
-                            <Ionicons name="business" size={13} color="#FBBF24" />
+                            <Ionicons name="business" size={13} color={Colors.warningText} />
                             <Text style={styles.watermarkProjectText} numberOfLines={1}>
                               {projectName || 'SITE RECORD'}
                             </Text>
                           </View>
                           <View style={styles.watermarkVerifiedPill}>
-                            <Ionicons name="checkmark-circle" size={11} color="#22C55E" />
+                            <Ionicons name="checkmark-circle" size={11} color={Colors.successText} />
                             <Text style={styles.watermarkVerifiedText}>VERIFIED</Text>
                           </View>
                         </View>
@@ -1041,7 +1042,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                           <Ionicons
                             name="location-sharp"
                             size={14}
-                            color="#EF4444"
+                            color={Colors.errorText}
                             style={{ marginTop: 1 }}
                           />
                           <Text style={styles.watermarkAddressText} numberOfLines={2}>
@@ -1052,7 +1053,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                         <View style={styles.watermarkMetaRow}>
                           {capturedPreview.location ? (
                             <View style={styles.watermarkCoordsGroup}>
-                              <Ionicons name="navigate-outline" size={11} color="#CBD5E1" />
+                              <Ionicons name="navigate-outline" size={11} color={Colors.textTertiary} />
                               <Text style={styles.watermarkMetaText}>
                                 {capturedPreview.location.latitude.toFixed(5)}°,{' '}
                                 {capturedPreview.location.longitude.toFixed(5)}°
@@ -1060,7 +1061,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                             </View>
                           ) : null}
                           <View style={styles.watermarkTimeGroup}>
-                            <Ionicons name="time-outline" size={11} color="#CBD5E1" />
+                            <Ionicons name="time-outline" size={11} color={Colors.textTertiary} />
                             <Text style={styles.watermarkMetaText}>
                               {capturedPreview.location?.timestamp || formatPhotoTimestamp()}
                             </Text>
@@ -1080,7 +1081,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                   disabled={isStamping}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="refresh" size={18} color="#FFFFFF" />
+                  <Ionicons name="refresh" size={18} color={Colors.onPrimary} />
                   <Text style={styles.retakeBtnText}>Retake Photo</Text>
                 </TouchableOpacity>
 
@@ -1094,9 +1095,9 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                   activeOpacity={0.85}
                 >
                   {isStamping ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
+                    <ActivityIndicator size="small" color={Colors.onPrimary} />
                   ) : (
-                    <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />
+                    <Ionicons name="checkmark-circle" size={20} color={Colors.onPrimary} />
                   )}
                   <Text style={styles.confirmBtnText}>
                     {isStamping ? 'Uploading Photo...' : 'Use This Photo'}
@@ -1119,10 +1120,10 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   headerContainer: {
     flexDirection: 'row',
@@ -1130,9 +1131,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.border,
   },
   headerTitleGroup: {
     flexDirection: 'row',
@@ -1142,7 +1143,7 @@ const styles = StyleSheet.create({
   backButton: {
     padding: 8,
     borderRadius: 10,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
   },
   stepBadgeRow: {
     flexDirection: 'row',
@@ -1151,28 +1152,28 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   stepBadge: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.fill,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: Colors.primaryBorder,
   },
   stepBadgeText: {
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#2563EB',
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.primaryText,
     letterSpacing: 0.5,
   },
   stepSubtitleText: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   closeButtonContainer: {
     padding: 8,
     borderRadius: 10,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
   },
   scrollView: {
     flex: 1,
@@ -1183,10 +1184,10 @@ const styles = StyleSheet.create({
   },
   // Verification Info Card
   infoCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#DBEAFE',
+    borderColor: Colors.primaryBorder,
     padding: 14,
     marginBottom: 16,
     shadowColor: '#2563EB',
@@ -1205,7 +1206,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.fill,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
@@ -1213,12 +1214,12 @@ const styles = StyleSheet.create({
   infoCardTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#1E3A8A',
+    color: Colors.primaryText,
     marginBottom: 2,
   },
   infoCardDescription: {
     fontSize: 12,
-    color: '#475569',
+    color: Colors.textSecondary,
     lineHeight: 17,
   },
   featurePillsRow: {
@@ -1227,15 +1228,15 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
   },
   featurePill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
@@ -1243,14 +1244,14 @@ const styles = StyleSheet.create({
   featurePillText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#2563EB',
+    color: Colors.primaryText,
   },
   // Main Capture Action Card
   captureCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     borderWidth: 1.5,
-    borderColor: '#2563EB',
+    borderColor: Colors.primary,
     padding: 20,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1272,7 +1273,7 @@ const styles = StyleSheet.create({
     width: 68,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#2563EB',
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -1290,21 +1291,21 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.error,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   captureCardTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   captureCardDesc: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     marginBottom: 16,
     lineHeight: 18,
@@ -1315,7 +1316,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#2563EB',
+    backgroundColor: Colors.primary,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 12,
@@ -1328,7 +1329,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   openCameraButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -1350,7 +1351,7 @@ const styles = StyleSheet.create({
   },
   statusPillText: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   busyContainer: {
@@ -1360,13 +1361,13 @@ const styles = StyleSheet.create({
   busyTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginTop: 12,
     marginBottom: 2,
   },
   busySubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   // Photos Section
   photosSection: {
@@ -1381,33 +1382,33 @@ const styles = StyleSheet.create({
   photosSectionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   counterBadge: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.fill,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: Colors.primaryBorder,
   },
   counterBadgeText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#2563EB',
+    color: Colors.primaryText,
   },
   photosSectionHint: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   photoGrid: {
     gap: 14,
   },
   photoCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -1435,7 +1436,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   photoIndexText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -1452,9 +1453,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   geoPillText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '800',
+    color: Colors.onPrimary,
+    fontSize: 11,
+    fontWeight: '700',
     letterSpacing: 0.3,
   },
   photoDetails: {
@@ -1469,7 +1470,7 @@ const styles = StyleSheet.create({
   photoProjectText: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#D97706',
+    color: Colors.warningText,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
@@ -1483,14 +1484,14 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     lineHeight: 18,
   },
   coordinatesChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
@@ -1499,7 +1500,7 @@ const styles = StyleSheet.create({
   },
   photoCoordsText: {
     fontSize: 11,
-    color: '#475569',
+    color: Colors.textSecondary,
     fontWeight: '600',
   },
   photoFooterRow: {
@@ -1508,7 +1509,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
   },
   photoTimeGroup: {
     flexDirection: 'row',
@@ -1517,7 +1518,7 @@ const styles = StyleSheet.create({
   },
   photoTimeText: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   deletePhotoButton: {
@@ -1527,27 +1528,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.errorLight,
   },
   deletePhotoText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#EF4444',
+    color: Colors.errorText,
   },
   limitBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.fill,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: Colors.primaryBorder,
     borderRadius: 10,
     padding: 12,
     marginBottom: 16,
   },
   limitBannerText: {
     fontSize: 12,
-    color: '#1E3A8A',
+    color: Colors.primaryText,
     fontWeight: '600',
     flex: 1,
   },
@@ -1555,16 +1556,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 36,
     paddingHorizontal: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   emptyIconCircle: {
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
@@ -1572,12 +1573,12 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#475569',
+    color: Colors.textSecondary,
     marginBottom: 4,
   },
   emptyDesc: {
     fontSize: 13,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -1586,7 +1587,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#2563EB',
+    backgroundColor: Colors.primary,
     paddingVertical: 14,
     borderRadius: 12,
     marginTop: 8,
@@ -1597,7 +1598,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   continueButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '700',
   },
@@ -1698,15 +1699,15 @@ const styles = StyleSheet.create({
   },
   cameraCircleBtnActive: {
     backgroundColor: 'rgba(15, 23, 42, 0.9)',
-    borderColor: '#FBBF24',
+    borderColor: Colors.warning,
   },
   flashAutoText: {
     position: 'absolute',
     bottom: 6,
     right: 7,
-    fontSize: 9,
-    fontWeight: '800',
-    color: '#FBBF24',
+    fontSize: 11,
+    fontWeight: '700',
+    color: Colors.warningText,
   },
   cameraStatusPill: {
     flexDirection: 'row',
@@ -1730,10 +1731,10 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#22C55E',
+    backgroundColor: Colors.success,
   },
   cameraStatusText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 12,
     fontWeight: '700',
     letterSpacing: 0.3,
@@ -1767,8 +1768,8 @@ const styles = StyleSheet.create({
   },
   liveLocationLabel: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#F59E0B',
+    fontWeight: '700',
+    color: Colors.warningText,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -1776,7 +1777,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   liveAddressText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 13,
     fontWeight: '700',
     lineHeight: 18,
@@ -1788,16 +1789,16 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   liveCoordsText: {
-    color: '#CBD5E1',
+    color: Colors.textTertiary,
     fontSize: 11,
     fontWeight: '600',
   },
   liveMetaDot: {
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontSize: 11,
   },
   liveTimestampText: {
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontSize: 11,
     fontWeight: '500',
   },
@@ -1814,13 +1815,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 6,
-    backgroundColor: '#2563EB',
+    backgroundColor: Colors.primary,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 6,
   },
   fixLocationText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 11,
     fontWeight: '700',
   },
@@ -1833,7 +1834,7 @@ const styles = StyleSheet.create({
     height: 80,
     borderRadius: 40,
     borderWidth: 4,
-    borderColor: '#FFFFFF',
+    borderColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
@@ -1849,7 +1850,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1857,9 +1858,9 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   shutterHint: {
     color: '#E2E8F0',
@@ -1888,25 +1889,25 @@ const styles = StyleSheet.create({
     gap: 5,
     backgroundColor: 'rgba(37, 99, 235, 0.25)',
     borderWidth: 1,
-    borderColor: '#2563EB',
+    borderColor: Colors.primary,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
     marginBottom: 6,
   },
   previewBadgeText: {
-    color: '#93C5FD',
-    fontSize: 10,
-    fontWeight: '800',
+    color: Colors.primaryText,
+    fontSize: 11,
+    fontWeight: '700',
     letterSpacing: 0.5,
   },
   previewHeaderTitle: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 17,
     fontWeight: '700',
   },
   previewHeaderSubtitle: {
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontSize: 12,
     marginTop: 2,
     textAlign: 'center',
@@ -1935,7 +1936,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderTopWidth: 2.5,
-    borderTopColor: '#2563EB',
+    borderTopColor: Colors.primary,
   },
   watermarkTopRow: {
     flexDirection: 'row',
@@ -1951,8 +1952,8 @@ const styles = StyleSheet.create({
   },
   watermarkProjectText: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#FBBF24',
+    fontWeight: '700',
+    color: Colors.warningText,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
@@ -1966,9 +1967,9 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   watermarkVerifiedText: {
-    color: '#4ADE80',
-    fontSize: 9,
-    fontWeight: '800',
+    color: Colors.successText,
+    fontSize: 11,
+    fontWeight: '700',
     letterSpacing: 0.3,
   },
   watermarkMainRow: {
@@ -1981,7 +1982,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 12,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     lineHeight: 16,
   },
   watermarkMetaRow: {
@@ -2005,7 +2006,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   watermarkMetaText: {
-    fontSize: 10,
+    fontSize: 11,
     color: '#E2E8F0',
     fontWeight: '500',
   },
@@ -2025,7 +2026,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#334155',
   },
   retakeBtnText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -2037,7 +2038,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 14,
     borderRadius: 12,
-    backgroundColor: '#16A34A',
+    backgroundColor: Colors.success,
     shadowColor: '#16A34A',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.25,
@@ -2048,10 +2049,10 @@ const styles = StyleSheet.create({
     opacity: 0.55,
   },
   confirmBtnText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '700',
   },
-});
+})));
 
 export default MaterialPhotoStep;

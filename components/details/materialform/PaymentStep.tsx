@@ -14,6 +14,7 @@ import PaidByPicker from '@/components/partnership/PaidByPicker';
 import { PaidBy, Partnership } from '@/functions/partnership';
 import BillingDateModal from './BillingDateModal';
 import BillUploadCard from './BillUploadCard';
+import { Colors, themed } from '@/constants/theme';
 
 export type PaymentStatus = 'full' | 'partial' | 'unpaid';
 
@@ -67,24 +68,24 @@ const PAYMENT_OPTIONS: {
     label: 'Full Paid',
     description: 'Total amount has been paid',
     icon: 'checkmark-circle',
-    color: '#10B981',
-    bg: '#ECFDF5',
+    color: Colors.successText,
+    bg: Colors.successLight,
   },
   {
     key: 'partial',
     label: 'Partially Paid',
     description: 'Part of the amount has been paid',
     icon: 'time-outline',
-    color: '#F59E0B',
-    bg: '#FFFBEB',
+    color: Colors.warningText,
+    bg: Colors.warningLight,
   },
   {
     key: 'unpaid',
     label: 'Unpaid',
     description: 'No payment has been made yet',
     icon: 'close-circle-outline',
-    color: '#EF4444',
-    bg: '#FEF2F2',
+    color: Colors.errorText,
+    bg: Colors.errorLight,
   },
 ];
 
@@ -118,15 +119,15 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   const commitmentRequired = paymentStatus === 'partial' || paymentStatus === 'unpaid';
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
+    <View style={{ flex: 1, backgroundColor: Colors.background }}>
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack} style={styles.headerBtn}>
-          <Ionicons name="arrow-back" size={22} color="#1E293B" />
+          <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Payment Status</Text>
         <TouchableOpacity onPress={() => onClose(false)} style={styles.headerBtn}>
-          <Ionicons name="close" size={22} color="#64748B" />
+          <Ionicons name="close" size={22} color={Colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -173,7 +174,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
                   <Ionicons
                     name={opt.icon}
                     size={20}
-                    color={selected ? '#fff' : '#64748B'}
+                    color={selected ? Colors.onPrimary : Colors.textSecondary}
                   />
                 </View>
                 <View style={styles.optionText}>
@@ -207,7 +208,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
                 onChangeText={onAmountPaidChange}
                 keyboardType="decimal-pad"
                 placeholder="0.00"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={Colors.textTertiary}
               />
             </View>
             {overLimit && (
@@ -252,7 +253,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
               activeOpacity={0.7}
             >
               <View style={styles.billingIcon}>
-                <Ionicons name="alarm-outline" size={18} color="#3A78B5" />
+                <Ionicons name="alarm-outline" size={18} color={Colors.primaryText} />
               </View>
               <Text
                 style={[
@@ -264,7 +265,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
                   ? formatBillingDate(commitmentDate)
                   : 'When will this be paid?'}
               </Text>
-              <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+              <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} />
             </TouchableOpacity>
             <Text style={styles.commitmentNote}>
               We&apos;ll remind you 2 days before, and flag it if the date passes unpaid.
@@ -284,7 +285,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
             activeOpacity={0.7}
           >
             <View style={styles.billingIcon}>
-              <Ionicons name="calendar-outline" size={18} color="#3A78B5" />
+              <Ionicons name="calendar-outline" size={18} color={Colors.primaryText} />
             </View>
             <Text
               style={[
@@ -296,7 +297,7 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
                 ? formatBillingDate(billingDate)
                 : 'Enter the vendor bill date'}
             </Text>
-            <Ionicons name="chevron-forward" size={18} color="#94A3B8" />
+            <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} />
           </TouchableOpacity>
         </View>
 
@@ -330,15 +331,15 @@ const PaymentStep: React.FC<PaymentStepProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
-    backgroundColor: '#fff',
+    paddingVertical: 16,
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.border,
   },
   headerBtn: {
     padding: 6,
@@ -347,7 +348,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 17,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginHorizontal: 8,
   },
   content: {
@@ -359,45 +360,45 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   totalCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   totalLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   totalSub: {
     fontSize: 11,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
   },
   totalAmount: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#1E293B',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.textPrimary,
   },
   optionsGroup: {
     gap: 10,
   },
   optionCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    gap: 14,
+    borderColor: Colors.border,
+    gap: 16,
   },
   optionIcon: {
     width: 42,
@@ -412,70 +413,70 @@ const styles = StyleSheet.create({
   optionLabel: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   optionDesc: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   amountCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     gap: 10,
   },
   amountCardError: {
-    borderColor: '#EF4444',
+    borderColor: Colors.error,
   },
   amountLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#374151',
+    color: Colors.textPrimary,
   },
   amountRow: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
     gap: 6,
   },
   amountRowError: {
-    borderColor: '#EF4444',
+    borderColor: Colors.error,
   },
   rupee: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#374151',
+    color: Colors.textPrimary,
   },
   amountInput: {
     flex: 1,
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     padding: 0,
   },
   errorText: {
     fontSize: 12,
-    color: '#EF4444',
+    color: Colors.errorText,
     fontWeight: '500',
   },
   remainText: {
     fontSize: 12,
-    color: '#10B981',
+    color: Colors.successText,
     fontWeight: '500',
   },
   billingCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     gap: 10,
   },
   billingHeader: {
@@ -486,35 +487,35 @@ const styles = StyleSheet.create({
   billingLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#374151',
+    color: Colors.textPrimary,
   },
   billingOptional: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   commitmentCardRequired: {
-    borderColor: '#F59E0B',
+    borderColor: Colors.warning,
   },
   commitmentRequiredTag: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#F59E0B',
+    color: Colors.warningText,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   commitmentNote: {
     fontSize: 11,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     lineHeight: 15,
   },
   billingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -524,7 +525,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 8,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.fill,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -532,12 +533,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   billingPlaceholder: {
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '400',
   },
-});
+})));
 
 export default PaymentStep;

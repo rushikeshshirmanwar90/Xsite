@@ -2,6 +2,7 @@ import { Labor } from '@/types/labor';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface LaborCardEnhancedProps {
     labor: Labor;
@@ -32,20 +33,20 @@ const LaborCardEnhanced: React.FC<LaborCardEnhancedProps> = ({
 
     const getCategoryColor = (category: string): string => {
         const colorMap: { [key: string]: string } = {
-            'Civil / Structural Works': '#EF4444',        // Red
-            'Electrical Works': '#F59E0B',                // Amber
-            'Plumbing & Sanitary Works': '#3A78B5',       // Blue
-            'Finishing Works': '#EC4899',                 // Pink
-            'Mechanical & HVAC Works': '#F97316',         // Orange
-            'Fire Fighting & Safety Works': '#DC2626',    // Dark Red
-            'External & Infrastructure Works': '#65A30D', // Green
-            'Waterproofing & Treatment Works': '#10B981', // Emerald
-            'Site Management & Support Staff': '#1E40AF', // Dark Blue
-            'Equipment Operators': '#7C2D12',             // Brown
-            'Security & Housekeeping': '#374151',         // Gray
-            'RCC contractor': '#475569'                   // Slate
+            'Civil / Structural Works': Colors.error,        // Red
+            'Electrical Works': Colors.warning,                // Amber
+            'Plumbing & Sanitary Works': Colors.primary,       // Blue
+            'Finishing Works': Colors.pink,                 // Pink
+            'Mechanical & HVAC Works': Colors.orange,         // Orange
+            'Fire Fighting & Safety Works': Colors.error,    // Dark Red
+            'External & Infrastructure Works': Colors.success, // Green
+            'Waterproofing & Treatment Works': Colors.success, // Emerald
+            'Site Management & Support Staff': Colors.primary, // Dark Blue
+            'Equipment Operators': Colors.orange,             // Brown
+            'Security & Housekeeping': Colors.textPrimary,         // Gray
+            'RCC contractor': Colors.textSecondary                   // Slate
         };
-        return colorMap[category] || '#6B7280';
+        return colorMap[category] || Colors.textSecondary;
     };
 
     const getCategoryIcon = (category: string): keyof typeof Ionicons.glyphMap => {
@@ -113,7 +114,7 @@ const LaborCardEnhanced: React.FC<LaborCardEnhancedProps> = ({
                                 {/* Mini Section Label below category */}
                                 {showMiniSectionLabel && labor.miniSectionId && (
                                     <View style={styles.miniSectionInline}>
-                                        <Ionicons name="location" size={12} color="#64748B" />
+                                        <Ionicons name="location" size={12} color={Colors.textSecondary} />
                                         <Text style={styles.miniSectionInlineText}>
                                             {getMiniSectionName(labor.miniSectionId)}
                                         </Text>
@@ -146,7 +147,7 @@ const LaborCardEnhanced: React.FC<LaborCardEnhancedProps> = ({
             {/* Description */}
             {labor.description ? (
                 <View style={styles.descriptionSection}>
-                    <Ionicons name="document-text-outline" size={14} color="#64748B" style={{ marginRight: 6 }} />
+                    <Ionicons name="document-text-outline" size={14} color={Colors.textSecondary} style={{ marginRight: 6 }} />
                     <Text style={styles.descriptionText}>{labor.description}</Text>
                 </View>
             ) : null}
@@ -169,20 +170,20 @@ const LaborCardEnhanced: React.FC<LaborCardEnhancedProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     card: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         marginHorizontal: 16,
         marginVertical: 8,
-        padding: 18,
+        padding: 16,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.08,
         shadowRadius: 8,
         elevation: 3,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         position: 'relative',
         overflow: 'hidden',
     },
@@ -201,7 +202,7 @@ const styles = StyleSheet.create({
         zIndex: 1,
     },
     laborSummaryContainer: {
-        gap: 14,
+        gap: 16,
     },
     laborSummaryHeader: {
         flexDirection: 'row',
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
         borderRadius: 28,
         justifyContent: 'center',
         alignItems: 'center',
-        marginRight: 14,
+        marginRight: 16,
     },
     headerInfo: {
         flex: 1,
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
     laborType: {
         fontSize: 17,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 4,
         lineHeight: 22,
     },
@@ -245,17 +246,17 @@ const styles = StyleSheet.create({
     },
     miniSectionInlineText: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     laborQuickSummary: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
-        padding: 14,
+        padding: 16,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     laborSummaryItem: {
         flex: 1,
@@ -269,7 +270,7 @@ const styles = StyleSheet.create({
     },
     laborSummaryLabel: {
         fontSize: 11,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '600',
         textAlign: 'center',
         textTransform: 'uppercase',
@@ -277,28 +278,28 @@ const styles = StyleSheet.create({
     },
     laborSummaryValue: {
         fontSize: 16,
-        color: '#1E293B',
+        color: Colors.textPrimary,
         fontWeight: '700',
         textAlign: 'center',
     },
     laborSummaryValueTotal: {
         fontSize: 16,
-        color: '#10B981',
-        fontWeight: '800',
+        color: Colors.successText,
+        fontWeight: '700',
         textAlign: 'center',
     },
     laborSummaryDivider: {
         width: 1,
         height: 36,
-        backgroundColor: '#CBD5E1',
+        backgroundColor: Colors.fillStrong,
         marginHorizontal: 8,
     },
     costBreakdown: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
-        padding: 14,
+        padding: 16,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         zIndex: 1,
         marginTop: 2,
     },
@@ -310,12 +311,12 @@ const styles = StyleSheet.create({
     },
     costLabel: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '600',
     },
     costValue: {
-        fontSize: 20,
-        fontWeight: '800',
+        fontSize: 19,
+        fontWeight: '700',
         letterSpacing: 0.3,
     },
     costCalculation: {
@@ -323,27 +324,27 @@ const styles = StyleSheet.create({
     },
     calculationText: {
         fontSize: 11,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         fontWeight: '600',
     },
     descriptionSection: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         padding: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         marginBottom: 10,
         zIndex: 1,
     },
     descriptionText: {
         fontSize: 13,
-        color: '#475569',
+        color: Colors.textSecondary,
         fontStyle: 'italic',
         flex: 1,
         lineHeight: 18,
     },
-});
+})));
 
 export default LaborCardEnhanced;

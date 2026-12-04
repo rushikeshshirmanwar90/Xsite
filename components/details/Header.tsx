@@ -1,4 +1,4 @@
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { getSection } from '@/functions/details';
 import { styles } from '@/style/details';
 import { Section } from '@/types/details';
@@ -143,7 +143,7 @@ const Header: React.FC<HeaderProps> = ({
                     accessibilityRole="button"
                     accessibilityLabel="Back"
                 >
-                    <Ionicons name="arrow-back" size={22} color="#0F172A" />
+                    <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
                 </Pressable>
 
                 <View style={[styles.headerContent, { marginLeft: 12 }]}>
@@ -177,9 +177,9 @@ const Header: React.FC<HeaderProps> = ({
                             accessibilityLabel="Add contractor"
                         >
                             {isAddingContractor ? (
-                                <Ionicons name="sync" size={18} color="#FFFFFF" />
+                                <Ionicons name="sync" size={18} color={Colors.onPrimary} />
                             ) : (
-                                <Ionicons name="add" size={22} color="#FFFFFF" />
+                                <Ionicons name="add" size={22} color={Colors.onPrimary} />
                             )}
                         </Pressable>
                     )}
@@ -198,9 +198,9 @@ const Header: React.FC<HeaderProps> = ({
                             accessibilityLabel={isGeneratingReport ? 'Generating report' : 'Generate report'}
                         >
                             {isGeneratingReport ? (
-                                <Ionicons name="sync" size={18} color={Colors.primary} />
+                                <Ionicons name="sync" size={18} color={Colors.primaryText} />
                             ) : (
-                                <Ionicons name="document-text-outline" size={21} color={Colors.primary} />
+                                <Ionicons name="document-text-outline" size={21} color={Colors.primaryText} />
                             )}
                         </Pressable>
                     )}
@@ -213,7 +213,7 @@ const Header: React.FC<HeaderProps> = ({
                             accessibilityRole="button"
                             accessibilityLabel="More actions"
                         >
-                            <Ionicons name="ellipsis-horizontal" size={20} color="#0F172A" />
+                            <Ionicons name="ellipsis-horizontal" size={20} color={Colors.textPrimary} />
                         </Pressable>
                     )}
                 </View>
@@ -250,7 +250,7 @@ const Header: React.FC<HeaderProps> = ({
                                             disabled={item.disabled}
                                             accessibilityRole="button"
                                         >
-                                            <Ionicons name={item.icon} size={20} color={Colors.primary} />
+                                            <Ionicons name={item.icon} size={20} color={Colors.primaryText} />
                                             <Text style={menuStyles.menuItemText}>{item.label}</Text>
                                         </Pressable>
                                     </React.Fragment>
@@ -304,7 +304,7 @@ const Header: React.FC<HeaderProps> = ({
 };
 
 // Menu styles
-const menuStyles = StyleSheet.create({
+const menuStyles = themed(() => (StyleSheet.create({
     menuButton: {
         width: 44,
         height: 44,
@@ -314,7 +314,7 @@ const menuStyles = StyleSheet.create({
         justifyContent: 'center',
     },
     iconButtonPressed: {
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
     },
     modalOverlay: {
         flex: 1,
@@ -333,8 +333,8 @@ const menuStyles = StyleSheet.create({
         width: 36,
         height: 5,
         borderRadius: 3,
-        backgroundColor: '#CBD5E1',
-        marginBottom: 14,
+        backgroundColor: Colors.fillStrong,
+        marginBottom: 16,
     },
     sheetTitle: {
         fontSize: 13,
@@ -353,7 +353,7 @@ const menuStyles = StyleSheet.create({
         alignItems: 'center',
         minHeight: 54,
         paddingHorizontal: 16,
-        gap: 14,
+        gap: 16,
     },
     menuItemPressed: {
         backgroundColor: Colors.fill,
@@ -364,7 +364,7 @@ const menuStyles = StyleSheet.create({
     menuItemText: {
         fontSize: 16,
         fontWeight: '500',
-        color: '#0F172A',
+        color: Colors.textPrimary,
     },
     divider: {
         height: StyleSheet.hairlineWidth,
@@ -382,8 +382,8 @@ const menuStyles = StyleSheet.create({
     cancelText: {
         fontSize: 16,
         fontWeight: '600',
-        color: Colors.primary,
+        color: Colors.primaryText,
     },
-});
+})));
 
 export default Header;

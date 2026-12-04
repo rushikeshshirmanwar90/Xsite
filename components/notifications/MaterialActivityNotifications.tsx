@@ -14,6 +14,7 @@ import {
     View
 } from 'react-native';
 import { toast } from 'sonner-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface Material {
     name: string;
@@ -125,9 +126,9 @@ const MaterialActivityNotifications: React.FC<MaterialActivityNotificationsProps
     };
 
     const getActivityColor = (activity: 'imported' | 'used' | 'transferred') => {
-        if (activity === 'imported') return '#10B981';
-        if (activity === 'used') return '#EF4444';
-        return '#3A78B5'; // For transferred
+        if (activity === 'imported') return Colors.success;
+        if (activity === 'used') return Colors.error;
+        return Colors.primary; // For transferred
     };
 
     const formatDate = (dateString: string) => {
@@ -204,21 +205,21 @@ const MaterialActivityNotifications: React.FC<MaterialActivityNotificationsProps
 
                 {/* User Info */}
                 <View style={styles.userInfo}>
-                    <Ionicons name="person-circle-outline" size={16} color="#64748B" />
+                    <Ionicons name="person-circle-outline" size={16} color={Colors.textSecondary} />
                     <Text style={styles.userName}>{item.user.fullName}</Text>
                 </View>
 
                 {/* Materials Summary */}
                 <View style={styles.materialsSummary}>
                     <View style={styles.summaryRow}>
-                        <Ionicons name="cube-outline" size={16} color="#64748B" />
+                        <Ionicons name="cube-outline" size={16} color={Colors.textSecondary} />
                         <Text style={styles.summaryText}>
                             {item.materials.length} material{item.materials.length > 1 ? 's' : ''}
                         </Text>
                     </View>
                     {totalCost > 0 && (
                         <View style={styles.summaryRow}>
-                            <Ionicons name="cash-outline" size={16} color="#64748B" />
+                            <Ionicons name="cash-outline" size={16} color={Colors.textSecondary} />
                             <Text style={styles.summaryText}>₹{totalCost.toLocaleString('en-IN')}</Text>
                         </View>
                     )}
@@ -240,7 +241,7 @@ const MaterialActivityNotifications: React.FC<MaterialActivityNotificationsProps
                 {/* Message */}
                 {item.message && (
                     <View style={styles.messageContainer}>
-                        <Ionicons name="chatbox-outline" size={14} color="#64748B" />
+                        <Ionicons name="chatbox-outline" size={14} color={Colors.textSecondary} />
                         <Text style={styles.messageText}>{item.message}</Text>
                     </View>
                 )}
@@ -261,7 +262,7 @@ const MaterialActivityNotifications: React.FC<MaterialActivityNotificationsProps
                     <View style={styles.header}>
                         <View style={styles.headerLeft}>
                             <View style={styles.headerIconContainer}>
-                                <Ionicons name="notifications" size={24} color="#3A78B5" />
+                                <Ionicons name="notifications" size={24} color={Colors.primaryText} />
                             </View>
                             <View>
                                 <Text style={styles.title}>Material Activities</Text>
@@ -271,7 +272,7 @@ const MaterialActivityNotifications: React.FC<MaterialActivityNotificationsProps
                             </View>
                         </View>
                         <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-                            <Ionicons name="close" size={24} color="#64748B" />
+                            <Ionicons name="close" size={24} color={Colors.textSecondary} />
                         </TouchableOpacity>
                     </View>
 
@@ -292,7 +293,7 @@ const MaterialActivityNotifications: React.FC<MaterialActivityNotificationsProps
                             <Ionicons
                                 name="arrow-down-circle"
                                 size={16}
-                                color={filter === 'imported' ? '#10B981' : '#64748B'}
+                                color={filter === 'imported' ? Colors.successText : Colors.textSecondary}
                             />
                             <Text style={[styles.filterTabText, filter === 'imported' && styles.filterTabTextActive]}>
                                 Imported
@@ -305,7 +306,7 @@ const MaterialActivityNotifications: React.FC<MaterialActivityNotificationsProps
                             <Ionicons
                                 name="arrow-forward-circle"
                                 size={16}
-                                color={filter === 'used' ? '#EF4444' : '#64748B'}
+                                color={filter === 'used' ? Colors.errorText : Colors.textSecondary}
                             />
                             <Text style={[styles.filterTabText, filter === 'used' && styles.filterTabTextActive]}>
                                 Used
@@ -316,12 +317,12 @@ const MaterialActivityNotifications: React.FC<MaterialActivityNotificationsProps
                     {/* Activities List */}
                     {loading ? (
                         <View style={styles.loadingContainer}>
-                            <ActivityIndicator size="large" color="#3A78B5" />
+                            <ActivityIndicator size="large" color={Colors.primaryText} />
                             <Text style={styles.loadingText}>Loading activities...</Text>
                         </View>
                     ) : activities.length === 0 ? (
                         <View style={styles.emptyContainer}>
-                            <Ionicons name="notifications-off-outline" size={64} color="#CBD5E1" />
+                            <Ionicons name="notifications-off-outline" size={64} color={Colors.textTertiary} />
                             <Text style={styles.emptyTitle}>No Activities Yet</Text>
                             <Text style={styles.emptyDescription}>
                                 Material activities will appear here when materials are imported, used, or transferred.
@@ -338,8 +339,8 @@ const MaterialActivityNotifications: React.FC<MaterialActivityNotificationsProps
                                 <RefreshControl
                                     refreshing={refreshing}
                                     onRefresh={onRefresh}
-                                    colors={['#3A78B5']}
-                                    tintColor="#3A78B5"
+                                    colors={[Colors.primary]}
+                                    tintColor={Colors.primaryText}
                                 />
                             }
                         />
@@ -350,14 +351,14 @@ const MaterialActivityNotifications: React.FC<MaterialActivityNotificationsProps
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
         justifyContent: 'flex-end',
     },
     modalContent: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24,
         maxHeight: '90%',
@@ -369,7 +370,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
         padding: 20,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     headerLeft: {
         flexDirection: 'row',
@@ -380,19 +381,19 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 12,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
     },
     title: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     subtitle: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     closeButton: {
@@ -404,7 +405,7 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         gap: 8,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     filterTab: {
         flexDirection: 'row',
@@ -412,21 +413,21 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 8,
         borderRadius: 20,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         gap: 6,
     },
     filterTabActive: {
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderWidth: 1,
-        borderColor: '#3A78B5',
+        borderColor: Colors.primary,
     },
     filterTabText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     filterTabTextActive: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     loadingContainer: {
         flex: 1,
@@ -436,7 +437,7 @@ const styles = StyleSheet.create({
     },
     loadingText: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 12,
     },
     emptyContainer: {
@@ -444,17 +445,17 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         paddingVertical: 60,
-        paddingHorizontal: 40,
+        paddingHorizontal: 42,
     },
     emptyTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginTop: 16,
     },
     emptyDescription: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         textAlign: 'center',
         marginTop: 8,
     },
@@ -463,11 +464,11 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     activityCard: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         padding: 16,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,
@@ -493,11 +494,11 @@ const styles = StyleSheet.create({
     activityTitle: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     activityTime: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     userInfo: {
@@ -507,11 +508,11 @@ const styles = StyleSheet.create({
         marginBottom: 12,
         paddingBottom: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     userName: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     materialsSummary: {
@@ -526,7 +527,7 @@ const styles = StyleSheet.create({
     },
     summaryText: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     materialsContainer: {
@@ -541,17 +542,17 @@ const styles = StyleSheet.create({
         width: 6,
         height: 6,
         borderRadius: 3,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
     materialName: {
         flex: 1,
         fontSize: 14,
-        color: '#1E293B',
+        color: Colors.textPrimary,
         fontWeight: '500',
     },
     materialQuantity: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '600',
     },
     messageContainer: {
@@ -561,14 +562,14 @@ const styles = StyleSheet.create({
         marginTop: 12,
         paddingTop: 12,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
     },
     messageText: {
         flex: 1,
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontStyle: 'italic',
     },
-});
+})));
 
 export default MaterialActivityNotifications;

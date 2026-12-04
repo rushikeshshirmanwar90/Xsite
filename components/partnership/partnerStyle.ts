@@ -1,9 +1,10 @@
 import { Partner } from '@/functions/partnership';
+import { Colors, themed } from '@/constants/theme';
 
 // One colour per partner, used for their avatar and their slice of the share
 // bar. Names and percentages always sit next to the colour, so it never carries
 // meaning on its own. All hold ≥3:1 against white.
-export const PARTNER_COLORS = ['#3A78B5', '#0F766E', '#B45309', '#7C3AED', '#BE185D', '#4D7C0F'];
+export const PARTNER_COLORS = themed(() => ([Colors.primary, Colors.teal, Colors.orange, Colors.purple, Colors.error, Colors.success]));
 
 export const partnerColor = (partners: Pick<Partner, 'partnerId'>[], partnerId: string) => {
     const index = partners.findIndex((p) => p.partnerId === partnerId);

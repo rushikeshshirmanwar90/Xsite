@@ -22,6 +22,7 @@ import { useSimpleNotifications } from '@/hooks/useSimpleNotifications';
 import { useAuth } from '@/contexts/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { safeJsonParse, safeFirst } from '@/utils/helpers';
+import { Colors, themed } from '@/constants/theme';
 
 // Swipeable Mini-Section Component (copied from details.tsx)
 const SwipeableMiniSection = ({ 
@@ -63,7 +64,7 @@ const SwipeableMiniSection = ({
                 <Animated.View
                     style={{
                         transform: [{ translateX }],
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: Colors.surface,
                         borderRadius: 12,
                     }}
                 >
@@ -72,11 +73,11 @@ const SwipeableMiniSection = ({
                             flexDirection: 'row',
                             alignItems: 'center',
                             paddingHorizontal: 20,
-                            paddingVertical: 18,
-                            backgroundColor: selectedMiniSection === section._id ? '#EAF0FE' : '#FFFFFF',
+                            paddingVertical: 16,
+                            backgroundColor: selectedMiniSection === section._id ? Colors.primaryLight : Colors.surface,
                             borderRadius: 12,
                             borderWidth: selectedMiniSection === section._id ? 2 : 1,
-                            borderColor: selectedMiniSection === section._id ? '#3A78B5' : '#E2E8F0',
+                            borderColor: selectedMiniSection === section._id ? Colors.primary : Colors.border,
                             shadowColor: '#000',
                             shadowOffset: { width: 0, height: 2 },
                             shadowOpacity: 0.05,
@@ -91,7 +92,7 @@ const SwipeableMiniSection = ({
                             width: 40,
                             height: 40,
                             borderRadius: 20,
-                            backgroundColor: selectedMiniSection === section._id ? '#3A78B5' : '#F3F4F6',
+                            backgroundColor: selectedMiniSection === section._id ? Colors.primary : Colors.fill,
                             alignItems: 'center',
                             justifyContent: 'center',
                             marginRight: 16,
@@ -99,7 +100,7 @@ const SwipeableMiniSection = ({
                             <Ionicons 
                                 name="people-outline" 
                                 size={20}
-                                color={selectedMiniSection === section._id ? '#FFFFFF' : '#6B7280'} 
+                                color={selectedMiniSection === section._id ? '#FFFFFF' : Colors.textSecondary} 
                             />
                         </View>
                         
@@ -109,7 +110,7 @@ const SwipeableMiniSection = ({
                                 style={{
                                     fontSize: 16,
                                     fontWeight: '600',
-                                    color: selectedMiniSection === section._id ? '#3A78B5' : '#374151',
+                                    color: selectedMiniSection === section._id ? Colors.primaryText : Colors.textPrimary,
                                     marginBottom: 4,
                                 }}
                                 numberOfLines={1}
@@ -118,7 +119,7 @@ const SwipeableMiniSection = ({
                             </Text>
                             <Text style={{
                                 fontSize: 14,
-                                color: '#6B7280',
+                                color: Colors.textSecondary,
                             }}>
                                 Slab
                             </Text>
@@ -126,7 +127,7 @@ const SwipeableMiniSection = ({
                         
                         {/* Selection Indicator */}
                         {selectedMiniSection === section._id && (
-                            <Ionicons name="checkmark-circle" size={24} color="#3A78B5" />
+                            <Ionicons name="checkmark-circle" size={24} color={Colors.primaryText} />
                         )}
                     </TouchableOpacity>
                 </Animated.View>
@@ -365,21 +366,21 @@ const LaborPage = () => {
     // Function to get labor icon and color based on category
     const getLaborIconAndColor = (category: string) => {
         const categoryMap: { [key: string]: { icon: keyof typeof import('@expo/vector-icons').Ionicons.glyphMap, color: string } } = {
-            'Civil / Structural Works': { icon: 'hammer-outline', color: '#EF4444' },
-            'Electrical Works': { icon: 'flash-outline', color: '#F59E0B' },
-            'Plumbing & Sanitary Works': { icon: 'water-outline', color: '#3A78B5' },
-            'Finishing Works': { icon: 'brush-outline', color: '#EC4899' },
-            'Mechanical & HVAC Works': { icon: 'thermometer-outline', color: '#F97316' },
-            'Fire Fighting & Safety Works': { icon: 'flame-outline', color: '#DC2626' },
-            'External & Infrastructure Works': { icon: 'leaf-outline', color: '#65A30D' },
-            'Waterproofing & Treatment Works': { icon: 'shield-outline', color: '#10B981' },
-            'Site Management & Support Staff': { icon: 'people-outline', color: '#1E40AF' },
-            'Equipment Operators': { icon: 'car-outline', color: '#7C2D12' },
-            'Security & Housekeeping': { icon: 'shield-checkmark-outline', color: '#374151' },
-            'RCC contractor': { icon: 'grid-outline', color: '#475569' }
+            'Civil / Structural Works': { icon: 'hammer-outline', color: Colors.errorText },
+            'Electrical Works': { icon: 'flash-outline', color: Colors.warningText },
+            'Plumbing & Sanitary Works': { icon: 'water-outline', color: Colors.primaryText },
+            'Finishing Works': { icon: 'brush-outline', color: Colors.pinkText },
+            'Mechanical & HVAC Works': { icon: 'thermometer-outline', color: Colors.orangeText },
+            'Fire Fighting & Safety Works': { icon: 'flame-outline', color: Colors.errorText },
+            'External & Infrastructure Works': { icon: 'leaf-outline', color: Colors.successText },
+            'Waterproofing & Treatment Works': { icon: 'shield-outline', color: Colors.successText },
+            'Site Management & Support Staff': { icon: 'people-outline', color: Colors.primaryText },
+            'Equipment Operators': { icon: 'car-outline', color: Colors.orangeText },
+            'Security & Housekeeping': { icon: 'shield-checkmark-outline', color: Colors.textPrimary },
+            'RCC contractor': { icon: 'grid-outline', color: Colors.textSecondary }
         };
 
-        return categoryMap[category] || { icon: 'people-outline', color: '#6B7280' };
+        return categoryMap[category] || { icon: 'people-outline', color: Colors.textSecondary };
     };
 
     // Helper function to validate MongoDB ObjectId
@@ -1027,8 +1028,8 @@ const LaborPage = () => {
             {/* ✅ ADD: Parameter validation warning */}
             {(!projectId || !sectionId) && (
                 <View style={{
-                    backgroundColor: '#FEF2F2',
-                    borderColor: '#FECACA',
+                    backgroundColor: Colors.errorLight,
+                    borderColor: Colors.errorBorder,
                     borderWidth: 1,
                     borderRadius: 8,
                     padding: 12,
@@ -1036,12 +1037,12 @@ const LaborPage = () => {
                     flexDirection: 'row',
                     alignItems: 'center',
                 }}>
-                    <Ionicons name="warning" size={20} color="#DC2626" style={{ marginRight: 8 }} />
+                    <Ionicons name="warning" size={20} color={Colors.errorText} style={{ marginRight: 8 }} />
                     <View style={{ flex: 1 }}>
-                        <Text style={{ color: '#DC2626', fontWeight: '600', fontSize: 14 }}>
+                        <Text style={{ color: Colors.errorText, fontWeight: '600', fontSize: 14 }}>
                             Missing Navigation Parameters
                         </Text>
-                        <Text style={{ color: '#7F1D1D', fontSize: 12, marginTop: 2 }}>
+                        <Text style={{ color: Colors.errorText, fontSize: 12, marginTop: 2 }}>
                             ProjectId: {projectId || 'Missing'} | SectionId: {sectionId || 'Missing'}
                         </Text>
                     </View>
@@ -1088,7 +1089,7 @@ const LaborPage = () => {
                     <Ionicons 
                         name="chevron-down" 
                         size={16} 
-                        color="#64748B" 
+                        color={Colors.textSecondary} 
                     />
                 </TouchableOpacity>
             </View>
@@ -1161,14 +1162,14 @@ const LaborPage = () => {
                                                     </View>
                                                 )}
                                                 {allFullyPaid && (
-                                                    <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                                                    <Ionicons name="checkmark-circle" size={16} color={Colors.successText} />
                                                 )}
                                             </View>
                                             <Text style={contractorProgressStyles.contractCount}>
                                                 {contractGroup.length} Contract{contractGroup.length > 1 ? 's' : ''} • Total Budget: {formatCurrencyLocal(totalBudget)}
                                             </Text>
                                             {allCompleted && (
-                                                <Text style={{ fontSize: 11, color: allFullyPaid ? '#10B981' : '#F59E0B', fontWeight: '600', marginTop: 2 }}>
+                                                <Text style={{ fontSize: 11, color: allFullyPaid ? Colors.successText : Colors.warningText, fontWeight: '600', marginTop: 2 }}>
                                                     {allFullyPaid ? 'All payments completed ✅' : `Outstanding: ${formatCurrencyLocal(totalOutstanding)}`}
                                                 </Text>
                                             )}
@@ -1177,11 +1178,11 @@ const LaborPage = () => {
                                     <View style={contractorProgressStyles.staffHeaderRight}>
                                         <View style={{ alignItems: 'flex-end' }}>
                                             <Text style={contractorProgressStyles.totalUsedText}>{formatCurrencyLocal(totalUsed)} Used</Text>
-                                            <Text style={{ fontSize: 10, color: '#10B981', fontWeight: '600' }}>
+                                            <Text style={{ fontSize: 11, color: Colors.successText, fontWeight: '600' }}>
                                                 {formatCurrencyLocal(totalPaid)} Paid
                                             </Text>
                                             {totalOutstanding > 0 && (
-                                                <Text style={{ fontSize: 10, color: '#EF4444', fontWeight: '600' }}>
+                                                <Text style={{ fontSize: 11, color: Colors.errorText, fontWeight: '600' }}>
                                                     {formatCurrencyLocal(totalOutstanding)} Due
                                                 </Text>
                                             )}
@@ -1189,7 +1190,7 @@ const LaborPage = () => {
                                         <Ionicons 
                                             name={isExpanded ? "chevron-up" : "chevron-down"} 
                                             size={20} 
-                                            color="#64748B" 
+                                            color={Colors.textSecondary} 
                                         />
                                     </View>
                                 </TouchableOpacity>
@@ -1206,9 +1207,9 @@ const LaborPage = () => {
                                             const percentUsed = totalAmount > 0 ? Math.min(100, Math.max(0, (usedAmount / totalAmount) * 100)) : 0;
                                             const percentPaid = usedAmount > 0 ? Math.min(100, Math.max(0, (totalPaid / usedAmount) * 100)) : 0;
                                             
-                                            let progressColor = '#10B981';
-                                            if (percentUsed > 85) progressColor = '#EF4444';
-                                            else if (percentUsed > 60) progressColor = '#F59E0B';
+                                            let progressColor = Colors.successText;
+                                            if (percentUsed > 85) progressColor = Colors.errorText;
+                                            else if (percentUsed > 60) progressColor = Colors.warningText;
 
                                             const contractStatus = contract.status || 'active';
                                             const isCompleted = contractStatus === 'completed';
@@ -1222,7 +1223,7 @@ const LaborPage = () => {
                                                             <Ionicons 
                                                                 name={isCompleted ? "checkmark-circle" : "wallet-outline"} 
                                                                 size={18} 
-                                                                color={isCompleted ? "#10B981" : "#3A78B5"} 
+                                                                color={isCompleted ? Colors.successText : Colors.primary} 
                                                             />
                                                         </View>
                                                         <View style={{ flex: 1 }}>
@@ -1241,21 +1242,21 @@ const LaborPage = () => {
                                                     <View style={contractorProgressStyles.compactFinancialRow}>
                                                         <View style={contractorProgressStyles.compactFinancialItem}>
                                                             <Text style={contractorProgressStyles.compactFinancialLabel}>Work Done</Text>
-                                                            <Text style={[contractorProgressStyles.compactFinancialValue, { color: '#F59E0B' }]}>
+                                                            <Text style={[contractorProgressStyles.compactFinancialValue, { color: Colors.warningText }]}>
                                                                 {formatCurrencyLocal(usedAmount)}
                                                             </Text>
                                                         </View>
                                                         <View style={contractorProgressStyles.compactDivider} />
                                                         <View style={contractorProgressStyles.compactFinancialItem}>
                                                             <Text style={contractorProgressStyles.compactFinancialLabel}>Paid</Text>
-                                                            <Text style={[contractorProgressStyles.compactFinancialValue, { color: '#10B981' }]}>
+                                                            <Text style={[contractorProgressStyles.compactFinancialValue, { color: Colors.successText }]}>
                                                                 {formatCurrencyLocal(totalPaid)}
                                                             </Text>
                                                         </View>
                                                         <View style={contractorProgressStyles.compactDivider} />
                                                         <View style={contractorProgressStyles.compactFinancialItem}>
                                                             <Text style={contractorProgressStyles.compactFinancialLabel}>Pending</Text>
-                                                            <Text style={[contractorProgressStyles.compactFinancialValue, { color: outstandingPayment > 0 ? '#DC2626' : '#10B981' }]}>
+                                                            <Text style={[contractorProgressStyles.compactFinancialValue, { color: outstandingPayment > 0 ? Colors.errorText : Colors.successText }]}>
                                                                 {formatCurrencyLocal(Math.max(0, outstandingPayment))}
                                                             </Text>
                                                         </View>
@@ -1264,7 +1265,7 @@ const LaborPage = () => {
                                                     {/* Completion Status */}
                                                     {isCompleted && (
                                                         <View style={contractorProgressStyles.compactCompletionBanner}>
-                                                            <Ionicons name="checkmark-circle" size={14} color="#10B981" />
+                                                            <Ionicons name="checkmark-circle" size={14} color={Colors.successText} />
                                                             <Text style={contractorProgressStyles.compactCompletionText}>
                                                                 {isFullyPaid ? 'Contract Completed & Fully Paid' : 'Contract Completed'}
                                                             </Text>
@@ -1291,7 +1292,7 @@ const LaborPage = () => {
                                 }) || '0deg'
                             }]
                         }}>
-                            <Ionicons name="sync" size={48} color="#3A78B5" />
+                            <Ionicons name="sync" size={48} color={Colors.primaryText} />
                         </Animated.View>
                         <Text style={styles.noMaterialsTitle}>Loading Labor Entries...</Text>
                         <Text style={styles.noMaterialsDescription}>
@@ -1308,7 +1309,7 @@ const LaborPage = () => {
                                 {/* Date Header */}
                                 <View style={dateGroupStyles.dateHeader}>
                                     <View style={dateGroupStyles.dateHeaderLeft}>
-                                        <Ionicons name="people-outline" size={16} color="#64748B" />
+                                        <Ionicons name="people-outline" size={16} color={Colors.textSecondary} />
                                         <Text style={dateGroupStyles.materialCountText}>
                                             {dateGroup.laborEntries.length} {dateGroup.laborEntries.length === 1 ? 'Entry' : 'Entries'}
                                         </Text>
@@ -1317,7 +1318,7 @@ const LaborPage = () => {
                                         <Text style={dateGroupStyles.dateHeaderText}>
                                             {formatDateHeader(dateGroup.date)}
                                         </Text>
-                                        <Ionicons name="calendar-outline" size={16} color="#64748B" />
+                                        <Ionicons name="calendar-outline" size={16} color={Colors.textSecondary} />
                                     </View>
                                 </View>
 
@@ -1336,7 +1337,7 @@ const LaborPage = () => {
                     })()
                 ) : (
                     <View style={styles.noMaterialsContainer}>
-                        <Ionicons name="people-outline" size={64} color="#CBD5E1" />
+                        <Ionicons name="people-outline" size={64} color={Colors.textTertiary} />
                         <Text style={styles.noMaterialsTitle}>
                             {contractorId && userId 
                                 ? 'No Labor Entries Found for You' 
@@ -1363,7 +1364,7 @@ const LaborPage = () => {
                 onRequestClose={() => setShowSectionModal(false)}
             >
                 <GestureHandlerRootView style={{ flex: 1 }}>
-                    <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
+                    <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }}>
                         {/* Header */}
                         <View style={modalStyles.modalHeader}>
                             <View style={{ flex: 1 }}>
@@ -1379,7 +1380,7 @@ const LaborPage = () => {
                                 style={modalStyles.modalCloseButton}
                                 activeOpacity={0.7}
                             >
-                                <Ionicons name="close" size={20} color="#6B7280" />
+                                <Ionicons name="close" size={20} color={Colors.textSecondary} />
                             </TouchableOpacity>
                         </View>
 
@@ -1407,7 +1408,7 @@ const LaborPage = () => {
                                     <Ionicons 
                                         name="apps-outline" 
                                         size={20} 
-                                        color={!selectedMiniSection ? '#FFFFFF' : '#6B7280'} 
+                                        color={!selectedMiniSection ? '#FFFFFF' : Colors.textSecondary} 
                                     />
                                 </View>
                                 <View style={{ flex: 1 }}>
@@ -1422,7 +1423,7 @@ const LaborPage = () => {
                                     </Text>
                                 </View>
                                 {!selectedMiniSection && (
-                                    <Ionicons name="checkmark-circle" size={24} color="#3A78B5" />
+                                    <Ionicons name="checkmark-circle" size={24} color={Colors.primaryText} />
                                 )}
                             </TouchableOpacity>
 
@@ -1450,7 +1451,7 @@ const LaborPage = () => {
                             {miniSections.length === 0 && (
                                 <View style={modalStyles.emptyState}>
                                     <View style={modalStyles.emptyStateIcon}>
-                                        <Ionicons name="folder-outline" size={32} color="#9CA3AF" />
+                                        <Ionicons name="folder-outline" size={32} color={Colors.textTertiary} />
                                     </View>
                                     <Text style={modalStyles.emptyStateTitle}>
                                         No Slabs Found
@@ -1484,7 +1485,7 @@ const LaborPage = () => {
                                 },
                             ]}
                         >
-                            <Ionicons name="people-circle" size={48} color="#3A78B5" />
+                            <Ionicons name="people-circle" size={48} color={Colors.primaryText} />
                         </Animated.View>
                         <Text style={loadingStyles.loadingTitle}>Adding Labor Entries</Text>
                         <Text style={loadingStyles.loadingSubtitle}>Please wait while we process your request...</Text>
@@ -1532,7 +1533,7 @@ const LaborPage = () => {
     );
 };
 
-const dateGroupStyles = StyleSheet.create({
+const dateGroupStyles = themed(() => (StyleSheet.create({
     dateGroupContainer: {
         marginBottom: 16,
     },
@@ -1542,9 +1543,9 @@ const dateGroupStyles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 20,
         paddingVertical: 12,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderBottomWidth: 1,
-        borderBottomColor: '#E2E8F0',
+        borderBottomColor: Colors.border,
     },
     dateHeaderLeft: {
         flexDirection: 'row',
@@ -1558,19 +1559,19 @@ const dateGroupStyles = StyleSheet.create({
     },
     materialCountText: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '600',
     },
     dateHeaderText: {
         fontSize: 13,
-        color: '#1E293B',
+        color: Colors.textPrimary,
         fontWeight: '600',
     },
-});
+})));
 
 
 
-const loadingStyles = StyleSheet.create({
+const loadingStyles = themed(() => (StyleSheet.create({
     loadingOverlay: {
         position: 'absolute',
         top: 0,
@@ -1583,7 +1584,7 @@ const loadingStyles = StyleSheet.create({
         zIndex: 1000,
     },
     loadingContainer: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 20,
         padding: 32,
         alignItems: 'center',
@@ -1598,17 +1599,17 @@ const loadingStyles = StyleSheet.create({
         marginBottom: 20,
     },
     loadingTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 8,
         textAlign: 'center',
     },
     loadingSubtitle: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         textAlign: 'center',
-        marginBottom: 24,
+        marginBottom: 26,
         lineHeight: 20,
     },
     dotsContainer: {
@@ -1620,23 +1621,23 @@ const loadingStyles = StyleSheet.create({
         width: 8,
         height: 8,
         borderRadius: 4,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
-});
+})));
 
 // Section Selector Styles
-const sectionSelectorStyles = StyleSheet.create({
+const sectionSelectorStyles = themed(() => (StyleSheet.create({
     sectionSelectorContainer: {
         paddingHorizontal: 20,
         paddingVertical: 12,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     sectionSelectorLabel: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     sectionSelectorButton: {
@@ -1645,10 +1646,10 @@ const sectionSelectorStyles = StyleSheet.create({
         justifyContent: 'space-between',
         paddingHorizontal: 12,
         paddingVertical: Platform.OS === 'ios' ? 12 : 10,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: Platform.OS === 'ios' ? 8 : 6,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         minHeight: Platform.OS === 'ios' ? 44 : 40,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
@@ -1659,23 +1660,23 @@ const sectionSelectorStyles = StyleSheet.create({
     sectionSelectorButtonText: {
         flex: 1,
         fontSize: 14,
-        color: '#1F2937',
+        color: Colors.textPrimary,
         fontWeight: '500',
         marginRight: 8,
     },
-});
+})));
 
 // Modal Styles
-const modalStyles = StyleSheet.create({
+const modalStyles = themed(() => (StyleSheet.create({
     modalHeader: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingHorizontal: 20,
         paddingVertical: 16,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderBottomWidth: 1,
-        borderBottomColor: '#E2E8F0',
+        borderBottomColor: Colors.border,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
@@ -1683,33 +1684,33 @@ const modalStyles = StyleSheet.create({
         elevation: 3,
     },
     modalTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     modalSubtitle: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     modalCloseButton: {
         padding: 8,
         borderRadius: 8,
-        backgroundColor: '#F3F4F6',
+        backgroundColor: Colors.fill,
     },
     modalContent: {
         padding: 20,
-        paddingBottom: 40,
+        paddingBottom: 42,
     },
     allSectionsOption: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 20,
-        paddingVertical: 18,
-        backgroundColor: '#FFFFFF',
+        paddingVertical: 16,
+        backgroundColor: Colors.surface,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         marginBottom: 16,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
@@ -1718,79 +1719,79 @@ const modalStyles = StyleSheet.create({
         elevation: 2,
     },
     allSectionsOptionSelected: {
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderWidth: 2,
-        borderColor: '#3A78B5',
+        borderColor: Colors.primary,
     },
     allSectionsIcon: {
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: '#F3F4F6',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
         marginRight: 16,
     },
     allSectionsIconSelected: {
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
     allSectionsTitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     allSectionsTitleSelected: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     allSectionsDescription: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     miniSectionsHeader: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 16,
         marginTop: 8,
     },
     emptyState: {
         alignItems: 'center',
-        paddingVertical: 40,
+        paddingVertical: 42,
     },
     emptyStateIcon: {
         width: 80,
         height: 80,
         borderRadius: 40,
-        backgroundColor: '#F3F4F6',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: 16,
     },
     emptyStateTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     emptyStateDescription: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         textAlign: 'center',
         lineHeight: 20,
     },
-});
+})));
 
-const contractorProgressStyles = StyleSheet.create({
+const contractorProgressStyles = themed(() => (StyleSheet.create({
     card: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         marginHorizontal: 16,
         marginTop: 12,
         marginBottom: 8,
         borderRadius: 18,
         padding: 20,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
         shadowColor: '#3A78B5',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.1,
@@ -1805,7 +1806,7 @@ const contractorProgressStyles = StyleSheet.create({
     iconBox: {
         width: 40,
         height: 40,
-        backgroundColor: '#EBF5FF',
+        backgroundColor: Colors.primaryLight,
         borderRadius: 10,
         justifyContent: 'center',
         alignItems: 'center',
@@ -1814,12 +1815,12 @@ const contractorProgressStyles = StyleSheet.create({
     title: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     subtitle: {
         fontSize: 11,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     remaining: {
@@ -1834,23 +1835,23 @@ const contractorProgressStyles = StyleSheet.create({
     },
     statBox: {
         flex: 1,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 10,
         paddingVertical: 10,
         paddingHorizontal: 8,
         alignItems: 'center',
     },
     statLabel: {
-        fontSize: 9,
+        fontSize: 11,
         fontWeight: '700',
-        color: '#64748B',
+        color: Colors.textSecondary,
         letterSpacing: 0.6,
         marginBottom: 4,
     },
     statValue: {
         fontSize: 13,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     progressContainer: {
         flexDirection: 'row',
@@ -1860,7 +1861,7 @@ const contractorProgressStyles = StyleSheet.create({
     progressTrack: {
         flex: 1,
         height: 8,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
         borderRadius: 4,
         overflow: 'hidden',
     },
@@ -1871,7 +1872,7 @@ const contractorProgressStyles = StyleSheet.create({
     progressText: {
         fontSize: 11,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
         minWidth: 52,
         textAlign: 'right',
     },
@@ -1883,38 +1884,38 @@ const contractorProgressStyles = StyleSheet.create({
         borderRadius: 6,
     },
     statusActive: {
-        backgroundColor: '#DCFCE7',
+        backgroundColor: Colors.successLight,
     },
     statusCompleted: {
-        backgroundColor: '#E0E7FF',
+        backgroundColor: Colors.primaryLight,
     },
     statusText: {
-        fontSize: 9,
+        fontSize: 11,
         fontWeight: '700',
     },
     statusTextActive: {
-        color: '#15803D',
+        color: Colors.successText,
     },
     statusTextCompleted: {
-        color: '#4338CA',
+        color: Colors.primaryText,
     },
     
     // Completion Banner Styles
     completionBanner: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#ECFDF5',
+        backgroundColor: Colors.successLight,
         borderRadius: 8,
         padding: 12,
         marginTop: 12,
         gap: 8,
         borderWidth: 1,
-        borderColor: '#D1FAE5',
+        borderColor: Colors.successBorder,
     },
     completionText: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#065F46',
+        color: Colors.successText,
         flex: 1,
     },
     
@@ -1927,11 +1928,11 @@ const contractorProgressStyles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 12,
         padding: 16,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
         elevation: 2,
         shadowColor: '#3A78B5',
         shadowOpacity: 0.08,
@@ -1953,30 +1954,30 @@ const contractorProgressStyles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         alignItems: 'center',
         justifyContent: 'center',
         marginRight: 12,
     },
     avatarText: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#2563EB',
+        color: Colors.primaryText,
     },
     staffName: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     contractCount: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     totalUsedText: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#F59E0B',
+        color: Colors.warningText,
     },
     expandedContracts: {
         marginTop: 8,
@@ -1986,16 +1987,16 @@ const contractorProgressStyles = StyleSheet.create({
         marginHorizontal: 0,
         marginLeft: 8,
         borderLeftWidth: 3,
-        borderLeftColor: '#3A78B5',
+        borderLeftColor: Colors.primary,
     },
     
     // ── Compact Card Styles ────────────────────────────────────
     compactCard: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         padding: 16,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,
@@ -2010,7 +2011,7 @@ const contractorProgressStyles = StyleSheet.create({
     compactIconBox: {
         width: 36,
         height: 36,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         borderRadius: 10,
         justifyContent: 'center',
         alignItems: 'center',
@@ -2019,13 +2020,13 @@ const contractorProgressStyles = StyleSheet.create({
     compactTitle: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     compactBudgetText: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#64748B',
-        backgroundColor: '#F1F5F9',
+        color: Colors.textSecondary,
+        backgroundColor: Colors.fill,
         paddingHorizontal: 8,
         paddingVertical: 2,
         borderRadius: 6,
@@ -2036,7 +2037,7 @@ const contractorProgressStyles = StyleSheet.create({
         borderRadius: 6,
     },
     compactStatusText: {
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: '700',
         textTransform: 'uppercase',
     },
@@ -2051,7 +2052,7 @@ const contractorProgressStyles = StyleSheet.create({
     },
     compactFinancialLabel: {
         fontSize: 11,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
         marginBottom: 2,
     },
@@ -2062,26 +2063,26 @@ const contractorProgressStyles = StyleSheet.create({
     compactDivider: {
         width: 1,
         height: 24,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
         marginHorizontal: 8,
     },
     compactCompletionBanner: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F0FDF4',
+        backgroundColor: Colors.successLight,
         borderRadius: 8,
         padding: 8,
         marginTop: 8,
         gap: 6,
         borderWidth: 1,
-        borderColor: '#BBF7D0',
+        borderColor: Colors.successBorder,
     },
     compactCompletionText: {
         fontSize: 11,
         fontWeight: '600',
-        color: '#15803D',
+        color: Colors.successText,
         flex: 1,
     },
-});
+})));
 
 export default LaborPage;

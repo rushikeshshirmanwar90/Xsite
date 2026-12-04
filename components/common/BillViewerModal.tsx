@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -21,18 +22,23 @@ interface BillViewerModalProps {
   /** Which image to open on. */
   initialIndex?: number;
   onClose: () => void;
+  /** Header label, e.g. "Photo". Defaults to "Bill". */
+  title?: string;
+  /** Ionicons name for the header. Defaults to a receipt. */
+  icon?: React.ComponentProps<typeof Ionicons>['name'];
 }
 
 /**
- * Full-screen, swipeable viewer for vendor bill photos. Shared by the Add
- * Material payment step (reviewing what was just captured) and the notification
- * feed (admin inspecting a bill a site user uploaded).
+ * Full-screen, swipeable image viewer. Used for vendor bill photos (Add
+ * Material payment step, notification feed) and for project photos.
  */
 const BillViewerModal: React.FC<BillViewerModalProps> = ({
   visible,
   images,
   initialIndex = 0,
   onClose,
+  title = 'Bill',
+  icon = 'receipt-outline',
 }) => {
   const [activeIndex, setActiveIndex] = useState(initialIndex);
   // Per-image load state so a slow CDN fetch shows a spinner instead of a blank screen
@@ -57,13 +63,13 @@ const BillViewerModal: React.FC<BillViewerModalProps> = ({
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerTitleWrap}>
-            <Ionicons name="receipt-outline" size={18} color="#FFFFFF" />
+            <Ionicons name={icon} size={18} color={Colors.onPrimary} />
             <Text style={styles.headerTitle}>
-              Bill{images.length > 1 ? ` ${activeIndex + 1} of ${images.length}` : ''}
+              {title}{images.length > 1 ? ` ${activeIndex + 1} of ${images.length}` : ''}
             </Text>
           </View>
           <TouchableOpacity onPress={onClose} style={styles.closeBtn} hitSlop={10}>
-            <Ionicons name="close" size={24} color="#FFFFFF" />
+            <Ionicons name="close" size={24} color={Colors.onPrimary} />
           </TouchableOpacity>
         </View>
 
@@ -86,7 +92,7 @@ const BillViewerModal: React.FC<BillViewerModalProps> = ({
             <View style={styles.page}>
               {failedUris[item] ? (
                 <View style={styles.stateBox}>
-                  <Ionicons name="alert-circle-outline" size={40} color="#94A3B8" />
+                  <Ionicons name="alert-circle-outline" size={40} color={Colors.textTertiary} />
                   <Text style={styles.stateText}>This bill image could not be loaded</Text>
                 </View>
               ) : (
@@ -100,7 +106,7 @@ const BillViewerModal: React.FC<BillViewerModalProps> = ({
                   />
                   {!loadedUris[item] && (
                     <View style={styles.loaderOverlay} pointerEvents="none">
-                      <ActivityIndicator size="large" color="#FFFFFF" />
+                      <ActivityIndicator size="large" color={Colors.onPrimary} />
                     </View>
                   )}
                 </>
@@ -125,7 +131,7 @@ const BillViewerModal: React.FC<BillViewerModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.94)',
@@ -144,7 +150,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   headerTitle: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -174,10 +180,10 @@ const styles = StyleSheet.create({
   stateBox: {
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   stateText: {
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontSize: 14,
     textAlign: 'center',
   },
@@ -195,9 +201,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.3)',
   },
   dotActive: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     width: 20,
   },
-});
+})));
 
 export default BillViewerModal;

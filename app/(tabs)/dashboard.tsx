@@ -22,7 +22,8 @@ import {
   View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
+import { projectStatus } from '@/utils/projectStatus';
 
 const SLAB_ORDINALS = ['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'];
 const slabSortOrder = (name: string): number => {
@@ -164,7 +165,7 @@ const AnalyticsDashboard: React.FC = () => {
       totalProjectCost, // Total project spending
       description: `Total Expenses: ${formatCurrency(actualSpent)}`,
       status: 'active' as const,
-      isCompleted: project.isCompleted || false, // ✅ Add completion status from project
+      isCompleted: projectStatus(project) === 'completed', // same rule as the owner portal
     };
   });
 
@@ -325,7 +326,8 @@ const AnalyticsDashboard: React.FC = () => {
                 console.log(`📊 Dashboard - Project ${project.name}: isCompleted = ${completionStatus}`);
                 return {
                   ...project,
-                  isCompleted: completionStatus
+                  isCompleted: completionStatus,
+                  projectType: responseData.data.projectType ?? project.projectType,
                 };
               }
             }
@@ -705,7 +707,7 @@ const AnalyticsDashboard: React.FC = () => {
         </View>
 
         <View style={styles.tapHint}>
-          <Ionicons name="hand-left-outline" size={15} color={Colors.primaryDark} />
+          <Ionicons name="hand-left-outline" size={15} color={Colors.primaryText} />
           <Text style={styles.tapHintText}>Tap a project to explore its section breakdown</Text>
         </View>
 
@@ -780,7 +782,7 @@ const AnalyticsDashboard: React.FC = () => {
           accessibilityRole="button"
           style={styles.backButton}
         >
-          <Ionicons name="arrow-back" size={18} color={Colors.primaryDark} />
+          <Ionicons name="arrow-back" size={18} color={Colors.primaryText} />
           <Text style={styles.backButtonText}>Back to Projects</Text>
         </TouchableOpacity>
 
@@ -822,7 +824,7 @@ const AnalyticsDashboard: React.FC = () => {
           accessibilityRole="button"
           style={styles.backButton}
         >
-          <Ionicons name="arrow-back" size={18} color={Colors.primaryDark} />
+          <Ionicons name="arrow-back" size={18} color={Colors.primaryText} />
           <Text style={styles.backButtonText}>
             {isSingleSectionProject ? 'Back to Projects' : 'Back to Sections'}
           </Text>
@@ -833,12 +835,12 @@ const AnalyticsDashboard: React.FC = () => {
 
         {loadingBuildings ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Colors.primary} />
+            <ActivityIndicator size="large" color={Colors.primaryText} />
             <Text style={styles.loadingText}>Loading houses...</Text>
           </View>
         ) : phasesBuildings.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Ionicons name="home-outline" size={64} color="#CBD5E1" />
+            <Ionicons name="home-outline" size={64} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No Houses Found</Text>
             <Text style={styles.emptySubtitle}>
               Go to the project details page to add houses to this row house.
@@ -885,13 +887,13 @@ const AnalyticsDashboard: React.FC = () => {
           accessibilityRole="button"
             style={styles.backButton}
           >
-            <Ionicons name="arrow-back" size={18} color={Colors.primaryDark} />
+            <Ionicons name="arrow-back" size={18} color={Colors.primaryText} />
             <Text style={styles.backButtonText}>
               {backLabel}
             </Text>
           </TouchableOpacity>
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color={Colors.primary} />
+            <ActivityIndicator size="large" color={Colors.primaryText} />
             <Text style={styles.loadingText}>Loading building phases...</Text>
           </View>
         </View>
@@ -908,13 +910,13 @@ const AnalyticsDashboard: React.FC = () => {
           accessibilityRole="button"
             style={styles.backButton}
           >
-            <Ionicons name="arrow-back" size={18} color={Colors.primaryDark} />
+            <Ionicons name="arrow-back" size={18} color={Colors.primaryText} />
             <Text style={styles.backButtonText}>
               {backLabel}
             </Text>
           </TouchableOpacity>
           <View style={styles.emptyContainer}>
-            <Ionicons name="construct-outline" size={64} color="#CBD5E1" />
+            <Ionicons name="construct-outline" size={64} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No Slabs Found</Text>
             <Text style={styles.emptySubtitle}>
               Go to the project details page to create and configure slabs for this section.
@@ -942,7 +944,7 @@ const AnalyticsDashboard: React.FC = () => {
           accessibilityRole="button"
           style={styles.backButton}
         >
-          <Ionicons name="arrow-back" size={18} color={Colors.primaryDark} />
+          <Ionicons name="arrow-back" size={18} color={Colors.primaryText} />
           <Text style={styles.backButtonText}>
             {backLabel}
           </Text>
@@ -963,10 +965,10 @@ const AnalyticsDashboard: React.FC = () => {
           </View>
           <View style={styles.sectionStatsRow}>
             <Text style={styles.sectionStatText}>
-              Total slabs: <Text style={{ fontWeight: '700', color: '#0F172A' }}>{miniSections.length}</Text>
+              Total slabs: <Text style={{ fontWeight: '700', color: Colors.textPrimary }}>{miniSections.length}</Text>
             </Text>
             <Text style={styles.sectionStatText}>
-              Tracked: <Text style={{ fontWeight: '700', color: Colors.primaryDark }}>{activeTrackers.length}</Text>
+              Tracked: <Text style={{ fontWeight: '700', color: Colors.primaryText }}>{activeTrackers.length}</Text>
             </Text>
           </View>
         </View>
@@ -992,8 +994,8 @@ const AnalyticsDashboard: React.FC = () => {
           }
 
           const STATUS_META: Record<string, { label: string; color: string }> = {
-            NOT_STARTED: { label: 'Not Started', color: '#64748B' },
-            IN_PROGRESS:  { label: 'In Progress',  color: '#2563EB' },
+            NOT_STARTED: { label: 'Not Started', color: Colors.textSecondary },
+            IN_PROGRESS:  { label: 'In Progress',  color: Colors.primaryText },
             ON_HOLD:      { label: 'On Hold',      color: Colors.warningText },
             COMPLETED:    { label: 'Completed',    color: Colors.successText },
           };
@@ -1030,7 +1032,7 @@ const AnalyticsDashboard: React.FC = () => {
                     )}
                   </View>
                   <Text style={styles.activePhaseSubtitle} numberOfLines={1}>
-                    Phase: <Text style={{ fontWeight: '700', color: '#334155' }}>{activePhaseName}</Text> ({statusInfo.label})
+                    Phase: <Text style={{ fontWeight: '700', color: Colors.textPrimary }}>{activePhaseName}</Text> ({statusInfo.label})
                   </Text>
                 </View>
                 
@@ -1042,7 +1044,7 @@ const AnalyticsDashboard: React.FC = () => {
                 <Ionicons
                   name={isExpanded ? "chevron-up" : "chevron-down"}
                   size={20}
-                  color="#64748B"
+                  color={Colors.textSecondary}
                 />
               </TouchableOpacity>
 
@@ -1074,7 +1076,7 @@ const AnalyticsDashboard: React.FC = () => {
                               isPhaseInProgress && styles.timelineDotInProgress
                             ]}>
                               {isPhaseCompleted ? (
-                                <Ionicons name="checkmark" size={10} color="#FFFFFF" />
+                                <Ionicons name="checkmark" size={10} color={Colors.onPrimary} />
                               ) : isPhaseInProgress ? (
                                 <View style={styles.innerDotInProgress} />
                               ) : null}
@@ -1154,7 +1156,7 @@ const AnalyticsDashboard: React.FC = () => {
             <Ionicons
               name={refreshing ? "sync" : "refresh"}
               size={22}
-              color={(refreshing || loading) ? "#94A3B8" : "#0F172A"}
+              color={(refreshing || loading) ? Colors.textTertiary : Colors.textPrimary}
             />
           </TouchableOpacity>
         </View>
@@ -1167,7 +1169,7 @@ const AnalyticsDashboard: React.FC = () => {
             accessibilityRole="tab"
             accessibilityState={{ selected: activeTab === 'cost' }}
           >
-            <Ionicons name={activeTab === 'cost' ? 'pie-chart' : 'pie-chart-outline'} size={16} color={activeTab === 'cost' ? Colors.primary : Colors.textSecondary} />
+            <Ionicons name={activeTab === 'cost' ? 'pie-chart' : 'pie-chart-outline'} size={16} color={activeTab === 'cost' ? Colors.primaryText : Colors.textSecondary} />
             <Text style={[styles.tabText, activeTab === 'cost' && styles.activeTabText]}>Cost Analysis</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -1176,7 +1178,7 @@ const AnalyticsDashboard: React.FC = () => {
             accessibilityRole="tab"
             accessibilityState={{ selected: activeTab === 'phases' }}
           >
-            <Ionicons name={activeTab === 'phases' ? 'construct' : 'construct-outline'} size={16} color={activeTab === 'phases' ? Colors.primary : Colors.textSecondary} />
+            <Ionicons name={activeTab === 'phases' ? 'construct' : 'construct-outline'} size={16} color={activeTab === 'phases' ? Colors.primaryText : Colors.textSecondary} />
             <Text style={[styles.tabText, activeTab === 'phases' && styles.activeTabText]}>Project Phases</Text>
           </TouchableOpacity>
         </View>
@@ -1189,10 +1191,10 @@ const AnalyticsDashboard: React.FC = () => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={['#3A78B5']}
-            tintColor="#3A78B5"
+            colors={[Colors.primary]}
+            tintColor={Colors.primaryText}
             title="Pull to refresh"
-            titleColor="#64748B"
+            titleColor={Colors.textSecondary}
           />
         }
       >
@@ -1291,10 +1293,10 @@ const AnalyticsDashboard: React.FC = () => {
 
 export default AnalyticsDashboard;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -1311,7 +1313,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E8EDF4',
+    borderColor: Colors.border,
     shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.05,
@@ -1322,9 +1324,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     letterSpacing: -0.4,
     textAlign: 'center',
   },
@@ -1341,7 +1343,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingTop: 10,
-    paddingBottom: 14,
+    paddingBottom: 16,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -1353,8 +1355,8 @@ const styles = StyleSheet.create({
   },
   projectName: {
     fontSize: 28,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontWeight: '700',
+    color: Colors.textPrimary,
     letterSpacing: -0.7,
   },
   projectSubtitle: {
@@ -1380,7 +1382,7 @@ const styles = StyleSheet.create({
     paddingVertical: 100,
   },
   loadingText: {
-    marginTop: 14,
+    marginTop: 16,
     fontSize: 14,
     color: Colors.textSecondary,
     fontWeight: '500',
@@ -1390,25 +1392,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 100,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   errorText: {
-    marginTop: 14,
+    marginTop: 16,
     fontSize: 17,
-    color: '#0F172A',
+    color: Colors.textPrimary,
     fontWeight: '700',
     textAlign: 'center',
   },
   retryButton: {
     marginTop: 20,
     backgroundColor: Colors.primary,
-    paddingHorizontal: 24,
+    paddingHorizontal: 26,
     minHeight: 46,
     borderRadius: 23,
     justifyContent: 'center',
   },
   retryButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -1417,18 +1419,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 72,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   emptyTitle: {
-    marginTop: 14,
-    fontSize: 18,
+    marginTop: 16,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
     textAlign: 'center',
   },
   emptySubtitle: {
     marginTop: 6,
-    fontSize: 14.5,
+    fontSize: 15,
     color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 21,
@@ -1445,14 +1447,14 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: Colors.primaryLight,
     borderRadius: 99,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 7,
-    marginTop: 14,
+    marginTop: 16,
   },
   tapHintText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.primaryDark,
+    color: Colors.primaryText,
   },
   statsSection: {
     flexDirection: 'row',
@@ -1464,11 +1466,11 @@ const styles = StyleSheet.create({
   statBox: {
     flex: 1,
     backgroundColor: Colors.surface,
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 12,
     borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#E8EDF4',
+    borderColor: Colors.border,
   },
   statBoxActive: {
     backgroundColor: Colors.primaryLight,
@@ -1484,12 +1486,12 @@ const styles = StyleSheet.create({
     minHeight: 76,
     backgroundColor: 'transparent',
     borderStyle: 'dashed',
-    borderColor: '#CBD5E1',
+    borderColor: Colors.border,
   },
   statValue: {
-    fontSize: 26,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontSize: 28,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     letterSpacing: -0.6,
     fontVariant: ['tabular-nums'],
   },
@@ -1511,16 +1513,16 @@ const styles = StyleSheet.create({
   selectorLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#475569',
+    color: Colors.textSecondary,
     marginBottom: 4,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   pickerContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     overflow: 'hidden',
     elevation: 2,
     shadowColor: '#000',
@@ -1530,19 +1532,19 @@ const styles = StyleSheet.create({
   },
   dropdownPicker: {
     height: 48,
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   phaseTrackerContainer: {
     paddingHorizontal: 20,
-    paddingBottom: 40,
+    paddingBottom: 42,
   },
   sectionProgressCard: {
     backgroundColor: Colors.surface,
     borderRadius: 20,
-    padding: 18,
+    padding: 16,
     marginBottom: 22,
     borderWidth: 1,
-    borderColor: '#E8EDF4',
+    borderColor: Colors.border,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -1551,9 +1553,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sectionProgressTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     letterSpacing: -0.3,
   },
   sectionProgressSubtitle: {
@@ -1568,8 +1570,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   sectionPercentageText: {
-    color: Colors.primaryDark,
-    fontWeight: '800',
+    color: Colors.primaryText,
+    fontWeight: '700',
     fontSize: 16,
     fontVariant: ['tabular-nums'],
   },
@@ -1594,9 +1596,9 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   sectionSubtitleHeader: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     letterSpacing: -0.4,
     marginBottom: 12,
     marginTop: 4,
@@ -1607,13 +1609,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E8EDF4',
+    borderColor: Colors.border,
   },
   miniSecHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 16,
     minHeight: 68,
     backgroundColor: Colors.surface,
@@ -1621,7 +1623,7 @@ const styles = StyleSheet.create({
   miniSecName: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
   },
   completedBadge: {
     flexDirection: 'row',
@@ -1644,8 +1646,8 @@ const styles = StyleSheet.create({
   },
   miniSecProgressValue: {
     fontSize: 19,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontWeight: '700',
+    color: Colors.textPrimary,
     fontVariant: ['tabular-nums'],
   },
   miniSecProgressLabel: {
@@ -1669,8 +1671,8 @@ const styles = StyleSheet.create({
   phaseTimelineTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
-    marginBottom: 14,
+    color: Colors.textPrimary,
+    marginBottom: 16,
   },
   timelineContainer: {
     paddingLeft: 4,
@@ -1688,7 +1690,7 @@ const styles = StyleSheet.create({
     width: 16,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 2,
@@ -1697,20 +1699,20 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.success,
   },
   timelineDotInProgress: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderWidth: 2,
-    borderColor: '#3A78B5',
+    borderColor: Colors.primary,
   },
   innerDotInProgress: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
   timelineLine: {
     width: 2,
     flex: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     marginVertical: 2,
     zIndex: 1,
   },
@@ -1727,11 +1729,11 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   timelinePhaseNameCompleted: {
-    color: '#0F172A',
+    color: Colors.textPrimary,
     fontWeight: '700',
   },
   timelinePhaseNameInProgress: {
-    color: Colors.primaryDark,
+    color: Colors.primaryText,
     fontWeight: '700',
   },
   phaseStatusPill: {
@@ -1777,7 +1779,7 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
   },
   activeTabText: {
-    color: '#0F172A',
+    color: Colors.textPrimary,
   },
 
   // ── Back Button ──────────────────────────────────────────────────────
@@ -1786,16 +1788,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     minHeight: 40,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     backgroundColor: Colors.primaryLight,
     borderRadius: 20,
     alignSelf: 'flex-start',
-    marginBottom: 18,
+    marginBottom: 16,
   },
   backButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: Colors.primaryDark,
+    color: Colors.primaryText,
   },
 
   // ── Project / Section List Cards ────────────────────────────────────
@@ -1804,17 +1806,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: Colors.surface,
     borderRadius: 18,
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 16,
     minHeight: 72,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#E8EDF4',
+    borderColor: Colors.border,
   },
   projectListName: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   projectListAddress: {
@@ -1825,19 +1827,19 @@ const styles = StyleSheet.create({
   projectListSubText: {
     fontSize: 13,
     fontWeight: '600',
-    color: Colors.primaryDark,
+    color: Colors.primaryText,
   },
   statValueActive: {
-    color: Colors.primaryDark,
+    color: Colors.primaryText,
   },
   statLabelActive: {
-    color: Colors.primaryDark,
+    color: Colors.primaryText,
   },
   sectionContext: {
     fontSize: 14,
     color: Colors.textSecondary,
     fontWeight: '500',
     marginTop: -8,
-    marginBottom: 14,
+    marginBottom: 16,
   },
-});
+})));

@@ -20,6 +20,7 @@ import {
   View,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { Colors, themed } from '@/constants/theme';
 
 interface LaborFormModalProps {
   visible: boolean;
@@ -45,12 +46,12 @@ interface LaborCategory {
   types: string[];
 }
 
-const laborCategories: LaborCategory[] = [
+const laborCategories: LaborCategory[] = themed(() => ([
   {
     id: 'civil',
     name: 'Civil / Structural Works',
     icon: 'hammer-outline',
-    color: '#EF4444',
+    color: Colors.errorText,
     types: [
       'Mason (Raj Mistri)',
       'Helper / Unskilled Labour',
@@ -66,7 +67,7 @@ const laborCategories: LaborCategory[] = [
     id: 'electrical',
     name: 'Electrical Works',
     icon: 'flash-outline',
-    color: '#F59E0B',
+    color: Colors.warningText,
     types: [
       'Electrical Engineer / Supervisor',
       'Electrician',
@@ -79,7 +80,7 @@ const laborCategories: LaborCategory[] = [
     id: 'plumbing',
     name: 'Plumbing & Sanitary Works',
     icon: 'water-outline',
-    color: '#3A78B5',
+    color: Colors.primaryText,
     types: [
       'Plumbing Engineer / Supervisor',
       'Plumber',
@@ -92,7 +93,7 @@ const laborCategories: LaborCategory[] = [
     id: 'finishing',
     name: 'Finishing Works',
     icon: 'brush-outline',
-    color: '#EC4899',
+    color: Colors.pinkText,
     types: [
       'Painter',
       'Polish Worker',
@@ -106,7 +107,7 @@ const laborCategories: LaborCategory[] = [
     id: 'hvac',
     name: 'Mechanical & HVAC Works',
     icon: 'thermometer-outline',
-    color: '#F97316',
+    color: Colors.orangeText,
     types: [
       'HVAC Engineer',
       'AC Technician',
@@ -118,7 +119,7 @@ const laborCategories: LaborCategory[] = [
     id: 'firefighting',
     name: 'Fire Fighting & Safety Works',
     icon: 'flame-outline',
-    color: '#DC2626',
+    color: Colors.errorText,
     types: [
       'Fire Fighting Engineer',
       'Fire Pipe Fitter',
@@ -130,7 +131,7 @@ const laborCategories: LaborCategory[] = [
     id: 'external',
     name: 'External & Infrastructure Works',
     icon: 'leaf-outline',
-    color: '#65A30D',
+    color: Colors.successText,
     types: [
       'Paver Block Labour',
       'Road Work Labour',
@@ -143,7 +144,7 @@ const laborCategories: LaborCategory[] = [
     id: 'waterproofing',
     name: 'Waterproofing & Treatment Works',
     icon: 'shield-outline',
-    color: '#10B981',
+    color: Colors.successText,
     types: [
       'Waterproofing Applicator',
       'Chemical Treatment Technician',
@@ -154,7 +155,7 @@ const laborCategories: LaborCategory[] = [
     id: 'management',
     name: 'Site Management & Support Staff',
     icon: 'people-outline',
-    color: '#1E40AF',
+    color: Colors.primaryText,
     types: [
       'Site Engineer',
       'Junior Engineer',
@@ -169,7 +170,7 @@ const laborCategories: LaborCategory[] = [
     id: 'equipment',
     name: 'Equipment Operators',
     icon: 'car-outline',
-    color: '#7C2D12',
+    color: Colors.orangeText,
     types: [
       'Excavator / JCB Operator',
       'Crane Operator',
@@ -181,7 +182,7 @@ const laborCategories: LaborCategory[] = [
     id: 'security',
     name: 'Security & Housekeeping',
     icon: 'shield-checkmark-outline',
-    color: '#374151',
+    color: Colors.textPrimary,
     types: [
       'Security Guard',
       'Watchman',
@@ -192,7 +193,7 @@ const laborCategories: LaborCategory[] = [
     id: 'rcc',
     name: 'RCC contractor',
     icon: 'grid-outline',
-    color: '#475569',
+    color: Colors.textSecondary,
     types: [
       'RCC Mason',
       'RCC Helper',
@@ -205,7 +206,7 @@ const laborCategories: LaborCategory[] = [
     id: 'other',
     name: 'Other Works',
     icon: 'ellipsis-horizontal-outline',
-    color: '#6B7280',
+    color: Colors.textSecondary,
     types: [
       'Custom Labor Type',
       'Specialized Worker',
@@ -214,7 +215,7 @@ const laborCategories: LaborCategory[] = [
       'Other'
     ]
   }
-];
+]));
 
 const getBasicTypesForCategory = (catId: string, types: string[]): string[] => {
   switch (catId) {
@@ -658,7 +659,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
         miniSectionId: selectedMiniSection,
         miniSectionName,
         icon: catData?.icon || 'people',
-        color: '#10B981',
+        color: Colors.successText,
         description: description || '',
       });
     }
@@ -673,7 +674,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
         miniSectionId: selectedMiniSection,
         miniSectionName,
         icon: catData?.icon || 'people',
-        color: '#6B7280',
+        color: Colors.textSecondary,
         description: description || '',
       });
     }
@@ -847,13 +848,13 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                   onPress={goBackToCategories}
                   style={styles.backButton}
                 >
-                  <Ionicons name="arrow-back" size={24} color="#374151" />
+                  <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
                 </TouchableOpacity>
               )}
               <Text style={styles.modalTitle}>Enter Labor Details</Text>
             </View>
             <TouchableOpacity onPress={handleClose}>
-              <Ionicons name="close" size={24} color="#374151" />
+              <Ionicons name="close" size={24} color={Colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -876,14 +877,14 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                     <View key={index} style={styles.compactLaborEntryCard}>
                       <View style={styles.compactLaborEntryHeader}>
                         <View style={styles.compactLaborEntryLeft}>
-                          <View style={[styles.compactLaborIcon, { backgroundColor: `${entry.color || '#3A78B5'}20` }]}>
-                            <Ionicons name={entry.icon || 'people'} size={18} color={entry.color || '#3A78B5'} />
+                          <View style={[styles.compactLaborIcon, { backgroundColor: `${entry.color || Colors.primaryText}20` }]}>
+                            <Ionicons name={entry.icon || 'people'} size={18} color={entry.color || Colors.primaryText} />
                           </View>
                           <View style={styles.compactLaborInfo}>
                             <Text style={styles.compactLaborType}>{entry.type}</Text>
                             <Text style={styles.compactLaborCategory}>{entry.category}</Text>
                             <View style={styles.compactAreaInfo}>
-                              <Ionicons name="location" size={12} color="#3A78B5" />
+                              <Ionicons name="location" size={12} color={Colors.primaryText} />
                               <Text style={styles.compactAreaText}>{entry.miniSectionName}</Text>
                             </View>
                           </View>
@@ -894,26 +895,26 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                             onPress={() => editLaborEntry(index)}
                             activeOpacity={0.7}
                           >
-                            <Ionicons name="pencil" size={14} color="#3A78B5" />
+                            <Ionicons name="pencil" size={14} color={Colors.primaryText} />
                           </TouchableOpacity>
                           <TouchableOpacity
                             style={styles.compactRemoveButton}
                             onPress={() => confirmRemoveLaborEntry(index, entry.type)}
                             activeOpacity={0.7}
                           >
-                            <Ionicons name="trash" size={14} color="#EF4444" />
+                            <Ionicons name="trash" size={14} color={Colors.errorText} />
                           </TouchableOpacity>
                         </View>
                       </View>
 
                       <View style={styles.compactLaborMetrics}>
                         <View style={styles.compactMetricItem}>
-                          <Ionicons name="people" size={14} color="#64748B" />
+                          <Ionicons name="people" size={14} color={Colors.textSecondary} />
                           <Text style={styles.compactMetricValue}>{entry.count}</Text>
                         </View>
                         <View style={styles.compactMetricDivider} />
                         <View style={styles.compactMetricItem}>
-                          <Ionicons name="cash" size={14} color="#64748B" />
+                          <Ionicons name="cash" size={14} color={Colors.textSecondary} />
                           <Text style={styles.compactMetricValue}>₹{entry.perLaborCost.toLocaleString()}</Text>
                         </View>
                         <View style={styles.compactMetricDivider} />
@@ -925,7 +926,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
 
                       {entry.description ? (
                         <View style={styles.compactDescriptionContainer}>
-                          <Ionicons name="document-text-outline" size={14} color="#64748B" style={{ marginRight: 4 }} />
+                          <Ionicons name="document-text-outline" size={14} color={Colors.textSecondary} style={{ marginRight: 4 }} />
                           <Text style={styles.compactDescriptionText} numberOfLines={2}>{entry.description}</Text>
                         </View>
                       ) : null}
@@ -952,7 +953,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                   activeOpacity={0.7}
                 >
                   <View style={styles.addLaborButtonContent}>
-                    <Ionicons name="add-circle" size={20} color="#10B981" />
+                    <Ionicons name="add-circle" size={20} color={Colors.successText} />
                     <Text style={styles.addLaborButtonText}>Add Labor Entry</Text>
                   </View>
                 </TouchableOpacity>
@@ -984,8 +985,8 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                     <View style={styles.editingBanner}>
                       <View style={styles.editingBannerHeader}>
                         <View style={styles.editingBannerLeft}>
-                          <View style={[styles.editingBannerIcon, { backgroundColor: `${editingEntry.color || '#3A78B5'}20` }]}>
-                            <Ionicons name="pencil" size={16} color={editingEntry.color || '#3A78B5'} />
+                          <View style={[styles.editingBannerIcon, { backgroundColor: `${editingEntry.color || Colors.primaryText}20` }]}>
+                            <Ionicons name="pencil" size={16} color={editingEntry.color || Colors.primaryText} />
                           </View>
                           <View style={styles.editingBannerInfo}>
                             <Text style={styles.editingBannerTitle}>Editing Labor Entry</Text>
@@ -1008,18 +1009,18 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                           }}
                           activeOpacity={0.7}
                         >
-                          <Ionicons name="close" size={18} color="#6B7280" />
+                          <Ionicons name="close" size={18} color={Colors.textSecondary} />
                         </TouchableOpacity>
                       </View>
 
                       <View style={styles.editingBannerDetails}>
                         <View style={styles.editingBannerMetric}>
-                          <Ionicons name="people" size={14} color="#64748B" />
+                          <Ionicons name="people" size={14} color={Colors.textSecondary} />
                           <Text style={styles.editingBannerMetricText}>{editingEntry.count} laborers</Text>
                         </View>
                         <View style={styles.editingBannerDivider} />
                         <View style={styles.editingBannerMetric}>
-                          <Ionicons name="cash" size={14} color="#64748B" />
+                          <Ionicons name="cash" size={14} color={Colors.textSecondary} />
                           <Text style={styles.editingBannerMetricText}>₹{editingEntry.perLaborCost.toLocaleString()}/each</Text>
                         </View>
                         <View style={styles.editingBannerDivider} />
@@ -1038,18 +1039,18 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                     <>
                       <View style={styles.searchContainer}>
                         <View style={styles.searchInputWrapper}>
-                          <Ionicons name="search" size={20} color="#9CA3AF" />
+                          <Ionicons name="search" size={20} color={Colors.textTertiary} />
                           <TextInput
                             style={styles.searchInput}
                             value={searchQuery}
                             onChangeText={setSearchQuery}
                             placeholder="Search labor categories..."
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor={Colors.textTertiary}
                             returnKeyType="search"
                           />
                           {searchQuery.length > 0 && (
                             <TouchableOpacity onPress={() => setSearchQuery('')}>
-                              <Ionicons name="close-circle" size={20} color="#9CA3AF" />
+                              <Ionicons name="close-circle" size={20} color={Colors.textTertiary} />
                             </TouchableOpacity>
                           )}
                         </View>
@@ -1064,7 +1065,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                           onPress={goBackToCategories}
                           activeOpacity={0.7}
                         >
-                          <Ionicons name="arrow-undo-outline" size={16} color="#EA580C" />
+                          <Ionicons name="arrow-undo-outline" size={16} color={Colors.orangeText} />
                           <Text style={styles.undoButtonText}>Undo</Text>
                         </TouchableOpacity>
                       )}
@@ -1127,7 +1128,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                           onPress={goBackToMiniSections}
                           activeOpacity={0.7}
                         >
-                          <Ionicons name="arrow-undo-outline" size={16} color="#EA580C" />
+                          <Ionicons name="arrow-undo-outline" size={16} color={Colors.orangeText} />
                           <Text style={styles.undoButtonText}>Undo</Text>
                         </TouchableOpacity>
                       )}
@@ -1153,10 +1154,10 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                             <View style={styles.noMiniSectionContent}>
                               <View style={styles.noMiniSectionIconContainer}>
                                 <View style={styles.noMiniSectionIconBadge}>
-                                  <Ionicons name="business-outline" size={24} color="#7C3AED" />
+                                  <Ionicons name="business-outline" size={24} color={Colors.purpleText} />
                                 </View>
                                 <View style={styles.noMiniSectionIconOverlay}>
-                                  <Ionicons name="globe-outline" size={16} color="#7C3AED" />
+                                  <Ionicons name="globe-outline" size={16} color={Colors.purpleText} />
                                 </View>
                               </View>
                               <View style={styles.noMiniSectionInfo}>
@@ -1165,12 +1166,12 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                   For labor that works across the entire building
                                 </Text>
                                 <View style={styles.noMiniSectionBadge}>
-                                  <Ionicons name="checkmark-circle" size={14} color="#7C3AED" />
+                                  <Ionicons name="checkmark-circle" size={14} color={Colors.purpleText} />
                                   <Text style={styles.noMiniSectionBadgeText}>No specific area</Text>
                                 </View>
                               </View>
                               <View style={styles.noMiniSectionArrow}>
-                                <Ionicons name="chevron-forward" size={20} color="#7C3AED" />
+                                <Ionicons name="chevron-forward" size={20} color={Colors.purpleText} />
                               </View>
                             </View>
                           </TouchableOpacity>
@@ -1197,14 +1198,14 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                   >
                                     <View style={styles.miniSectionCardContent}>
                                       <View style={styles.miniSectionIconBadge}>
-                                        <Ionicons name="layers-outline" size={20} color="#3A78B5" />
+                                        <Ionicons name="layers-outline" size={20} color={Colors.primaryText} />
                                       </View>
                                       <View style={styles.miniSectionInfo}>
                                         <Text style={styles.miniSectionName}>{section.name}</Text>
                                         <Text style={styles.miniSectionDescription}>Specific area work</Text>
                                       </View>
                                       <View style={styles.miniSectionArrow}>
-                                        <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+                                        <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} />
                                       </View>
                                     </View>
                                   </TouchableOpacity>
@@ -1216,7 +1217,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                           {miniSections.length === 0 && (
                             <View style={styles.noSectionsInfo}>
                               <View style={styles.noSectionsIconContainer}>
-                                <Ionicons name="information-circle-outline" size={24} color="#6B7280" />
+                                <Ionicons name="information-circle-outline" size={24} color={Colors.textSecondary} />
                               </View>
                               <Text style={styles.noSectionsInfoText}>
                                 No specific work areas available. You can still add general building labor above.
@@ -1235,10 +1236,10 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                   <View style={styles.selectedNoMiniSectionContent}>
                                     <View style={styles.selectedNoMiniSectionIconContainer}>
                                       <View style={styles.selectedNoMiniSectionIconBadge}>
-                                        <Ionicons name="business" size={24} color="#7C3AED" />
+                                        <Ionicons name="business" size={24} color={Colors.purpleText} />
                                       </View>
                                       <View style={styles.selectedNoMiniSectionIconOverlay}>
-                                        <Ionicons name="globe" size={16} color="#7C3AED" />
+                                        <Ionicons name="globe" size={16} color={Colors.purpleText} />
                                       </View>
                                     </View>
                                     <View style={styles.selectedNoMiniSectionInfo}>
@@ -1247,7 +1248,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                         Works across the entire building
                                       </Text>
                                     </View>
-                                    <Ionicons name="checkmark-circle" size={24} color="#7C3AED" />
+                                    <Ionicons name="checkmark-circle" size={24} color={Colors.purpleText} />
                                   </View>
                                 </View>
                               </View>
@@ -1261,13 +1262,13 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                 <View style={styles.selectedMiniSectionCard}>
                                   <View style={styles.selectedMiniSectionContent}>
                                     <View style={styles.selectedMiniSectionIconBadge}>
-                                      <Ionicons name="layers" size={20} color="#3A78B5" />
+                                      <Ionicons name="layers" size={20} color={Colors.primaryText} />
                                     </View>
                                     <View style={styles.selectedMiniSectionInfo}>
                                       <Text style={styles.selectedMiniSectionTitle}>{section.name}</Text>
                                       <Text style={styles.selectedMiniSectionSubtitle}>Specific work area</Text>
                                     </View>
-                                    <Ionicons name="checkmark-circle" size={22} color="#3A78B5" />
+                                    <Ionicons name="checkmark-circle" size={22} color={Colors.primaryText} />
                                   </View>
                                 </View>
                               </View>
@@ -1301,8 +1302,8 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                           <View style={styles.laborDetailsCardHeader}>
                             <View style={styles.laborSummaryContainer}>
                               <View style={styles.laborSummaryHeader}>
-                                <View style={[styles.laborDetailsIconBadge, { backgroundColor: (selectedCategoryData?.color || '#3A78B5') + '20' }]}>
-                                  <Ionicons name={selectedCategoryData?.icon || 'person-outline'} size={24} color={selectedCategoryData?.color || '#6B7280'} />
+                                <View style={[styles.laborDetailsIconBadge, { backgroundColor: (selectedCategoryData?.color || Colors.primaryText) + '20' }]}>
+                                  <Ionicons name={selectedCategoryData?.icon || 'person-outline'} size={24} color={selectedCategoryData?.color || Colors.textSecondary} />
                                 </View>
                                 <View style={styles.laborDetailsCardInfo}>
                                   <Text style={styles.laborDetailsCardName}>
@@ -1318,8 +1319,8 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
 
                           {/* Skilled — Main Worker */}
                           <View style={styles.skillTierHeader}>
-                            <View style={[styles.skillTierBadge, { backgroundColor: '#F0FDF4' }]}>
-                              <Ionicons name="construct" size={18} color="#10B981" />
+                            <View style={[styles.skillTierBadge, { backgroundColor: Colors.successLight }]}>
+                              <Ionicons name="construct" size={18} color={Colors.successText} />
                             </View>
                             <View style={{ flex: 1 }}>
                               <Text style={styles.skillTierTitle}>Skilled Labor · Main Worker</Text>
@@ -1337,7 +1338,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                 placeholder="e.g. 2"
                                 keyboardType="numeric"
                                 returnKeyType="next"
-                                placeholderTextColor="#94A3B8"
+                                placeholderTextColor={Colors.textTertiary}
                               />
                               <Text style={styles.laborUnitLarge}>workers</Text>
                             </View>
@@ -1354,15 +1355,15 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                 placeholder="Enter cost per worker"
                                 keyboardType="numeric"
                                 returnKeyType="next"
-                                placeholderTextColor="#94A3B8"
+                                placeholderTextColor={Colors.textTertiary}
                               />
                             </View>
                           </View>
 
                           {/* Unskilled — Helper */}
                           <View style={[styles.skillTierHeader, { marginTop: 6 }]}>
-                            <View style={[styles.skillTierBadge, { backgroundColor: '#F1F5F9' }]}>
-                              <Ionicons name="people" size={18} color="#6B7280" />
+                            <View style={[styles.skillTierBadge, { backgroundColor: Colors.fill }]}>
+                              <Ionicons name="people" size={18} color={Colors.textSecondary} />
                             </View>
                             <View style={{ flex: 1 }}>
                               <Text style={styles.skillTierTitle}>Unskilled Labor · Helper</Text>
@@ -1380,7 +1381,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                 placeholder="e.g. 3"
                                 keyboardType="numeric"
                                 returnKeyType="next"
-                                placeholderTextColor="#94A3B8"
+                                placeholderTextColor={Colors.textTertiary}
                               />
                               <Text style={styles.laborUnitLarge}>helpers</Text>
                             </View>
@@ -1397,7 +1398,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                 placeholder="Enter cost per helper"
                                 keyboardType="numeric"
                                 returnKeyType="next"
-                                placeholderTextColor="#94A3B8"
+                                placeholderTextColor={Colors.textTertiary}
                               />
                             </View>
                           </View>
@@ -1411,7 +1412,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                 value={description}
                                 onChangeText={setDescription}
                                 placeholder="Enter details of work completed..."
-                                placeholderTextColor="#94A3B8"
+                                placeholderTextColor={Colors.textTertiary}
                                 multiline={true}
                                 numberOfLines={3}
                               />
@@ -1445,7 +1446,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                   }}
                   activeOpacity={0.7}
                 >
-                  <Ionicons name="close" size={16} color="#6B7280" />
+                  <Ionicons name="close" size={16} color={Colors.textSecondary} />
                   <Text style={styles.cancelAddFormText}>
                     {editingEntry ? "Cancel Edit" : "Cancel"}
                   </Text>
@@ -1459,7 +1460,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
             <View style={[styles.modalActions, { paddingBottom: safeBottomPadding + 8 }]}>
               <TouchableOpacity style={styles.submitButton} onPress={handleAddLabor}>
                 <View style={styles.submitButtonContainer}>
-                  <Ionicons name={editingEntry ? "checkmark" : "add"} size={20} color="#10B981" />
+                  <Ionicons name={editingEntry ? "checkmark" : "add"} size={20} color={Colors.successText} />
                   <Text style={styles.submitButtonText}>
                     {editingEntry ? "Update Labor" : "Add Labor"}
                   </Text>
@@ -1489,7 +1490,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                 onPress={handleFinalSubmit}
                 activeOpacity={0.85}
               >
-                <Ionicons name="checkmark-circle" size={22} color="#FFFFFF" />
+                <Ionicons name="checkmark-circle" size={22} color={Colors.onPrimary} />
                 <Text style={styles.submitAllText}>
                   Submit All ({laborEntries.length})
                 </Text>
@@ -1502,14 +1503,14 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     width: '100%',
@@ -1527,7 +1528,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Colors.border,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -1541,7 +1542,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#111827',
+    color: Colors.textPrimary,
     lineHeight: 20,
   },
   scrollContent: {
@@ -1564,11 +1565,11 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   addLaborButton: {
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.successLight,
     borderRadius: 10,
     padding: 12,
     borderWidth: 2,
-    borderColor: '#BBF7D0',
+    borderColor: Colors.successBorder,
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1581,18 +1582,18 @@ const styles = StyleSheet.create({
   addLaborButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#10B981',
+    color: Colors.successText,
   },
   // Editing Banner Styles
   editingBannerContainer: {
     marginBottom: 16,
   },
   editingBanner: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.warningBorder,
     borderRadius: 12,
     padding: 16,
     borderWidth: 2,
-    borderColor: '#F59E0B',
+    borderColor: Colors.warning,
     shadowColor: '#F59E0B',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -1624,32 +1625,32 @@ const styles = StyleSheet.create({
   editingBannerTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#92400E',
+    color: Colors.orangeText,
     marginBottom: 2,
   },
   editingBannerSubtitle: {
     fontSize: 13,
-    color: '#A16207',
+    color: Colors.warningText,
     fontWeight: '500',
   },
   editingBannerClose: {
     width: 28,
     height: 28,
     borderRadius: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: '#F59E0B',
+    borderColor: Colors.warning,
     justifyContent: 'center',
     alignItems: 'center',
   },
   editingBannerDetails: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 8,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#F59E0B',
+    borderColor: Colors.warning,
   },
   editingBannerMetric: {
     flexDirection: 'row',
@@ -1659,23 +1660,23 @@ const styles = StyleSheet.create({
   },
   editingBannerMetricText: {
     fontSize: 12,
-    color: '#374151',
+    color: Colors.textPrimary,
     fontWeight: '600',
   },
   editingBannerDivider: {
     width: 1,
     height: 16,
-    backgroundColor: '#F59E0B',
+    backgroundColor: Colors.warning,
     marginHorizontal: 8,
   },
   editingBannerTotalLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   editingBannerTotalValue: {
     fontSize: 12,
-    color: '#F59E0B',
+    color: Colors.warningText,
     fontWeight: '700',
   },
   cancelAddFormContainer: {
@@ -1686,17 +1687,17 @@ const styles = StyleSheet.create({
   cancelAddFormButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     gap: 6,
   },
   cancelAddFormText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   grandTotalContainer: {
@@ -1711,8 +1712,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   grandTotalLabel: {
-    fontSize: 18,
-    color: '#374151',
+    fontSize: 19,
+    color: Colors.textPrimary,
     fontWeight: '600',
     fontFamily: 'System',
     letterSpacing: 0.3,
@@ -1721,13 +1722,13 @@ const styles = StyleSheet.create({
   grandTotalDivider: {
     width: 2,
     height: 24,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: Colors.fillStrong,
     borderRadius: 1,
   },
   grandTotalValue: {
     fontSize: 28,
-    color: '#000000',
-    fontWeight: '800',
+    color: Colors.textPrimary,
+    fontWeight: '700',
     fontFamily: 'System',
     letterSpacing: 0.8,
     textShadowColor: 'rgba(0, 0, 0, 0.1)',
@@ -1740,10 +1741,10 @@ const styles = StyleSheet.create({
   searchInputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     paddingHorizontal: 16,
     paddingVertical: 12,
     gap: 12,
@@ -1752,7 +1753,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: '#111827',
+    color: Colors.textPrimary,
     fontWeight: '400',
     paddingVertical: 0,
   },
@@ -1766,7 +1767,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#111827',
+    color: Colors.textPrimary,
     flex: 1,
     lineHeight: 18,
   },
@@ -1775,11 +1776,11 @@ const styles = StyleSheet.create({
     minHeight: 100,
   },
   selectedCategoryWrapper: {
-    backgroundColor: '#FFF7ED',
+    backgroundColor: Colors.warningLight,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#FDBA74',
+    borderColor: Colors.warning,
     shadowColor: '#F97316',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -1796,29 +1797,29 @@ const styles = StyleSheet.create({
   categoryCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     marginBottom: 12,
     minHeight: 80,
   },
   categoryCardSelected: {
-    backgroundColor: '#EAF0FE',
-    borderColor: '#3A78B5',
+    backgroundColor: Colors.primaryLight,
+    borderColor: Colors.primary,
     borderWidth: 2,
   },
   undoButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 10,
     paddingVertical: 6,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: '#FDBA74',
+    borderColor: Colors.warning,
     gap: 4,
     shadowColor: '#F97316',
     shadowOffset: { width: 0, height: 1 },
@@ -1828,14 +1829,14 @@ const styles = StyleSheet.create({
   },
   undoButtonText: {
     fontSize: 12,
-    color: '#EA580C',
+    color: Colors.orangeText,
     fontWeight: '600',
   },
   categoryNameSelected: {
-    color: '#1E40AF',
+    color: Colors.primaryText,
   },
   categoryCountSelected: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   categoryIcon: {
     width: 48,
@@ -1851,13 +1852,13 @@ const styles = StyleSheet.create({
   categoryName: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#111827',
+    color: Colors.textPrimary,
     marginBottom: 4,
     lineHeight: 18,
   },
   categoryCount: {
     fontSize: 13,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     lineHeight: 16,
   },
   typesContainer: {
@@ -1868,11 +1869,11 @@ const styles = StyleSheet.create({
   },
   // Multitask Labor Card Styles
   multitaskLaborCard: {
-    backgroundColor: '#FAFAF9',
+    backgroundColor: Colors.background,
     borderRadius: 16,
     padding: 20,
     borderWidth: 2,
-    borderColor: '#E7E5E4',
+    borderColor: Colors.border,
     borderStyle: 'dashed',
     shadowColor: '#7C3AED',
     shadowOffset: { width: 0, height: 2 },
@@ -1892,9 +1893,9 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     borderWidth: 2,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1905,9 +1906,9 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1917,31 +1918,31 @@ const styles = StyleSheet.create({
   multitaskLaborTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
     lineHeight: 20,
   },
   multitaskLaborSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 8,
     lineHeight: 16,
   },
   multitaskLaborBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
     alignSelf: 'flex-start',
     gap: 4,
     borderWidth: 1,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
   },
   multitaskLaborBadgeText: {
     fontSize: 11,
-    color: '#7C3AED',
+    color: Colors.purpleText,
     fontWeight: '600',
   },
   multitaskLaborArrow: {
@@ -1961,24 +1962,24 @@ const styles = StyleSheet.create({
   },
   basicTypesHeaderText: {
     fontSize: 15,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
   basicTypeCard: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderLeftWidth: 3,
-    borderLeftColor: '#3A78B5',
+    borderLeftColor: Colors.primary,
   },
   basicTypeIconBadge: {
-    backgroundColor: '#C4D8FC',
+    backgroundColor: Colors.primaryBorder,
   },
   basicTypeInfo: {
     flex: 1,
   },
   basicTypeSubtext: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 2,
     fontWeight: '500',
   },
@@ -1991,8 +1992,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   quickLaborTitle: {
-    fontSize: 18,
-    color: '#1E293B',
+    fontSize: 19,
+    color: Colors.textPrimary,
     fontWeight: '700',
     letterSpacing: 0.3,
   },
@@ -2000,11 +2001,11 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   quickLaborCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 20,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
@@ -2027,23 +2028,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   quickLaborName: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
     letterSpacing: 0.3,
   },
   quickLaborSubtext: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   selectedQuickLaborWrapper: {
-    backgroundColor: '#FFF7ED',
+    backgroundColor: Colors.warningLight,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#FDBA74',
+    borderColor: Colors.warning,
     shadowColor: '#F97316',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -2051,10 +2052,10 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   selectedQuickLaborCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#3A78B5',
+    borderColor: Colors.primary,
   },
   selectedQuickLaborContent: {
     flexDirection: 'row',
@@ -2062,9 +2063,9 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   selectedQuickLaborName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
     letterSpacing: 0.3,
   },
@@ -2073,11 +2074,11 @@ const styles = StyleSheet.create({
   },
   // Show Advanced Options Button Styles
   showAdvancedButton: {
-    backgroundColor: '#FAFAF9',
+    backgroundColor: Colors.background,
     borderRadius: 14,
     padding: 16,
     borderWidth: 2,
-    borderColor: '#E7E5E4',
+    borderColor: Colors.border,
     borderStyle: 'dashed',
     marginTop: 8,
     shadowColor: '#7C3AED',
@@ -2095,16 +2096,16 @@ const styles = StyleSheet.create({
   showAdvancedButtonText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#7C3AED',
+    color: Colors.purpleText,
     letterSpacing: 0.2,
   },
   // Hide Advanced Options Button Styles
   hideAdvancedButton: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 10,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     marginTop: 12,
     alignItems: 'center',
   },
@@ -2117,7 +2118,7 @@ const styles = StyleSheet.create({
   hideAdvancedButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     letterSpacing: 0.2,
   },
   // Specific Types Group Styles
@@ -2133,21 +2134,21 @@ const styles = StyleSheet.create({
   specificTypesHeaderLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
   },
   specificTypesHeaderText: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   // Selected Multitask Labor Styles
   selectedMultitaskLaborCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
   },
   selectedMultitaskLaborContent: {
     flexDirection: 'row',
@@ -2162,9 +2163,9 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 12,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     borderWidth: 2,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -2175,9 +2176,9 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -2187,20 +2188,20 @@ const styles = StyleSheet.create({
   selectedMultitaskLaborTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#7C3AED',
+    color: Colors.purpleText,
     marginBottom: 2,
     lineHeight: 18,
   },
   selectedMultitaskLaborSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     lineHeight: 15,
   },
   typesList: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
     overflow: 'hidden',
   },
   typeCard: {
@@ -2209,16 +2210,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
     minHeight: 60,
   },
   typeCardLast: {
     borderBottomWidth: 0,
   },
   typeCardSelected: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderLeftWidth: 3,
-    borderLeftColor: '#3A78B5',
+    borderLeftColor: Colors.primary,
   },
   typeCardLeft: {
     flexDirection: 'row',
@@ -2229,7 +2230,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 8,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -2237,12 +2238,12 @@ const styles = StyleSheet.create({
   typeCardName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     flex: 1,
     lineHeight: 17,
   },
   typeCardNameSelected: {
-    color: '#1E40AF',
+    color: Colors.primaryText,
   },
   // Selected Type Wrapper Styles
   skillTierHeader: {
@@ -2253,7 +2254,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   skillTierBadge: {
     width: 36,
@@ -2265,19 +2266,19 @@ const styles = StyleSheet.create({
   skillTierTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
   },
   skillTierSub: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 1,
   },
   selectedTypeWrapper: {
-    backgroundColor: '#FFF7ED',
+    backgroundColor: Colors.warningLight,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#FDBA74',
+    borderColor: Colors.warning,
     shadowColor: '#F97316',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -2291,7 +2292,7 @@ const styles = StyleSheet.create({
   selectedCategoryHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     borderRadius: 8,
     padding: 12,
     marginBottom: 16,
@@ -2299,7 +2300,7 @@ const styles = StyleSheet.create({
   selectedCategoryName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111827',
+    color: Colors.textPrimary,
     marginLeft: 12,
   },
   typeItem: {
@@ -2309,18 +2310,18 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 4,
     borderBottomWidth: 1,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: Colors.borderLight,
   },
   typeName: {
     fontSize: 15,
-    color: '#374151',
+    color: Colors.textPrimary,
     flex: 1,
   },
   formContainer: {
     paddingVertical: 16,
   },
   selectionSummary: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
     borderRadius: 8,
     padding: 16,
     marginBottom: 20,
@@ -2332,34 +2333,34 @@ const styles = StyleSheet.create({
   summaryLabel: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#6B7280',
+    color: Colors.textSecondary,
     width: 80,
   },
   summaryValue: {
     fontSize: 14,
-    color: '#111827',
+    color: Colors.textPrimary,
     flex: 1,
   },
   label: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 12,
     fontSize: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   totalCostContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderRadius: 8,
     padding: 16,
     marginTop: 8,
@@ -2368,15 +2369,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Colors.border,
   },
   submitButton: {
-    backgroundColor: '#F0FDF4',
-    paddingVertical: 14,
+    backgroundColor: Colors.successLight,
+    paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#10B981',
+    borderColor: Colors.success,
     shadowColor: '#10B981',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -2391,7 +2392,7 @@ const styles = StyleSheet.create({
   submitButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#10B981',
+    color: Colors.successText,
   },
   noMiniSectionsContainer: {
     padding: 16,
@@ -2399,7 +2400,7 @@ const styles = StyleSheet.create({
   },
   noMiniSectionsText: {
     fontSize: 14,
-    color: '#9CA3AF',
+    color: Colors.textTertiary,
     fontStyle: 'italic',
   },
   // Labor Entry Card Styles
@@ -2413,29 +2414,29 @@ const styles = StyleSheet.create({
   miniSectionLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
     lineHeight: 17,
   },
   labelHelper: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '400',
     lineHeight: 15,
   },
   required: {
-    color: '#EF4444',
+    color: Colors.errorText,
   },
   workAreaContainer: {
     gap: 20,
   },
   // No Mini-Section Card Styles
   noMiniSectionCard: {
-    backgroundColor: '#FAFAF9',
+    backgroundColor: Colors.background,
     borderRadius: 16,
     padding: 20,
     borderWidth: 2,
-    borderColor: '#E7E5E4',
+    borderColor: Colors.border,
     borderStyle: 'dashed',
     shadowColor: '#7C3AED',
     shadowOffset: { width: 0, height: 2 },
@@ -2455,9 +2456,9 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 16,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     borderWidth: 2,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -2468,9 +2469,9 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -2480,31 +2481,31 @@ const styles = StyleSheet.create({
   noMiniSectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
     lineHeight: 20,
   },
   noMiniSectionSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 8,
     lineHeight: 16,
   },
   noMiniSectionBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
     alignSelf: 'flex-start',
     gap: 4,
     borderWidth: 1,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
   },
   noMiniSectionBadgeText: {
     fontSize: 11,
-    color: '#7C3AED',
+    color: Colors.purpleText,
     fontWeight: '600',
   },
   noMiniSectionArrow: {
@@ -2523,25 +2524,25 @@ const styles = StyleSheet.create({
   miniSectionsHeaderLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
   },
   miniSectionsHeaderText: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   miniSectionsList: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     overflow: 'hidden',
   },
   miniSectionCard: {
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   miniSectionCardLast: {
     borderBottomWidth: 0,
@@ -2555,7 +2556,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -2566,13 +2567,13 @@ const styles = StyleSheet.create({
   miniSectionName: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
     lineHeight: 18,
   },
   miniSectionDescription: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     lineHeight: 15,
   },
   miniSectionArrow: {
@@ -2582,11 +2583,11 @@ const styles = StyleSheet.create({
   noSectionsInfo: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     gap: 12,
   },
   noSectionsIconContainer: {
@@ -2594,17 +2595,17 @@ const styles = StyleSheet.create({
   },
   noSectionsInfoText: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     flex: 1,
     lineHeight: 18,
   },
   // Selected Work Area Wrapper
   selectedWorkAreaWrapper: {
-    backgroundColor: '#FFF7ED',
+    backgroundColor: Colors.warningLight,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#FDBA74',
+    borderColor: Colors.warning,
     shadowColor: '#F97316',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -2617,10 +2618,10 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   selectedNoMiniSectionCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
   },
   selectedNoMiniSectionContent: {
     flexDirection: 'row',
@@ -2635,9 +2636,9 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 12,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     borderWidth: 2,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -2648,9 +2649,9 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#7C3AED',
+    borderColor: Colors.purple,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -2660,13 +2661,13 @@ const styles = StyleSheet.create({
   selectedNoMiniSectionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#7C3AED',
+    color: Colors.purpleText,
     marginBottom: 2,
     lineHeight: 18,
   },
   selectedNoMiniSectionSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     lineHeight: 15,
   },
   // Selected Mini-Section Styles
@@ -2674,10 +2675,10 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   selectedMiniSectionCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#3A78B5',
+    borderColor: Colors.primary,
   },
   selectedMiniSectionContent: {
     flexDirection: 'row',
@@ -2688,7 +2689,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -2699,20 +2700,20 @@ const styles = StyleSheet.create({
   selectedMiniSectionTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#3A78B5',
+    color: Colors.primaryText,
     marginBottom: 2,
     lineHeight: 18,
   },
   selectedMiniSectionSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     lineHeight: 15,
   },
   sectionList: {
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
     overflow: 'hidden',
   },
   sectionItem: {
@@ -2721,12 +2722,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   sectionItemSelected: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderLeftWidth: 3,
-    borderLeftColor: '#3A78B5',
+    borderLeftColor: Colors.primary,
   },
   sectionItemLeft: {
     flexDirection: 'row',
@@ -2737,7 +2738,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 8,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -2745,32 +2746,32 @@ const styles = StyleSheet.create({
   sectionItemName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     lineHeight: 17,
   },
   noSectionsWarning: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.warningBorder,
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: Colors.warning,
     gap: 8,
   },
   helperText: {
     fontSize: 12,
-    color: '#92400E',
+    color: Colors.orangeText,
     flex: 1,
   },
 
   // Total Cost Card
   totalCostCard: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderRadius: 8,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
   },
   totalCostRow: {
     flexDirection: 'row',
@@ -2780,12 +2781,12 @@ const styles = StyleSheet.create({
   totalCostLabel: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#1E40AF',
+    color: Colors.primaryText,
   },
   totalCostValue: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E40AF',
+    color: Colors.primaryText,
   },
   // Labor Details Card Styles (matching MaterialUsageForm quantity section)
   laborDetailsCard: {
@@ -2797,13 +2798,13 @@ const styles = StyleSheet.create({
   laborDetailsTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
     lineHeight: 17,
   },
   laborDetailsSubtitle: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '400',
     lineHeight: 15,
   },
@@ -2811,11 +2812,11 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   laborDetailsInputCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -2844,27 +2845,27 @@ const styles = StyleSheet.create({
   laborStatusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.successLight,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
+    borderColor: Colors.successBorder,
     gap: 4,
   },
   laborStatusText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#10B981',
+    color: Colors.successText,
   },
   laborQuickSummary: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 8,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   laborSummaryItem: {
     flex: 1,
@@ -2872,24 +2873,24 @@ const styles = StyleSheet.create({
   },
   laborSummaryLabel: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginBottom: 2,
   },
   laborSummaryValue: {
     fontSize: 14,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '600',
   },
   laborSummaryValueTotal: {
     fontSize: 14,
-    color: '#10B981',
+    color: Colors.successText,
     fontWeight: '700',
   },
   laborSummaryDivider: {
     width: 1,
     height: 24,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     marginHorizontal: 8,
   },
   laborDetailsCardInfo: {
@@ -2898,13 +2899,13 @@ const styles = StyleSheet.create({
   laborDetailsCardName: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
     lineHeight: 18,
   },
   laborDetailsCardCategory: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     lineHeight: 15,
   },
   laborInputSection: {
@@ -2914,16 +2915,16 @@ const styles = StyleSheet.create({
   laborInputLabel: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   laborInputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     paddingHorizontal: 12,
     minHeight: 48,
   },
@@ -2931,20 +2932,20 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     fontSize: 15,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '500',
     paddingHorizontal: 0,
   },
   laborUnitLarge: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginLeft: 8,
     flexShrink: 0,
   },
   laborCurrencySymbol: {
     fontSize: 15,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginRight: 8,
     flexShrink: 0,
@@ -2957,7 +2958,7 @@ const styles = StyleSheet.create({
   },
   laborErrorText: {
     fontSize: 12,
-    color: '#EF4444',
+    color: Colors.errorText,
     flex: 1,
   },
   laborHint: {
@@ -2967,14 +2968,14 @@ const styles = StyleSheet.create({
     marginTop: 4,
     paddingHorizontal: 8,
     paddingVertical: 6,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
   },
   laborHintText: {
     fontSize: 12,
-    color: '#3A78B5',
+    color: Colors.primaryText,
     flex: 1,
   },
   // Compact Labor Entries Summary Styles
@@ -2982,11 +2983,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   compactLaborEntryCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
@@ -2999,7 +3000,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: 14,
+    marginBottom: 16,
     position: 'relative',
   },
   compactLaborEntryLeft: {
@@ -3024,14 +3025,14 @@ const styles = StyleSheet.create({
   compactLaborType: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 3,
     lineHeight: 18,
     letterSpacing: 0.2,
   },
   compactLaborCategory: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 6,
     fontWeight: '600',
     textTransform: 'uppercase',
@@ -3041,19 +3042,19 @@ const styles = StyleSheet.create({
   compactAreaInfo: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 16,
     alignSelf: 'flex-start',
     gap: 4,
     borderWidth: 1,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
     maxWidth: '100%',
   },
   compactAreaText: {
-    fontSize: 10,
-    color: '#1E40AF',
+    fontSize: 11,
+    color: Colors.primaryText,
     fontWeight: '700',
     letterSpacing: 0.1,
   },
@@ -3068,9 +3069,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderWidth: 1.5,
-    borderColor: '#3A78B5',
+    borderColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#3A78B5',
@@ -3083,9 +3084,9 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.errorLight,
     borderWidth: 1.5,
-    borderColor: '#EF4444',
+    borderColor: Colors.error,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#EF4444',
@@ -3097,11 +3098,11 @@ const styles = StyleSheet.create({
   compactLaborMetrics: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 8,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   compactMetricItem: {
     flexDirection: 'row',
@@ -3112,14 +3113,14 @@ const styles = StyleSheet.create({
   },
   compactMetricValue: {
     fontSize: 13,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '700',
     flexShrink: 1,
   },
   compactMetricDivider: {
     width: 1,
     height: 16,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     marginHorizontal: 6,
   },
   compactTotalMetric: {
@@ -3132,13 +3133,13 @@ const styles = StyleSheet.create({
   },
   compactTotalLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
   },
   compactTotalValue: {
     fontSize: 13,
-    color: '#10B981',
-    fontWeight: '800',
+    color: Colors.successText,
+    fontWeight: '700',
     flexShrink: 1,
   },
   // Legacy Labor Entries Summary Styles
@@ -3146,11 +3147,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   laborEntryCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -3169,25 +3170,25 @@ const styles = StyleSheet.create({
   laborEntryType: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   laborEntryCategory: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 4,
   },
   laborEntrySection: {
     fontSize: 12,
-    color: '#3A78B5',
+    color: Colors.primaryText,
     fontWeight: '500',
   },
   removeEntryButton: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.errorLight,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: Colors.errorBorder,
   },
   laborEntryDetails: {
     gap: 8,
@@ -3199,36 +3200,36 @@ const styles = StyleSheet.create({
   },
   laborEntryDetailLabel: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   laborEntryDetailValue: {
     fontSize: 14,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '600',
   },
   laborEntryTotalRow: {
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.border,
     marginTop: 4,
   },
   laborEntryTotalLabel: {
     fontSize: 15,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '600',
   },
   laborEntryTotalValue: {
     fontSize: 16,
-    color: '#059669',
+    color: Colors.successText,
     fontWeight: '700',
   },
   grandTotalCard: {
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.successLight,
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#BBF7D0',
+    borderColor: Colors.successBorder,
     marginTop: 12,
   },
   grandTotalRow: {
@@ -3237,12 +3238,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   finalSubmitButton: {
-    backgroundColor: '#EAF0FE',
-    paddingVertical: 14,
+    backgroundColor: Colors.primaryLight,
+    paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#1E40AF',
+    borderColor: Colors.primary,
     shadowColor: '#1E40AF',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -3252,7 +3253,7 @@ const styles = StyleSheet.create({
   finalSubmitButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E40AF',
+    color: Colors.primaryText,
   },
   // Swipe to Submit Styles
   swipeFooter: {
@@ -3264,7 +3265,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     paddingVertical: 16,
     borderRadius: 16,
     shadowColor: '#3A78B5',
@@ -3276,7 +3277,7 @@ const styles = StyleSheet.create({
   submitAllText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
   },
   swipeToSubmitContainer: {
     width: '100%',
@@ -3365,13 +3366,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
     flexDirection: 'row',
     alignItems: 'center',
   },
   compactDescriptionText: {
     fontSize: 13,
-    color: '#475569',
+    color: Colors.textSecondary,
     lineHeight: 18,
     fontStyle: 'italic',
     flex: 1,
@@ -3382,24 +3383,24 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.textSecondary,
     letterSpacing: 0.8,
     marginBottom: 8,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     paddingHorizontal: 16,
   },
   textInput: {
     flex: 1,
     fontSize: 15,
-    color: '#0F172A',
-    paddingVertical: 14,
+    color: Colors.textPrimary,
+    paddingVertical: 16,
     fontWeight: '500',
   },
   hintContainer: {
@@ -3410,9 +3411,9 @@ const styles = StyleSheet.create({
   },
   hintText: {
     fontSize: 12,
-    color: '#3A78B5',
+    color: Colors.primaryText,
     flex: 1,
   },
-});
+})));
 
 export default LaborFormModal;

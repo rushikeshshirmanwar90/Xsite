@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Skeleton } from 'moti/skeleton';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
+import { Colors, themed } from '@/constants/theme';
 
 // Placeholder mirroring my-activities.tsx's timeline row (dot + connecting line,
 // content card with description + time) shown while the activity feed loads.
@@ -33,7 +34,7 @@ export const TimelineActivityListSkeleton: React.FC<{ count?: number }> = ({ cou
   </View>
 );
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   item: {
     flexDirection: 'row',
     marginBottom: 16,
@@ -46,12 +47,12 @@ const styles = StyleSheet.create({
     width: 2,
     flex: 1,
     minHeight: 24,
-    backgroundColor: '#EEF2F6',
+    backgroundColor: Colors.fill,
     marginTop: 8,
   },
   content: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 12,
     shadowColor: '#000',
@@ -67,6 +68,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     gap: 8,
   },
-});
+})));
 
 export default TimelineActivitySkeleton;

@@ -4,6 +4,7 @@ import { ScrollView } from "react-native-gesture-handler"
 import React from "react"
 import { useSimpleNotifications } from '@/hooks/useSimpleNotifications'
 import { useAuth } from '@/contexts/AuthContext'
+import { Colors, themed } from '@/constants/theme';
 
 // Define the section type interface
 interface SectionType {
@@ -117,7 +118,7 @@ const AddSectionModal = ({ visible, onClose, onAddSection, projectId, projectNam
                     <View style={styles.modalHeader}>
                         <Text style={styles.modalTitle}>Add New Section</Text>
                         <TouchableOpacity onPress={handleClose}>
-                            <Ionicons name="close" size={24} color="#374151" />
+                            <Ionicons name="close" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                     </View>
 
@@ -139,7 +140,7 @@ const AddSectionModal = ({ visible, onClose, onAddSection, projectId, projectNam
                                             selectedType === type.id && styles.checkboxSelected
                                         ]}>
                                             {selectedType === type.id && (
-                                                <Ionicons name="checkmark" size={18} color="#fff" />
+                                                <Ionicons name="checkmark" size={18} color={Colors.onPrimary} />
                                             )}
                                         </View>
                                         <Text style={styles.typeLabel}>{type.label}</Text>
@@ -186,7 +187,7 @@ const AddSectionModal = ({ visible, onClose, onAddSection, projectId, projectNam
 };
 
 // Styles for the component
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -195,7 +196,7 @@ const styles = StyleSheet.create({
         padding: 20,
     },
     modalContent: {
-        backgroundColor: '#fff',
+        backgroundColor: Colors.surface,
         borderRadius: 12,
         width: '100%',
         maxHeight: '80%',
@@ -208,9 +209,9 @@ const styles = StyleSheet.create({
         marginBottom: 20,
     },
     modalTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     form: {
         maxHeight: 400,
@@ -218,21 +219,21 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 16,
         fontWeight: '500',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     input: {
-        backgroundColor: '#F3F4F6',
+        backgroundColor: Colors.fill,
         borderRadius: 8,
         padding: 12,
         fontSize: 16,
         marginBottom: 16,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     helperNote: {
-        fontSize: 12.5,
-        color: '#64748B',
+        fontSize: 13,
+        color: Colors.textSecondary,
         lineHeight: 18,
         marginTop: -8,
         marginBottom: 16,
@@ -241,16 +242,16 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     typeItem: {
-        backgroundColor: '#F3F4F6',
+        backgroundColor: Colors.fill,
         borderRadius: 8,
         padding: 12,
         marginBottom: 8,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     typeItemSelected: {
-        borderColor: '#3A78B5',
-        backgroundColor: '#EAF0FE',
+        borderColor: Colors.primary,
+        backgroundColor: Colors.primaryLight,
     },
     typeItemContent: {
         flexDirection: 'row',
@@ -258,7 +259,7 @@ const styles = StyleSheet.create({
     },
     typeLabel: {
         fontSize: 16,
-        color: '#374151',
+        color: Colors.textPrimary,
         marginLeft: 12,
     },
     checkbox: {
@@ -266,27 +267,27 @@ const styles = StyleSheet.create({
         height: 24,
         borderRadius: 12,
         borderWidth: 2,
-        borderColor: '#D1D5DB',
+        borderColor: Colors.border,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#fff',
+        backgroundColor: Colors.surface,
     },
     checkboxSelected: {
-        backgroundColor: '#3A78B5',
-        borderColor: '#3A78B5',
+        backgroundColor: Colors.primary,
+        borderColor: Colors.primary,
     },
     submitButton: {
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         borderRadius: 8,
         padding: 16,
         alignItems: 'center',
         marginTop: 16,
     },
     submitButtonText: {
-        color: '#fff',
+        color: Colors.onPrimary,
         fontSize: 16,
         fontWeight: '600',
     },
-});
+})));
 
 export default AddSectionModal;

@@ -15,6 +15,7 @@ import { X, UserPlus, Hash } from 'lucide-react-native';
 import apiClient from '@/utils/axiosConfig';
 import { domain } from '@/lib/domain';
 import { toast } from 'sonner-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface ManualStaffAssignModalProps {
   visible: boolean;
@@ -137,7 +138,7 @@ const ManualStaffAssignModal: React.FC<ManualStaffAssignModalProps> = ({
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerLeft}>
-              <Hash size={24} color="#3A78B5" />
+              <Hash size={24} color={Colors.primaryText} />
               <Text style={styles.headerTitle}>Assign by Staff ID</Text>
             </View>
             <TouchableOpacity
@@ -145,7 +146,7 @@ const ManualStaffAssignModal: React.FC<ManualStaffAssignModalProps> = ({
               disabled={isLoading}
               style={styles.closeButton}
             >
-              <X size={24} color="#6B7280" />
+              <X size={24} color={Colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -161,7 +162,7 @@ const ManualStaffAssignModal: React.FC<ManualStaffAssignModalProps> = ({
               <TextInput
                 style={styles.input}
                 placeholder="Enter staff ID (e.g., 507f1f77bcf86cd799439011)"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Colors.textTertiary}
                 value={staffId}
                 onChangeText={setStaffId}
                 autoCapitalize="none"
@@ -182,10 +183,10 @@ const ManualStaffAssignModal: React.FC<ManualStaffAssignModalProps> = ({
                 disabled={isLoading}
               >
                 {isLoading ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={Colors.onPrimary} />
                 ) : (
                   <>
-                    <UserPlus size={20} color="#FFFFFF" />
+                    <UserPlus size={20} color={Colors.onPrimary} />
                     <Text style={styles.primaryButtonText}>Find Staff Member</Text>
                   </>
                 )}
@@ -245,10 +246,10 @@ const ManualStaffAssignModal: React.FC<ManualStaffAssignModalProps> = ({
                     disabled={isLoading}
                   >
                     {isLoading ? (
-                      <ActivityIndicator size="small" color="#FFFFFF" />
+                      <ActivityIndicator size="small" color={Colors.onPrimary} />
                     ) : (
                       <>
-                        <UserPlus size={20} color="#FFFFFF" />
+                        <UserPlus size={20} color={Colors.onPrimary} />
                         <Text style={styles.primaryButtonText}>Assign to Organization</Text>
                       </>
                     )}
@@ -263,14 +264,14 @@ const ManualStaffAssignModal: React.FC<ManualStaffAssignModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-end',
   },
   modalContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     maxHeight: '90%',
@@ -282,7 +283,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Colors.border,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -290,9 +291,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#111827',
+    color: Colors.textPrimary,
   },
   closeButton: {
     padding: 4,
@@ -302,7 +303,7 @@ const styles = StyleSheet.create({
   },
   description: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     marginBottom: 20,
     lineHeight: 20,
   },
@@ -312,43 +313,43 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.border,
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 14,
-    color: '#111827',
-    backgroundColor: '#F9FAFB',
+    color: Colors.textPrimary,
+    backgroundColor: Colors.background,
   },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 20,
     borderRadius: 10,
     gap: 8,
   },
   primaryButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
   primaryButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
   secondaryButton: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.border,
   },
   secondaryButtonText: {
-    color: '#374151',
+    color: Colors.textPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -356,17 +357,17 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   staffCard: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     padding: 16,
     marginTop: 20,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
   },
   staffCardTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111827',
+    color: Colors.textPrimary,
     marginBottom: 16,
   },
   detailRow: {
@@ -377,12 +378,12 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   detailValue: {
     fontSize: 14,
-    color: '#111827',
+    color: Colors.textPrimary,
     fontWeight: '600',
     flex: 1,
     textAlign: 'right',
@@ -396,6 +397,6 @@ const styles = StyleSheet.create({
   flexButton: {
     flex: 1,
   },
-});
+})));
 
 export default ManualStaffAssignModal;

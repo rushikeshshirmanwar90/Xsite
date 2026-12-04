@@ -5,6 +5,7 @@ import { Image, ScrollView, StyleSheet, Text, TextInput, TextStyle, TouchableOpa
 import { sharedStyles } from './styles';
 import { InternalMaterial } from './types';
 import { MaterialSiteImage } from '@/utils/locationPhoto';
+import { Colors, themed } from '@/constants/theme';
 
 interface ReviewPurposeStepProps {
   addedMaterials: InternalMaterial[];
@@ -37,13 +38,13 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
         <View style={styles.headerContainer}>
           <Text style={sharedStyles.formTitle}>Review & Purpose</Text>
           <TouchableOpacity onPress={onClose} activeOpacity={0.7} style={styles.closeButtonContainer}>
-            <X size={24} color="#64748B" />
+            <X size={24} color={Colors.textSecondary} />
           </TouchableOpacity>
         </View>
 
         {/* Error State */}
         <View style={styles.errorContainer}>
-          <Package size={64} color="#EF4444" />
+          <Package size={64} color={Colors.errorText} />
           <Text style={styles.errorTitle}>No Materials Added</Text>
           <Text style={styles.errorDescription}>
             You need to add at least one material before proceeding to review.
@@ -53,7 +54,7 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
             onPress={onBack}
             activeOpacity={0.7}
           >
-            <ArrowLeft size={16} color="#FFFFFF" />
+            <ArrowLeft size={16} color={Colors.onPrimary} />
             <Text style={styles.backToAddButtonText}>Back to Add Materials</Text>
           </TouchableOpacity>
         </View>
@@ -67,7 +68,7 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
       <View style={styles.headerContainer}>
         <Text style={sharedStyles.formTitle}>Review & Purpose</Text>
         <TouchableOpacity onPress={onClose} activeOpacity={0.7} style={styles.closeButtonContainer}>
-          <X size={24} color="#64748B" />
+          <X size={24} color={Colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -83,7 +84,7 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
           {/* Review Section */}
           <View style={styles.reviewSection}>
           <View style={styles.reviewTitleContainer}>
-            <Package size={20} color="#1E293B" />
+            <Package size={20} color={Colors.textPrimary} />
             <Text style={styles.reviewTitle}>Materials Summary</Text>
           </View>
           <Text style={styles.reviewCount}>
@@ -105,14 +106,14 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
                       }}
                       activeOpacity={0.7}
                     >
-                      <Edit size={16} color="#3A78B5" />
+                      <Edit size={16} color={Colors.primaryText} />
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.reviewRemoveButton}
                       onPress={() => onRemoveMaterial(index)}
                       activeOpacity={0.7}
                     >
-                      <Trash2 size={16} color="#EF4444" />
+                      <Trash2 size={16} color={Colors.errorText} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -150,7 +151,7 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
         {materialImages && materialImages.length > 0 && (
           <View style={styles.reviewSection}>
             <View style={styles.reviewTitleContainer}>
-              <Ionicons name="camera" size={18} color="#1E293B" />
+              <Ionicons name="camera" size={18} color={Colors.textPrimary} />
               <Text style={styles.reviewTitle}>Material Site Photos ({materialImages.length})</Text>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }}>
@@ -163,7 +164,7 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
                       resizeMode="cover"
                     />
                     <View style={styles.photoThumbBadge}>
-                      <Ionicons name="location" size={10} color="#FFFFFF" />
+                      <Ionicons name="location" size={10} color={Colors.onPrimary} />
                       <Text style={styles.photoThumbBadgeText} numberOfLines={1}>
                         {img.location?.address || 'Geotagged'}
                       </Text>
@@ -178,7 +179,7 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
         {/* Purpose Section */}
         <View style={styles.purposeSection}>
           <View style={styles.purposeTitleContainer}>
-            <MessageSquare size={18} color="#1E293B" />
+            <MessageSquare size={18} color={Colors.textPrimary} />
             <Text style={styles.purposeTitle}>What are these materials needed for? *</Text>
           </View>
           <Text style={styles.purposeSubtitle}>Please describe the purpose or project (required)</Text>
@@ -190,8 +191,8 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
             multiline
             numberOfLines={4}
             textAlignVertical="top"
-            placeholderTextColor="#94A3B8"
-            selectionColor="#3A78B5"
+            placeholderTextColor={Colors.textTertiary}
+            selectionColor={Colors.primaryText}
             autoCorrect={true}
             autoCapitalize="sentences"
           />
@@ -204,7 +205,7 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
             onPress={onBack}
             activeOpacity={0.7}
           >
-            <ArrowLeft size={16} color="#3A78B5" />
+            <ArrowLeft size={16} color={Colors.primaryText} />
             <Text style={styles.backButtonInlineText}>Back to Edit Materials</Text>
           </TouchableOpacity>
         </View>
@@ -220,10 +221,10 @@ type Styles = {
   [key: string]: ViewStyle | TextStyle | any;
 };
 
-const styles = StyleSheet.create<Styles>({
+const styles = themed(() => (StyleSheet.create<Styles>({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   headerContainer: {
     flexDirection: 'row',
@@ -231,9 +232,9 @@ const styles = StyleSheet.create<Styles>({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.border,
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -243,7 +244,7 @@ const styles = StyleSheet.create<Styles>({
   closeButtonContainer: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
   },
   scrollView: {
     flex: 1,
@@ -271,7 +272,7 @@ const styles = StyleSheet.create<Styles>({
     marginBottom: 6,
   },
   reviewSection: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 20,
     marginBottom: 20,
@@ -285,23 +286,23 @@ const styles = StyleSheet.create<Styles>({
     marginBottom: 10,
   },
   reviewTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   reviewCount: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 20,
     fontWeight: '500',
   },
   reviewMaterialCard: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 10,
     padding: 16,
     marginBottom: 12,
     borderLeftWidth: 4,
-    borderLeftColor: '#3A78B5',
+    borderLeftColor: Colors.primary,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
@@ -315,8 +316,8 @@ const styles = StyleSheet.create<Styles>({
     gap: 8,
   },
   reviewMaterialNumber: {
-    backgroundColor: '#3A78B5',
-    color: '#fff',
+    backgroundColor: Colors.primary,
+    color: Colors.onPrimary,
     fontSize: 12,
     fontWeight: '700',
     paddingHorizontal: 8,
@@ -324,9 +325,9 @@ const styles = StyleSheet.create<Styles>({
     borderRadius: 6,
   },
   reviewMaterialName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     flex: 1,
   },
   reviewActionButtons: {
@@ -336,7 +337,7 @@ const styles = StyleSheet.create<Styles>({
   },
   reviewEditButton: {
     padding: 8,
-    backgroundColor: '#C4D8FC',
+    backgroundColor: Colors.primaryBorder,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
@@ -345,7 +346,7 @@ const styles = StyleSheet.create<Styles>({
   },
   reviewRemoveButton: {
     padding: 8,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: Colors.errorLight,
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
@@ -362,24 +363,24 @@ const styles = StyleSheet.create<Styles>({
   },
   reviewDetailLabel: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   reviewDetailValue: {
     fontSize: 14,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '600',
   },
   reviewSpecsSection: {
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.border,
   },
   reviewSpecsTitle: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 6,
   },
   reviewSpecRow: {
@@ -389,16 +390,16 @@ const styles = StyleSheet.create<Styles>({
   },
   reviewSpecKey: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   reviewSpecValue: {
     fontSize: 13,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '500',
     flex: 1,
   },
   purposeSection: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 20,
     marginBottom: 20,
@@ -409,23 +410,23 @@ const styles = StyleSheet.create<Styles>({
     elevation: 2,
   },
   purposeTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   purposeSubtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 16,
   },
   purposeInput: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 16,
     fontSize: 16,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     minHeight: 120,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -439,12 +440,12 @@ const styles = StyleSheet.create<Styles>({
     textDecorationLine: 'none',
   },
   backButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#3A78B5',
+    borderColor: Colors.primary,
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 8,
@@ -456,7 +457,7 @@ const styles = StyleSheet.create<Styles>({
     minHeight: 56,
   },
   backButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -475,32 +476,32 @@ const styles = StyleSheet.create<Styles>({
   backButtonInlineText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   // Error state styles
   errorContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   errorTitle: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '700',
-    color: '#EF4444',
+    color: Colors.errorText,
     marginTop: 20,
     marginBottom: 12,
     textAlign: 'center',
   },
   errorDescription: {
     fontSize: 16,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 24,
     marginBottom: 32,
   },
   backToAddButton: {
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.error,
     borderRadius: 10,
     padding: 16,
     alignItems: 'center',
@@ -514,7 +515,7 @@ const styles = StyleSheet.create<Styles>({
     elevation: 4,
   },
   backToAddButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -526,7 +527,7 @@ const styles = StyleSheet.create<Styles>({
     backgroundColor: '#0F172A',
     position: 'relative',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   photoThumbImg: {
     width: '100%',
@@ -545,11 +546,11 @@ const styles = StyleSheet.create<Styles>({
     paddingVertical: 3,
   },
   photoThumbBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 10,
+    color: Colors.onPrimary,
+    fontSize: 11,
     fontWeight: '600',
     flex: 1,
   },
-});
+})));
 
 export default ReviewPurposeStep;

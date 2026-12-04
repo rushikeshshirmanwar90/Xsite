@@ -26,6 +26,7 @@ import {
     SavedReport,
     shareReport,
 } from '@/services/costReportPdf';
+import { Colors, themed } from '@/constants/theme';
 
 // The progress / result sheet's state while a Complete Report is made
 type ReportJob =
@@ -627,9 +628,9 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
 
     const getActivityFilterColor = (filter: ActivityFilter) => {
         switch (filter) {
-            case 'imported': return '#10B981';
-            case 'used': return '#EF4444';
-            default: return '#3A78B5';
+            case 'imported': return Colors.success;
+            case 'used': return Colors.error;
+            default: return Colors.primary;
         }
     };
 
@@ -691,7 +692,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                     <View style={styles.header}>
                         <View style={styles.headerLeft}>
                             <View style={styles.iconContainer}>
-                                <Ionicons name="document-text" size={24} color="#3A78B5" />
+                                <Ionicons name="document-text" size={24} color={Colors.primaryText} />
                             </View>
                             <View>
                                 <Text style={styles.title}>Generate Report</Text>
@@ -699,7 +700,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                             </View>
                         </View>
                         <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-                            <Ionicons name="close" size={24} color="#64748B" />
+                            <Ionicons name="close" size={24} color={Colors.textSecondary} />
                         </TouchableOpacity>
                     </View>
 
@@ -717,7 +718,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                     onPress={() => setShowStartDatePicker(true)}
                                 >
                                     <View style={styles.dateButtonContent}>
-                                        <Ionicons name="calendar-outline" size={20} color="#3A78B5" />
+                                        <Ionicons name="calendar-outline" size={20} color={Colors.primaryText} />
                                         <View style={styles.dateButtonText}>
                                             <Text style={styles.dateLabel}>From</Text>
                                             <Text style={styles.dateValue}>{formatDate(startDate)}</Text>
@@ -726,7 +727,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                 </TouchableOpacity>
 
                                 <View style={styles.dateSeparator}>
-                                    <Ionicons name="arrow-forward" size={16} color="#94A3B8" />
+                                    <Ionicons name="arrow-forward" size={16} color={Colors.textTertiary} />
                                 </View>
 
                                 <TouchableOpacity
@@ -734,7 +735,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                     onPress={() => setShowEndDatePicker(true)}
                                 >
                                     <View style={styles.dateButtonContent}>
-                                        <Ionicons name="calendar-outline" size={20} color="#3A78B5" />
+                                        <Ionicons name="calendar-outline" size={20} color={Colors.primaryText} />
                                         <View style={styles.dateButtonText}>
                                             <Text style={styles.dateLabel}>To</Text>
                                             <Text style={styles.dateValue}>{formatDate(endDate)}</Text>
@@ -829,7 +830,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                             </View>
                                         </View>
                                         {activityFilter === filter.key && (
-                                            <Ionicons name="checkmark-circle" size={22} color="#3A78B5" />
+                                            <Ionicons name="checkmark-circle" size={22} color={Colors.primaryText} />
                                         )}
                                     </TouchableOpacity>
                                 ))}
@@ -860,12 +861,12 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                         <View style={styles.filterButtonLeft}>
                                             <View style={[
                                                 styles.filterButtonIcon,
-                                                { backgroundColor: reportMode === mode.key ? '#3A78B520' : '#F1F5F9' }
+                                                { backgroundColor: reportMode === mode.key ? '#3A78B520' : Colors.fill }
                                             ]}>
                                                 <Ionicons
                                                     name={mode.icon as any}
                                                     size={20}
-                                                    color={reportMode === mode.key ? '#3A78B5' : '#94A3B8'}
+                                                    color={reportMode === mode.key ? Colors.primaryText : Colors.textTertiary}
                                                 />
                                             </View>
                                             <View style={styles.filterButtonText}>
@@ -881,7 +882,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                             </View>
                                         </View>
                                         {reportMode === mode.key && (
-                                            <Ionicons name="checkmark-circle" size={22} color="#3A78B5" />
+                                            <Ionicons name="checkmark-circle" size={22} color={Colors.primaryText} />
                                         )}
                                     </TouchableOpacity>
                                 ))}
@@ -894,7 +895,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                 activeOpacity={0.7}
                             >
                                 <View style={styles.advancedToggleLeft}>
-                                    <Ionicons name="options-outline" size={18} color="#3A78B5" />
+                                    <Ionicons name="options-outline" size={18} color={Colors.primaryText} />
                                     <Text style={styles.advancedToggleText}>Advanced</Text>
                                     <Text style={styles.advancedToggleCount}>
                                         {`${[includedReports.material, includedReports.contractor, includedReports.equipment, includedReports.other].filter(Boolean).length}/4 selected`}
@@ -903,7 +904,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                 <Ionicons
                                     name={showAdvanced ? 'chevron-up' : 'chevron-down'}
                                     size={18}
-                                    color="#64748B"
+                                    color={Colors.textSecondary}
                                 />
                             </TouchableOpacity>
 
@@ -913,10 +914,10 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                         Select which reports to include. All are selected by default.
                                     </Text>
                                     {[
-                                        { key: 'material' as const, label: 'Material Report', description: 'Materials with quantities, costs & who imported them', icon: 'cube', color: '#10B981' },
-                                        { key: 'contractor' as const, label: 'Contractor Report', description: 'Labor / contractor costs', icon: 'people', color: '#F59E0B' },
-                                        { key: 'equipment' as const, label: 'Equipment Report', description: 'Equipment usage & costs', icon: 'construct', color: '#3A78B5' },
-                                        { key: 'other' as const, label: 'Other Report', description: 'Miscellaneous / other costs', icon: 'cash', color: '#3A78B5' }
+                                        { key: 'material' as const, label: 'Material Report', description: 'Materials with quantities, costs & who imported them', icon: 'cube', color: Colors.successText },
+                                        { key: 'contractor' as const, label: 'Contractor Report', description: 'Labor / contractor costs', icon: 'people', color: Colors.warningText },
+                                        { key: 'equipment' as const, label: 'Equipment Report', description: 'Equipment usage & costs', icon: 'construct', color: Colors.primaryText },
+                                        { key: 'other' as const, label: 'Other Report', description: 'Miscellaneous / other costs', icon: 'cash', color: Colors.primaryText }
                                     ].map((type) => {
                                         const checked = includedReports[type.key];
                                         return (
@@ -938,7 +939,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                                     checked && styles.checkboxChecked
                                                 ]}>
                                                     {checked && (
-                                                        <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                                                        <Ionicons name="checkmark" size={16} color={Colors.onPrimary} />
                                                     )}
                                                 </View>
                                             </TouchableOpacity>
@@ -957,7 +958,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                             
                             {loadingProjects ? (
                                 <View style={styles.loadingContainer}>
-                                    <ActivityIndicator size="small" color="#3A78B5" />
+                                    <ActivityIndicator size="small" color={Colors.primaryText} />
                                     <Text style={styles.loadingText}>Loading projects...</Text>
                                 </View>
                             ) : (
@@ -982,7 +983,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                                     <Ionicons
                                                         name="business"
                                                         size={20}
-                                                        color="#10B981"
+                                                        color={Colors.successText}
                                                     />
                                                 </View>
                                                 <View style={styles.projectButtonText}>
@@ -998,14 +999,14 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                                 </View>
                                             </View>
                                             {selectedProjectId === project._id && (
-                                                <Ionicons name="checkmark-circle" size={22} color="#3A78B5" />
+                                                <Ionicons name="checkmark-circle" size={22} color={Colors.primaryText} />
                                             )}
                                         </TouchableOpacity>
                                     ))}
 
                                     {projects.length === 0 && !loadingProjects && (
                                         <View style={styles.noProjectsContainer}>
-                                            <Ionicons name="folder-open-outline" size={32} color="#94A3B8" />
+                                            <Ionicons name="folder-open-outline" size={32} color={Colors.textTertiary} />
                                             <Text style={styles.noProjectsText}>No projects found</Text>
                                             <Text style={styles.noProjectsSubtext}>
                                                 Create a project first to filter by project
@@ -1033,7 +1034,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                         <Ionicons 
                                             name={selectedSections.length === projectSections.length ? "checkbox" : "square-outline"} 
                                             size={20} 
-                                            color="#3A78B5" 
+                                            color={Colors.primaryText} 
                                         />
                                         <Text style={styles.selectAllText}>
                                             {selectedSections.length === projectSections.length ? 'Deselect All' : 'Select All'}
@@ -1042,14 +1043,14 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                 </View>
 
                                 <View style={styles.sectionFilterNote}>
-                                    <Ionicons name="information-circle" size={16} color="#3A78B5" />
+                                    <Ionicons name="information-circle" size={16} color={Colors.primaryText} />
                                     <Text style={styles.sectionFilterNoteText}>
                                         Material imports are project-wide. Only material usage will be filtered by sections.
                                     </Text>
                                 </View>
 
                                 <View style={styles.sectionSelectionInfo}>
-                                    <Ionicons name="layers" size={16} color="#3A78B5" />
+                                    <Ionicons name="layers" size={16} color={Colors.primaryText} />
                                     <Text style={styles.sectionSelectionInfoText}>
                                         {getSectionSelectionText()}
                                     </Text>
@@ -1073,7 +1074,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                                     <Ionicons
                                                         name="layers"
                                                         size={18}
-                                                        color="#3A78B5"
+                                                        color={Colors.primaryText}
                                                     />
                                                 </View>
                                                 <View style={styles.sectionButtonText}>
@@ -1091,9 +1092,9 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                                 </View>
                                             </View>
                                             {selectedSections.includes(section.sectionId || section._id) ? (
-                                                <Ionicons name="checkmark-circle" size={22} color="#3A78B5" />
+                                                <Ionicons name="checkmark-circle" size={22} color={Colors.primaryText} />
                                             ) : (
-                                                <Ionicons name="ellipse-outline" size={22} color="#CBD5E1" />
+                                                <Ionicons name="ellipse-outline" size={22} color={Colors.textTertiary} />
                                             )}
                                         </TouchableOpacity>
                                     ))}
@@ -1106,7 +1107,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                             <Text style={styles.sectionTitle}>Report Preview</Text>
                             <View style={styles.previewCard}>
                                 <View style={styles.previewHeader}>
-                                    <Ionicons name="document-text-outline" size={24} color="#3A78B5" />
+                                    <Ionicons name="document-text-outline" size={24} color={Colors.primaryText} />
                                     <Text style={styles.previewTitle}>
                                         {reportMode === 'summary' ? 'Summary Report' : 'Detailed Report'}
                                     </Text>
@@ -1184,12 +1185,12 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                         >
                             {generating ? (
                                 <>
-                                    <ActivityIndicator size="small" color="#FFFFFF" />
+                                    <ActivityIndicator size="small" color={Colors.onPrimary} />
                                     <Text style={styles.generateButtonText}>Generating...</Text>
                                 </>
                             ) : (
                                 <>
-                                    <Ionicons name="download" size={20} color="#FFFFFF" />
+                                    <Ionicons name="download" size={20} color={Colors.onPrimary} />
                                     <Text style={styles.generateButtonText}>Generate PDF</Text>
                                 </>
                             )}
@@ -1246,14 +1247,14 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
         justifyContent: 'flex-end',
     },
     modalContent: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24,
         maxHeight: '90%',
@@ -1265,7 +1266,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-start',
         padding: 20,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     headerLeft: {
         flexDirection: 'row',
@@ -1276,19 +1277,19 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 12,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
     },
     title: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     subtitle: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     closeButton: {
@@ -1298,17 +1299,17 @@ const styles = StyleSheet.create({
         padding: 20,
     },
     section: {
-        marginBottom: 24,
+        marginBottom: 26,
     },
     sectionTitle: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     sectionSubtitle: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginBottom: 16,
     },
     dateRow: {
@@ -1319,10 +1320,10 @@ const styles = StyleSheet.create({
     },
     dateButton: {
         flex: 1,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         padding: 12,
     },
     dateButtonContent: {
@@ -1335,12 +1336,12 @@ const styles = StyleSheet.create({
     },
     dateLabel: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     dateValue: {
         fontSize: 14,
-        color: '#1E293B',
+        color: Colors.textPrimary,
         fontWeight: '600',
         marginTop: 2,
     },
@@ -1352,7 +1353,7 @@ const styles = StyleSheet.create({
     },
     presetsTitle: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
         marginBottom: 8,
     },
@@ -1361,16 +1362,16 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     presetButton: {
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
     },
     presetButtonText: {
         fontSize: 12,
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '600',
     },
     filterButtons: {
@@ -1380,15 +1381,15 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         padding: 12,
     },
     filterButtonActive: {
-        backgroundColor: '#EAF0FE',
-        borderColor: '#3A78B5',
+        backgroundColor: Colors.primaryLight,
+        borderColor: Colors.primary,
     },
     filterButtonLeft: {
         flexDirection: 'row',
@@ -1409,14 +1410,14 @@ const styles = StyleSheet.create({
     filterButtonLabel: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     filterButtonLabelActive: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     filterButtonDescription: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     // Report mode (summary / detailed) buttons
@@ -1427,28 +1428,28 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         borderRadius: 12,
-        padding: 14,
+        padding: 16,
     },
     modeButtonActive: {
-        borderColor: '#3A78B5',
-        backgroundColor: '#EAF0FE',
+        borderColor: Colors.primary,
+        backgroundColor: Colors.primaryLight,
     },
     // Advanced toggle
     advancedToggle: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginTop: 14,
+        marginTop: 16,
         paddingVertical: 12,
-        paddingHorizontal: 14,
-        backgroundColor: '#F8FAFC',
+        paddingHorizontal: 16,
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     advancedToggleLeft: {
         flexDirection: 'row',
@@ -1458,11 +1459,11 @@ const styles = StyleSheet.create({
     advancedToggleText: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     advancedToggleCount: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginLeft: 4,
     },
     advancedPanel: {
@@ -1471,15 +1472,15 @@ const styles = StyleSheet.create({
     },
     advancedHint: {
         fontSize: 12,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         marginBottom: 2,
     },
     checkRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         borderRadius: 12,
         padding: 12,
         gap: 12,
@@ -1490,11 +1491,11 @@ const styles = StyleSheet.create({
     checkRowLabel: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     checkRowDescription: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     checkbox: {
@@ -1502,20 +1503,20 @@ const styles = StyleSheet.create({
         height: 24,
         borderRadius: 6,
         borderWidth: 2,
-        borderColor: '#CBD5E1',
+        borderColor: Colors.border,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
     },
     checkboxChecked: {
-        backgroundColor: '#3A78B5',
-        borderColor: '#3A78B5',
+        backgroundColor: Colors.primary,
+        borderColor: Colors.primary,
     },
     previewCard: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         padding: 16,
     },
     previewHeader: {
@@ -1527,7 +1528,7 @@ const styles = StyleSheet.create({
     previewTitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     previewDetails: {
         gap: 8,
@@ -1539,12 +1540,12 @@ const styles = StyleSheet.create({
     },
     previewLabel: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     previewValue: {
         fontSize: 13,
-        color: '#1E293B',
+        color: Colors.textPrimary,
         fontWeight: '600',
         flex: 1,
         textAlign: 'right',
@@ -1555,53 +1556,53 @@ const styles = StyleSheet.create({
         paddingTop: 16,
         gap: 12,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
     },
     cancelButton: {
         flex: 1,
-        paddingVertical: 14,
+        paddingVertical: 16,
         borderRadius: 12,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
     },
     cancelButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     generateButton: {
         flex: 2,
-        paddingVertical: 14,
+        paddingVertical: 16,
         borderRadius: 12,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'row',
         gap: 8,
     },
     generateButtonDisabled: {
-        backgroundColor: '#94A3B8',
+        backgroundColor: Colors.textTertiary,
     },
     generateButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     loadingContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         padding: 20,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     loadingText: {
         marginLeft: 8,
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     projectButtons: {
         gap: 8,
@@ -1610,15 +1611,15 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         padding: 12,
     },
     projectButtonActive: {
-        backgroundColor: '#EAF0FE',
-        borderColor: '#3A78B5',
+        backgroundColor: Colors.primaryLight,
+        borderColor: Colors.primary,
     },
     projectButtonLeft: {
         flexDirection: 'row',
@@ -1639,33 +1640,33 @@ const styles = StyleSheet.create({
     projectButtonLabel: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     projectButtonLabelActive: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     projectButtonDescription: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     noProjectsContainer: {
         alignItems: 'center',
         padding: 32,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     noProjectsText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 8,
     },
     noProjectsSubtext: {
         fontSize: 13,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         textAlign: 'center',
         marginTop: 4,
     },
@@ -1681,39 +1682,39 @@ const styles = StyleSheet.create({
         gap: 6,
         paddingHorizontal: 12,
         paddingVertical: 6,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
     },
     selectAllText: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     sectionFilterNote: {
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: 8,
-        backgroundColor: '#F5F3FF',
+        backgroundColor: Colors.purpleLight,
         paddingHorizontal: 12,
         paddingVertical: 10,
         borderRadius: 8,
         marginBottom: 12,
         borderWidth: 1,
-        borderColor: '#E9D5FF',
+        borderColor: Colors.purpleBorder,
     },
     sectionFilterNoteText: {
         flex: 1,
         fontSize: 12,
-        color: '#7C3AED',
+        color: Colors.purpleText,
         lineHeight: 16,
     },
     sectionSelectionInfo: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         paddingHorizontal: 12,
         paddingVertical: 8,
         borderRadius: 8,
@@ -1721,7 +1722,7 @@ const styles = StyleSheet.create({
     },
     sectionSelectionInfoText: {
         fontSize: 13,
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '500',
     },
     sectionButtons: {
@@ -1731,15 +1732,15 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         padding: 12,
     },
     sectionButtonActive: {
-        backgroundColor: '#F5F3FF',
-        borderColor: '#3A78B5',
+        backgroundColor: Colors.purpleLight,
+        borderColor: Colors.primary,
     },
     sectionButtonLeft: {
         flexDirection: 'row',
@@ -1760,16 +1761,16 @@ const styles = StyleSheet.create({
     sectionButtonLabel: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     sectionButtonLabelActive: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     sectionButtonDescription: {
         fontSize: 11,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
-});
+})));
 
 export default ReportGenerator;

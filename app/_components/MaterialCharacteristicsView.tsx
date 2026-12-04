@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { MaterialCharacteristics } from '@/types/materialTypes';
+import { Colors, themed } from '@/constants/theme';
 
 interface MaterialCharacteristicsViewProps {
   characteristics: MaterialCharacteristics;
@@ -120,19 +121,19 @@ const MaterialCharacteristicsView: React.FC<MaterialCharacteristicsViewProps> = 
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   characteristicsContainer: {
     marginTop: 12,
     padding: 12,
-    backgroundColor: '#F0F9FF',
+    backgroundColor: Colors.fill,
     borderRadius: 8,
     borderLeftWidth: 3,
-    borderLeftColor: '#3A78B5',
+    borderLeftColor: Colors.primary,
   },
   characteristicsTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#0369A1',
+    color: Colors.primaryText,
     marginBottom: 8,
   },
   characteristicsContent: {
@@ -141,13 +142,13 @@ const styles = StyleSheet.create({
   characteristicsLabel: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#334155',
+    color: Colors.textPrimary,
     marginTop: 6,
     marginBottom: 2,
   },
   characteristicsDetail: {
     fontSize: 13,
-    color: '#475569',
+    color: Colors.textSecondary,
     marginBottom: 4,
   },
   sizesContainer: {
@@ -156,7 +157,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   sizeTag: {
-    backgroundColor: '#E0F2FE',
+    backgroundColor: Colors.primaryLight,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 4,
@@ -165,9 +166,9 @@ const styles = StyleSheet.create({
   },
   sizeTagText: {
     fontSize: 12,
-    color: '#0369A1',
+    color: Colors.primaryText,
     fontWeight: '500',
   },
-});
+})));
 
 export default MaterialCharacteristicsView;

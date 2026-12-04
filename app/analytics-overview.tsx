@@ -10,6 +10,7 @@ import {
 import { router } from 'expo-router';
 import PieChart from '@/components/PieChart';
 import { mockProjects } from '@/data/analytics';
+import { Colors, themed } from '@/constants/theme';
 
 export default function AnalyticsOverview() {
   const totalBudget = mockProjects.reduce((sum: number, project: { totalBudget: number }) => sum + project.totalBudget, 0);
@@ -123,7 +124,7 @@ export default function AnalyticsOverview() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#1a1a2e',
@@ -134,8 +135,8 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 28,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontWeight: '700',
+    color: Colors.onPrimary,
     marginBottom: 20,
   },
   statsContainer: {
@@ -151,14 +152,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statValue: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#4CAF50',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.successText,
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: '#ccc',
+    color: Colors.textTertiary,
     textAlign: 'center',
   },
   chartSection: {
@@ -169,9 +170,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.onPrimary,
     marginBottom: 16,
     textAlign: 'center',
   },
@@ -197,14 +198,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   projectName: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.onPrimary,
     marginBottom: 4,
   },
   projectStatus: {
     fontSize: 14,
-    color: '#ccc',
+    color: Colors.textTertiary,
   },
   statusDot: {
     width: 12,
@@ -221,13 +222,13 @@ const styles = StyleSheet.create({
   },
   projectStatValue: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#4CAF50',
+    fontWeight: '700',
+    color: Colors.successText,
     marginBottom: 2,
   },
   projectStatLabel: {
     fontSize: 12,
-    color: '#ccc',
+    color: Colors.textTertiary,
   },
   progressBarContainer: {
     height: 6,
@@ -239,4 +240,4 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 3,
   },
-});
+})));

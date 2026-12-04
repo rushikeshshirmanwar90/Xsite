@@ -5,7 +5,7 @@ import ChangePayerSheet from '@/components/partnership/ChangePayerSheet';
 import { partnerColor, partnerInitials } from '@/components/partnership/partnerStyle';
 import ShareBar from '@/components/partnership/ShareBar';
 import StartPartnershipSheet from '@/components/partnership/StartPartnershipSheet';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Radius, themed } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
 import {
     CATEGORY_LABELS,
@@ -271,7 +271,7 @@ export default function PartnershipScreen() {
         if (loading && !partnership) {
             return (
                 <View style={styles.centered}>
-                    <ActivityIndicator size="large" color={Colors.primary} />
+                    <ActivityIndicator size="large" color={Colors.primaryText} />
                 </View>
             );
         }
@@ -280,7 +280,7 @@ export default function PartnershipScreen() {
             return (
                 <View style={styles.centered}>
                     <View style={styles.emptyIcon}>
-                        <Ionicons name="wallet-outline" size={30} color={Colors.primaryDark} />
+                        <Ionicons name="wallet-outline" size={30} color={Colors.primaryText} />
                     </View>
                     <Text style={styles.emptyTitle} accessibilityRole="header">
                         {isAdminUser ? 'No partners on this project yet' : 'No partnership on this project'}
@@ -320,7 +320,7 @@ export default function PartnershipScreen() {
                 contentContainerStyle={[styles.content, canManage && styles.contentWithBar]}
                 showsVerticalScrollIndicator={false}
                 refreshControl={
-                    <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={Colors.primary} />
+                    <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={Colors.primaryText} />
                 }
             >
                 <View style={styles.heading}>
@@ -434,7 +434,7 @@ export default function PartnershipScreen() {
                     )
                 )}
                 {historyLoading && !refreshing && (
-                    <ActivityIndicator color={Colors.primary} style={styles.historySpinner} />
+                    <ActivityIndicator color={Colors.primaryText} style={styles.historySpinner} />
                 )}
                 {historyError ? (
                     <View style={styles.historyErrorRow}>
@@ -643,7 +643,7 @@ const TransactionRow = ({
                 <Ionicons
                     name={CATEGORY_ICONS[t.category]}
                     size={18}
-                    color={isContribution ? Colors.successText : Colors.primaryDark}
+                    color={isContribution ? Colors.successText : Colors.primaryText}
                 />
             </View>
             <View style={styles.txText}>
@@ -655,7 +655,7 @@ const TransactionRow = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: Colors.background,
@@ -695,7 +695,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: 32,
-        paddingBottom: 40,
+        paddingBottom: 42,
     },
     emptyIcon: {
         width: 64,
@@ -707,7 +707,7 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     emptyTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
         color: Colors.textPrimary,
         textAlign: 'center',
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
     },
     emptyButton: {
         alignSelf: 'stretch',
-        marginTop: 24,
+        marginTop: 26,
     },
     content: {
         paddingHorizontal: 20,
@@ -737,7 +737,7 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 28,
         lineHeight: 34,
-        fontWeight: '800',
+        fontWeight: '700',
         color: Colors.textPrimary,
         letterSpacing: -0.6,
     },
@@ -775,8 +775,8 @@ const styles = StyleSheet.create({
         color: Colors.textSecondary,
     },
     bigAmount: {
-        fontSize: 32,
-        fontWeight: '800',
+        fontSize: 34,
+        fontWeight: '700',
         color: Colors.textPrimary,
         letterSpacing: -0.5,
         fontVariant: ['tabular-nums'],
@@ -834,7 +834,7 @@ const styles = StyleSheet.create({
         marginTop: 2,
     },
     poolAmount: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
         color: Colors.textPrimary,
         fontVariant: ['tabular-nums'],
@@ -853,12 +853,12 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        marginTop: 28,
+        marginTop: 26,
         marginBottom: 10,
         minHeight: 44,
     },
     sectionTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
         color: Colors.textPrimary,
         letterSpacing: -0.3,
@@ -889,7 +889,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     avatarText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 14,
         fontWeight: '700',
     },
@@ -910,7 +910,7 @@ const styles = StyleSheet.create({
         alignItems: 'flex-end',
     },
     partnerTotal: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
         color: Colors.textPrimary,
         fontVariant: ['tabular-nums'],
@@ -993,7 +993,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         paddingVertical: 12,
     },
     txDivider: {
@@ -1050,4 +1050,4 @@ const styles = StyleSheet.create({
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: Colors.border,
     },
-});
+})));

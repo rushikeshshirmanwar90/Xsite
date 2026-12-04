@@ -1,5 +1,5 @@
 import CostSummarySkeleton from '@/components/CostSummarySkeleton';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { getClientId } from '@/functions/clientId';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, useUser } from '@/hooks/useUser';
@@ -73,21 +73,17 @@ interface CategorySummary {
 
 // ─── Tokens ────────────────────────────────────────────────────────────────────
 // Light appearance only, like the rest of the app. Ratios are against white.
-const INK = '#0F172A';                  // 17.9:1
-const SECONDARY = Colors.textSecondary; // #64748B, 4.8:1
-const ACCENT = Colors.primary;          // #3A78B5, 4.6:1
-const TRACK = Colors.fill;              // #EEF2F7, the unspent part of the budget
 
 // Each category gets one step of the brand blue. The same shade fills its
 // segment in the spending bar and its icon tile, so the bar needs no separate
 // legend. The lightest step holds 3.2:1 against the track, and white gaps
 // separate neighbouring segments so shade is never the only cue.
-const CATEGORY_META: Record<CategoryKey, { label: string; icon: IoniconName; noun: [string, string]; shade: string }> = {
-  material:   { label: 'Materials',   icon: 'cube-outline',      noun: ['item', 'items'],             shade: '#173F69' },
-  contractor: { label: 'Contractors', icon: 'people-outline',    noun: ['contractor', 'contractors'], shade: '#2B5F95' },
-  equipment:  { label: 'Equipment',   icon: 'construct-outline', noun: ['entry', 'entries'],          shade: '#3A78B5' },
-  other:      { label: 'Other Costs', icon: 'receipt-outline',   noun: ['expense', 'expenses'],       shade: '#4F8BC7' },
-};
+const CATEGORY_META: Record<CategoryKey, { label: string; icon: IoniconName; noun: [string, string]; shade: string }> = themed(() => ({
+  material:   { label: 'Materials',   icon: 'cube-outline',      noun: ['item', 'items'],             shade: Colors.primary },
+  contractor: { label: 'Contractors', icon: 'people-outline',    noun: ['contractor', 'contractors'], shade: Colors.primary },
+  equipment:  { label: 'Equipment',   icon: 'construct-outline', noun: ['entry', 'entries'],          shade: Colors.primary },
+  other:      { label: 'Other Costs', icon: 'receipt-outline',   noun: ['expense', 'expenses'],       shade: Colors.primary },
+}));
 
 const COLLAPSED_ROW_LIMIT = 6;
 // From this system text size up, side-by-side rows stack so amounts never truncate
@@ -169,7 +165,7 @@ const CategoryCard: React.FC<{
 
   const iconTile = (
     <View style={[cardStyles.iconTile, { backgroundColor: meta.shade }]}>
-      <Ionicons name={meta.icon} size={20} color="#FFFFFF" />
+      <Ionicons name={meta.icon} size={20} color={Colors.onPrimary} />
     </View>
   );
 
@@ -212,7 +208,7 @@ const CategoryCard: React.FC<{
           {largeText && <Text style={[cardStyles.amount, cardStyles.amountStacked]}>{amount}</Text>}
         </View>
         {!largeText && <Text style={cardStyles.amount}>{amount}</Text>}
-        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={SECONDARY} />
+        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={18} color={Colors.textSecondary} />
       </Pressable>
 
       {expanded && (
@@ -248,7 +244,7 @@ const CategoryCard: React.FC<{
                       accessibilityHint="Opens the contract, payments and contact details"
                     >
                       {rowContent}
-                      {!largeText && <Ionicons name="chevron-forward" size={18} color={SECONDARY} />}
+                      {!largeText && <Ionicons name="chevron-forward" size={18} color={Colors.textSecondary} />}
                     </Pressable>
                   );
                 }
@@ -282,12 +278,12 @@ const CategoryCard: React.FC<{
               >
                 {isGeneratingReport ? (
                   <>
-                    <ActivityIndicator size="small" color={ACCENT} />
+                    <ActivityIndicator size="small" color={Colors.primaryText} />
                     <Text style={cardStyles.reportButtonLabel}>Generating…</Text>
                   </>
                 ) : (
                   <>
-                    <Ionicons name="document-text-outline" size={18} color={ACCENT} />
+                    <Ionicons name="document-text-outline" size={18} color={Colors.primaryText} />
                     <Text style={cardStyles.reportButtonLabel}>Generate PDF Report</Text>
                   </>
                 )}
@@ -642,7 +638,7 @@ const CostSummary = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[ACCENT]} tintColor={ACCENT} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} tintColor={Colors.primaryText} />
         }
       >
         {/* ── Spent against budget ─────────────────────────────────────────── */}
@@ -721,7 +717,7 @@ const CostSummary = () => {
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
-          <Ionicons name="arrow-back" size={22} color="#475569" />
+          <Ionicons name="arrow-back" size={22} color={Colors.textSecondary} />
         </Pressable>
         <View style={styles.headerText}>
           <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">Cost Summary</Text>
@@ -758,10 +754,10 @@ export default CostSummary;
 // ─── Styles ────────────────────────────────────────────────────────────────────
 // Type follows the iOS default text styles: Large Title 34, Title 3 20,
 // Headline 17, Subhead 15, Footnote 13.
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   scroll: { flex: 1 },
-  scrollContent: { padding: 16, paddingBottom: 40 },
+  scrollContent: { padding: 16, paddingBottom: 42 },
 
   // Header
   header: {
@@ -774,11 +770,11 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
     gap: 12,
   },
-  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F9' },
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.fill },
   backBtnPressed: { backgroundColor: Colors.border },
   headerText: { flex: 1 },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: INK, letterSpacing: -0.3 },
-  headerSubtitle: { fontSize: 13, color: SECONDARY, marginTop: 1 },
+  headerTitle: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.3 },
+  headerSubtitle: { fontSize: 13, color: Colors.textSecondary, marginTop: 1 },
 
   // Hero: spent against budget
   heroCard: {
@@ -789,21 +785,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
   },
-  heroLabel: { fontSize: 15, fontWeight: '600', color: SECONDARY },
+  heroLabel: { fontSize: 15, fontWeight: '600', color: Colors.textSecondary },
   heroAmount: {
     fontSize: 34,
     fontWeight: '700',
-    color: INK,
+    color: Colors.textPrimary,
     letterSpacing: -0.8,
     marginTop: 2,
     fontVariant: ['tabular-nums'],
   },
-  heroBudget: { fontSize: 15, fontWeight: '500', color: SECONDARY, marginTop: 2, fontVariant: ['tabular-nums'] },
-  heroBar: { marginTop: 18 },
+  heroBudget: { fontSize: 15, fontWeight: '500', color: Colors.textSecondary, marginTop: 2, fontVariant: ['tabular-nums'] },
+  heroBar: { marginTop: 16 },
   heroStatusRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, gap: 12 },
   heroStatusRowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 4 },
   heroPct: { fontSize: 13, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  heroRemaining: { fontSize: 13, fontWeight: '600', color: SECONDARY, fontVariant: ['tabular-nums'] },
+  heroRemaining: { fontSize: 13, fontWeight: '600', color: Colors.textSecondary, fontVariant: ['tabular-nums'] },
   overBudget: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 
   // Partial-failure notice
@@ -811,16 +807,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    padding: 14,
+    padding: 16,
     marginBottom: 16,
     borderRadius: 14,
     backgroundColor: Colors.warningLight,
     borderWidth: 1,
-    borderColor: '#FBE3B4',
+    borderColor: Colors.warningBorder,
   },
   noticeText: { flex: 1, fontSize: 15, lineHeight: 20, color: Colors.warningText },
 
-  sectionHeading: { fontSize: 20, fontWeight: '700', color: INK, letterSpacing: -0.3, marginTop: 8, marginBottom: 12 },
+  sectionHeading: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.3, marginTop: 8, marginBottom: 12 },
 
   // Full-screen states (no project, nothing loaded)
   stateContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, paddingBottom: 48 },
@@ -833,35 +829,35 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 16,
   },
-  stateTitle: { fontSize: 20, fontWeight: '700', color: INK, textAlign: 'center', marginBottom: 6 },
-  stateBody: { fontSize: 15, lineHeight: 21, color: SECONDARY, textAlign: 'center', maxWidth: 300 },
+  stateTitle: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, textAlign: 'center', marginBottom: 6 },
+  stateBody: { fontSize: 15, lineHeight: 21, color: Colors.textSecondary, textAlign: 'center', maxWidth: 300 },
   stateButton: {
     marginTop: 20,
-    paddingHorizontal: 24,
+    paddingHorizontal: 26,
     minHeight: 48,
     borderRadius: 24,
-    backgroundColor: ACCENT,
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stateButtonPressed: { backgroundColor: Colors.primaryDark },
-  stateButtonText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
-});
+  stateButtonText: { fontSize: 15, fontWeight: '700', color: Colors.onPrimary },
+})));
 
-const barStyles = StyleSheet.create({
+const barStyles = themed(() => (StyleSheet.create({
   track: {
     flexDirection: 'row',
     height: 12,
     borderRadius: 6,
-    backgroundColor: TRACK,
+    backgroundColor: Colors.fill,
     overflow: 'hidden',
   },
   // Tiny shares stay visible as a sliver
   segment: { height: '100%', minWidth: 3 },
   segmentGap: { borderLeftWidth: 2, borderLeftColor: Colors.surface },
-});
+})));
 
-const cardStyles = StyleSheet.create({
+const cardStyles = themed(() => (StyleSheet.create({
   card: {
     backgroundColor: Colors.surface,
     borderRadius: 16,
@@ -876,16 +872,16 @@ const cardStyles = StyleSheet.create({
     gap: 12,
     minHeight: 72,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
   },
-  headerRowPressed: { backgroundColor: '#F1F5F9' },
+  headerRowPressed: { backgroundColor: Colors.fill },
   iconTile: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   headerText: { flex: 1 },
-  label: { fontSize: 17, fontWeight: '600', color: INK },
-  countText: { fontSize: 13, color: SECONDARY, marginTop: 2 },
-  amount: { fontSize: 17, fontWeight: '600', color: INK, fontVariant: ['tabular-nums'] },
+  label: { fontSize: 17, fontWeight: '600', color: Colors.textPrimary },
+  countText: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
+  amount: { fontSize: 17, fontWeight: '600', color: Colors.textPrimary, fontVariant: ['tabular-nums'] },
   amountStacked: { marginTop: 4 },
-  amountUnknown: { fontSize: 17, fontWeight: '600', color: SECONDARY },
+  amountUnknown: { fontSize: 17, fontWeight: '600', color: Colors.textSecondary },
   failedText: { fontSize: 13, fontWeight: '600', color: Colors.warningText, marginTop: 2 },
 
   // Expanded breakdown — indented under the category label to show it belongs to it
@@ -901,13 +897,13 @@ const cardStyles = StyleSheet.create({
   rowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 4 },
   rowDivider: { borderTopWidth: 1, borderTopColor: Colors.borderLight },
   rowText: { flex: 1, alignSelf: 'stretch' },
-  rowName: { fontSize: 15, fontWeight: '600', color: INK },
-  rowSub: { fontSize: 13, color: SECONDARY, marginTop: 2 },
-  rowAmount: { fontSize: 15, fontWeight: '600', color: INK, fontVariant: ['tabular-nums'] },
-  emptyRowText: { fontSize: 15, lineHeight: 20, color: SECONDARY, paddingVertical: 14 },
+  rowName: { fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
+  rowSub: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
+  rowAmount: { fontSize: 15, fontWeight: '600', color: Colors.textPrimary, fontVariant: ['tabular-nums'] },
+  emptyRowText: { fontSize: 15, lineHeight: 20, color: Colors.textSecondary, paddingVertical: 16 },
 
   textButton: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  textButtonLabel: { fontSize: 15, fontWeight: '600', color: ACCENT },
+  textButtonLabel: { fontSize: 15, fontWeight: '600', color: Colors.primaryText },
   pressedFade: { opacity: 0.6 },
 
   reportButton: {
@@ -919,8 +915,8 @@ const cardStyles = StyleSheet.create({
     marginTop: 8,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: ACCENT,
+    borderColor: Colors.primary,
   },
   reportButtonPressed: { backgroundColor: Colors.primaryLight },
-  reportButtonLabel: { fontSize: 15, fontWeight: '600', color: ACCENT },
-});
+  reportButtonLabel: { fontSize: 15, fontWeight: '600', color: Colors.primaryText },
+})));

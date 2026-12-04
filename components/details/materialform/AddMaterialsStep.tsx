@@ -7,6 +7,7 @@ import MaterialSpecifications from './MaterialSpecifications';
 import MaterialTemplateSelector from './MaterialTemplateSelector';
 import { sharedStyles } from './styles';
 import { CustomSpec, InternalMaterial, MaterialFormData } from './types';
+import { Colors, themed } from '@/constants/theme';
 
 interface AddMaterialsStepProps {
   addedMaterials: InternalMaterial[];
@@ -82,7 +83,7 @@ const AddMaterialsStep: React.FC<AddMaterialsStepProps> = ({
       {/* Editing Mode Banner */}
       {editingMaterialIndex !== null && (
         <View style={styles.editingBanner}>
-          <Ionicons name="create" size={16} color="#F59E0B" />
+          <Ionicons name="create" size={16} color={Colors.warningText} />
           <Text style={styles.editingBannerText}>
             Editing material #{editingMaterialIndex + 1}
           </Text>
@@ -99,7 +100,7 @@ const AddMaterialsStep: React.FC<AddMaterialsStepProps> = ({
       {/* Show empty state message when no materials and form is hidden */}
       {!showAddForm && addedMaterials.length === 0 && (
         <View style={styles.emptyStateContainer}>
-          <Ionicons name="cube-outline" size={48} color="#CBD5E1" />
+          <Ionicons name="cube-outline" size={48} color={Colors.textTertiary} />
           <Text style={styles.emptyStateTitle}>No Materials Added Yet</Text>
           <Text style={styles.emptyStateDescription}>
             Start by adding your first material using the form below
@@ -143,7 +144,7 @@ const AddMaterialsStep: React.FC<AddMaterialsStepProps> = ({
                   onPress={onCancelEdit}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="close" size={20} color="#EF4444" style={{ marginRight: 8 }} />
+                  <Ionicons name="close" size={20} color={Colors.errorText} style={{ marginRight: 8 }} />
                   <Text style={styles.cancelEditButtonText}>Cancel</Text>
                 </TouchableOpacity>
                 
@@ -152,7 +153,7 @@ const AddMaterialsStep: React.FC<AddMaterialsStepProps> = ({
                   onPress={onAddMaterial}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="checkmark-circle" size={20} color="#fff" style={{ marginRight: 8 }} />
+                  <Ionicons name="checkmark-circle" size={20} color={Colors.onPrimary} style={{ marginRight: 8 }} />
                   <Text style={styles.updateMaterialButtonText}>Update Material</Text>
                 </TouchableOpacity>
               </View>
@@ -164,7 +165,7 @@ const AddMaterialsStep: React.FC<AddMaterialsStepProps> = ({
                 activeOpacity={0.8}
               >
                 <Text style={styles.addMaterialButtonText}>Next</Text>
-                <Ionicons name="arrow-forward" size={20} color="#fff" style={{ marginLeft: 8 }} />
+                <Ionicons name="arrow-forward" size={20} color={Colors.onPrimary} style={{ marginLeft: 8 }} />
               </TouchableOpacity>
             )}
           </View>
@@ -178,12 +179,12 @@ type Styles = {
   [key: string]: ViewStyle | TextStyle | any;
 };
 
-const styles = StyleSheet.create<Styles>({
+const styles = themed(() => (StyleSheet.create<Styles>({
   formButtonContainer: {
     marginTop: 8,
   },
   addMaterialButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 10,
     padding: 16,
     alignItems: 'center' as const,
@@ -196,7 +197,7 @@ const styles = StyleSheet.create<Styles>({
     elevation: 4,
   },
   addMaterialButtonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600' as const,
   },
@@ -206,21 +207,21 @@ const styles = StyleSheet.create<Styles>({
     paddingHorizontal: 20,
   },
   emptyStateTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600' as const,
-    color: '#374151',
+    color: Colors.textPrimary,
     marginTop: 12,
     marginBottom: 8,
   },
   emptyStateDescription: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     textAlign: 'center' as const,
     lineHeight: 20,
   },
   editingBanner: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
+    backgroundColor: Colors.warningBorder,
+    borderColor: Colors.warning,
     borderWidth: 1,
     borderRadius: 8,
     paddingVertical: 8,
@@ -233,7 +234,7 @@ const styles = StyleSheet.create<Styles>({
   },
   editingBannerText: {
     fontSize: 14,
-    color: '#92400E',
+    color: Colors.orangeText,
     fontWeight: '500' as const,
   },
   editingButtonsContainer: {
@@ -241,11 +242,11 @@ const styles = StyleSheet.create<Styles>({
     gap: 12,
   },
   cancelEditButton: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#EF4444',
+    backgroundColor: Colors.errorLight,
+    borderColor: Colors.error,
     borderWidth: 1,
     borderRadius: 10,
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 20,
     alignItems: 'center' as const,
     flexDirection: 'row' as const,
@@ -253,14 +254,14 @@ const styles = StyleSheet.create<Styles>({
     flex: 1,
   },
   cancelEditButtonText: {
-    color: '#EF4444',
+    color: Colors.errorText,
     fontSize: 16,
     fontWeight: '600' as const,
   },
   updateMaterialButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
     borderRadius: 10,
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 20,
     alignItems: 'center' as const,
     flexDirection: 'row' as const,
@@ -273,10 +274,10 @@ const styles = StyleSheet.create<Styles>({
     flex: 1,
   },
   updateMaterialButtonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600' as const,
   },
-});
+})));
 
 export default AddMaterialsStep;

@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface NotificationHeaderProps {
     unreadCount: number;
@@ -22,7 +23,7 @@ const NotificationHeader: React.FC<NotificationHeaderProps> = ({
                     style={styles.backButton}
                     onPress={onBack}
                 >
-                    <Ionicons name="chevron-back" size={24} color="#1F2937" />
+                    <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                 </TouchableOpacity>
                 <View>
                     <Text style={styles.headerTitle}>Notifications</Text>
@@ -45,7 +46,7 @@ const NotificationHeader: React.FC<NotificationHeaderProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#F3F4F6',
+        borderBottomColor: Colors.borderLight,
     },
     headerLeft: {
         flexDirection: 'row',
@@ -66,13 +67,13 @@ const styles = StyleSheet.create({
         marginLeft: -8,
     },
     headerTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     headerSubtitle: {
         fontSize: 13,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     markAllButton: {
@@ -81,9 +82,9 @@ const styles = StyleSheet.create({
     },
     markAllText: {
         fontSize: 14,
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '500',
     },
-});
+})));
 
 export default NotificationHeader;

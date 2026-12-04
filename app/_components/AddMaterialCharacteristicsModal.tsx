@@ -3,6 +3,7 @@ import { Picker } from '@react-native-picker/picker';
 import React, { useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Material, MaterialCharacteristics } from '@/types/materialTypes';
+import { Colors, themed } from '@/constants/theme';
 
 export interface AddMaterialCharacteristicsModalProps {
   visible: boolean;
@@ -248,8 +249,8 @@ const AddMaterialCharacteristicsModal: React.FC<AddMaterialCharacteristicsModalP
               <Switch
                 value={hasPipes}
                 onValueChange={setHasPipes}
-                trackColor={{ false: '#CBD5E1', true: '#BAE6FD' }}
-                thumbColor={hasPipes ? '#3A78B5' : '#f4f3f4'}
+                trackColor={{ false: Colors.textTertiary, true: Colors.primaryBorder }}
+                thumbColor={hasPipes ? Colors.primary : '#f4f3f4'}
               />
             </View>
           </View>
@@ -384,7 +385,7 @@ const AddMaterialCharacteristicsModal: React.FC<AddMaterialCharacteristicsModalP
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Material Characteristics</Text>
             <TouchableOpacity onPress={onClose}>
-              <Ionicons name="close" size={24} color="#64748B" />
+              <Ionicons name="close" size={24} color={Colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -422,14 +423,14 @@ const AddMaterialCharacteristicsModal: React.FC<AddMaterialCharacteristicsModalP
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   characteristicsModalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-end',
   },
   characteristicsModalContent: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingBottom: 20,
@@ -441,12 +442,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.border,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.textPrimary,
   },
   modalBody: {
     padding: 16,
@@ -457,30 +458,30 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.border,
   },
   formLabel: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#334155',
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   textInput: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 14,
-    color: '#0F172A',
-    backgroundColor: '#F8FAFC',
+    color: Colors.textPrimary,
+    backgroundColor: Colors.background,
     marginBottom: 16,
   },
   pickerContainer: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: Colors.border,
     borderRadius: 8,
     marginBottom: 16,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   picker: {
     height: 50,
@@ -492,24 +493,24 @@ const styles = StyleSheet.create({
   },
   checkbox: {
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: Colors.border,
     borderRadius: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginRight: 8,
     marginBottom: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   checkboxSelected: {
-    backgroundColor: '#E0F2FE',
-    borderColor: '#3A78B5',
+    backgroundColor: Colors.primaryLight,
+    borderColor: Colors.primary,
   },
   checkboxText: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   checkboxTextSelected: {
-    color: '#0369A1',
+    color: Colors.primaryText,
     fontWeight: '500',
   },
   switchContainer: {
@@ -519,14 +520,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   saveButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 8,
     marginLeft: 12,
   },
   saveButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -535,13 +536,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: Colors.border,
   },
   cancelButtonText: {
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontSize: 14,
     fontWeight: '600',
   },
-});
+})));
 
 export default AddMaterialCharacteristicsModal;

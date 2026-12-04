@@ -1,4 +1,4 @@
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Animated, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
@@ -102,7 +102,7 @@ interface MaterialCardEnhancedProps {
 }
 
 // App's primary blue, used for every spec chip.
-const SPEC_CHIP_COLOR = { bg: '#EAF0FE', text: '#3A78B5' };
+const SPEC_CHIP_COLOR = themed(() => ({ bg: Colors.primaryLight, text: Colors.primaryText }));
 
 const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
     material,
@@ -894,9 +894,9 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
         : (material.variants || []).reduce((sum, v) => sum + (Number(v.amountPaid) || 0), 0);
     const amountRemaining = material.amountRemaining ?? 0;
     const PAYMENT_CONFIG = {
-        full:    { label: 'Fully Paid',     icon: 'checkmark-circle' as const, color: Colors.successText, bg: '#ECFDF5', border: '#A7F3D0' },
-        partial: { label: 'Partially Paid', icon: 'time-outline' as const,     color: Colors.warningText, bg: '#FFFBEB', border: '#FDE68A' },
-        unpaid:  { label: 'Unpaid',         icon: 'alert-circle-outline' as const, color: Colors.errorText, bg: '#FEF2F2', border: '#FECACA' },
+        full:    { label: 'Fully Paid',     icon: 'checkmark-circle' as const, color: Colors.successText, bg: Colors.successLight, border: Colors.successBorder },
+        partial: { label: 'Partially Paid', icon: 'time-outline' as const,     color: Colors.warningText, bg: Colors.warningLight, border: Colors.warning },
+        unpaid:  { label: 'Unpaid',         icon: 'alert-circle-outline' as const, color: Colors.errorText, bg: Colors.errorLight, border: Colors.errorBorder },
     };
     const paymentCfg = paymentStatus ? PAYMENT_CONFIG[paymentStatus] : null;
     // Only render on the imported tab and only when a payment status was recorded,
@@ -1010,7 +1010,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                         <View style={styles.metaRow}>
                                             {showMiniSectionLabel && material.miniSectionId && (
                                                 <View style={styles.miniSectionBadge}>
-                                                    <Ionicons name="location" size={13} color={Colors.primaryDark} />
+                                                    <Ionicons name="location" size={13} color={Colors.primaryText} />
                                                     <Text style={styles.miniSectionText}>
                                                         {getMiniSectionName(material.miniSectionId)}
                                                     </Text>
@@ -1108,7 +1108,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             upcoming/pending commitment is a quieter amber note. */}
                         {visibleCommitment?.status === 'overdue' && (
                             <View style={styles.commitmentOverdueRow}>
-                                <Ionicons name="alert-circle" size={14} color="#EF4444" />
+                                <Ionicons name="alert-circle" size={14} color={Colors.errorText} />
                                 <Text style={styles.commitmentOverdueText} numberOfLines={1}>
                                     Payment overdue since {formatDate(visibleCommitment.commitmentDate)}
                                 </Text>
@@ -1116,7 +1116,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                         )}
                         {(visibleCommitment?.status === 'pending' || visibleCommitment?.status === 'reminded') && (
                             <View style={styles.commitmentPendingRow}>
-                                <Ionicons name="alarm-outline" size={14} color="#F59E0B" />
+                                <Ionicons name="alarm-outline" size={14} color={Colors.warningText} />
                                 <Text style={styles.commitmentPendingText} numberOfLines={1}>
                                     Payment due {formatDate(visibleCommitment.commitmentDate)}
                                 </Text>
@@ -1131,7 +1131,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 activeOpacity={0.7}
                                 accessibilityRole="button"
                             >
-                                <Ionicons name="add-circle" size={18} color={Colors.primary} />
+                                <Ionicons name="add-circle" size={18} color={Colors.primaryText} />
                                 <Text style={styles.addStockButtonText}>Add material</Text>
                             </TouchableOpacity>
                         )}
@@ -1161,12 +1161,12 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                     <Text style={detailStyles.title}>{material.name}</Text>
                                 </View>
                                 <TouchableOpacity style={detailStyles.closeBtn} onPress={() => setShowDetailPopup(false)}>
-                                    <Ionicons name="close" size={20} color="#64748B" />
+                                    <Ionicons name="close" size={20} color={Colors.textSecondary} />
                                 </TouchableOpacity>
                             </View>
 
                             {material.specs && Object.keys(material.specs).length > 0 && (
-                                <View style={[styles.specsRow, { marginBottom: 14 }]}>
+                                <View style={[styles.specsRow, { marginBottom: 16 }]}>
                                     {Object.entries(material.specs).map(([key, value], index) => (
                                         <View key={index} style={[styles.specChip, { backgroundColor: SPEC_CHIP_COLOR.bg }]}>
                                             <Text style={[styles.specChipText, { color: SPEC_CHIP_COLOR.text }]}>
@@ -1181,7 +1181,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             {/* Meta info — last activity date */}
                             <View style={detailStyles.metaInfoRow}>
                                 <View style={detailStyles.metaInfoItem}>
-                                    <Ionicons name="calendar-outline" size={13} color="#94A3B8" />
+                                    <Ionicons name="calendar-outline" size={13} color={Colors.textTertiary} />
                                     <Text style={detailStyles.metaInfoText}>{formatDate(material.date)}</Text>
                                 </View>
                             </View>
@@ -1237,7 +1237,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             </View>
 
                             {showPayment && paymentCfg && (
-                                <View style={[styles.paymentRow, { backgroundColor: paymentCfg.bg, borderColor: paymentCfg.border, marginBottom: 14 }]}>
+                                <View style={[styles.paymentRow, { backgroundColor: paymentCfg.bg, borderColor: paymentCfg.border, marginBottom: 16 }]}>
                                     <View style={styles.paymentLeft}>
                                         <Ionicons name={paymentCfg.icon} size={16} color={paymentCfg.color} />
                                         <View style={{ flex: 1 }}>
@@ -1274,16 +1274,16 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             )}
 
                             {visibleCommitment?.status === 'overdue' && (
-                                <View style={[styles.commitmentOverdueRow, { marginBottom: 14 }]}>
-                                    <Ionicons name="alert-circle" size={14} color="#EF4444" />
+                                <View style={[styles.commitmentOverdueRow, { marginBottom: 16 }]}>
+                                    <Ionicons name="alert-circle" size={14} color={Colors.errorText} />
                                     <Text style={styles.commitmentOverdueText} numberOfLines={1}>
                                         Payment overdue since {formatDate(visibleCommitment.commitmentDate)}
                                     </Text>
                                 </View>
                             )}
                             {(visibleCommitment?.status === 'pending' || visibleCommitment?.status === 'reminded') && (
-                                <View style={[styles.commitmentPendingRow, { marginBottom: 14 }]}>
-                                    <Ionicons name="alarm-outline" size={14} color="#F59E0B" />
+                                <View style={[styles.commitmentPendingRow, { marginBottom: 16 }]}>
+                                    <Ionicons name="alarm-outline" size={14} color={Colors.warningText} />
                                     <Text style={styles.commitmentPendingText} numberOfLines={1}>
                                         Payment due {formatDate(visibleCommitment.commitmentDate)}
                                     </Text>
@@ -1300,15 +1300,15 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                     {usedForList.length > 0 ? (
                                         usedForList.map(entry => (
                                             <View key={entry.phaseName} style={detailStyles.usedForRow}>
-                                                <Ionicons name="hammer-outline" size={14} color="#64748B" />
+                                                <Ionicons name="hammer-outline" size={14} color={Colors.textSecondary} />
                                                 <Text style={detailStyles.usedForLabel}>{entry.phaseName}</Text>
                                                 <Text style={detailStyles.usedForValue}>{entry.qty} {material.unit}</Text>
                                             </View>
                                         ))
                                     ) : (
                                         <View style={detailStyles.usedForRow}>
-                                            <Ionicons name="information-circle-outline" size={14} color="#94A3B8" />
-                                            <Text style={[detailStyles.usedForLabel, { color: '#94A3B8', fontStyle: 'italic' }]}>
+                                            <Ionicons name="information-circle-outline" size={14} color={Colors.textTertiary} />
+                                            <Text style={[detailStyles.usedForLabel, { color: Colors.textTertiary, fontStyle: 'italic' }]}>
                                                 Work not recorded for this usage
                                             </Text>
                                         </View>
@@ -1324,15 +1324,15 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                     {purchasedFromList.length > 0 ? (
                                         purchasedFromList.map(entry => (
                                             <View key={entry.vendorName} style={detailStyles.usedForRow}>
-                                                <Ionicons name="person-outline" size={14} color="#64748B" />
+                                                <Ionicons name="person-outline" size={14} color={Colors.textSecondary} />
                                                 <Text style={detailStyles.usedForLabel}>{entry.vendorName}</Text>
                                                 <Text style={detailStyles.usedForValue}>{entry.qty} {material.unit}</Text>
                                             </View>
                                         ))
                                     ) : (
                                         <View style={detailStyles.usedForRow}>
-                                            <Ionicons name="information-circle-outline" size={14} color="#94A3B8" />
-                                            <Text style={[detailStyles.usedForLabel, { color: '#94A3B8', fontStyle: 'italic' }]}>
+                                            <Ionicons name="information-circle-outline" size={14} color={Colors.textTertiary} />
+                                            <Text style={[detailStyles.usedForLabel, { color: Colors.textTertiary, fontStyle: 'italic' }]}>
                                                 No vendor recorded for this material
                                             </Text>
                                         </View>
@@ -1378,7 +1378,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 <View style={detailStyles.billSection}>
                                     <View style={detailStyles.billHeaderRow}>
                                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                                            <Ionicons name="location" size={14} color="#3A78B5" />
+                                            <Ionicons name="location" size={14} color={Colors.primaryText} />
                                             <Text style={detailStyles.usedForTitle}>Site / Material Photos</Text>
                                         </View>
                                         <Text style={detailStyles.billDate}>GPS Stamped</Text>
@@ -1414,7 +1414,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                             activeOpacity={0.75}
                                             onPress={handleOpenEditModal}
                                         >
-                                            <Ionicons name="create-outline" size={18} color="#3A78B5" />
+                                            <Ionicons name="create-outline" size={18} color={Colors.primaryText} />
                                             <Text style={detailStyles.actionBtnText}>Edit Stock</Text>
                                         </TouchableOpacity>
                                     )}
@@ -1424,7 +1424,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                             activeOpacity={0.75}
                                             onPress={handleOpenTransferModal}
                                         >
-                                            <Ionicons name="swap-horizontal" size={18} color="#3A78B5" />
+                                            <Ionicons name="swap-horizontal" size={18} color={Colors.primaryText} />
                                             <Text style={detailStyles.actionBtnText}>Transfer Stock</Text>
                                         </TouchableOpacity>
                                     )}
@@ -1462,7 +1462,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                 <View style={styles.modalContainer}>
                     <View style={styles.modalHeader}>
                         <TouchableOpacity onPress={() => setShowVariantSelector(false)}>
-                            <Ionicons name="close" size={24} color="#374151" />
+                            <Ionicons name="close" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                         <Text style={styles.modalTitle}>
                             {variantSelectionMode === 'usage'
@@ -1505,7 +1505,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                         Cost: ₹{variant.cost.toLocaleString('en-IN')}
                                     </Text>
                                 </View>
-                                <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+                                <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
                             </TouchableOpacity>
                         ))}
                     </ScrollView>
@@ -1522,7 +1522,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                 <View style={styles.modalContainer}>
                     <View style={styles.modalHeader}>
                         <TouchableOpacity onPress={() => setShowUsageModal(false)}>
-                            <Ionicons name="close" size={24} color="#374151" />
+                            <Ionicons name="close" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                         <Text style={styles.modalTitle}>Add Usage</Text>
                         <View style={{ width: 24 }} />
@@ -1556,7 +1556,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 onChangeText={setUsageQuantity}
                                 keyboardType="decimal-pad"
                                 placeholder="Enter quantity"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                             />
                         </View>
 
@@ -1590,7 +1590,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             <Ionicons
                                 name="checkmark-circle"
                                 size={20}
-                                color={usageQuantity && parseFloat(usageQuantity) > 0 ? "#FFFFFF" : "#9CA3AF"}
+                                color={usageQuantity && parseFloat(usageQuantity) > 0 ? "#FFFFFF" : Colors.textTertiary}
                             />
                             <Text style={[
                                 styles.confirmButtonText,
@@ -1613,7 +1613,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                 <View style={styles.modalContainer}>
                     <View style={styles.modalHeader}>
                         <TouchableOpacity onPress={() => setShowProjectSelector(false)}>
-                            <Ionicons name="close" size={24} color="#374151" />
+                            <Ionicons name="close" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                         <Text style={styles.modalTitle}>Select Project</Text>
                         <View style={{ width: 24 }} />
@@ -1626,7 +1626,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                         
                         {loadingProjects ? (
                             <View style={styles.loadingContainer}>
-                                <Ionicons name="sync" size={32} color="#3A78B5" />
+                                <Ionicons name="sync" size={32} color={Colors.primaryText} />
                                 <Text style={styles.loadingText}>Loading projects...</Text>
                             </View>
                         ) : availableProjects.length > 0 ? (
@@ -1639,7 +1639,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 >
                                     <View style={styles.projectInfo}>
                                         <View style={styles.projectIconContainer}>
-                                            <Ionicons name="folder" size={24} color="#3A78B5" />
+                                            <Ionicons name="folder" size={24} color={Colors.primaryText} />
                                         </View>
                                         <View style={styles.projectDetails}>
                                             <Text style={styles.projectName}>{project.name}</Text>
@@ -1648,12 +1648,12 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                             )}
                                         </View>
                                     </View>
-                                    <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+                                    <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
                                 </TouchableOpacity>
                             ))
                         ) : (
                             <View style={styles.emptyState}>
-                                <Ionicons name="folder-outline" size={48} color="#9CA3AF" />
+                                <Ionicons name="folder-outline" size={48} color={Colors.textTertiary} />
                                 <Text style={styles.emptyStateTitle}>No Projects Available</Text>
                                 <Text style={styles.emptyStateDescription}>
                                     No other projects found for material transfer.
@@ -1674,7 +1674,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                 <View style={styles.modalContainer}>
                     <View style={styles.modalHeader}>
                         <TouchableOpacity onPress={() => setShowTransferModal(false)}>
-                            <Ionicons name="close" size={24} color="#374151" />
+                            <Ionicons name="close" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                         <Text style={styles.modalTitle}>Transfer Material</Text>
                         <View style={{ width: 24 }} />
@@ -1684,7 +1684,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                         {/* Transfer Summary */}
                         <View style={styles.transferSummary}>
                             <View style={styles.transferHeader}>
-                                <Ionicons name="swap-horizontal" size={24} color="#3A78B5" />
+                                <Ionicons name="swap-horizontal" size={24} color={Colors.primaryText} />
                                 <Text style={styles.transferTitle}>Material Transfer</Text>
                             </View>
                             
@@ -1726,7 +1726,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 onChangeText={setTransferQuantity}
                                 keyboardType="decimal-pad"
                                 placeholder="Enter quantity"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                             />
                         </View>
 
@@ -1760,7 +1760,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             <Ionicons
                                 name="swap-horizontal"
                                 size={20}
-                                color={transferQuantity && parseFloat(transferQuantity) > 0 ? "#FFFFFF" : "#9CA3AF"}
+                                color={transferQuantity && parseFloat(transferQuantity) > 0 ? "#FFFFFF" : Colors.textTertiary}
                             />
                             <Text style={[
                                 styles.transferButtonText,
@@ -1783,7 +1783,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                 <View style={styles.modalContainer}>
                     <View style={styles.modalHeader}>
                         <TouchableOpacity onPress={() => setShowPaymentModal(false)}>
-                            <Ionicons name="close" size={24} color="#374151" />
+                            <Ionicons name="close" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                         <Text style={styles.modalTitle}>Record Payment</Text>
                         <View style={{ width: 24 }} />
@@ -1811,14 +1811,14 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             </View>
                             <View style={styles.paymentSummaryRow}>
                                 <Text style={styles.paymentSummaryLabel}>Already Paid</Text>
-                                <Text style={[styles.paymentSummaryValue, { color: '#10B981' }]}>
+                                <Text style={[styles.paymentSummaryValue, { color: Colors.successText }]}>
                                     ₹{Number(amountPaid).toLocaleString('en-IN')}
                                 </Text>
                             </View>
                             <View style={styles.paymentSummaryDivider} />
                             <View style={styles.paymentSummaryRow}>
-                                <Text style={[styles.paymentSummaryLabel, { fontWeight: '700', color: '#1E293B' }]}>Outstanding</Text>
-                                <Text style={[styles.paymentSummaryValue, { color: '#EF4444', fontSize: 16 }]}>
+                                <Text style={[styles.paymentSummaryLabel, { fontWeight: '700', color: Colors.textPrimary }]}>Outstanding</Text>
+                                <Text style={[styles.paymentSummaryValue, { color: Colors.errorText, fontSize: 16 }]}>
                                     ₹{Number(amountRemaining).toLocaleString('en-IN')}
                                 </Text>
                             </View>
@@ -1833,7 +1833,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 onChangeText={setPaymentInput}
                                 keyboardType="decimal-pad"
                                 placeholder="Enter amount"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                             />
                         </View>
 
@@ -1844,7 +1844,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 onPress={() => setPaymentInput(String(Math.round(amountRemaining)))}
                                 activeOpacity={0.7}
                             >
-                                <Ionicons name="cash-outline" size={14} color="#3A78B5" />
+                                <Ionicons name="cash-outline" size={14} color={Colors.primaryText} />
                                 <Text style={styles.payFullChipText}>
                                     Pay full · ₹{Number(amountRemaining).toLocaleString('en-IN')}
                                 </Text>
@@ -1879,7 +1879,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             <Ionicons
                                 name="checkmark-circle"
                                 size={18}
-                                color={paymentInput && parseFloat(paymentInput) > 0 && !isSubmittingPayment ? '#FFFFFF' : '#9CA3AF'}
+                                color={paymentInput && parseFloat(paymentInput) > 0 && !isSubmittingPayment ? '#FFFFFF' : Colors.textTertiary}
                             />
                             <Text style={[
                                 styles.confirmButtonText,
@@ -1940,7 +1940,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                     <Ionicons
                                         name="add-circle"
                                         size={20}
-                                        color={(isAddingStock || addStockUploadingBill) ? "#9CA3AF" : "#FFFFFF"}
+                                        color={(isAddingStock || addStockUploadingBill) ? Colors.textTertiary : "#FFFFFF"}
                                     />
                                     <Text style={[
                                         styles.confirmButtonText,
@@ -1959,7 +1959,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                     <>
                     <View style={styles.modalHeader}>
                         <TouchableOpacity onPress={() => setShowAddStockModal(false)}>
-                            <Ionicons name="close" size={24} color="#374151" />
+                            <Ionicons name="close" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                         <Text style={styles.modalTitle}>Add Stock</Text>
                         <View style={{ width: 24 }} />
@@ -1993,7 +1993,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 onChangeText={setAddStockQuantity}
                                 keyboardType="decimal-pad"
                                 placeholder="Enter quantity"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                             />
                         </View>
 
@@ -2006,7 +2006,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 onChangeText={setAddStockCost}
                                 keyboardType="decimal-pad"
                                 placeholder="Enter cost per unit"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                             />
                             <Text style={styles.inputHint}>
                                 Leave empty if cost remains the same
@@ -2022,7 +2022,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 onChangeText={setAddStockVendor}
                                 keyboardType="default"
                                 placeholder="Enter vendor or contractor name"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                                 autoCapitalize="words"
                             />
                             <Text style={styles.inputHint}>
@@ -2067,7 +2067,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                         {/* Warning if cost is different */}
                                         {selectedStockVariant && Math.abs(parseFloat(addStockCost) - (selectedStockVariant.cost || 0)) > 0.01 && (
                                             <View style={styles.costWarning}>
-                                                <Ionicons name="information-circle" size={16} color="#D97706" />
+                                                <Ionicons name="information-circle" size={16} color={Colors.warningText} />
                                                 <Text style={styles.costWarningText}>
                                                     Different cost detected! A new material entry will be created to track this separately.
                                                 </Text>
@@ -2077,9 +2077,9 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 )}
                                 {/* Warning if vendor is different */}
                                 {addStockVendor.trim() !== '' && (
-                                    <View style={[styles.costWarning, { backgroundColor: '#EAF0FE', borderColor: '#C4D8FC' }]}>
-                                        <Ionicons name="person-circle" size={16} color="#3A78B5" />
-                                        <Text style={[styles.costWarningText, { color: '#1D4ED8' }]}>
+                                    <View style={[styles.costWarning, { backgroundColor: Colors.primaryLight, borderColor: Colors.primaryBorder }]}>
+                                        <Ionicons name="person-circle" size={16} color={Colors.primaryText} />
+                                        <Text style={[styles.costWarningText, { color: Colors.primaryText }]}>
                                             Vendor entered! A new material entry will be created for this vendor.
                                         </Text>
                                     </View>
@@ -2106,7 +2106,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             <Ionicons
                                 name="arrow-forward"
                                 size={20}
-                                color={addStockQuantity && parseFloat(addStockQuantity) > 0 ? "#FFFFFF" : "#9CA3AF"}
+                                color={addStockQuantity && parseFloat(addStockQuantity) > 0 ? "#FFFFFF" : Colors.textTertiary}
                             />
                         </TouchableOpacity>
                     </ScrollView>
@@ -2125,7 +2125,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                 <View style={styles.modalContainer}>
                     <View style={styles.modalHeader}>
                         <TouchableOpacity onPress={() => setShowEditModal(false)}>
-                            <Ionicons name="close" size={24} color="#374151" />
+                            <Ionicons name="close" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                         <Text style={styles.modalTitle}>Edit Stock</Text>
                         <View style={{ width: 24 }} />
@@ -2153,7 +2153,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 value={editName}
                                 onChangeText={setEditName}
                                 placeholder="Enter material name"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                             />
                         </View>
 
@@ -2165,7 +2165,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 value={editUnit}
                                 onChangeText={setEditUnit}
                                 placeholder="e.g. bags, kg, pieces"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                             />
                         </View>
 
@@ -2178,7 +2178,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 onChangeText={setEditQuantity}
                                 keyboardType="decimal-pad"
                                 placeholder="Enter quantity"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                             />
                         </View>
 
@@ -2191,7 +2191,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 onChangeText={setEditCost}
                                 keyboardType="decimal-pad"
                                 placeholder="Enter cost per unit"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                             />
                         </View>
 
@@ -2203,7 +2203,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 value={editVendor}
                                 onChangeText={setEditVendor}
                                 placeholder="Enter vendor or contractor name"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                                 autoCapitalize="words"
                             />
                         </View>
@@ -2222,7 +2222,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                                 setEditSpecs((prev) => ({ ...prev, [key]: text }))
                                             }
                                             placeholder={`Enter ${key}`}
-                                            placeholderTextColor="#9CA3AF"
+                                            placeholderTextColor={Colors.textTertiary}
                                         />
                                     </View>
                                 ))}
@@ -2245,7 +2245,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                         <TouchableOpacity
                             style={[
                                 styles.confirmButton,
-                                { backgroundColor: '#3A78B5' },
+                                { backgroundColor: Colors.primary },
                                 (savingEdit || !editQuantity || parseFloat(editQuantity) <= 0) && styles.confirmButtonDisabled
                             ]}
                             onPress={handleSaveEdit}
@@ -2255,7 +2255,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             <Ionicons
                                 name="save-outline"
                                 size={20}
-                                color={!savingEdit && editQuantity && parseFloat(editQuantity) > 0 ? "#FFFFFF" : "#9CA3AF"}
+                                color={!savingEdit && editQuantity && parseFloat(editQuantity) > 0 ? "#FFFFFF" : Colors.textTertiary}
                             />
                             <Text style={[
                                 styles.confirmButtonText,
@@ -2273,13 +2273,13 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     materialCard: {
         backgroundColor: Colors.surface,
         borderRadius: 18,
         marginBottom: 12,
         borderWidth: 1,
-        borderColor: '#E8EDF4',
+        borderColor: Colors.border,
         shadowColor: '#0F172A',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.05,
@@ -2287,7 +2287,7 @@ const styles = StyleSheet.create({
         elevation: 2,
     },
     cardContent: {
-        padding: 14,
+        padding: 16,
     },
     materialHeader: {
         flexDirection: 'row',
@@ -2326,7 +2326,7 @@ const styles = StyleSheet.create({
     materialNameText: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         letterSpacing: -0.2,
         marginRight: 8,
     },
@@ -2338,22 +2338,22 @@ const styles = StyleSheet.create({
         marginTop: 4,
     },
     specsBadge: {
-        backgroundColor: '#FEF3C7',
+        backgroundColor: Colors.warningBorder,
         paddingHorizontal: 8,
         paddingVertical: 3,
         borderRadius: 6,
         borderWidth: 1,
-        borderColor: '#F59E0B',
+        borderColor: Colors.warning,
     },
     specsText: {
         fontSize: 11,
-        color: '#92400E',
+        color: Colors.orangeText,
         fontWeight: '600',
     },
     miniSectionBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         paddingHorizontal: 6,
         paddingVertical: 2,
         borderRadius: 5,
@@ -2361,26 +2361,26 @@ const styles = StyleSheet.create({
     },
     miniSectionText: {
         fontSize: 12,
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
         fontWeight: '600',
     },
     variantCountText: {
-        fontSize: 12.5,
+        fontSize: 13,
         color: Colors.textSecondary,
         fontWeight: '500',
     },
     lowStockBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FEE2E2',
+        backgroundColor: Colors.errorLight,
         paddingHorizontal: 6,
         paddingVertical: 2,
         borderRadius: 5,
         gap: 3,
     },
     lowStockBadgeText: {
-        fontSize: 10,
-        color: '#EF4444',
+        fontSize: 11,
+        color: Colors.errorText,
         fontWeight: '700',
     },
     dateContainer: {
@@ -2394,10 +2394,10 @@ const styles = StyleSheet.create({
     optionsButton: {
         padding: 4,
         borderRadius: 6,
-        backgroundColor: '#F3F4F6',
+        backgroundColor: Colors.fill,
     },
     dateText: {
-        fontSize: 12.5,
+        fontSize: 13,
         color: Colors.textSecondary,
         fontWeight: '500',
     },
@@ -2407,7 +2407,7 @@ const styles = StyleSheet.create({
     statsRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         paddingVertical: 6,
         paddingHorizontal: 8,
         borderRadius: 8,
@@ -2420,19 +2420,19 @@ const styles = StyleSheet.create({
     statDivider: {
         width: 1,
         height: 28,
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Colors.fillStrong,
         marginHorizontal: 6,
     },
     statLabel: {
-        fontSize: 10,
-        color: '#6B7280',
+        fontSize: 11,
+        color: Colors.textSecondary,
         marginBottom: 1,
         textAlign: 'center',
     },
     statValue: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#3A78B5',
+        color: Colors.primaryText,
         textAlign: 'center',
     },
     statValueAlert: {
@@ -2475,12 +2475,12 @@ const styles = StyleSheet.create({
     statsListValue: {
         fontSize: 15,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         fontVariant: ['tabular-nums'],
         textAlign: 'center',
     },
     costSection: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         padding: 12,
         borderRadius: 8,
         gap: 8,
@@ -2492,18 +2492,18 @@ const styles = StyleSheet.create({
     },
     costLabel: {
         fontSize: 13,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     costValue: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     // Compact cost section styles
     costSectionCompact: {
         flexDirection: 'row',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         paddingVertical: 6,
         paddingHorizontal: 8,
         borderRadius: 6,
@@ -2516,19 +2516,19 @@ const styles = StyleSheet.create({
     costDivider: {
         width: 1,
         height: 20,
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Colors.fillStrong,
         marginHorizontal: 8,
     },
     costLabelCompact: {
-        fontSize: 10,
-        color: '#6B7280',
+        fontSize: 11,
+        color: Colors.textSecondary,
         fontWeight: '500',
         marginBottom: 1,
     },
     costValueCompact: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     // Compact inline specification chips (replaces the old boxed specs section)
     specsRow: {
@@ -2566,16 +2566,16 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         minHeight: 36,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         borderRadius: 18,
         borderWidth: 1,
         gap: 5,
         flexShrink: 0,
     },
     doPaymentButtonText: {
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '700',
     },
     commitmentOverdueRow: {
@@ -2586,8 +2586,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#FECACA',
-        backgroundColor: '#FEF2F2',
+        borderColor: Colors.errorBorder,
+        backgroundColor: Colors.errorLight,
         marginTop: 8,
     },
     commitmentOverdueText: {
@@ -2604,22 +2604,22 @@ const styles = StyleSheet.create({
         paddingHorizontal: 12,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#FDE68A',
-        backgroundColor: '#FFFBEB',
+        borderColor: Colors.warning,
+        backgroundColor: Colors.warningLight,
         marginTop: 8,
     },
     commitmentPendingText: {
         flex: 1,
         fontSize: 13,
         fontWeight: '600',
-        color: '#B45309',
+        color: Colors.orangeText,
     },
     paymentSummaryCard: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         padding: 16,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         marginBottom: 20,
         gap: 10,
     },
@@ -2630,26 +2630,26 @@ const styles = StyleSheet.create({
     },
     paymentSummaryLabel: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     paymentSummaryValue: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     paymentSummaryDivider: {
         height: 1,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
     },
     payFullChip: {
         flexDirection: 'row',
         alignItems: 'center',
         alignSelf: 'flex-start',
         gap: 6,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderWidth: 1,
-        borderColor: '#3A78B5',
+        borderColor: Colors.primary,
         borderRadius: 20,
         paddingVertical: 6,
         paddingHorizontal: 12,
@@ -2658,7 +2658,7 @@ const styles = StyleSheet.create({
     payFullChipText: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     paymentLeft: {
         flexDirection: 'row',
@@ -2671,9 +2671,9 @@ const styles = StyleSheet.create({
         fontWeight: '700',
     },
     paymentAmount: {
-        fontSize: 12.5,
+        fontSize: 13,
         fontWeight: '600',
-        color: '#475569',
+        color: Colors.textSecondary,
         fontVariant: ['tabular-nums'],
         marginTop: 1,
     },
@@ -2691,11 +2691,11 @@ const styles = StyleSheet.create({
     addStockButtonText: {
         fontSize: 14,
         fontWeight: '700',
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
     modalContainer: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
     },
     modalHeader: {
         flexDirection: 'row',
@@ -2704,12 +2704,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#E5E7EB',
+        borderBottomColor: Colors.border,
     },
     modalTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     modalContent: {
         flex: 1,
@@ -2717,19 +2717,19 @@ const styles = StyleSheet.create({
     },
     modalSubtitle: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginBottom: 16,
     },
     variantOption: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         padding: 16,
         borderRadius: 12,
         marginBottom: 12,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     variantInfo: {
         flex: 1,
@@ -2737,72 +2737,72 @@ const styles = StyleSheet.create({
     variantSpecsText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     variantQuantityText: {
         fontSize: 14,
-        color: '#059669',
+        color: Colors.successText,
         marginBottom: 2,
     },
     variantCostText: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     usageMaterialInfo: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         padding: 16,
         borderRadius: 12,
-        marginBottom: 24,
+        marginBottom: 26,
     },
     usageMaterialDetails: {
         flex: 1,
         marginLeft: 16,
     },
     usageMaterialName: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     usageMaterialSpecs: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginBottom: 4,
     },
     usageMaterialAvailable: {
         fontSize: 14,
-        color: '#059669',
+        color: Colors.successText,
         fontWeight: '500',
     },
     inputSection: {
-        marginBottom: 24,
+        marginBottom: 26,
     },
     inputLabel: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     quantityInput: {
         borderWidth: 1,
-        borderColor: '#D1D5DB',
+        borderColor: Colors.border,
         borderRadius: 12,
         paddingHorizontal: 16,
-        paddingVertical: 14,
+        paddingVertical: 16,
         fontSize: 16,
-        color: '#1F2937',
-        backgroundColor: '#FFFFFF',
+        color: Colors.textPrimary,
+        backgroundColor: Colors.surface,
     },
     quickAddSection: {
-        marginBottom: 24,
+        marginBottom: 26,
     },
     quickAddLabel: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 12,
     },
     quickAddButtons: {
@@ -2811,48 +2811,48 @@ const styles = StyleSheet.create({
     },
     quickAddButton: {
         flex: 1,
-        backgroundColor: '#F3F4F6',
+        backgroundColor: Colors.fill,
         paddingVertical: 12,
         borderRadius: 8,
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     quickAddButtonText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
     },
     confirmButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#059669',
+        backgroundColor: Colors.success,
         paddingVertical: 16,
         borderRadius: 12,
         gap: 8,
     },
     confirmButtonDisabled: {
-        backgroundColor: '#F3F4F6',
+        backgroundColor: Colors.fill,
     },
     confirmButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     confirmButtonTextDisabled: {
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
     },
     addStockFloatingBar: {
         position: 'absolute',
         bottom: 0,
         left: 0,
         right: 0,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         paddingHorizontal: 16,
         paddingVertical: 16,
         borderTopWidth: 1,
-        borderTopColor: '#E5E7EB',
+        borderTopColor: Colors.border,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: -4 },
         shadowOpacity: 0.08,
@@ -2867,7 +2867,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     optionsMenu: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 12,
         padding: 8,
         minWidth: 260,
@@ -2888,28 +2888,28 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: 16,
         fontWeight: '500',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     // Project selector styles
     loadingContainer: {
         alignItems: 'center',
-        paddingVertical: 40,
+        paddingVertical: 42,
         gap: 12,
     },
     loadingText: {
         fontSize: 16,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     projectOption: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         padding: 16,
         borderRadius: 12,
         marginBottom: 12,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     projectInfo: {
         flexDirection: 'row',
@@ -2920,7 +2920,7 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 12,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         alignItems: 'center',
         justifyContent: 'center',
         marginRight: 12,
@@ -2931,36 +2931,36 @@ const styles = StyleSheet.create({
     projectName: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     projectDescription: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     emptyState: {
         alignItems: 'center',
-        paddingVertical: 40,
+        paddingVertical: 42,
         gap: 12,
     },
     emptyStateTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
     },
     emptyStateDescription: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         textAlign: 'center',
     },
     // Transfer modal styles
     transferSummary: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         padding: 16,
-        marginBottom: 24,
+        marginBottom: 26,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     transferHeader: {
         flexDirection: 'row',
@@ -2969,9 +2969,9 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     transferTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     transferDetails: {
         gap: 8,
@@ -2983,12 +2983,12 @@ const styles = StyleSheet.create({
     },
     transferLabel: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     transferValue: {
         fontSize: 14,
-        color: '#1F2937',
+        color: Colors.textPrimary,
         fontWeight: '600',
         flex: 1,
         textAlign: 'right',
@@ -2997,30 +2997,30 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         paddingVertical: 16,
         borderRadius: 12,
         gap: 8,
     },
     transferButtonDisabled: {
-        backgroundColor: '#F3F4F6',
+        backgroundColor: Colors.fill,
     },
     transferButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     transferButtonTextDisabled: {
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
     },
     // Add Stock modal styles
     addStockSummary: {
-        backgroundColor: '#F0FDF4',
+        backgroundColor: Colors.successLight,
         borderRadius: 12,
         padding: 16,
-        marginBottom: 24,
+        marginBottom: 26,
         borderWidth: 1,
-        borderColor: '#BBF7D0',
+        borderColor: Colors.successBorder,
     },
     summaryRow: {
         flexDirection: 'row',
@@ -3030,40 +3030,40 @@ const styles = StyleSheet.create({
     },
     summaryLabel: {
         fontSize: 14,
-        color: '#166534',
+        color: Colors.successText,
         fontWeight: '500',
     },
     summaryValue: {
         fontSize: 16,
-        color: '#166534',
+        color: Colors.successText,
         fontWeight: '700',
     },
     inputHint: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginTop: 4,
         fontStyle: 'italic',
     },
     optionDivider: {
         height: 1,
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Colors.fillStrong,
         marginVertical: 4,
     },
     costWarning: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        backgroundColor: '#FFFBEB',
+        backgroundColor: Colors.warningLight,
         padding: 12,
         borderRadius: 8,
         marginTop: 12,
         borderWidth: 1,
-        borderColor: '#FDE68A',
+        borderColor: Colors.warning,
         gap: 8,
     },
     costWarningText: {
         flex: 1,
         fontSize: 12,
-        color: '#92400E',
+        color: Colors.orangeText,
         lineHeight: 16,
     },
     editSpecRow: {
@@ -3071,7 +3071,7 @@ const styles = StyleSheet.create({
     },
     editSpecKey: {
         fontSize: 13,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontWeight: '500',
         textTransform: 'capitalize',
         marginBottom: 6,
@@ -3080,23 +3080,23 @@ const styles = StyleSheet.create({
         marginBottom: 0,
     },
 
-});
+})));
 
 // ─── Detail Popup Styles ───────────────────────────────────────────────────
-const detailStyles = StyleSheet.create({
+const detailStyles = themed(() => (StyleSheet.create({
     backdrop: {
         flex: 1,
         backgroundColor: 'rgba(10,18,38,0.45)',
         justifyContent: 'center',
         alignItems: 'center',
         paddingHorizontal: 12,
-        paddingVertical: 40,
+        paddingVertical: 42,
     },
     card: {
         alignSelf: 'stretch',
         width: '100%',
         maxHeight: '92%',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 24,
         paddingHorizontal: 20,
         paddingTop: 20,
@@ -3111,7 +3111,7 @@ const detailStyles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        marginBottom: 14,
+        marginBottom: 16,
     },
     headerIcon: {
         width: 46,
@@ -3122,13 +3122,13 @@ const detailStyles = StyleSheet.create({
     },
     title: {
         fontSize: 17,
-        fontWeight: '800',
-        color: '#0F172A',
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.2,
     },
     subtitle: {
-        fontSize: 12.5,
-        color: '#64748B',
+        fontSize: 13,
+        color: Colors.textSecondary,
         marginTop: 2,
         fontWeight: '500',
     },
@@ -3136,14 +3136,14 @@ const detailStyles = StyleSheet.create({
         width: 34,
         height: 34,
         borderRadius: 11,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         justifyContent: 'center',
         alignItems: 'center',
     },
     statsGrid: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         paddingVertical: 12,
         paddingHorizontal: 10,
@@ -3156,25 +3156,25 @@ const detailStyles = StyleSheet.create({
     statDivider: {
         width: 1,
         height: 32,
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Colors.fillStrong,
         marginHorizontal: 4,
     },
     statLabel: {
         fontSize: 11,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginBottom: 3,
         textAlign: 'center',
     },
     statValue: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         textAlign: 'center',
     },
     costRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 14,
+        marginBottom: 16,
         paddingHorizontal: 4,
     },
     costItem: {
@@ -3184,26 +3184,26 @@ const detailStyles = StyleSheet.create({
     costDivider: {
         width: 1,
         height: 24,
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Colors.fillStrong,
     },
     costLabel: {
         fontSize: 11,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         marginBottom: 2,
     },
     costValue: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     usedForSection: {
-        marginBottom: 14,
+        marginBottom: 16,
         gap: 6,
     },
     usedForTitle: {
-        fontSize: 12.5,
+        fontSize: 13,
         fontWeight: '700',
-        color: '#334155',
+        color: Colors.textPrimary,
         marginBottom: 2,
         textTransform: 'uppercase',
         letterSpacing: 0.4,
@@ -3212,7 +3212,7 @@ const detailStyles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 8,
         paddingVertical: 8,
         paddingHorizontal: 10,
@@ -3220,12 +3220,12 @@ const detailStyles = StyleSheet.create({
     usedForLabel: {
         flex: 1,
         fontSize: 13,
-        color: '#334155',
+        color: Colors.textPrimary,
         fontWeight: '500',
     },
     usedForValue: {
         fontSize: 13,
-        color: '#0F172A',
+        color: Colors.textPrimary,
         fontWeight: '700',
     },
     billHeaderRow: {
@@ -3236,7 +3236,7 @@ const detailStyles = StyleSheet.create({
     billDate: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginBottom: 2,
     },
     billThumbRow: {
@@ -3249,12 +3249,12 @@ const detailStyles = StyleSheet.create({
         height: 64,
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
-        backgroundColor: '#F1F5F9',
+        borderColor: Colors.border,
+        backgroundColor: Colors.fill,
     },
     billHint: {
         fontSize: 11,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
     },
     actions: {
         gap: 10,
@@ -3264,20 +3264,20 @@ const detailStyles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 8,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderRadius: 12,
         paddingVertical: 12,
     },
     actionBtnText: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     metaInfoRow: {
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: 12,
-        marginBottom: 14,
+        marginBottom: 16,
     },
     metaInfoItem: {
         flexDirection: 'row',
@@ -3286,9 +3286,9 @@ const detailStyles = StyleSheet.create({
     },
     metaInfoText: {
         fontSize: 12,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         fontWeight: '500',
     },
-});
+})));
 
 export default MaterialCardEnhanced;

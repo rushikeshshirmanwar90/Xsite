@@ -2,6 +2,10 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { TAB_BAR_FAB_SIZE, TAB_BAR_HEIGHT, TAB_BAR_SIDE, tabBarBottom } from '@/components/tabBarMetrics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export interface FloatingAction {
     key: string;
@@ -17,7 +21,7 @@ interface FloatingActionMenuProps {
     actions: FloatingAction[];
 }
 
-const FAB_SIZE = 56;
+const FAB_SIZE = TAB_BAR_FAB_SIZE;
 const ITEM_HEIGHT = 60;
 const ITEM_GAP = 10;
 const FIRST_GAP = 16; // distance from the FAB's top edge to the nearest item's bottom edge
@@ -27,7 +31,7 @@ const DELAY_STEP = 0.16;
 const ANIM_SPAN = 0.62;
 
 /**
- * Bottom-right analytics button. Tapping it fans out a short list of actions
+ * Round analytics button in the floating tab bar's row, right of the pill. Tapping it fans out a short list of actions
  * stacked above it; tapping an action (or anywhere outside) closes the menu.
  *
  * Layout note: the action items are laid out normally inside a container that
@@ -37,6 +41,7 @@ const ANIM_SPAN = 0.62;
  */
 const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({ actions }) => {
     const [open, setOpen] = useState(false);
+    const insets = useSafeAreaInsets();
     const progress = useRef(new Animated.Value(0)).current;
 
     const animateTo = (next: boolean) => {
@@ -99,7 +104,7 @@ const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({ actions }) => {
                 />
             </Animated.View>
 
-            <View style={styles.anchor} pointerEvents="box-none">
+            <View style={[styles.anchor, { bottom: tabBarBottom(insets.bottom) + (TAB_BAR_HEIGHT - FAB_SIZE) / 2 }]} pointerEvents="box-none">
                 {/* column-reverse: the first action sits nearest the button */}
                 <View style={styles.actionList} pointerEvents={open ? 'box-none' : 'none'}>
                     {actions.map((action, index) => {
@@ -152,7 +157,7 @@ const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({ actions }) => {
                                             <Text style={styles.subtitle} numberOfLines={1}>{action.subtitle}</Text>
                                         )}
                                     </View>
-                                    <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+                                    <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
                                 </Pressable>
                             </Animated.View>
                         );
@@ -167,15 +172,22 @@ const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({ actions }) => {
                     accessibilityHint={open ? undefined : 'Shows Cost Summary and Excel export'}
                     accessibilityState={{ expanded: open, busy: anyBusy }}
                 >
+                    {/* Teal-to-blue so it stands apart from the tab bar and the cards */}
+                    <LinearGradient
+                        colors={['#14B8A6', '#2563EB']}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={[StyleSheet.absoluteFill, styles.fabFill]}
+                    />
                     {anyBusy && !open ? (
                         <ActivityIndicator size="small" color="#FFFFFF" />
                     ) : (
                         <Animated.View style={[styles.iconRotateWrap, { transform: [{ rotate }] }]}>
                             <Animated.View style={[styles.iconLayer, { opacity: chartIconOpacity }]}>
-                                <Ionicons name="stats-chart" size={22} color="#FFFFFF" />
+                                <Ionicons name="stats-chart" size={27} color="#FFFFFF" />
                             </Animated.View>
                             <Animated.View style={[styles.iconLayer, { opacity: closeIconOpacity }]}>
-                                <Ionicons name="close" size={24} color="#FFFFFF" />
+                                <Ionicons name="close" size={28} color="#FFFFFF" />
                             </Animated.View>
                         </Animated.View>
                     )}
@@ -187,7 +199,7 @@ const FloatingActionMenu: React.FC<FloatingActionMenuProps> = ({ actions }) => {
 
 export default FloatingActionMenu;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     // Full-screen layer above the page; lets taps through except where the menu is
     overlay: {
         position: 'absolute',
@@ -202,8 +214,7 @@ const styles = StyleSheet.create({
     },
     anchor: {
         position: 'absolute',
-        bottom: 24,
-        right: 24,
+        right: TAB_BAR_SIDE,
         alignItems: 'flex-end',
     },
     actionList: {
@@ -216,28 +227,34 @@ const styles = StyleSheet.create({
         width: FAB_SIZE,
         height: FAB_SIZE,
         borderRadius: FAB_SIZE / 2,
-        backgroundColor: '#3A78B5',
         alignItems: 'center',
         justifyContent: 'center',
-        shadowColor: '#3A78B5',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.35,
-        shadowRadius: 12,
-        elevation: 10,
+        // ring in the page colour so it reads as cut out over cards
+        borderWidth: 3,
+        borderColor: Colors.background,
+        backgroundColor: '#1D8FB8',
+        shadowColor: '#0E7490',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.4,
+        shadowRadius: 14,
+        elevation: 12,
+    },
+    fabFill: {
+        borderRadius: FAB_SIZE / 2,
     },
     fabPressed: {
-        backgroundColor: '#295E94',
+        transform: [{ scale: 0.95 }],
     },
     iconRotateWrap: {
-        width: 24,
-        height: 24,
+        width: 28,
+        height: 28,
         alignItems: 'center',
         justifyContent: 'center',
     },
     iconLayer: {
         position: 'absolute',
-        width: 24,
-        height: 24,
+        width: 28,
+        height: 28,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -251,9 +268,9 @@ const styles = StyleSheet.create({
         paddingLeft: 12,
         paddingRight: 10,
         borderRadius: 16,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderWidth: 1,
-        borderColor: '#F1F5F9',
+        borderColor: Colors.borderLight,
         shadowColor: '#1E293B',
         shadowOffset: { width: 0, height: 6 },
         shadowOpacity: 0.12,
@@ -261,7 +278,7 @@ const styles = StyleSheet.create({
         elevation: 6,
     },
     itemPressed: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
     },
     iconCircle: {
         width: 36,
@@ -276,12 +293,12 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 15,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
     },
     subtitle: {
         fontSize: 12,
         fontWeight: '500',
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 1,
     },
-});
+})));

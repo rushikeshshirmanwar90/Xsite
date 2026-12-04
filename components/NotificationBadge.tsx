@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useNotifications } from '../hooks/useNotifications';
+import { Colors, themed } from '@/constants/theme';
 
 interface NotificationBadgeProps {
   size?: 'small' | 'medium' | 'large';
@@ -12,8 +13,8 @@ interface NotificationBadgeProps {
 
 const NotificationBadge: React.FC<NotificationBadgeProps> = ({
   size = 'medium',
-  color = '#EF4444',
-  textColor = '#FFFFFF',
+  color = Colors.errorText,
+  textColor = Colors.onPrimary,
   showZero = false,
   maxCount = 99,
 }) => {
@@ -46,14 +47,14 @@ const NotificationBadge: React.FC<NotificationBadgeProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   badge: {
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     minWidth: 20,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: Colors.surface,
   },
   small: {
     minWidth: 16,
@@ -78,7 +79,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   textSmall: {
-    fontSize: 10,
+    fontSize: 11,
   },
   textMedium: {
     fontSize: 12,
@@ -86,6 +87,6 @@ const styles = StyleSheet.create({
   textLarge: {
     fontSize: 14,
   },
-});
+})));
 
 export default NotificationBadge;

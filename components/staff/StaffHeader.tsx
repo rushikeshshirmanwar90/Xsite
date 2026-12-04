@@ -1,5 +1,5 @@
 // components/StaffHeader.tsx
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
@@ -10,7 +10,6 @@ import {
     View,
 } from 'react-native';
 
-const INK = '#0F172A';
 
 interface StaffHeaderProps {
     searchQuery: string;
@@ -67,7 +66,7 @@ const StaffHeader: React.FC<StaffHeaderProps> = ({
                         accessibilityRole="button"
                         accessibilityLabel="Add staff by scanning their QR code"
                     >
-                        <Ionicons name="qr-code-outline" size={22} color={Colors.primaryDark} />
+                        <Ionicons name="qr-code-outline" size={22} color={Colors.primaryText} />
                     </TouchableOpacity>
                 )}
             </View>
@@ -82,19 +81,19 @@ const StaffHeader: React.FC<StaffHeaderProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     header: {
         backgroundColor: Colors.surface,
         paddingHorizontal: 20,
         paddingTop: 12,
-        paddingBottom: 14,
+        paddingBottom: 16,
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: Colors.border,
     },
     headerTitle: {
         fontSize: 28,
-        fontWeight: '800',
-        color: INK,
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.7,
         marginBottom: 12,
     },
@@ -116,7 +115,7 @@ const styles = StyleSheet.create({
     searchInput: {
         flex: 1,
         fontSize: 16,
-        color: INK,
+        color: Colors.textPrimary,
         paddingVertical: 10,
     },
     clearButton: {
@@ -142,6 +141,6 @@ const styles = StyleSheet.create({
         fontWeight: '500',
         color: Colors.textSecondary,
     },
-});
+})));
 
 export default StaffHeader;

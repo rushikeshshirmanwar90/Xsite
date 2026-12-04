@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Skeleton } from 'moti/skeleton';
 import { SKELETON_COLORS } from './skeletonTheme';
+import { Colors, themed } from '@/constants/theme';
 
 // Generic placeholder for the "icon chip + two-line info + right-aligned value"
 // row pattern used across the analytics breakdown screens (materials, labor,
@@ -36,9 +37,9 @@ export const IconRowCardListSkeleton: React.FC<{ count?: number }> = ({ count = 
   </>
 );
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
@@ -59,6 +60,6 @@ const styles = StyleSheet.create({
   valueBlock: {
     alignItems: 'flex-end',
   },
-});
+})));
 
 export default IconRowCardSkeleton;

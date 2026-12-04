@@ -24,6 +24,7 @@ import EquipmentFormModal from '@/components/details/EquipmentFormModal';
 import { styles } from '@/style/details';
 import { useSimpleNotifications } from '@/hooks/useSimpleNotifications';
 import { useAuth } from '@/contexts/AuthContext';
+import { Colors, themed } from '@/constants/theme';
 
 interface Equipment {
     _id: string;
@@ -70,25 +71,25 @@ interface ApiResponse<T = any> {
 // Function to get equipment icon and color based on category and type
 const getEquipmentIconAndColor = (category: string, type: string) => {
     const categoryMap: { [key: string]: { icon: keyof typeof Ionicons.glyphMap, color: string } } = {
-        'Earthmoving & Excavation Equipment': { icon: 'construct-outline', color: '#3A78B5' },
-        'Material Handling & Lifting': { icon: 'arrow-up-outline', color: '#10B981' },
-        'Concrete & Paving Equipment': { icon: 'cube-outline', color: '#F59E0B' },
-        'Hauling & Transport Vehicles': { icon: 'car-outline', color: '#EF4444' },
-        'Specialty & Finishing Equipment': { icon: 'settings-outline', color: '#3A78B5' },
+        'Earthmoving & Excavation Equipment': { icon: 'construct-outline', color: Colors.primaryText },
+        'Material Handling & Lifting': { icon: 'arrow-up-outline', color: Colors.successText },
+        'Concrete & Paving Equipment': { icon: 'cube-outline', color: Colors.warningText },
+        'Hauling & Transport Vehicles': { icon: 'car-outline', color: Colors.errorText },
+        'Specialty & Finishing Equipment': { icon: 'settings-outline', color: Colors.primaryText },
     };
 
     // Specific equipment type overrides
     const typeMap: { [key: string]: { icon: keyof typeof Ionicons.glyphMap, color: string } } = {
-        'Excavator': { icon: 'construct', color: '#3A78B5' },
-        'Tower Crane': { icon: 'arrow-up', color: '#10B981' },
-        'Concrete Mixer Truck': { icon: 'cube', color: '#F59E0B' },
-        'Dump Truck': { icon: 'car', color: '#EF4444' },
-        'Generator': { icon: 'flash', color: '#3A78B5' },
-        'Compressor': { icon: 'radio', color: '#06B6D4' },
-        'Welding Machine': { icon: 'flame', color: '#F97316' },
+        'Excavator': { icon: 'construct', color: Colors.primaryText },
+        'Tower Crane': { icon: 'arrow-up', color: Colors.successText },
+        'Concrete Mixer Truck': { icon: 'cube', color: Colors.warningText },
+        'Dump Truck': { icon: 'car', color: Colors.errorText },
+        'Generator': { icon: 'flash', color: Colors.primaryText },
+        'Compressor': { icon: 'radio', color: Colors.tealText },
+        'Welding Machine': { icon: 'flame', color: Colors.orangeText },
     };
 
-    return typeMap[type] || categoryMap[category] || { icon: 'construct-outline', color: '#6B7280' };
+    return typeMap[type] || categoryMap[category] || { icon: 'construct-outline', color: Colors.textSecondary };
 };
 
 // Equipment Card Component
@@ -130,7 +131,7 @@ const EquipmentCard: React.FC<EquipmentCardProps> = ({
                     style={equipmentCardStyles.deleteButton}
                     onPress={onDelete}
                 >
-                    <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                    <Ionicons name="trash-outline" size={20} color={Colors.errorText} />
                 </TouchableOpacity>
             </View>
 
@@ -187,7 +188,7 @@ const EquipmentCard: React.FC<EquipmentCardProps> = ({
 
             <View style={equipmentCardStyles.equipmentFooter}>
                 <View style={[equipmentCardStyles.statusBadge, { 
-                    backgroundColor: equipment.status === 'active' ? '#10B981' : '#6B7280' 
+                    backgroundColor: equipment.status === 'active' ? Colors.success : Colors.textSecondary 
                 }]}>
                     <Text style={equipmentCardStyles.statusText}>
                         {equipment.status.toUpperCase()}
@@ -240,25 +241,25 @@ const EquipmentManagement = () => {
     // Function to get equipment icon and color based on category and type
     const getEquipmentIconAndColor = (category: string, type: string) => {
         const categoryMap: { [key: string]: { icon: keyof typeof Ionicons.glyphMap, color: string } } = {
-            'Earthmoving & Excavation Equipment': { icon: 'construct-outline', color: '#3A78B5' },
-            'Material Handling & Lifting': { icon: 'arrow-up-outline', color: '#10B981' },
-            'Concrete & Paving Equipment': { icon: 'cube-outline', color: '#F59E0B' },
-            'Hauling & Transport Vehicles': { icon: 'car-outline', color: '#EF4444' },
-            'Specialty & Finishing Equipment': { icon: 'settings-outline', color: '#3A78B5' },
+            'Earthmoving & Excavation Equipment': { icon: 'construct-outline', color: Colors.primaryText },
+            'Material Handling & Lifting': { icon: 'arrow-up-outline', color: Colors.successText },
+            'Concrete & Paving Equipment': { icon: 'cube-outline', color: Colors.warningText },
+            'Hauling & Transport Vehicles': { icon: 'car-outline', color: Colors.errorText },
+            'Specialty & Finishing Equipment': { icon: 'settings-outline', color: Colors.primaryText },
         };
 
         // Specific equipment type overrides
         const typeMap: { [key: string]: { icon: keyof typeof Ionicons.glyphMap, color: string } } = {
-            'Excavator': { icon: 'construct', color: '#3A78B5' },
-            'Tower Crane': { icon: 'arrow-up', color: '#10B981' },
-            'Concrete Mixer Truck': { icon: 'cube', color: '#F59E0B' },
-            'Dump Truck': { icon: 'car', color: '#EF4444' },
-            'Generator': { icon: 'flash', color: '#3A78B5' },
-            'Compressor': { icon: 'radio', color: '#06B6D4' },
-            'Welding Machine': { icon: 'flame', color: '#F97316' },
+            'Excavator': { icon: 'construct', color: Colors.primaryText },
+            'Tower Crane': { icon: 'arrow-up', color: Colors.successText },
+            'Concrete Mixer Truck': { icon: 'cube', color: Colors.warningText },
+            'Dump Truck': { icon: 'car', color: Colors.errorText },
+            'Generator': { icon: 'flash', color: Colors.primaryText },
+            'Compressor': { icon: 'radio', color: Colors.tealText },
+            'Welding Machine': { icon: 'flame', color: Colors.orangeText },
         };
 
-        return typeMap[type] || categoryMap[category] || { icon: 'construct-outline', color: '#6B7280' };
+        return typeMap[type] || categoryMap[category] || { icon: 'construct-outline', color: Colors.textSecondary };
     };
 
     // Function to fetch mini-sections from API (removed - not used for equipment)
@@ -682,8 +683,8 @@ const EquipmentManagement = () => {
                     onPress={() => setShowEquipmentForm(true)}
                 >
                     {isAddingEquipment
-                        ? <Ionicons name="sync" size={16} color="#fff" />
-                        : <Ionicons name="add" size={17} color="#fff" />}
+                        ? <Ionicons name="sync" size={16} color={Colors.onPrimary} />
+                        : <Ionicons name="add" size={17} color={Colors.onPrimary} />}
                     <Text style={pageBannerStyles.addBtnText}>Add Equipment</Text>
                 </TouchableOpacity>
             </View>
@@ -697,8 +698,8 @@ const EquipmentManagement = () => {
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        colors={['#F59E0B']}
-                        tintColor="#F59E0B"
+                        colors={[Colors.warning]}
+                        tintColor={Colors.warningText}
                     />
                 }
             >
@@ -715,7 +716,7 @@ const EquipmentManagement = () => {
                                 {/* Date Header */}
                                 <View style={dateGroupStyles.dateHeader}>
                                     <View style={dateGroupStyles.dateHeaderLeft}>
-                                        <Ionicons name="construct-outline" size={16} color="#64748B" />
+                                        <Ionicons name="construct-outline" size={16} color={Colors.textSecondary} />
                                         <Text style={dateGroupStyles.materialCountText}>
                                             {dateGroup.equipment.length} {dateGroup.equipment.length === 1 ? 'Entry' : 'Entries'}
                                         </Text>
@@ -724,7 +725,7 @@ const EquipmentManagement = () => {
                                         <Text style={dateGroupStyles.dateHeaderText}>
                                             {formatDateHeader(dateGroup.date)}
                                         </Text>
-                                        <Ionicons name="calendar-outline" size={16} color="#64748B" />
+                                        <Ionicons name="calendar-outline" size={16} color={Colors.textSecondary} />
                                     </View>
                                 </View>
 
@@ -742,7 +743,7 @@ const EquipmentManagement = () => {
                     })()
                 ) : (
                     <View style={styles.noMaterialsContainer}>
-                        <Ionicons name="construct-outline" size={64} color="#CBD5E1" />
+                        <Ionicons name="construct-outline" size={64} color={Colors.textTertiary} />
                         <Text style={styles.noMaterialsTitle}>No Equipment Found</Text>
                         <Text style={styles.noMaterialsDescription}>
                             No equipment entries found for this section. Add some equipment to get started.
@@ -758,7 +759,7 @@ const EquipmentManagement = () => {
                             onPress={() => handlePageChange(currentPage - 1)}
                             disabled={currentPage === 1}
                         >
-                            <Ionicons name="chevron-back" size={16} color={currentPage === 1 ? "#CBD5E1" : "#F59E0B"} />
+                            <Ionicons name="chevron-back" size={16} color={currentPage === 1 ? Colors.textTertiary : Colors.warning} />
                         </TouchableOpacity>
 
                         <View style={paginationStyles.pageNumbers}>
@@ -799,7 +800,7 @@ const EquipmentManagement = () => {
                             onPress={() => handlePageChange(currentPage + 1)}
                             disabled={currentPage === totalPages}
                         >
-                            <Ionicons name="chevron-forward" size={16} color={currentPage === totalPages ? "#CBD5E1" : "#F59E0B"} />
+                            <Ionicons name="chevron-forward" size={16} color={currentPage === totalPages ? Colors.textTertiary : Colors.warning} />
                         </TouchableOpacity>
                     </View>
                 )}
@@ -824,7 +825,7 @@ const EquipmentManagement = () => {
                                 },
                             ]}
                         >
-                            <Ionicons name="construct" size={48} color="#F59E0B" />
+                            <Ionicons name="construct" size={48} color={Colors.warningText} />
                         </Animated.View>
                         <Text style={loadingStyles.loadingTitle}>Adding Equipment</Text>
                         <Text style={loadingStyles.loadingSubtitle}>Please wait while we process your request...</Text>
@@ -875,27 +876,27 @@ const EquipmentManagement = () => {
 export default EquipmentManagement;
 
 // Styles
-const actionStyles = StyleSheet.create({
+const actionStyles = themed(() => (StyleSheet.create({
     stickyActionButtonsContainer: {
         flexDirection: 'row',
         justifyContent: 'center',
         paddingHorizontal: 20,
         paddingVertical: 12,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
         gap: 8,
         flexWrap: 'wrap',
     },
     addEquipmentButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FEF3C7',
-        paddingVertical: 14,
+        backgroundColor: Colors.warningBorder,
+        paddingVertical: 16,
         paddingHorizontal: 32,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#FDE68A',
+        borderColor: Colors.warning,
         gap: 8,
         justifyContent: 'center',
         minWidth: 180,
@@ -904,19 +905,19 @@ const actionStyles = StyleSheet.create({
     addEquipmentButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#F59E0B',
+        color: Colors.warningText,
     },
     addEquipmentButtonDisabled: {
-        backgroundColor: '#F1F5F9',
-        borderColor: '#E2E8F0',
+        backgroundColor: Colors.fill,
+        borderColor: Colors.border,
         opacity: 0.7,
     },
     addEquipmentButtonTextDisabled: {
-        color: '#94A3B8',
+        color: Colors.textTertiary,
     },
-});
+})));
 
-const dateGroupStyles = StyleSheet.create({
+const dateGroupStyles = themed(() => (StyleSheet.create({
     dateGroupContainer: {
         marginBottom: 16,
     },
@@ -926,9 +927,9 @@ const dateGroupStyles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 20,
         paddingVertical: 12,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderBottomWidth: 1,
-        borderBottomColor: '#E2E8F0',
+        borderBottomColor: Colors.border,
     },
     dateHeaderLeft: {
         flexDirection: 'row',
@@ -942,19 +943,19 @@ const dateGroupStyles = StyleSheet.create({
     },
     materialCountText: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '600',
     },
     dateHeaderText: {
         fontSize: 13,
-        color: '#1E293B',
+        color: Colors.textPrimary,
         fontWeight: '600',
     },
-});
+})));
 
-const equipmentCardStyles = StyleSheet.create({
+const equipmentCardStyles = themed(() => (StyleSheet.create({
     equipmentCard: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         marginHorizontal: 20,
         marginVertical: 8,
         borderRadius: 12,
@@ -965,7 +966,7 @@ const equipmentCardStyles = StyleSheet.create({
         shadowRadius: 4,
         elevation: 3,
         borderWidth: 1,
-        borderColor: '#F1F5F9',
+        borderColor: Colors.borderLight,
     },
     equipmentHeader: {
         flexDirection: 'row',
@@ -986,12 +987,12 @@ const equipmentCardStyles = StyleSheet.create({
     equipmentName: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     equipmentCategory: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginBottom: 4,
     },
     deleteButton: {
@@ -1007,27 +1008,27 @@ const equipmentCardStyles = StyleSheet.create({
     },
     detailLabel: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     detailValue: {
         fontSize: 14,
-        color: '#1F2937',
+        color: Colors.textPrimary,
         fontWeight: '600',
     },
     totalCost: {
-        color: '#F59E0B',
+        color: Colors.warningText,
         fontSize: 16,
     },
     notesContainer: {
         marginTop: 8,
         paddingTop: 8,
         borderTopWidth: 1,
-        borderTopColor: '#F3F4F6',
+        borderTopColor: Colors.borderLight,
     },
     notesText: {
         fontSize: 14,
-        color: '#4B5563',
+        color: Colors.textSecondary,
         marginTop: 4,
         lineHeight: 20,
     },
@@ -1038,7 +1039,7 @@ const equipmentCardStyles = StyleSheet.create({
         marginTop: 12,
         paddingTop: 12,
         borderTopWidth: 1,
-        borderTopColor: '#F3F4F6',
+        borderTopColor: Colors.borderLight,
     },
     statusBadge: {
         paddingHorizontal: 8,
@@ -1048,15 +1049,15 @@ const equipmentCardStyles = StyleSheet.create({
     statusText: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     dateText: {
         fontSize: 12,
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
     },
-});
+})));
 
-const paginationStyles = StyleSheet.create({
+const paginationStyles = themed(() => (StyleSheet.create({
     paginationContainer: {
         flexDirection: 'row',
         justifyContent: 'center',
@@ -1069,15 +1070,15 @@ const paginationStyles = StyleSheet.create({
         width: 36,
         height: 36,
         borderRadius: 8,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         justifyContent: 'center',
         alignItems: 'center',
     },
     paginationButtonDisabled: {
-        backgroundColor: '#F1F5F9',
-        borderColor: '#E2E8F0',
+        backgroundColor: Colors.fill,
+        borderColor: Colors.border,
     },
     pageNumbers: {
         flexDirection: 'row',
@@ -1087,27 +1088,27 @@ const paginationStyles = StyleSheet.create({
         width: 36,
         height: 36,
         borderRadius: 8,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         justifyContent: 'center',
         alignItems: 'center',
     },
     pageNumberActive: {
-        backgroundColor: '#F59E0B',
-        borderColor: '#F59E0B',
+        backgroundColor: Colors.warning,
+        borderColor: Colors.warning,
     },
     pageNumberText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     pageNumberTextActive: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
-});
+})));
 
-const loadingStyles = StyleSheet.create({
+const loadingStyles = themed(() => (StyleSheet.create({
     loadingOverlay: {
         position: 'absolute',
         top: 0,
@@ -1120,7 +1121,7 @@ const loadingStyles = StyleSheet.create({
         zIndex: 1000,
     },
     loadingContainer: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 20,
         padding: 32,
         alignItems: 'center',
@@ -1135,17 +1136,17 @@ const loadingStyles = StyleSheet.create({
         marginBottom: 20,
     },
     loadingTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 8,
         textAlign: 'center',
     },
     loadingSubtitle: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         textAlign: 'center',
-        marginBottom: 24,
+        marginBottom: 26,
         lineHeight: 20,
     },
     dotsContainer: {
@@ -1157,32 +1158,32 @@ const loadingStyles = StyleSheet.create({
         width: 8,
         height: 8,
         borderRadius: 4,
-        backgroundColor: '#F59E0B',
+        backgroundColor: Colors.warning,
     },
-});
+})));
 
-const pageBannerStyles = StyleSheet.create({
+const pageBannerStyles = themed(() => (StyleSheet.create({
     headingRow: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
         marginHorizontal: 16,
-        marginTop: 14,
+        marginTop: 16,
         marginBottom: 4,
     },
     headingTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     addBtn: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         borderRadius: 12,
         paddingVertical: 9,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         flexShrink: 0,
         shadowColor: '#3A78B5',
         shadowOffset: { width: 0, height: 3 },
@@ -1191,8 +1192,8 @@ const pageBannerStyles = StyleSheet.create({
         elevation: 4,
     },
     addBtnText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 13,
         fontWeight: '700',
     },
-});
+})));

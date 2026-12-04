@@ -1,13 +1,13 @@
-// Shared color palette for moti/skeleton placeholders across the app. Kept in one
-// place so every skeleton screen shimmers with the same faint tone instead of the
-// library's default mid-grey (which reads too dark against our light card backgrounds).
-export const SKELETON_COLORS = [
-  '#F8FAFC', // near-white base, matches card backgrounds used across the app
-  '#E9EEF3', // faint slate highlight for the shimmer sweep
-  '#E9EEF3',
-  '#F8FAFC',
-  '#E9EEF3',
-  '#F8FAFC',
-];
+import { Colors, themed } from '@/constants/theme';
 
-export const SKELETON_BACKGROUND_COLOR = '#F1F5F9';
+// Shared colours for moti/skeleton placeholders. Kept in one place so every
+// loading screen shimmers with the same faint tone (the library's default
+// mid-grey reads too heavy), and so it follows light / dark appearance.
+export const SKELETON_COLORS = themed(() => [
+  Colors.fill, // base, a step off the card surface
+  Colors.fillStrong, // highlight for the shimmer sweep
+  Colors.fillStrong,
+  Colors.fill,
+  Colors.fillStrong,
+  Colors.fill,
+]);

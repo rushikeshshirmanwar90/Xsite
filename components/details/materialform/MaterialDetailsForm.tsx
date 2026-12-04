@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { UNIT_OPTIONS } from './constants';
 import { sharedStyles } from './styles';
 import { MaterialFormData } from './types';
+import { Colors, themed } from '@/constants/theme';
 
 interface MaterialDetailsFormProps {
   formData: MaterialFormData;
@@ -82,7 +83,7 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
           placeholder="e.g., Steel Rod, Brick"
           value={formData.name}
           onChangeText={(value) => onInputChange('name', value)}
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={Colors.textTertiary}
           returnKeyType="next"
           autoCapitalize="words"
         />
@@ -99,7 +100,7 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
               placeholder="Enter custom unit (e.g., boxes, rolls, liters)"
               value={customUnitValue}
               onChangeText={handleCustomUnitChange}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Colors.textTertiary}
               returnKeyType="done"
               onSubmitEditing={handleCustomUnitSubmit}
               autoCapitalize="none"
@@ -115,7 +116,7 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
                 }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="close" size={16} color="#EF4444" />
+                <Ionicons name="close" size={16} color={Colors.errorText} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.customUnitActionButton, styles.customUnitSaveButton]}
@@ -123,7 +124,7 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
                 activeOpacity={0.7}
                 disabled={!customUnitValue.trim()}
               >
-                <Ionicons name="checkmark" size={16} color="#10B981" />
+                <Ionicons name="checkmark" size={16} color={Colors.successText} />
               </TouchableOpacity>
             </View>
           </View>
@@ -154,7 +155,7 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
                     activeOpacity={0.7}
                   >
                     <View style={styles.customUnitOptionContent}>
-                      <Ionicons name="add-circle-outline" size={18} color="#3A78B5" />
+                      <Ionicons name="add-circle-outline" size={18} color={Colors.primaryText} />
                       <Text style={[sharedStyles.dropdownItemText, styles.customUnitOptionText]}>
                         Enter Custom Unit
                       </Text>
@@ -197,7 +198,7 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
           value={formData.quantity}
           onChangeText={(value) => onInputChange('quantity', value)}
           keyboardType="decimal-pad"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={Colors.textTertiary}
           returnKeyType="next"
         />
       </View>
@@ -210,11 +211,11 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
           value={formData.perUnitCost}
           onChangeText={(value) => onInputChange('perUnitCost', value)}
           keyboardType="decimal-pad"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={Colors.textTertiary}
           returnKeyType="next"
         />
         {formData.quantity && formData.perUnitCost && (
-          <Text style={{ fontSize: 12, color: '#10B981', marginTop: 4, fontWeight: '500' }}>
+          <Text style={{ fontSize: 12, color: Colors.successText, marginTop: 4, fontWeight: '500' }}>
             Total Cost: ₹{(parseFloat(formData.quantity) * parseFloat(formData.perUnitCost)).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </Text>
         )}
@@ -231,7 +232,7 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
             setShowVendorSuggestions(true);
           }}
           onFocus={() => setShowVendorSuggestions(true)}
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor={Colors.textTertiary}
           returnKeyType="done"
           autoCapitalize="words"
         />
@@ -256,7 +257,7 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
                   activeOpacity={0.7}
                 >
                   <View style={styles.vendorOptionContent}>
-                    <Ionicons name="person-outline" size={16} color="#64748B" />
+                    <Ionicons name="person-outline" size={16} color={Colors.textSecondary} />
                     <Text style={sharedStyles.dropdownItemText}>{vendor}</Text>
                   </View>
                 </TouchableOpacity>
@@ -265,7 +266,7 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
           </View>
         )}
 
-        <Text style={{ fontSize: 12, color: '#64748B', marginTop: 4, fontStyle: 'italic' }}>
+        <Text style={{ fontSize: 12, color: Colors.textSecondary, marginTop: 4, fontStyle: 'italic' }}>
           💡 Track where this material was purchased from
         </Text>
       </View>
@@ -273,7 +274,7 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   dropdownScrollView: {
     maxHeight: 200,
   },
@@ -293,20 +294,20 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 6,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   customUnitSaveButton: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#10B981',
+    backgroundColor: Colors.successLight,
+    borderColor: Colors.success,
   },
   customUnitOption: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderBottomWidth: 1,
-    borderBottomColor: '#C4D8FC',
+    borderBottomColor: Colors.primaryBorder,
   },
   customUnitOptionContent: {
     flexDirection: 'row',
@@ -314,18 +315,18 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   customUnitOptionText: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
     fontWeight: '600',
   },
   customUnitHint: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 4,
     fontStyle: 'italic',
   },
   dropdownSeparator: {
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     marginVertical: 4,
   },
   vendorDropdown: {
@@ -336,6 +337,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-});
+})));
 
 export default MaterialDetailsForm;

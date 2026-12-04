@@ -11,6 +11,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import ApprovalButtons from './ApprovalButtons';
 import { NotificationItemProps } from './types';
 import { formatCurrency, getNotificationIcon, getTimeAgo } from './utils';
+import { Colors, themed } from '@/constants/theme';
 
 const SwipeableNotificationItem: React.FC<NotificationItemProps> = ({
     notification,
@@ -97,7 +98,7 @@ const SwipeableNotificationItem: React.FC<NotificationItemProps> = ({
                     onPress={handleDelete}
                     activeOpacity={0.7}
                 >
-                    <Ionicons name="trash" size={20} color="#FFFFFF" />
+                    <Ionicons name="trash" size={20} color={Colors.onPrimary} />
                     <Text style={styles.deleteText}>Delete</Text>
                 </TouchableOpacity>
             </View>
@@ -140,7 +141,7 @@ const SwipeableNotificationItem: React.FC<NotificationItemProps> = ({
                                             onPress={() => setShowMenu(!showMenu)}
                                             activeOpacity={0.7}
                                         >
-                                            <Ionicons name="ellipsis-vertical" size={16} color="#9CA3AF" />
+                                            <Ionicons name="ellipsis-vertical" size={16} color={Colors.textTertiary} />
                                         </TouchableOpacity>
                                     )}
                                 </View>
@@ -207,7 +208,7 @@ const SwipeableNotificationItem: React.FC<NotificationItemProps> = ({
                                         }}
                                         activeOpacity={0.7}
                                     >
-                                        <Ionicons name="checkmark-circle" size={16} color="#10B981" />
+                                        <Ionicons name="checkmark-circle" size={16} color={Colors.successText} />
                                         <Text style={styles.menuItemText}>Material Imported</Text>
                                     </TouchableOpacity>
                                 </View>
@@ -229,7 +230,7 @@ const SwipeableNotificationItem: React.FC<NotificationItemProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     swipeContainer: {
         position: 'relative',
     },
@@ -238,7 +239,7 @@ const styles = StyleSheet.create({
         right: 0,
         top: 0,
         bottom: 0,
-        backgroundColor: '#EF4444',
+        backgroundColor: Colors.error,
         justifyContent: 'center',
         alignItems: 'center',
         width: 80,
@@ -252,15 +253,15 @@ const styles = StyleSheet.create({
         height: '100%',
     },
     deleteText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 12,
         fontWeight: '600',
         marginTop: 4,
     },
     notificationItem: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderBottomWidth: 1,
-        borderBottomColor: '#F9FAFB',
+        borderBottomColor: Colors.borderLight,
     },
     notificationContent: {
         flexDirection: 'row',
@@ -271,12 +272,12 @@ const styles = StyleSheet.create({
         minHeight: 80,
     },
     unreadItem: {
-        backgroundColor: '#FEFEFE',
+        backgroundColor: Colors.surface,
     },
     approvalPendingItem: {
-        backgroundColor: '#FFFBEB',
+        backgroundColor: Colors.warningLight,
         borderLeftWidth: 4,
-        borderLeftColor: '#F59E0B',
+        borderLeftColor: Colors.warning,
     },
     iconContainer: {
         width: 32,
@@ -299,13 +300,13 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 15,
         fontWeight: '500',
-        color: '#374151',
+        color: Colors.textPrimary,
         flex: 1,
         marginRight: 8,
     },
     unreadTitle: {
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     timeAndMenuContainer: {
         flexDirection: 'row',
@@ -314,7 +315,7 @@ const styles = StyleSheet.create({
     },
     timeText: {
         fontSize: 12,
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
         fontWeight: '400',
     },
     menuButton: {
@@ -325,7 +326,7 @@ const styles = StyleSheet.create({
         position: 'absolute',
         top: 40,
         right: 16,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 8,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
@@ -333,7 +334,7 @@ const styles = StyleSheet.create({
         shadowRadius: 8,
         elevation: 4,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         zIndex: 1000,
     },
     menuItem: {
@@ -345,18 +346,18 @@ const styles = StyleSheet.create({
     },
     menuItemText: {
         fontSize: 14,
-        color: '#374151',
+        color: Colors.textPrimary,
         fontWeight: '500',
     },
     message: {
         fontSize: 13,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         lineHeight: 18,
         marginBottom: 6,
     },
     amountText: {
         fontSize: 13,
-        color: '#059669',
+        color: Colors.successText,
         fontWeight: '600',
         marginBottom: 6,
     },
@@ -370,36 +371,36 @@ const styles = StyleSheet.create({
         alignSelf: 'flex-start',
     },
     approvedBadge: {
-        backgroundColor: '#D1FAE5',
+        backgroundColor: Colors.successBorder,
     },
     rejectedBadge: {
-        backgroundColor: '#FEE2E2',
+        backgroundColor: Colors.errorLight,
     },
     pendingBadge: {
-        backgroundColor: '#FEF3C7',
+        backgroundColor: Colors.warningBorder,
     },
     importedBadge: {
-        backgroundColor: '#E0E7FF',
+        backgroundColor: Colors.primaryLight,
     },
     statusText: {
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: '600',
-        color: '#059669',
+        color: Colors.successText,
     },
     pendingStatusText: {
-        color: '#92400E',
+        color: Colors.orangeText,
     },
     importedStatusText: {
-        color: '#7C3AED',
+        color: Colors.purpleText,
     },
     projectText: {
         fontSize: 12,
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '500',
         marginBottom: 8,
     },
     materialContainer: {
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         padding: 8,
         borderRadius: 6,
         marginBottom: 6,
@@ -407,12 +408,12 @@ const styles = StyleSheet.create({
     materialTitle: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     materialItem: {
         fontSize: 11,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginLeft: 8,
         lineHeight: 16,
     },
@@ -422,9 +423,9 @@ const styles = StyleSheet.create({
         right: 16,
         width: 8,
         height: 8,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         borderRadius: 4,
     },
-});
+})));
 
 export default SwipeableNotificationItem;

@@ -1,4 +1,4 @@
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { TeamMember, teamMemberName } from '@/functions/partnership';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
@@ -45,18 +45,18 @@ const TeamMemberRow: React.FC<TeamMemberRowProps> = ({ member, selected, mode, c
                 <Text style={styles.name} numberOfLines={1}>{name}</Text>
                 {detail ? <Text style={styles.detail} numberOfLines={1}>{detail}</Text> : null}
             </View>
-            <Ionicons name={icon} size={22} color={selected ? Colors.primary : Colors.textSecondary} />
+            <Ionicons name={icon} size={22} color={selected ? Colors.primaryText : Colors.textSecondary} />
         </Pressable>
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     row: {
         minHeight: 56,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         paddingVertical: 10,
     },
     rowDivider: {
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     avatarText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 13,
         fontWeight: '700',
     },
@@ -91,6 +91,6 @@ const styles = StyleSheet.create({
         color: Colors.textSecondary,
         marginTop: 1,
     },
-});
+})));
 
 export default TeamMemberRow;

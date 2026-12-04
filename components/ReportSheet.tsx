@@ -26,7 +26,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import type { ReportStage, SavedReport } from '@/services/costReportPdf';
 
 // One sheet for the whole report flow: an animated "writing the page" state
@@ -84,7 +84,7 @@ const PageLine: React.FC<{ index: number; t: SharedValue<number>; still: boolean
     <Animated.View
       style={[
         art.line,
-        { width: LINE_WIDTHS[index], backgroundColor: index === 0 ? Colors.primary : '#9CC2E6' },
+        { width: LINE_WIDTHS[index], backgroundColor: index === 0 ? Colors.primary : Colors.primary },
         style,
       ]}
     />
@@ -148,7 +148,7 @@ const ResultArt: React.FC<{ ok: boolean; still: boolean }> = ({ ok, still }) => 
         style={[art.circle, { backgroundColor: ok ? Colors.successLight : Colors.errorLight }]}
       >
         <View style={[art.badge, { backgroundColor: ok ? Colors.successText : Colors.errorText }]}>
-          <Ionicons name={ok ? 'checkmark' : 'alert'} size={34} color="#FFFFFF" />
+          <Ionicons name={ok ? 'checkmark' : 'alert'} size={34} color={Colors.onPrimary} />
         </View>
       </Animated.View>
     </View>
@@ -320,8 +320,8 @@ export default ReportSheet;
 
 // ─── Styles ─────────────────────────────────────────────────────────────────
 
-const art = StyleSheet.create({
-  wrap: { width: ART, height: ART, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+const art = themed(() => (StyleSheet.create({
+  wrap: { width: ART, height: ART, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   ring: {
     position: 'absolute',
     width: ART,
@@ -336,7 +336,7 @@ const art = StyleSheet.create({
     height: 64,
     borderRadius: 8,
     backgroundColor: Colors.surface,
-    paddingTop: 14,
+    paddingTop: 16,
     paddingHorizontal: 8,
     gap: 6,
     shadowColor: '#1E3A5F',
@@ -357,18 +357,18 @@ const art = StyleSheet.create({
   },
   line: { height: 4, borderRadius: 2, transformOrigin: 'left' },
   badge: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
-});
+})));
 
-const bar = StyleSheet.create({
+const bar = themed(() => (StyleSheet.create({
   track: { height: 6, borderRadius: 3, backgroundColor: Colors.fill, overflow: 'hidden', alignSelf: 'stretch' },
   fill: { height: 6, borderRadius: 3, backgroundColor: Colors.primary },
-});
+})));
 
-const btn = StyleSheet.create({
+const btn = themed(() => (StyleSheet.create({
   base: {
     minHeight: 52,
     borderRadius: 14,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -377,14 +377,14 @@ const btn = StyleSheet.create({
   primary: { backgroundColor: Colors.primary },
   primaryPressed: { backgroundColor: Colors.primaryDark },
   tinted: { backgroundColor: Colors.primaryLight },
-  tintedPressed: { backgroundColor: '#C7E1FB' },
+  tintedPressed: { backgroundColor: Colors.primaryBorder },
   plain: { minHeight: 44, alignSelf: 'center', marginTop: 6 },
   plainPressed: { opacity: 0.55 },
   label: { fontSize: 16, fontWeight: '600' },
   plainLabel: { fontWeight: '500' },
-});
+})));
 
-const sheet = StyleSheet.create({
+const sheet = themed(() => (StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.45)', paddingHorizontal: 12 },
   card: {
     backgroundColor: Colors.surface,
@@ -398,8 +398,8 @@ const sheet = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-  content: { alignItems: 'center', paddingHorizontal: 22, paddingTop: 28, paddingBottom: 14 },
-  title: { fontSize: 21, fontWeight: '700', color: Colors.textPrimary, textAlign: 'center', letterSpacing: -0.3 },
+  content: { alignItems: 'center', paddingHorizontal: 22, paddingTop: 26, paddingBottom: 16 },
+  title: { fontSize: 22, fontWeight: '700', color: Colors.textPrimary, textAlign: 'center', letterSpacing: -0.3 },
   subtitle: { fontSize: 15, lineHeight: 21, color: Colors.textSecondary, textAlign: 'center', marginTop: 6 },
   progress: { alignSelf: 'stretch', marginTop: 22, marginBottom: 4, gap: 12 },
   stage: { fontSize: 14, fontWeight: '500', color: Colors.textSecondary, textAlign: 'center' },
@@ -423,11 +423,11 @@ const sheet = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fileTileText: { fontSize: 10, fontWeight: '800', color: Colors.errorText, marginTop: 1, letterSpacing: 0.5 },
+  fileTileText: { fontSize: 11, fontWeight: '700', color: Colors.errorText, marginTop: 1, letterSpacing: 0.5 },
   fileText: { flex: 1 },
   fileName: { fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
   fileMeta: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
-  actions: { alignSelf: 'stretch', flexDirection: 'row', gap: 10, marginTop: 18 },
+  actions: { alignSelf: 'stretch', flexDirection: 'row', gap: 10, marginTop: 16 },
   actionsStacked: { flexDirection: 'column' },
   actionError: { fontSize: 14, color: Colors.errorText, textAlign: 'center', marginTop: 10 },
-});
+})));

@@ -3,6 +3,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { MATERIAL_TEMPLATES } from './constants';
 import { sharedStyles } from './styles';
+import { Colors, themed } from '@/constants/theme';
 
 interface MaterialTemplateSelectorProps {
   selectedTemplateKey: string | null;
@@ -35,7 +36,7 @@ const MaterialTemplateSelector: React.FC<MaterialTemplateSelectorProps> = ({
               <Ionicons
                 name={template.icon as React.ComponentProps<typeof Ionicons>['name']}
                 size={16}
-                color={selected ? '#fff' : '#3A78B5'}
+                color={selected ? Colors.onPrimary : Colors.primary}
               />
               <Text style={[styles.chipText, selected && styles.chipTextActive]}>
                 {template.name}
@@ -52,9 +53,9 @@ type Styles = {
   [key: string]: ViewStyle | TextStyle | any;
 };
 
-const styles = StyleSheet.create<Styles>({
+const styles = themed(() => (StyleSheet.create<Styles>({
   templateSection: {
-    marginBottom: 24,
+    marginBottom: 26,
   },
   chipsRow: {
     flexDirection: 'row' as const,
@@ -66,25 +67,25 @@ const styles = StyleSheet.create<Styles>({
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     gap: 6,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 20,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   chipActive: {
-    backgroundColor: '#3A78B5',
-    borderColor: '#3A78B5',
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   chipText: {
     fontSize: 13,
     fontWeight: '600' as const,
-    color: '#374151',
+    color: Colors.textPrimary,
   },
   chipTextActive: {
-    color: '#fff',
+    color: Colors.onPrimary,
   },
-});
+})));
 
 export default MaterialTemplateSelector;

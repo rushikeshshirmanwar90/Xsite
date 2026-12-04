@@ -1,14 +1,15 @@
 import { Material, MaterialTemplate } from '@/types/material';
+import { Colors, themed } from '@/constants/theme';
 
 // Material Templates
-export const MATERIAL_TEMPLATES: Record<string, MaterialTemplate> = {
+export const MATERIAL_TEMPLATES: Record<string, MaterialTemplate> = themed(() => ({
   steel_road: {
     name: 'Steel Road',
     category: 'structural',
     unit: 'meter',
     specFields: ['diameter', 'length', 'weight'],
     icon: 'barbell-outline',
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   brick: {
     name: 'Brick',
@@ -16,7 +17,7 @@ export const MATERIAL_TEMPLATES: Record<string, MaterialTemplate> = {
     unit: 'pieces',
     specFields: ['type', 'quality'],
     icon: 'grid-outline',
-    color: '#DC2626',
+    color: Colors.errorText,
   },
   electric_pipe: {
     name: 'Electric Pipe',
@@ -24,7 +25,7 @@ export const MATERIAL_TEMPLATES: Record<string, MaterialTemplate> = {
     unit: 'meter',
     specFields: ['diameter', 'material'],
     icon: 'flash-outline',
-    color: '#F59E0B',
+    color: Colors.warningText,
   },
   electric_wire: {
     name: 'Electric Wire',
@@ -32,7 +33,7 @@ export const MATERIAL_TEMPLATES: Record<string, MaterialTemplate> = {
     unit: 'meter',
     specFields: ['sqmm', 'meter', 'material', 'color'],
     icon: 'flash-outline',
-    color: '#F59E0B',
+    color: Colors.warningText,
   },
   plumbing_pipe: {
     name: 'Plumbing Pipe',
@@ -40,7 +41,7 @@ export const MATERIAL_TEMPLATES: Record<string, MaterialTemplate> = {
     unit: 'meter',
     specFields: ['itemType', 'diameter', 'material'],
     icon: 'water-outline',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   granite_sheet: {
     name: 'Granite Sheet',
@@ -48,7 +49,7 @@ export const MATERIAL_TEMPLATES: Record<string, MaterialTemplate> = {
     unit: 'sheets',
     specFields: ['size', 'thickness', 'color'],
     icon: 'cube-outline',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   wall_putty: {
     name: 'Wall Putty',
@@ -56,9 +57,9 @@ export const MATERIAL_TEMPLATES: Record<string, MaterialTemplate> = {
     unit: 'bags',
     specFields: ['brand', 'coverage'],
     icon: 'color-palette-outline',
-    color: '#EF4444',
+    color: Colors.errorText,
   },
-};
+}));
 
 export const SPEC_FIELD_CONFIG = {
   diameter: { type: 'text', label: 'Diameter', placeholder: 'e.g., 8mm, 2inch' },
@@ -94,7 +95,7 @@ export const SPEC_FIELD_CONFIG = {
 };
 
 // Sample data
-export const SAMPLE_IMPORTED_MATERIALS: Material[] = [
+export const SAMPLE_IMPORTED_MATERIALS: Material[] = themed(() => ([
   {
     id: 1,
     name: 'Concrete',
@@ -104,12 +105,12 @@ export const SAMPLE_IMPORTED_MATERIALS: Material[] = [
     price: 25000,
     date: '15/1/2024',
     icon: 'cube-outline',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   // Add more sample materials as needed
-];
+]));
 
-export const SAMPLE_USED_MATERIALS: Material[] = [
+export const SAMPLE_USED_MATERIALS: Material[] = themed(() => ([
   {
     id: 1,
     name: 'Concrete',
@@ -119,9 +120,9 @@ export const SAMPLE_USED_MATERIALS: Material[] = [
     price: 20000,
     date: '16/1/2024',
     icon: 'cube-outline',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   // Add more sample used materials as needed
-];
+]));
 
 export const PERIODS = ['Today', '1 Week', '15 Days', '1 Month', '3 Months', '6 Months', 'Custom'];

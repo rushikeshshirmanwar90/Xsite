@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useSimpleNotifications } from '@/hooks/useSimpleNotifications';
 import { useAuth } from '@/contexts/AuthContext';
+import { Colors, themed } from '@/constants/theme';
 
 interface LaborCostFormProps {
   projectId: string;
@@ -146,7 +147,7 @@ const LaborCostForm: React.FC<LaborCostFormProps> = ({
           value={workType}
           onChangeText={setWorkType}
           placeholder="e.g., Masonry, Plumbing, Electrical"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Colors.textTertiary}
         />
 
         <Text style={styles.label}>Laborer Name *</Text>
@@ -155,7 +156,7 @@ const LaborCostForm: React.FC<LaborCostFormProps> = ({
           value={laborerName}
           onChangeText={setLaborerName}
           placeholder="e.g., John Doe, ABC Contractors"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Colors.textTertiary}
         />
 
         <View style={styles.row}>
@@ -167,7 +168,7 @@ const LaborCostForm: React.FC<LaborCostFormProps> = ({
               onChangeText={handleHoursChange}
               placeholder="e.g., 8"
               keyboardType="numeric"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Colors.textTertiary}
             />
           </View>
 
@@ -179,7 +180,7 @@ const LaborCostForm: React.FC<LaborCostFormProps> = ({
               onChangeText={handleRateChange}
               placeholder="e.g., 500"
               keyboardType="numeric"
-              placeholderTextColor="#9CA3AF"
+              placeholderTextColor={Colors.textTertiary}
             />
           </View>
         </View>
@@ -191,7 +192,7 @@ const LaborCostForm: React.FC<LaborCostFormProps> = ({
           onChangeText={setTotalCost}
           placeholder="Auto-calculated or enter manually"
           keyboardType="numeric"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Colors.textTertiary}
         />
 
         <Text style={styles.label}>Description (Optional)</Text>
@@ -200,7 +201,7 @@ const LaborCostForm: React.FC<LaborCostFormProps> = ({
           value={description}
           onChangeText={setDescription}
           placeholder="Additional details about the work..."
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Colors.textTertiary}
           multiline
           numberOfLines={3}
         />
@@ -225,15 +226,15 @@ const LaborCostForm: React.FC<LaborCostFormProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -243,18 +244,18 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 8,
     marginTop: 16,
   },
   input: {
     backgroundColor: 'white',
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
-    color: '#111827',
+    color: Colors.textPrimary,
   },
   textArea: {
     height: 80,
@@ -268,11 +269,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   button: {
-    backgroundColor: '#F59E0B',
+    backgroundColor: Colors.warning,
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: 26,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -285,20 +286,20 @@ const styles = StyleSheet.create({
   buttonText: {
     color: 'white',
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
   info: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: Colors.warningLight,
     padding: 12,
     borderRadius: 8,
     marginTop: 16,
     borderLeftWidth: 4,
-    borderLeftColor: '#F59E0B',
+    borderLeftColor: Colors.warning,
   },
   infoText: {
-    color: '#92400E',
+    color: Colors.orangeText,
     fontSize: 14,
   },
-});
+})));
 
 export default LaborCostForm;

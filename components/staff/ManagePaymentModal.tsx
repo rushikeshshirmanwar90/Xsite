@@ -14,6 +14,7 @@ import {
     View,
 } from 'react-native';
 import { toast } from 'sonner-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface ManagePaymentModalProps {
     visible: boolean;
@@ -80,21 +81,21 @@ const ManagePaymentModal: React.FC<ManagePaymentModalProps> = ({ visible, onClos
                 <View style={styles.content}>
                     <View style={styles.header}>
                         <View style={styles.headerIcon}>
-                            <Ionicons name="cash-outline" size={20} color="#059669" />
+                            <Ionicons name="cash-outline" size={20} color={Colors.successText} />
                         </View>
                         <View style={styles.headerText}>
                             <Text style={styles.title}>Manage Payment</Text>
                             <Text style={styles.subtitle}>{fullName}</Text>
                         </View>
                         <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
-                            <Ionicons name="close" size={24} color="#6B7280" />
+                            <Ionicons name="close" size={24} color={Colors.textSecondary} />
                         </TouchableOpacity>
                     </View>
 
                     <ScrollView style={styles.body} showsVerticalScrollIndicator={false}>
                         {projects.length === 0 ? (
                             <View style={styles.emptyContainer}>
-                                <Ionicons name="folder-open-outline" size={40} color="#CBD5E1" />
+                                <Ionicons name="folder-open-outline" size={40} color={Colors.textTertiary} />
                                 <Text style={styles.emptyText}>
                                     {fullName} isn't assigned to any project for this client yet.
                                 </Text>
@@ -105,7 +106,7 @@ const ManagePaymentModal: React.FC<ManagePaymentModalProps> = ({ visible, onClos
                                 return (
                                     <View key={project.projectId} style={styles.projectRow}>
                                         <View style={styles.projectInfo}>
-                                            <Ionicons name="folder-outline" size={16} color="#3A78B5" />
+                                            <Ionicons name="folder-outline" size={16} color={Colors.primaryText} />
                                             <Text style={styles.projectName} numberOfLines={1}>
                                                 {project.projectName}
                                             </Text>
@@ -118,7 +119,7 @@ const ManagePaymentModal: React.FC<ManagePaymentModalProps> = ({ visible, onClos
                                                 value={amounts[project.projectId] ?? ''}
                                                 onChangeText={(value) => handleAmountChange(project.projectId, value)}
                                                 placeholder="0"
-                                                placeholderTextColor="#9CA3AF"
+                                                placeholderTextColor={Colors.textTertiary}
                                                 keyboardType="numeric"
                                                 editable={!isSaving}
                                             />
@@ -129,7 +130,7 @@ const ManagePaymentModal: React.FC<ManagePaymentModalProps> = ({ visible, onClos
                                                 disabled={isSaving}
                                             >
                                                 {isSaving ? (
-                                                    <ActivityIndicator size="small" color="#FFFFFF" />
+                                                    <ActivityIndicator size="small" color={Colors.onPrimary} />
                                                 ) : (
                                                     <Text style={styles.saveButtonText}>Save</Text>
                                                 )}
@@ -152,14 +153,14 @@ const ManagePaymentModal: React.FC<ManagePaymentModalProps> = ({ visible, onClos
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     overlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
         justifyContent: 'flex-end',
     },
     content: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderTopLeftRadius: 20,
         borderTopRightRadius: 20,
         maxHeight: '80%',
@@ -169,18 +170,18 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: 12,
         paddingHorizontal: 20,
-        paddingVertical: 18,
+        paddingVertical: 16,
         borderTopLeftRadius: 20,
         borderTopRightRadius: 20,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     headerIcon: {
         width: 40,
         height: 40,
         borderRadius: 10,
-        backgroundColor: '#ECFDF5',
+        backgroundColor: Colors.successLight,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -188,13 +189,13 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     title: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     subtitle: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     body: {
@@ -203,21 +204,21 @@ const styles = StyleSheet.create({
     },
     emptyContainer: {
         alignItems: 'center',
-        paddingVertical: 40,
+        paddingVertical: 42,
         gap: 12,
     },
     emptyText: {
         fontSize: 14,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         textAlign: 'center',
-        paddingHorizontal: 24,
+        paddingHorizontal: 26,
     },
     projectRow: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
-        padding: 14,
+        borderColor: Colors.border,
+        padding: 16,
         marginBottom: 12,
     },
     projectInfo: {
@@ -230,7 +231,7 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: 15,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     paymentInputRow: {
         flexDirection: 'row',
@@ -240,48 +241,48 @@ const styles = StyleSheet.create({
     currencyPrefix: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
     },
     paymentInput: {
         flex: 1,
         fontSize: 14,
         fontWeight: '600',
-        color: '#111827',
-        backgroundColor: '#FFFFFF',
+        color: Colors.textPrimary,
+        backgroundColor: Colors.surface,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#D1D5DB',
+        borderColor: Colors.border,
         paddingHorizontal: 10,
         paddingVertical: 8,
     },
     perMonth: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     saveButton: {
-        backgroundColor: '#10B981',
+        backgroundColor: Colors.success,
         borderRadius: 8,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         paddingVertical: 9,
         minWidth: 60,
         alignItems: 'center',
         justifyContent: 'center',
     },
     saveButtonDisabled: {
-        backgroundColor: '#9CA3AF',
+        backgroundColor: Colors.textTertiary,
     },
     saveButtonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 13,
         fontWeight: '600',
     },
     footer: {
         padding: 16,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
     },
     doneButton: {
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         borderRadius: 10,
         paddingVertical: 12,
         alignItems: 'center',
@@ -289,8 +290,8 @@ const styles = StyleSheet.create({
     doneButtonText: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
     },
-});
+})));
 
 export default ManagePaymentModal;

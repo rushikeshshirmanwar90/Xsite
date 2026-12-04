@@ -3,6 +3,7 @@ import { Material } from '@/types/details';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Animated, Text, TouchableOpacity, View } from 'react-native';
+import { Colors } from '@/constants/theme';
 
 interface MaterialCardProps {
     material: Material;
@@ -53,7 +54,7 @@ const MaterialCard: React.FC<MaterialCardProps> = ({
                     <View style={styles.dateContainer}>
                         <Text style={styles.dateText}>{material.date}</Text>
                         <TouchableOpacity style={styles.moreButton} activeOpacity={0.7}>
-                            <Ionicons name="ellipsis-vertical" size={16} color="#64748B" />
+                            <Ionicons name="ellipsis-vertical" size={16} color={Colors.textSecondary} />
                         </TouchableOpacity>
                     </View>
                 </View>

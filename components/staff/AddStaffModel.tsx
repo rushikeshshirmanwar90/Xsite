@@ -13,6 +13,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 const AddStaffModal: React.FC<AddStaffModalProps> = ({ visible, onClose, onAdd }) => {
     const [firstName, setFirstName] = useState('');
@@ -99,7 +100,7 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ visible, onClose, onAdd }
                     <View style={styles.modalHeader}>
                         <Text style={styles.modalTitle}>Add New Staff Member</Text>
                         <TouchableOpacity onPress={handleClose}>
-                            <Ionicons name="close" size={24} color="#374151" />
+                            <Ionicons name="close" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                     </View>
 
@@ -107,13 +108,13 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ visible, onClose, onAdd }
                         <View style={styles.inputGroup}>
                             <Text style={styles.label}>First Name *</Text>
                             <View style={styles.inputContainer}>
-                                <Ionicons name="person-outline" size={20} color="#6B7280" style={styles.inputIcon} />
+                                <Ionicons name="person-outline" size={20} color={Colors.textSecondary} style={styles.inputIcon} />
                                 <TextInput
                                     style={styles.input}
                                     value={firstName}
                                     onChangeText={setFirstName}
                                     placeholder="Enter first name"
-                                    placeholderTextColor="#9CA3AF"
+                                    placeholderTextColor={Colors.textTertiary}
                                 />
                             </View>
                         </View>
@@ -121,13 +122,13 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ visible, onClose, onAdd }
                         <View style={styles.inputGroup}>
                             <Text style={styles.label}>Last Name *</Text>
                             <View style={styles.inputContainer}>
-                                <Ionicons name="person-outline" size={20} color="#6B7280" style={styles.inputIcon} />
+                                <Ionicons name="person-outline" size={20} color={Colors.textSecondary} style={styles.inputIcon} />
                                 <TextInput
                                     style={styles.input}
                                     value={lastName}
                                     onChangeText={setLastName}
                                     placeholder="Enter last name"
-                                    placeholderTextColor="#9CA3AF"
+                                    placeholderTextColor={Colors.textTertiary}
                                 />
                             </View>
                         </View>
@@ -135,13 +136,13 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ visible, onClose, onAdd }
                         <View style={styles.inputGroup}>
                             <Text style={styles.label}>Phone Number *</Text>
                             <View style={styles.inputContainer}>
-                                <Ionicons name="call-outline" size={20} color="#6B7280" style={styles.inputIcon} />
+                                <Ionicons name="call-outline" size={20} color={Colors.textSecondary} style={styles.inputIcon} />
                                 <TextInput
                                     style={styles.input}
                                     value={phoneNumber}
                                     onChangeText={setPhoneNumber}
                                     placeholder="+91 98765 43210"
-                                    placeholderTextColor="#9CA3AF"
+                                    placeholderTextColor={Colors.textTertiary}
                                     keyboardType="phone-pad"
                                 />
                             </View>
@@ -150,13 +151,13 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ visible, onClose, onAdd }
                         <View style={styles.inputGroup}>
                             <Text style={styles.label}>Email Address *</Text>
                             <View style={styles.inputContainer}>
-                                <Ionicons name="mail-outline" size={20} color="#6B7280" style={styles.inputIcon} />
+                                <Ionicons name="mail-outline" size={20} color={Colors.textSecondary} style={styles.inputIcon} />
                                 <TextInput
                                     style={styles.input}
                                     value={email}
                                     onChangeText={setEmail}
                                     placeholder="name@company.com"
-                                    placeholderTextColor="#9CA3AF"
+                                    placeholderTextColor={Colors.textTertiary}
                                     keyboardType="email-address"
                                     autoCapitalize="none"
                                 />
@@ -169,14 +170,14 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ visible, onClose, onAdd }
                                 style={styles.dropdown}
                                 onPress={() => setShowRoleDropdown(!showRoleDropdown)}
                             >
-                                <Ionicons name="briefcase-outline" size={20} color="#6B7280" style={styles.inputIcon} />
+                                <Ionicons name="briefcase-outline" size={20} color={Colors.textSecondary} style={styles.inputIcon} />
                                 <Text style={role ? styles.dropdownText : styles.dropdownPlaceholder}>
                                     {role || 'Select role'}
                                 </Text>
                                 <Ionicons
                                     name={showRoleDropdown ? "chevron-up" : "chevron-down"}
                                     size={20}
-                                    color="#6B7280"
+                                    color={Colors.textSecondary}
                                 />
                             </TouchableOpacity>
 
@@ -202,7 +203,7 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ visible, onClose, onAdd }
                                                     {roleOption}
                                                 </Text>
                                                 {role === roleOption && (
-                                                    <Ionicons name="checkmark" size={16} color="#3A78B5" />
+                                                    <Ionicons name="checkmark" size={16} color={Colors.primaryText} />
                                                 )}
                                             </TouchableOpacity>
                                         ))}
@@ -217,7 +218,7 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ visible, onClose, onAdd }
                             <Text style={styles.cancelButtonText}>Cancel</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-                            <View style={[styles.submitButtonGradient, { backgroundColor: '#3A78B5' }]}>
+                            <View style={[styles.submitButtonGradient, { backgroundColor: Colors.primary }]}>
                                 <Ionicons name="add" size={18} color="white" />
                                 <Text style={styles.submitButtonText}>Add Staff</Text>
                             </View>
@@ -229,7 +230,7 @@ const AddStaffModal: React.FC<AddStaffModalProps> = ({ visible, onClose, onAdd }
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     modalOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -251,12 +252,12 @@ const styles = StyleSheet.create({
         paddingTop: 20,
         paddingBottom: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#F3F4F6',
+        borderBottomColor: Colors.borderLight,
     },
     modalTitle: {
-        fontSize: 20,
-        fontWeight: 'bold',
-        color: '#111827',
+        fontSize: 19,
+        fontWeight: '700',
+        color: Colors.textPrimary,
     },
     form: {
         paddingHorizontal: 20,
@@ -268,15 +269,15 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 12,
         paddingHorizontal: 12,
         height: 48,
@@ -287,14 +288,14 @@ const styles = StyleSheet.create({
     input: {
         flex: 1,
         fontSize: 16,
-        color: '#111827',
+        color: Colors.textPrimary,
     },
     dropdown: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 12,
         paddingHorizontal: 12,
         height: 48,
@@ -302,17 +303,17 @@ const styles = StyleSheet.create({
     dropdownText: {
         flex: 1,
         fontSize: 16,
-        color: '#111827',
+        color: Colors.textPrimary,
     },
     dropdownPlaceholder: {
         flex: 1,
         fontSize: 16,
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
     },
     dropdownList: {
         backgroundColor: 'white',
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 12,
         marginTop: 4,
         maxHeight: 200,
@@ -332,18 +333,18 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#F3F4F6',
+        borderBottomColor: Colors.borderLight,
     },
     selectedDropdownItem: {
-        backgroundColor: '#EBF8FF',
+        backgroundColor: Colors.primaryLight,
     },
     dropdownItemText: {
         fontSize: 16,
-        color: '#374151',
+        color: Colors.textPrimary,
         flex: 1,
     },
     selectedDropdownItemText: {
-        color: '#1E40AF',
+        color: Colors.primaryText,
         fontWeight: '500',
     },
     modalActions: {
@@ -357,13 +358,13 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         borderRadius: 12,
         borderWidth: 2,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         alignItems: 'center',
         backgroundColor: 'white',
     },
     cancelButtonText: {
         fontSize: 16,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontWeight: '600',
     },
     submitButton: {
@@ -383,6 +384,6 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         marginLeft: 6,
     },
-});
+})));
 
 export default AddStaffModal;

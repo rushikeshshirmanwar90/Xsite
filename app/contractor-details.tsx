@@ -1,4 +1,4 @@
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, useUser } from '@/hooks/useUser';
 import apiClient from '@/utils/axiosConfig';
@@ -47,9 +47,6 @@ interface ContractorRecord {
 
 // ─── Tokens ────────────────────────────────────────────────────────────────────
 // Same palette as the Cost Summary screen. Ratios are against white.
-const INK = '#0F172A';                  // 17.9:1
-const SECONDARY = Colors.textSecondary; // #64748B, 4.8:1
-const ACCENT = Colors.primary;          // #3A78B5, 4.6:1
 
 // From this system text size up, label/value rows stack so amounts never truncate
 const LARGE_TEXT_SCALE = 1.3;
@@ -272,14 +269,14 @@ const ContractorDetails = () => {
 
     const remainingLabel = remaining < 0 ? 'Paid Over Contract' : 'Remaining';
     const remainingValue = remaining < 0 ? fmtCurrency(-remaining) : fmtCurrency(remaining);
-    const remainingColor = remaining < 0 ? Colors.errorText : paidInFull ? Colors.successText : INK;
+    const remainingColor = remaining < 0 ? Colors.errorText : paidInFull ? Colors.successText : Colors.textPrimary;
 
     return (
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[ACCENT]} tintColor={ACCENT} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} tintColor={Colors.primaryText} />}
       >
         {/* ── Contract statement: amount − paid = remaining ───────────────── */}
         <View style={styles.card}>
@@ -288,9 +285,9 @@ const ContractorDetails = () => {
               <Ionicons
                 name={isCompleted ? 'checkmark-circle' : 'time-outline'}
                 size={14}
-                color={isCompleted ? Colors.successText : Colors.primaryDark}
+                color={isCompleted ? Colors.successText : Colors.primaryText}
               />
-              <Text style={[styles.statusPillText, { color: isCompleted ? Colors.successText : Colors.primaryDark }]}>
+              <Text style={[styles.statusPillText, { color: isCompleted ? Colors.successText : Colors.primaryText }]}>
                 {isCompleted ? 'Completed' : 'Active'}
               </Text>
             </View>
@@ -309,7 +306,7 @@ const ContractorDetails = () => {
             <View
               style={[
                 styles.progressFill,
-                { width: `${paidPct}%`, backgroundColor: paidInFull ? Colors.successText : ACCENT },
+                { width: `${paidPct}%`, backgroundColor: paidInFull ? Colors.successText : Colors.primary },
               ]}
             />
           </View>
@@ -397,7 +394,7 @@ const ContractorDetails = () => {
                   accessibilityRole="button"
                   accessibilityLabel={`Call ${name}, ${phone}`}
                 >
-                  <View style={styles.linkIcon}><Ionicons name="call-outline" size={18} color={ACCENT} /></View>
+                  <View style={styles.linkIcon}><Ionicons name="call-outline" size={18} color={Colors.primaryText} /></View>
                   <Text style={styles.linkText} numberOfLines={1}>{phone}</Text>
                   <Text style={styles.linkAction}>Call</Text>
                 </Pressable>
@@ -409,7 +406,7 @@ const ContractorDetails = () => {
                   accessibilityRole="button"
                   accessibilityLabel={`Email ${name}, ${email}`}
                 >
-                  <View style={styles.linkIcon}><Ionicons name="mail-outline" size={18} color={ACCENT} /></View>
+                  <View style={styles.linkIcon}><Ionicons name="mail-outline" size={18} color={Colors.primaryText} /></View>
                   <Text style={styles.linkText} numberOfLines={1}>{email}</Text>
                   <Text style={styles.linkAction}>Email</Text>
                 </Pressable>
@@ -463,7 +460,7 @@ const ContractorDetails = () => {
           accessibilityRole="button"
           accessibilityLabel="Back"
         >
-          <Ionicons name="arrow-back" size={22} color="#475569" />
+          <Ionicons name="arrow-back" size={22} color={Colors.textSecondary} />
         </Pressable>
         <View style={styles.headerText}>
           <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">{name}</Text>
@@ -480,10 +477,10 @@ export default ContractorDetails;
 
 // ─── Styles ────────────────────────────────────────────────────────────────────
 // Type follows the iOS default text styles: Title 3 20, Headline 17, Subhead 15, Footnote 13.
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { flex: 1, backgroundColor: Colors.background },
   scroll: { flex: 1 },
-  scrollContent: { padding: 16, paddingBottom: 40 },
+  scrollContent: { padding: 16, paddingBottom: 42 },
 
   // Header
   header: {
@@ -496,11 +493,11 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
     gap: 12,
   },
-  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F9' },
+  backBtn: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.fill },
   backBtnPressed: { backgroundColor: Colors.border },
   headerText: { flex: 1 },
-  headerTitle: { fontSize: 18, fontWeight: '800', color: INK, letterSpacing: -0.3 },
-  headerSubtitle: { fontSize: 13, color: SECONDARY, marginTop: 1 },
+  headerTitle: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.3 },
+  headerSubtitle: { fontSize: 13, color: Colors.textSecondary, marginTop: 1 },
 
   card: {
     backgroundColor: Colors.surface,
@@ -520,57 +517,57 @@ const styles = StyleSheet.create({
   statusPillActive: { backgroundColor: Colors.primaryLight },  // #295E94 text, 5.7:1
   statusPillDone: { backgroundColor: Colors.successLight },    // #047857 text
   statusPillText: { fontSize: 13, fontWeight: '700' },
-  contractType: { flexShrink: 1, fontSize: 15, fontWeight: '500', color: SECONDARY },
-  progressTrack: { height: 10, borderRadius: 5, backgroundColor: Colors.fill, overflow: 'hidden', marginTop: 18 },
+  contractType: { flexShrink: 1, fontSize: 15, fontWeight: '500', color: Colors.textSecondary },
+  progressTrack: { height: 10, borderRadius: 5, backgroundColor: Colors.fill, overflow: 'hidden', marginTop: 16 },
   progressFill: { height: '100%', borderRadius: 5 },
-  progressCaption: { fontSize: 13, fontWeight: '600', color: SECONDARY, marginTop: 8, fontVariant: ['tabular-nums'] },
+  progressCaption: { fontSize: 13, fontWeight: '600', color: Colors.textSecondary, marginTop: 8, fontVariant: ['tabular-nums'] },
   statement: { marginTop: 10 },
   totalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 12,
-    paddingTop: 14,
+    paddingTop: 16,
     marginTop: 2,
     borderTopWidth: 2,
     borderTopColor: Colors.border,
   },
-  totalLabel: { fontSize: 17, fontWeight: '700', color: INK },
+  totalLabel: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary },
   totalValueWrap: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  totalValue: { fontSize: 22, fontWeight: '800', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
+  totalValue: { fontSize: 22, fontWeight: '700', letterSpacing: -0.4, fontVariant: ['tabular-nums'] },
 
   // Label / value rows
   infoRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, minHeight: 44, paddingVertical: 10 },
   infoRowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 4 },
-  infoLabel: { flexShrink: 1, fontSize: 15, color: SECONDARY },
-  infoValue: { flexShrink: 1, fontSize: 17, fontWeight: '600', color: INK, textAlign: 'right', fontVariant: ['tabular-nums'] },
-  cardFootnote: { fontSize: 13, lineHeight: 18, color: SECONDARY, marginTop: 6 },
+  infoLabel: { flexShrink: 1, fontSize: 15, color: Colors.textSecondary },
+  infoValue: { flexShrink: 1, fontSize: 17, fontWeight: '600', color: Colors.textPrimary, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  cardFootnote: { fontSize: 13, lineHeight: 18, color: Colors.textSecondary, marginTop: 6 },
 
   // Section headings
   sectionHeadingRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: 8, marginBottom: 10 },
-  sectionHeading: { fontSize: 20, fontWeight: '700', color: INK, letterSpacing: -0.3 },
-  sectionTrailing: { fontSize: 13, fontWeight: '600', color: SECONDARY, fontVariant: ['tabular-nums'] },
+  sectionHeading: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.3 },
+  sectionTrailing: { fontSize: 13, fontWeight: '600', color: Colors.textSecondary, fontVariant: ['tabular-nums'] },
 
   // Commitment notice
-  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 14, marginBottom: 16, borderRadius: 14, borderWidth: 1 },
-  noticeDue: { backgroundColor: Colors.warningLight, borderColor: '#FBE3B4' },
+  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 16, marginBottom: 16, borderRadius: 14, borderWidth: 1 },
+  noticeDue: { backgroundColor: Colors.warningLight, borderColor: Colors.warningBorder },
   noticeOverdue: { backgroundColor: Colors.errorLight, borderColor: Colors.errorBorder },
   noticeText: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: '600' },
 
   // Contact
   linkRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52 },
   linkIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: Colors.primaryLight, alignItems: 'center', justifyContent: 'center' },
-  linkText: { flex: 1, fontSize: 15, color: INK },
-  linkAction: { fontSize: 15, fontWeight: '600', color: ACCENT },
+  linkText: { flex: 1, fontSize: 15, color: Colors.textPrimary },
+  linkAction: { fontSize: 15, fontWeight: '600', color: Colors.primaryText },
 
   // Payment history
   paymentRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 12 },
   paymentText: { flex: 1, alignSelf: 'stretch' },
-  paymentType: { fontSize: 15, fontWeight: '600', color: INK },
-  paymentMeta: { fontSize: 13, color: SECONDARY, marginTop: 2 },
-  paymentNotes: { fontSize: 13, lineHeight: 18, color: SECONDARY, marginTop: 4 },
+  paymentType: { fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
+  paymentMeta: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
+  paymentNotes: { fontSize: 13, lineHeight: 18, color: Colors.textSecondary, marginTop: 4 },
   paymentAmount: { fontSize: 15, fontWeight: '700', color: Colors.successText, fontVariant: ['tabular-nums'] },
-  emptyText: { fontSize: 15, color: SECONDARY, paddingVertical: 6 },
+  emptyText: { fontSize: 15, color: Colors.textSecondary, paddingVertical: 6 },
 
   // Skeleton
   skeletonRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 },
@@ -586,17 +583,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 16,
   },
-  stateTitle: { fontSize: 20, fontWeight: '700', color: INK, textAlign: 'center', marginBottom: 6 },
-  stateBody: { fontSize: 15, lineHeight: 21, color: SECONDARY, textAlign: 'center', maxWidth: 300 },
+  stateTitle: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, textAlign: 'center', marginBottom: 6 },
+  stateBody: { fontSize: 15, lineHeight: 21, color: Colors.textSecondary, textAlign: 'center', maxWidth: 300 },
   stateButton: {
     marginTop: 20,
-    paddingHorizontal: 24,
+    paddingHorizontal: 26,
     minHeight: 48,
     borderRadius: 24,
-    backgroundColor: ACCENT,
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   stateButtonPressed: { backgroundColor: Colors.primaryDark },
-  stateButtonText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
-});
+  stateButtonText: { fontSize: 15, fontWeight: '700', color: Colors.onPrimary },
+})));

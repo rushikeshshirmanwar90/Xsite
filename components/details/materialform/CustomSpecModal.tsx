@@ -12,6 +12,7 @@ import {
     ViewStyle,
 } from 'react-native';
 import { sharedStyles } from './styles';
+import { Colors, themed } from '@/constants/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -60,7 +61,7 @@ const CustomSpecModal: React.FC<CustomSpecModalProps> = ({ visible, onClose, onA
               placeholder="e.g., Color, Thickness, Grade"
               value={customSpecKey}
               onChangeText={setCustomSpecKey}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Colors.textTertiary}
             />
           </View>
 
@@ -71,7 +72,7 @@ const CustomSpecModal: React.FC<CustomSpecModalProps> = ({ visible, onClose, onA
               placeholder="e.g., Red, 10mm, A-Grade"
               value={customSpecValue}
               onChangeText={setCustomSpecValue}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={Colors.textTertiary}
             />
           </View>
 
@@ -92,7 +93,7 @@ type Styles = {
   [key: string]: ViewStyle | TextStyle | any;
 };
 
-const styles = StyleSheet.create<Styles>({
+const styles = themed(() => (StyleSheet.create<Styles>({
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -101,9 +102,9 @@ const styles = StyleSheet.create<Styles>({
     padding: 20,
   },
   customSpecModalContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
-    padding: 24,
+    padding: 26,
     width: '100%',
     maxWidth: 400,
     shadowColor: '#000',
@@ -119,25 +120,25 @@ const styles = StyleSheet.create<Styles>({
     marginBottom: 20,
   },
   customSpecModalTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700' as const,
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   customSpecFormGroup: {
     marginBottom: 16,
   },
   addSpecButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 10,
-    padding: 14,
+    padding: 16,
     alignItems: 'center' as const,
     marginTop: 8,
   },
   addSpecButtonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 15,
     fontWeight: '600' as const,
   },
-});
+})));
 
 export default CustomSpecModal;

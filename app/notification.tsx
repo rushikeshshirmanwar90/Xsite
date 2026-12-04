@@ -26,7 +26,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { PDFReportGenerator } from '@/utils/pdfReportGenerator';
 import BillViewerModal from '@/components/common/BillViewerModal';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 
 interface Activity {
     _id: string;
@@ -137,7 +137,6 @@ interface WarningItem {
     description?: string;
 }
 
-const INK = '#0F172A';
 
 const ACTIVITY_FILTERS: { key: TabType; label: string }[] = [
     { key: 'all', label: 'All' },
@@ -162,17 +161,17 @@ const MATERIAL_FILTERS: { key: MaterialSubTab; label: string }[] = [
 // Tinted badges — dark label on a light tint keeps every badge ≥4.5:1, where the old
 // solid fills with white uppercase text sat around 2–2.5:1.
 // Red is kept for payments that are urgent; using material is routine, so it stays neutral.
-const BADGE_TONES = {
+const BADGE_TONES = themed(() => ({
     imported: { bg: Colors.successLight, fg: Colors.successText },
-    used: { bg: Colors.fill, fg: '#334155' },
-    transferred: { bg: Colors.primaryLight, fg: Colors.primaryDark },
+    used: { bg: Colors.fill, fg: Colors.textPrimary },
+    transferred: { bg: Colors.primaryLight, fg: Colors.primaryText },
     labor: { bg: Colors.warningLight, fg: Colors.warningText },
-    equipment: { bg: Colors.primaryLight, fg: Colors.primaryDark },
-    other: { bg: Colors.primaryLight, fg: Colors.primaryDark },
+    equipment: { bg: Colors.primaryLight, fg: Colors.primaryText },
+    other: { bg: Colors.primaryLight, fg: Colors.primaryText },
     paid: { bg: Colors.successLight, fg: Colors.successText },
     urgent: { bg: Colors.errorLight, fg: Colors.errorText },
     due: { bg: Colors.warningLight, fg: Colors.warningText },
-};
+}));
 
 // One wording for a payment's state, shared by the card and the details sheet
 const getPaymentStatus = (item: WarningItem): { label: string; icon: string; tone: 'paid' | 'urgent' | 'due' } => {
@@ -945,22 +944,22 @@ const NotificationPage: React.FC = () => {
     };
 
     const getActivityIcon = (type: string, category: string) => {
-        if (category === 'project') return { name: 'folder', color: '#3A78B5' };
-        if (category === 'section') return { name: 'layers', color: '#3A78B5' };
+        if (category === 'project') return { name: 'folder', color: Colors.primaryText };
+        if (category === 'section') return { name: 'layers', color: Colors.primaryText };
         if (category === 'mini_section') return { name: 'grid', color: Colors.successText };
-        if (category === 'phase') return { name: 'git-branch', color: '#1E293B' };
+        if (category === 'phase') return { name: 'git-branch', color: Colors.textPrimary };
         if (category === 'staff') return { name: 'people', color: Colors.errorText };
         if (category === 'labor') return { name: 'hammer', color: Colors.warningText };
-        if (category === 'material') return { name: 'cube', color: '#0E7490' };
-        if (category === 'equipment') return { name: 'construct', color: '#3A78B5' };
-        if (category === 'other_cost') return { name: 'briefcase', color: '#3A78B5' };
+        if (category === 'material') return { name: 'cube', color: Colors.primaryText };
+        if (category === 'equipment') return { name: 'construct', color: Colors.primaryText };
+        if (category === 'other_cost') return { name: 'briefcase', color: Colors.primaryText };
         return { name: 'information-circle', color: Colors.textSecondary };
     };
 
     const getMaterialActivityIcon = (activity: 'imported' | 'used' | 'transferred') => {
-        if (activity === 'imported') return { name: 'download', color: '#10B981' };
-        if (activity === 'used') return { name: 'arrow-forward', color: '#EF4444' };
-        return { name: 'swap-horizontal', color: '#3A78B5' }; // For transferred
+        if (activity === 'imported') return { name: 'download', color: Colors.successText };
+        if (activity === 'used') return { name: 'arrow-forward', color: Colors.errorText };
+        return { name: 'swap-horizontal', color: Colors.primaryText }; // For transferred
     };
 
     const formatTimeAgo = (dateString: string | undefined | null) => {
@@ -1066,19 +1065,19 @@ const NotificationPage: React.FC = () => {
                             <View style={styles.projectInfo}>
                                 {activity.projectName && (
                                     <View style={styles.projectInfoItem}>
-                                        <Ionicons name="folder-outline" size={14} color="#64748B" />
+                                        <Ionicons name="folder-outline" size={14} color={Colors.textSecondary} />
                                         <Text style={styles.projectInfoText}>{activity.projectName}</Text>
                                     </View>
                                 )}
                                 {activity.sectionName && (
                                     <View style={styles.projectInfoItem}>
-                                        <Ionicons name="layers-outline" size={14} color="#64748B" />
+                                        <Ionicons name="layers-outline" size={14} color={Colors.textSecondary} />
                                         <Text style={styles.projectInfoText}>{activity.sectionName}</Text>
                                     </View>
                                 )}
                                 {activity.miniSectionName && (
                                     <View style={styles.projectInfoItem}>
-                                        <Ionicons name="grid-outline" size={14} color="#64748B" />
+                                        <Ionicons name="grid-outline" size={14} color={Colors.textSecondary} />
                                         <Text style={styles.projectInfoText}>{activity.miniSectionName}</Text>
                                     </View>
                                 )}
@@ -1149,7 +1148,7 @@ const NotificationPage: React.FC = () => {
                         {/* Message - only show for non-labor activities */}
                         {!isLaborActivity && enhancedMessage && (
                             <View style={styles.messageContainer}>
-                                <Ionicons name="chatbox-outline" size={14} color="#64748B" />
+                                <Ionicons name="chatbox-outline" size={14} color={Colors.textSecondary} />
                                 <Text style={styles.messageText}>{enhancedMessage}</Text>
                             </View>
                         )}
@@ -1188,9 +1187,9 @@ const NotificationPage: React.FC = () => {
             const isProgressComplete = meta.newProgress === 100;
             // Light, flat (non-gradient) accent colors per element so the card has variety
             // without looking loud.
-            const badgeBg = isPhaseChange ? '#EDE9FE' : '#FEF3C7';
-            const badgeColor = isPhaseChange ? '#6D28D9' : Colors.warningText;
-            const fromColor = '#94A3B8';
+            const badgeBg = isPhaseChange ? Colors.purpleLight : Colors.warningBorder;
+            const badgeColor = isPhaseChange ? Colors.purpleText : Colors.warningText;
+            const fromColor = Colors.textTertiary;
             const toColor = Colors.successText;
             const progressValueColor = isProgressComplete ? Colors.successText : Colors.warningText;
             const progressBarColor = isProgressComplete ? Colors.success : Colors.warning;
@@ -1216,19 +1215,19 @@ const NotificationPage: React.FC = () => {
                             <View style={styles.projectInfo}>
                                 {activity.projectName && (
                                     <View style={styles.projectInfoItem}>
-                                        <Ionicons name="folder-outline" size={14} color="#64748B" />
+                                        <Ionicons name="folder-outline" size={14} color={Colors.textSecondary} />
                                         <Text style={styles.projectInfoText}>{activity.projectName}</Text>
                                     </View>
                                 )}
                                 {activity.sectionName && (
                                     <View style={styles.projectInfoItem}>
-                                        <Ionicons name="layers-outline" size={14} color="#64748B" />
+                                        <Ionicons name="layers-outline" size={14} color={Colors.textSecondary} />
                                         <Text style={styles.projectInfoText}>{activity.sectionName}</Text>
                                     </View>
                                 )}
                                 {activity.miniSectionName && (
                                     <View style={styles.projectInfoItem}>
-                                        <Ionicons name="grid-outline" size={14} color="#64748B" />
+                                        <Ionicons name="grid-outline" size={14} color={Colors.textSecondary} />
                                         <Text style={styles.projectInfoText}>{activity.miniSectionName}</Text>
                                     </View>
                                 )}
@@ -1244,7 +1243,7 @@ const NotificationPage: React.FC = () => {
                                             {meta.fromPhaseName || 'None'}
                                         </Text>
                                     </View>
-                                    <Ionicons name="arrow-forward" size={16} color="#64748B" />
+                                    <Ionicons name="arrow-forward" size={16} color={Colors.textSecondary} />
                                     <View style={styles.transferProject}>
                                         <Ionicons name="checkmark-circle" size={16} color={toColor} />
                                         <Text style={styles.transferProjectName}>
@@ -1275,7 +1274,7 @@ const NotificationPage: React.FC = () => {
                         {/* Message */}
                         {activity.message && (
                             <View style={styles.messageContainer}>
-                                <Ionicons name="chatbox-outline" size={14} color="#64748B" />
+                                <Ionicons name="chatbox-outline" size={14} color={Colors.textSecondary} />
                                 <Text style={styles.messageText}>{activity.message}</Text>
                             </View>
                         )}
@@ -1284,7 +1283,7 @@ const NotificationPage: React.FC = () => {
                         <View style={styles.materialActivityFooter}>
                             <View style={styles.userInfo}>
                                 <View style={[styles.userAvatar, { backgroundColor: avatarColor }]}>
-                                    <Text style={[styles.userAvatarText, { color: '#295E94' }]}>
+                                    <Text style={[styles.userAvatarText, { color: Colors.primaryText }]}>
                                         {displayUser.fullName.charAt(0).toUpperCase()}
                                     </Text>
                                 </View>
@@ -1335,16 +1334,16 @@ const NotificationPage: React.FC = () => {
 
     const getMaterialIcon = (materialName: string) => {
         const materialMap: { [key: string]: { icon: string; color: string } } = {
-            'cement': { icon: 'cube-outline', color: '#3A78B5' },
-            'brick': { icon: 'square-outline', color: '#EF4444' },
-            'steel': { icon: 'barbell-outline', color: '#6B7280' },
-            'sand': { icon: 'layers-outline', color: '#F59E0B' },
-            'gravel': { icon: 'diamond-outline', color: '#10B981' },
-            'concrete': { icon: 'cube', color: '#3A78B5' },
-            'wood': { icon: 'leaf-outline', color: '#84CC16' },
-            'paint': { icon: 'color-palette-outline', color: '#EC4899' },
-            'tile': { icon: 'grid-outline', color: '#06B6D4' },
-            'pipe': { icon: 'ellipse-outline', color: '#3A78B5' },
+            'cement': { icon: 'cube-outline', color: Colors.primaryText },
+            'brick': { icon: 'square-outline', color: Colors.errorText },
+            'steel': { icon: 'barbell-outline', color: Colors.textSecondary },
+            'sand': { icon: 'layers-outline', color: Colors.warningText },
+            'gravel': { icon: 'diamond-outline', color: Colors.successText },
+            'concrete': { icon: 'cube', color: Colors.primaryText },
+            'wood': { icon: 'leaf-outline', color: Colors.successText },
+            'paint': { icon: 'color-palette-outline', color: Colors.pinkText },
+            'tile': { icon: 'grid-outline', color: Colors.tealText },
+            'pipe': { icon: 'ellipse-outline', color: Colors.primaryText },
         };
 
         const lowerName = materialName.toLowerCase();
@@ -1353,7 +1352,7 @@ const NotificationPage: React.FC = () => {
                 return value;
             }
         }
-        return { icon: 'cube-outline', color: '#6B7280' };
+        return { icon: 'cube-outline', color: Colors.textSecondary };
     };
 
     const renderMaterialActivityItem = (activity: MaterialActivity) => {
@@ -1403,19 +1402,19 @@ const NotificationPage: React.FC = () => {
                         <View style={styles.projectInfo}>
                             {activity.projectName && (
                                 <View style={styles.projectInfoItem}>
-                                    <Ionicons name="folder-outline" size={14} color="#64748B" />
+                                    <Ionicons name="folder-outline" size={14} color={Colors.textSecondary} />
                                     <Text style={styles.projectInfoText}>{activity.projectName}</Text>
                                 </View>
                             )}
                             {activity.sectionName && (
                                 <View style={styles.projectInfoItem}>
-                                    <Ionicons name="layers-outline" size={14} color="#64748B" />
+                                    <Ionicons name="layers-outline" size={14} color={Colors.textSecondary} />
                                     <Text style={styles.projectInfoText}>{activity.sectionName}</Text>
                                 </View>
                             )}
                             {activity.miniSectionName && (
                                 <View style={styles.projectInfoItem}>
-                                    <Ionicons name="grid-outline" size={14} color="#64748B" />
+                                    <Ionicons name="grid-outline" size={14} color={Colors.textSecondary} />
                                     <Text style={styles.projectInfoText}>{activity.miniSectionName}</Text>
                                 </View>
                             )}
@@ -1427,12 +1426,12 @@ const NotificationPage: React.FC = () => {
                         <View style={styles.transferDetailsContainer}>
                             <View style={styles.transferRoute}>
                                 <View style={styles.transferProject}>
-                                    <Ionicons name="folder" size={16} color="#3A78B5" />
+                                    <Ionicons name="folder" size={16} color={Colors.primaryText} />
                                     <Text style={styles.transferProjectName}>
                                         {activity.transferDetails.fromProject.name}
                                     </Text>
                                 </View>
-                                <Ionicons name="arrow-forward" size={16} color="#64748B" />
+                                <Ionicons name="arrow-forward" size={16} color={Colors.textSecondary} />
                                 <View style={styles.transferProject}>
                                     <Ionicons name="folder" size={16} color={Colors.successText} />
                                     <Text style={styles.transferProjectName}>
@@ -1447,7 +1446,7 @@ const NotificationPage: React.FC = () => {
                     {activity.contractor_name && (
                         <View style={styles.contractorInfoContainer}>
                             <View style={styles.contractorInfoItem}>
-                                <Ionicons name="person-outline" size={14} color={Colors.primaryDark} />
+                                <Ionicons name="person-outline" size={14} color={Colors.primaryText} />
                                 <Text style={styles.contractorLabel}>Contractor:</Text>
                                 <Text style={styles.contractorName}>{activity.contractor_name}</Text>
                             </View>
@@ -1498,7 +1497,7 @@ const NotificationPage: React.FC = () => {
                     {/* Message */}
                     {activity.message && (
                         <View style={styles.messageContainer}>
-                            <Ionicons name="chatbox-outline" size={14} color="#64748B" />
+                            <Ionicons name="chatbox-outline" size={14} color={Colors.textSecondary} />
                             <Text style={styles.messageText}>{activity.message}</Text>
                         </View>
                     )}
@@ -1507,7 +1506,7 @@ const NotificationPage: React.FC = () => {
                     {billUrls.length > 0 && (
                         <View style={styles.billContainer}>
                             <View style={styles.billHeaderRow}>
-                                <Ionicons name="receipt-outline" size={14} color="#3A78B5" />
+                                <Ionicons name="receipt-outline" size={14} color={Colors.primaryText} />
                                 <Text style={styles.billHeaderText}>
                                     Bill{billUrls.length > 1 ? `s (${billUrls.length})` : ''}
                                 </Text>
@@ -1518,7 +1517,7 @@ const NotificationPage: React.FC = () => {
                                     activeOpacity={0.7}
                                 >
                                     <Text style={styles.billViewAllText}>View bill</Text>
-                                    <Ionicons name="chevron-forward" size={13} color="#3A78B5" />
+                                    <Ionicons name="chevron-forward" size={13} color={Colors.primaryText} />
                                 </TouchableOpacity>
                             </View>
                             <View style={styles.billThumbRow}>
@@ -1556,7 +1555,7 @@ const NotificationPage: React.FC = () => {
     };
 
     const renderOtherCostActivityItem = (activity: OtherCostActivity) => {
-        const icon = { name: 'briefcase', color: '#3A78B5' };
+        const icon = { name: 'briefcase', color: Colors.primaryText };
         const totalCost = activity.otherCosts.reduce((sum, o) => sum + (o.totalCost || 0), 0);
         const costCount = activity.otherCosts.length;
 
@@ -1583,19 +1582,19 @@ const NotificationPage: React.FC = () => {
                         <View style={styles.projectInfo}>
                             {activity.projectName && (
                                 <View style={styles.projectInfoItem}>
-                                    <Ionicons name="folder-outline" size={14} color="#64748B" />
+                                    <Ionicons name="folder-outline" size={14} color={Colors.textSecondary} />
                                     <Text style={styles.projectInfoText}>{activity.projectName}</Text>
                                 </View>
                             )}
                             {activity.sectionName && (
                                 <View style={styles.projectInfoItem}>
-                                    <Ionicons name="layers-outline" size={14} color="#64748B" />
+                                    <Ionicons name="layers-outline" size={14} color={Colors.textSecondary} />
                                     <Text style={styles.projectInfoText}>{activity.sectionName}</Text>
                                 </View>
                             )}
                             {activity.miniSectionName && (
                                 <View style={styles.projectInfoItem}>
-                                    <Ionicons name="grid-outline" size={14} color="#64748B" />
+                                    <Ionicons name="grid-outline" size={14} color={Colors.textSecondary} />
                                     <Text style={styles.projectInfoText}>{activity.miniSectionName}</Text>
                                 </View>
                             )}
@@ -1646,7 +1645,7 @@ const NotificationPage: React.FC = () => {
                     {/* Message */}
                     {activity.message && (
                         <View style={styles.messageContainer}>
-                            <Ionicons name="chatbox-outline" size={14} color="#64748B" />
+                            <Ionicons name="chatbox-outline" size={14} color={Colors.textSecondary} />
                             <Text style={styles.messageText}>{activity.message}</Text>
                         </View>
                     )}
@@ -2437,7 +2436,7 @@ const NotificationPage: React.FC = () => {
             {/* Header */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
-                    <Ionicons name="arrow-back" size={22} color={INK} />
+                    <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
                 </TouchableOpacity>
                 <View style={styles.headerContent}>
                     <Text style={styles.headerTitle} accessibilityRole="header">Activity</Text>
@@ -2461,9 +2460,9 @@ const NotificationPage: React.FC = () => {
                                 accessibilityState={{ busy: isGeneratingReport }}
                             >
                                 {isGeneratingReport ? (
-                                    <ActivityIndicator size="small" color={Colors.primaryDark} />
+                                    <ActivityIndicator size="small" color={Colors.primaryText} />
                                 ) : (
-                                    <Ionicons name="document-text-outline" size={20} color={Colors.primaryDark} />
+                                    <Ionicons name="document-text-outline" size={20} color={Colors.primaryText} />
                                 )}
                             </TouchableOpacity>
                         )}
@@ -2477,7 +2476,7 @@ const NotificationPage: React.FC = () => {
                             <Ionicons
                                 name={selectedVendors.length > 0 ? 'funnel' : 'funnel-outline'}
                                 size={20}
-                                color={selectedVendors.length > 0 ? '#FFFFFF' : Colors.primaryDark}
+                                color={selectedVendors.length > 0 ? '#FFFFFF' : Colors.primaryText}
                             />
                             {selectedVendors.length > 0 && (
                                 <View style={styles.vendorFilterBadge}>
@@ -2582,8 +2581,8 @@ const NotificationPage: React.FC = () => {
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        colors={['#3A78B5']}
-                        tintColor="#3A78B5"
+                        colors={[Colors.primary]}
+                        tintColor={Colors.primaryText}
                     />
                 }
             >
@@ -2601,7 +2600,7 @@ const NotificationPage: React.FC = () => {
                                 accessibilityLabel="Previous day"
                                 accessibilityState={{ disabled: !hasPrevDate || loading }}
                             >
-                                <Ionicons name="chevron-back" size={22} color={(!hasPrevDate || loading) ? Colors.textTertiary : INK} />
+                                <Ionicons name="chevron-back" size={22} color={(!hasPrevDate || loading) ? Colors.textTertiary : Colors.textPrimary} />
                             </TouchableOpacity>
 
                             <TouchableOpacity
@@ -2629,7 +2628,7 @@ const NotificationPage: React.FC = () => {
                                 accessibilityLabel="Next day"
                                 accessibilityState={{ disabled: !hasNextDate || loading }}
                             >
-                                <Ionicons name="chevron-forward" size={22} color={(!hasNextDate || loading) ? Colors.textTertiary : INK} />
+                                <Ionicons name="chevron-forward" size={22} color={(!hasNextDate || loading) ? Colors.textTertiary : Colors.textPrimary} />
                             </TouchableOpacity>
                         </View>
 
@@ -2642,7 +2641,7 @@ const NotificationPage: React.FC = () => {
                                 disabled={loading}
                                 accessibilityRole="button"
                             >
-                                <Ionicons name="arrow-undo-outline" size={15} color={Colors.primaryDark} />
+                                <Ionicons name="arrow-undo-outline" size={15} color={Colors.primaryText} />
                                 <Text style={styles.backToTodayText}>Back to Today</Text>
                             </TouchableOpacity>
                         )}
@@ -2663,7 +2662,7 @@ const NotificationPage: React.FC = () => {
                             </Text>
                             <View style={styles.errorActions}>
                                 <TouchableOpacity style={styles.retryButton} onPress={() => fetchActivities()}>
-                                    <Ionicons name="refresh" size={16} color="#FFFFFF" />
+                                    <Ionicons name="refresh" size={16} color={Colors.onPrimary} />
                                     <Text style={styles.retryButtonText}>Retry</Text>
                                 </TouchableOpacity>
                             </View>
@@ -2698,7 +2697,7 @@ const NotificationPage: React.FC = () => {
                                         >
                                             <View style={styles.warningGridLabelRow}>
                                                 <Text style={[styles.warningGridLabel, selected && styles.warningGridLabelActive]}>{tile.label}</Text>
-                                                {selected && <Ionicons name="checkmark-circle" size={16} color={Colors.primaryDark} />}
+                                                {selected && <Ionicons name="checkmark-circle" size={16} color={Colors.primaryText} />}
                                             </View>
                                             <Text style={styles.warningGridValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
                                                 ₹{tile.amount.toLocaleString('en-IN')}
@@ -2737,7 +2736,7 @@ const NotificationPage: React.FC = () => {
                                         >
                                             <View style={styles.warningCategoryHeaderTitleRow}>
                                                 <View style={styles.warningCategoryIconBg}>
-                                                    <Ionicons name={group.icon as any} size={18} color={Colors.primaryDark} />
+                                                    <Ionicons name={group.icon as any} size={18} color={Colors.primaryText} />
                                                 </View>
                                                 <Text style={styles.warningCategoryTitleText} numberOfLines={1}>{group.label}</Text>
                                                 <View style={styles.warningCategoryBadge}>
@@ -2844,9 +2843,9 @@ const NotificationPage: React.FC = () => {
                                                                         <Ionicons
                                                                             name={isPaid ? 'arrow-undo-outline' : 'checkmark'}
                                                                             size={17}
-                                                                            color={isPaid ? '#334155' : '#FFFFFF'}
+                                                                            color={isPaid ? Colors.textPrimary : '#FFFFFF'}
                                                                         />
-                                                                        <Text style={[styles.warningActionBtnText, isPaid && { color: '#334155' }]}>
+                                                                        <Text style={[styles.warningActionBtnText, isPaid && { color: Colors.textPrimary }]}>
                                                                             {isPaid ? 'Mark as Unpaid' : 'Mark as Paid'}
                                                                         </Text>
                                                                     </TouchableOpacity>
@@ -2877,7 +2876,7 @@ const NotificationPage: React.FC = () => {
                         {selectedVendors.length > 0 && (activeTab === 'project' || activeTab === 'labor') ? (
                             <View style={styles.simpleEmptyContainer}>
                                 <View style={styles.emptyIconBadge}>
-                                    <Ionicons name="funnel-outline" size={30} color={Colors.primaryDark} />
+                                    <Ionicons name="funnel-outline" size={30} color={Colors.primaryText} />
                                 </View>
                                 <Text style={styles.simpleEmptyTitle}>Vendor filter is on</Text>
                                 <Text style={styles.simpleEmptyBody}>
@@ -2895,7 +2894,7 @@ const NotificationPage: React.FC = () => {
                         ) : (
                             <View style={styles.simpleEmptyContainer}>
                                 <View style={styles.emptyIconBadge}>
-                                    <Ionicons name="calendar-clear-outline" size={30} color={Colors.primaryDark} />
+                                    <Ionicons name="calendar-clear-outline" size={30} color={Colors.primaryText} />
                                 </View>
                                 <Text style={styles.simpleEmptyTitle}>{emptyTitle}</Text>
                                 <Text style={styles.simpleEmptyBody}>{emptyBody}</Text>
@@ -2951,9 +2950,9 @@ const NotificationPage: React.FC = () => {
                                     accessibilityState={{ busy: loadingMore }}
                                 >
                                     {loadingMore ? (
-                                        <ActivityIndicator size="small" color={Colors.primaryDark} />
+                                        <ActivityIndicator size="small" color={Colors.primaryText} />
                                     ) : (
-                                        <Ionicons name="chevron-down" size={18} color={Colors.primaryDark} />
+                                        <Ionicons name="chevron-down" size={18} color={Colors.primaryText} />
                                     )}
                                     <Text style={styles.loadMoreText}>{loadingMore ? 'Loading…' : 'Show Earlier Days'}</Text>
                                 </TouchableOpacity>
@@ -3039,7 +3038,7 @@ const NotificationPage: React.FC = () => {
                                 accessibilityRole="button"
                                 accessibilityLabel="Close"
                             >
-                                <Ionicons name="close" size={24} color="#64748B" />
+                                <Ionicons name="close" size={24} color={Colors.textSecondary} />
                             </TouchableOpacity>
                         </View>
 
@@ -3063,13 +3062,13 @@ const NotificationPage: React.FC = () => {
                                         selectedVendors.length === 0 && styles.checkboxChecked
                                     ]}>
                                         {selectedVendors.length === 0 && (
-                                            <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                                            <Ionicons name="checkmark" size={16} color={Colors.onPrimary} />
                                         )}
                                     </View>
                                     <Ionicons
                                         name="apps-outline"
                                         size={20}
-                                        color={selectedVendors.length === 0 ? "#3A78B5" : "#64748B"}
+                                        color={selectedVendors.length === 0 ? Colors.primaryText : Colors.textSecondary}
                                     />
                                     <Text style={[
                                         styles.vendorItemText,
@@ -3114,13 +3113,13 @@ const NotificationPage: React.FC = () => {
                                                     isSelected && styles.checkboxChecked
                                                 ]}>
                                                     {isSelected && (
-                                                        <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                                                        <Ionicons name="checkmark" size={16} color={Colors.onPrimary} />
                                                     )}
                                                 </View>
                                                 <Ionicons
                                                     name="person-outline"
                                                     size={20}
-                                                    color={isSelected ? "#3A78B5" : "#64748B"}
+                                                    color={isSelected ? Colors.primaryText : Colors.textSecondary}
                                                 />
                                                 <Text style={[
                                                     styles.vendorItemText,
@@ -3134,7 +3133,7 @@ const NotificationPage: React.FC = () => {
                                 })
                             ) : (
                                 <View style={styles.noVendorsContainer}>
-                                    <Ionicons name="business-outline" size={48} color="#CBD5E1" />
+                                    <Ionicons name="business-outline" size={48} color={Colors.textTertiary} />
                                     <Text style={styles.noVendorsText}>No vendors found</Text>
                                     <Text style={styles.noVendorsHint}>
                                         Add materials with contractor names to see vendors here
@@ -3152,7 +3151,7 @@ const NotificationPage: React.FC = () => {
                                         setSelectedVendors([]);
                                     }}
                                 >
-                                    <Ionicons name="close-circle-outline" size={18} color="#EF4444" />
+                                    <Ionicons name="close-circle-outline" size={18} color={Colors.errorText} />
                                     <Text style={styles.clearFilterButtonText}>Clear All Filters</Text>
                                 </TouchableOpacity>
                             )}
@@ -3160,7 +3159,7 @@ const NotificationPage: React.FC = () => {
                                 style={styles.applyFilterButton}
                                 onPress={() => setShowVendorModal(false)}
                             >
-                                <Ionicons name="checkmark-circle" size={18} color="#FFFFFF" />
+                                <Ionicons name="checkmark-circle" size={18} color={Colors.onPrimary} />
                                 <Text style={styles.applyFilterButtonText}>
                                     Apply {selectedVendors.length > 0 ? `(${selectedVendors.length})` : ''}
                                 </Text>
@@ -3257,8 +3256,8 @@ const NotificationPage: React.FC = () => {
                                         }}
                                         accessibilityRole="button"
                                     >
-                                        <Ionicons name={modalPaid ? 'arrow-undo-outline' : 'checkmark'} size={18} color={modalPaid ? '#334155' : '#FFFFFF'} />
-                                        <Text style={[styles.warningModalPrimaryBtnText, modalPaid && { color: '#334155' }]}>
+                                        <Ionicons name={modalPaid ? 'arrow-undo-outline' : 'checkmark'} size={18} color={modalPaid ? Colors.textPrimary : '#FFFFFF'} />
+                                        <Text style={[styles.warningModalPrimaryBtnText, modalPaid && { color: Colors.textPrimary }]}>
                                             {modalPaid ? 'Mark as Unpaid' : 'Mark as Paid'}
                                         </Text>
                                     </TouchableOpacity>
@@ -3273,10 +3272,10 @@ const NotificationPage: React.FC = () => {
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
     },
     header: {
         flexDirection: 'row',
@@ -3300,8 +3299,8 @@ const styles = StyleSheet.create({
     },
     headerTitle: {
         fontSize: 22,
-        fontWeight: '800',
-        color: INK,
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.5,
     },
     headerSubtitle: {
@@ -3340,7 +3339,7 @@ const styles = StyleSheet.create({
     vendorFilterBadgeText: {
         fontSize: 11,
         fontWeight: '700',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     // ✅ NEW: Vendor Modal Styles
     modalOverlay: {
@@ -3349,7 +3348,7 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
     },
     vendorModalContainer: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24,
         maxHeight: '70%',
@@ -3364,18 +3363,18 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         paddingHorizontal: 20,
-        paddingVertical: 18,
+        paddingVertical: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     vendorModalTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     vendorModalSubtitle: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     vendorList: {
@@ -3388,10 +3387,10 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingVertical: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#F8FAFC',
+        borderBottomColor: Colors.borderLight,
     },
     vendorItemActive: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
     },
     vendorItemLeft: {
         flexDirection: 'row',
@@ -3405,28 +3404,28 @@ const styles = StyleSheet.create({
         height: 22,
         borderRadius: 6,
         borderWidth: 2,
-        borderColor: '#CBD5E1',
+        borderColor: Colors.border,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
     },
     checkboxChecked: {
-        backgroundColor: '#3A78B5',
-        borderColor: '#3A78B5',
+        backgroundColor: Colors.primary,
+        borderColor: Colors.primary,
     },
     vendorItemText: {
         fontSize: 15,
         fontWeight: '500',
-        color: '#475569',
+        color: Colors.textSecondary,
         flex: 1,
     },
     vendorItemTextActive: {
-        color: '#1E293B',
+        color: Colors.textPrimary,
         fontWeight: '600',
     },
     vendorDivider: {
         height: 8,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
     },
     noVendorsContainer: {
         alignItems: 'center',
@@ -3437,13 +3436,13 @@ const styles = StyleSheet.create({
     noVendorsText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 16,
         marginBottom: 8,
     },
     noVendorsHint: {
         fontSize: 13,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         textAlign: 'center',
         lineHeight: 18,
     },
@@ -3451,7 +3450,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingVertical: 16,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
         flexDirection: 'row',
         gap: 12,
     },
@@ -3463,15 +3462,15 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         paddingHorizontal: 20,
         borderRadius: 12,
-        backgroundColor: '#FEF2F2',
+        backgroundColor: Colors.errorLight,
         borderWidth: 1,
-        borderColor: '#FEE2E2',
+        borderColor: Colors.errorBorder,
         flex: 1,
     },
     clearFilterButtonText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#EF4444',
+        color: Colors.errorText,
     },
     // ✅ NEW: Apply button styles
     applyFilterButton: {
@@ -3482,13 +3481,13 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         paddingHorizontal: 20,
         borderRadius: 12,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         flex: 1,
     },
     applyFilterButtonText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     scrollView: {
         flex: 1,
@@ -3517,7 +3516,7 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         justifyContent: 'center',
         alignItems: 'center',
-        marginRight: 14,
+        marginRight: 16,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.2,
@@ -3537,7 +3536,7 @@ const styles = StyleSheet.create({
         borderRadius: 6,
     },
     categoryBadgeText: {
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: '700',
         textTransform: 'uppercase',
         letterSpacing: 0.5,
@@ -3557,7 +3556,7 @@ const styles = StyleSheet.create({
     userAvatarSmallText: {
         fontSize: 11,
         fontWeight: '700',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     activityContent: {
         flex: 1,
@@ -3565,21 +3564,21 @@ const styles = StyleSheet.create({
     activityDescription: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 4,
         flex: 1,
         lineHeight: 20,
     },
     activityMessage: {
         fontSize: 13,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginBottom: 8,
         lineHeight: 18,
     },
     activityCost: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#10B981',
+        color: Colors.successText,
         marginBottom: 4,
     },
     activityMeta: {
@@ -3588,25 +3587,25 @@ const styles = StyleSheet.create({
     },
     activityUser: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     activityDot: {
         fontSize: 12,
-        color: '#CBD5E1',
+        color: Colors.textTertiary,
         marginHorizontal: 6,
     },
     activityTime: {
         fontSize: 12,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
     },
     // Material Activity Card Styles
     materialActivityCard: {
-        marginBottom: 14,
+        marginBottom: 16,
         borderRadius: 20,
         backgroundColor: Colors.surface,
         borderWidth: 1,
-        borderColor: '#E8EDF4',
+        borderColor: Colors.border,
         shadowColor: '#0F172A',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.05,
@@ -3639,12 +3638,12 @@ const styles = StyleSheet.create({
     },
     materialActivityTime: {
         fontSize: 12,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         fontWeight: '500',
     },
     materialActivityTimeFooter: {
         fontSize: 12,
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
     },
     projectInfo: {
         flexDirection: 'row',
@@ -3662,8 +3661,8 @@ const styles = StyleSheet.create({
         borderRadius: 8,
     },
     projectInfoText: {
-        fontSize: 12.5,
-        color: '#475569',
+        fontSize: 13,
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     materialsList: {
@@ -3693,7 +3692,7 @@ const styles = StyleSheet.create({
     materialName: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     materialQuantity: {
@@ -3735,7 +3734,7 @@ const styles = StyleSheet.create({
     },
     laborDescriptionText: {
         fontSize: 13,
-        color: '#78350F',
+        color: Colors.orangeText,
         lineHeight: 18,
         fontWeight: '500',
     },
@@ -3745,19 +3744,19 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: Colors.fill,
         paddingVertical: 12,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         borderRadius: 14,
         marginBottom: 12,
     },
     totalCostLabel: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#475569',
+        color: Colors.textSecondary,
     },
     totalCostValue: {
         fontSize: 19,
-        fontWeight: '800',
-        color: INK,
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.3,
         fontVariant: ['tabular-nums'],
     },
@@ -3771,13 +3770,13 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: 14,
         fontWeight: '600',
-        color: '#334155',
+        color: Colors.textPrimary,
         marginRight: 8,
     },
     phaseProgressValue: {
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         fontVariant: ['tabular-nums'],
     },
     phaseProgressBarTrack: {
@@ -3803,8 +3802,8 @@ const styles = StyleSheet.create({
     },
     messageText: {
         flex: 1,
-        fontSize: 13.5,
-        color: '#475569',
+        fontSize: 14,
+        color: Colors.textSecondary,
         lineHeight: 19,
     },
     // 🧾 Vendor bill block on material activity cards
@@ -3822,9 +3821,9 @@ const styles = StyleSheet.create({
     },
     billHeaderText: {
         flex: 1,
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
     },
     billViewAllBtn: {
         flexDirection: 'row',
@@ -3832,9 +3831,9 @@ const styles = StyleSheet.create({
         gap: 2,
     },
     billViewAllText: {
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '600',
-        color: Colors.primary,
+        color: Colors.primaryText,
     },
     billThumbRow: {
         flexDirection: 'row',
@@ -3873,16 +3872,16 @@ const styles = StyleSheet.create({
     userAvatarText: {
         fontSize: 13,
         fontWeight: '700',
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
     userName: {
         flexShrink: 1,
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '600',
-        color: '#334155',
+        color: Colors.textPrimary,
     },
     materialCountBadge: {
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         paddingHorizontal: 10,
         paddingVertical: 5,
         borderRadius: 6,
@@ -3890,14 +3889,14 @@ const styles = StyleSheet.create({
     materialCountText: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     centerContainer: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
         paddingVertical: 100,
-        paddingHorizontal: 40,
+        paddingHorizontal: 42,
     },
     loadingContainer: {
         padding: 20,
@@ -3909,12 +3908,12 @@ const styles = StyleSheet.create({
     loadingText: {
         marginTop: 16,
         fontSize: 16,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontWeight: '600',
     },
     skeletonCard: {
         flexDirection: 'row',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 16,
         padding: 16,
         marginBottom: 12,
@@ -3924,36 +3923,36 @@ const styles = StyleSheet.create({
         width: 52,
         height: 52,
         borderRadius: 16,
-        backgroundColor: '#E2E8F0',
-        marginRight: 14,
+        backgroundColor: Colors.fillStrong,
+        marginRight: 16,
     },
     skeletonContent: {
         flex: 1,
     },
     skeletonLine: {
         height: 16,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
         borderRadius: 8,
         marginBottom: 8,
         width: '80%',
     },
     skeletonLineSmall: {
         height: 12,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
         borderRadius: 6,
         marginBottom: 6,
         width: '60%',
     },
     skeletonLineTiny: {
         height: 10,
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
         borderRadius: 5,
         width: '40%',
     },
     errorText: {
         marginTop: 16,
         fontSize: 17,
-        color: '#0F172A',
+        color: Colors.textPrimary,
         fontWeight: '700',
         textAlign: 'center',
     },
@@ -3963,12 +3962,12 @@ const styles = StyleSheet.create({
         gap: 8,
         marginTop: 20,
         backgroundColor: Colors.primary,
-        paddingHorizontal: 24,
+        paddingHorizontal: 26,
         minHeight: 46,
         borderRadius: 23,
     },
     retryButtonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 15,
         fontWeight: '700',
     },
@@ -3985,10 +3984,10 @@ const styles = StyleSheet.create({
         marginTop: 20,
     },
     debugButton: {
-        backgroundColor: '#F59E0B',
+        backgroundColor: Colors.warning,
     },
     emptyStateGradient: {
-        padding: 40,
+        padding: 42,
         borderRadius: 24,
         alignItems: 'center',
         margin: 20,
@@ -3997,7 +3996,7 @@ const styles = StyleSheet.create({
         width: 120,
         height: 120,
         borderRadius: 60,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: 20,
@@ -4010,21 +4009,21 @@ const styles = StyleSheet.create({
     emptyTitle: {
         fontSize: 22,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     emptySubtitle: {
         fontSize: 15,
-        color: '#64748B',
+        color: Colors.textSecondary,
         textAlign: 'center',
         lineHeight: 22,
-        marginBottom: 24,
+        marginBottom: 26,
     },
     emptyActionButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#3A78B5',
-        paddingHorizontal: 24,
+        backgroundColor: Colors.primary,
+        paddingHorizontal: 26,
         paddingVertical: 12,
         borderRadius: 12,
         gap: 8,
@@ -4035,7 +4034,7 @@ const styles = StyleSheet.create({
         elevation: 4,
     },
     emptyActionText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 16,
         fontWeight: '600',
     },
@@ -4058,7 +4057,7 @@ const styles = StyleSheet.create({
     dateHeaderText: {
         fontSize: 17,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         letterSpacing: -0.3,
     },
     // New simplified activity card styles
@@ -4067,9 +4066,9 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.surface,
         borderRadius: 20,
         padding: 16,
-        marginBottom: 14,
+        marginBottom: 16,
         borderWidth: 1,
-        borderColor: '#E8EDF4',
+        borderColor: Colors.border,
         shadowColor: '#0F172A',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.05,
@@ -4097,7 +4096,7 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: 15,
         fontWeight: '600',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         lineHeight: 20,
         marginRight: 8,
     },
@@ -4110,11 +4109,11 @@ const styles = StyleSheet.create({
     categoryBadgeTextNew: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#475569',
+        color: Colors.textSecondary,
     },
     activityMessageNew: {
-        fontSize: 13.5,
-        color: '#475569',
+        fontSize: 14,
+        color: Colors.textSecondary,
         marginBottom: 12,
         lineHeight: 19,
     },
@@ -4138,22 +4137,22 @@ const styles = StyleSheet.create({
     userAvatarTextNew: {
         fontSize: 12,
         fontWeight: '700',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     userNameNew: {
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '600',
-        color: '#334155',
+        color: Colors.textPrimary,
     },
     activityTimeNew: {
-        fontSize: 12.5,
+        fontSize: 13,
         color: Colors.textSecondary,
         fontWeight: '500',
     },
     // Load More Button Styles
     loadMoreContainer: {
         alignItems: 'center',
-        paddingVertical: 24,
+        paddingVertical: 26,
         paddingHorizontal: 16,
     },
     loadMoreButton: {
@@ -4167,9 +4166,9 @@ const styles = StyleSheet.create({
         borderRadius: 23,
     },
     loadMoreButtonSecondary: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderWidth: 2,
-        borderColor: '#3A78B5',
+        borderColor: Colors.primary,
         shadowColor: '#000',
         shadowOpacity: 0.1,
     },
@@ -4177,19 +4176,19 @@ const styles = StyleSheet.create({
         opacity: 0.6,
     },
     loadMoreText: {
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
         fontSize: 15,
         fontWeight: '700',
     },
     loadMoreTextSecondary: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     // Traditional Pagination Styles
     paginationContainer: {
-        marginTop: 24,
+        marginTop: 26,
         paddingTop: 20,
         borderTopWidth: 1,
-        borderTopColor: '#E2E8F0',
+        borderTopColor: Colors.border,
         alignItems: 'center',
         gap: 16,
     },
@@ -4201,7 +4200,7 @@ const styles = StyleSheet.create({
     },
     paginationLoadingText: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontStyle: 'italic',
     },
     paginationControls: {
@@ -4215,24 +4214,24 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         paddingHorizontal: 16,
         borderRadius: 10,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         gap: 6,
         minWidth: 100,
         justifyContent: 'center',
     },
     paginationButtonDisabled: {
-        backgroundColor: '#F1F5F9',
-        borderColor: '#E2E8F0',
+        backgroundColor: Colors.fill,
+        borderColor: Colors.border,
     },
     paginationButtonText: {
         fontSize: 14,
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '500',
     },
     paginationButtonTextDisabled: {
-        color: '#CBD5E1',
+        color: Colors.textTertiary,
     },
     pageNumbersContainer: {
         flexDirection: 'row',
@@ -4243,23 +4242,23 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 10,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         alignItems: 'center',
         justifyContent: 'center',
     },
     pageNumberButtonActive: {
-        backgroundColor: '#3A78B5',
-        borderColor: '#3A78B5',
+        backgroundColor: Colors.primary,
+        borderColor: Colors.primary,
     },
     pageNumberText: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     pageNumberTextActive: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontWeight: '600',
     },
     paginationInfo: {
@@ -4268,19 +4267,19 @@ const styles = StyleSheet.create({
     },
     paginationInfoText: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     paginationTotalText: {
         fontSize: 12,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         fontStyle: 'italic',
     },
     paginationStatusContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         paddingVertical: 8,
         paddingHorizontal: 16,
         borderRadius: 8,
@@ -4289,21 +4288,21 @@ const styles = StyleSheet.create({
     },
     paginationStatusText: {
         fontSize: 13,
-        color: '#1E40AF',
+        color: Colors.primaryText,
         fontWeight: '500',
     },
     singlePageHint: {
         fontSize: 11,
-        color: '#F59E0B',
+        color: Colors.warningText,
         fontStyle: 'italic',
         textAlign: 'center',
         marginTop: 4,
     },
     // Pagination Banner Styles
     paginationBanner: {
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderBottomWidth: 1,
-        borderBottomColor: '#C4D8FC',
+        borderBottomColor: Colors.primaryBorder,
         paddingHorizontal: 16,
         paddingVertical: 12,
     },
@@ -4315,30 +4314,30 @@ const styles = StyleSheet.create({
     },
     paginationBannerText: {
         fontSize: 13,
-        color: '#1E40AF',
+        color: Colors.primaryText,
         fontWeight: '500',
         flex: 1,
         textAlign: 'center',
     },
     paginationBannerBadge: {
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 6,
     },
     paginationBannerBadgeText: {
         fontSize: 11,
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontWeight: '600',
     },
     // Date Navigation Styles
     dateNavigationButton: {
-        backgroundColor: '#F0FDF4',
-        borderColor: '#BBF7D0',
+        backgroundColor: Colors.successLight,
+        borderColor: Colors.successBorder,
         minWidth: 120,
     },
     dateNavigationButtonText: {
-        color: '#10B981',
+        color: Colors.successText,
     },
     currentDateContainer: {
         alignItems: 'center',
@@ -4348,45 +4347,45 @@ const styles = StyleSheet.create({
     currentDateBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#ECFDF5',
+        backgroundColor: Colors.successLight,
         paddingHorizontal: 16,
         paddingVertical: 8,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#BBF7D0',
+        borderColor: Colors.successBorder,
         gap: 8,
         marginBottom: 4,
     },
     currentDateText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#059669',
+        color: Colors.successText,
     },
     currentDateSubtext: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontStyle: 'italic',
     },
     // Compact Date Navigation Styles
     navButtonTextDisabled: {
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
     },
     // iOS date picker sheet (Android uses the OS dialog instead)
     datePickerBackdrop: {
         flex: 1,
         backgroundColor: 'rgba(15, 23, 42, 0.55)',
         justifyContent: 'center',
-        paddingHorizontal: 24,
+        paddingHorizontal: 26,
     },
     datePickerSheet: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 18,
         padding: 16,
     },
     datePickerTitle: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         textAlign: 'center',
         marginBottom: 4,
     },
@@ -4400,29 +4399,29 @@ const styles = StyleSheet.create({
         paddingVertical: 12,
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         alignItems: 'center',
     },
     datePickerCancelText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     datePickerConfirm: {
         flex: 1.4,
         paddingVertical: 12,
         borderRadius: 10,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         alignItems: 'center',
     },
     datePickerConfirmText: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     // Simple Empty State Styles (keeps all UI elements visible)
     simpleEmptyState: {
-        padding: 40,
+        padding: 42,
         alignItems: 'center',
         justifyContent: 'center',
         minHeight: 200,
@@ -4432,9 +4431,9 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     simpleEmptyTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: INK,
+        color: Colors.textPrimary,
         letterSpacing: -0.2,
         textAlign: 'center',
     },
@@ -4449,7 +4448,7 @@ const styles = StyleSheet.create({
         marginTop: 20,
     },
     removeFilterButtonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 14,
         fontWeight: '600',
     },
@@ -4458,8 +4457,8 @@ const styles = StyleSheet.create({
         opacity: 0.8,
     },
     navButtonLoading: {
-        backgroundColor: '#F0FDF4',
-        borderColor: '#BBF7D0',
+        backgroundColor: Colors.successLight,
+        borderColor: Colors.successBorder,
     },
     dateBadgeLoading: {
         opacity: 0.9,
@@ -4485,7 +4484,7 @@ const styles = StyleSheet.create({
     transferProjectName: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#334155',
+        color: Colors.textPrimary,
         marginLeft: 6,
         flex: 1,
     },
@@ -4503,14 +4502,14 @@ const styles = StyleSheet.create({
         gap: 6,
     },
     contractorLabel: {
-        fontSize: 12.5,
+        fontSize: 13,
         fontWeight: '500',
         color: Colors.textSecondary,
     },
     contractorName: {
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '700',
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
         flex: 1,
     },
     // ⚠️ Warning Tab Styles
@@ -4525,9 +4524,9 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.surface,
         borderRadius: 20,
         padding: 16,
-        marginBottom: 18,
+        marginBottom: 16,
         borderWidth: 1,
-        borderColor: '#E8EDF4',
+        borderColor: Colors.border,
         shadowColor: '#0F172A',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.05,
@@ -4545,9 +4544,9 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     warningTotalAmount: {
-        fontSize: 32,
-        fontWeight: '800',
-        color: INK,
+        fontSize: 34,
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.8,
         marginTop: 2,
         fontVariant: ['tabular-nums'],
@@ -4555,7 +4554,7 @@ const styles = StyleSheet.create({
     warningGrid: {
         flexDirection: 'row',
         flexWrap: 'wrap',
-        marginTop: 14,
+        marginTop: 16,
         gap: 8,
     },
     warningGridItem: {
@@ -4581,18 +4580,18 @@ const styles = StyleSheet.create({
     warningGridValue: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         marginTop: 3,
         fontVariant: ['tabular-nums'],
     },
     warningGridCount: {
-        fontSize: 12.5,
-        color: Colors.primaryDark,
+        fontSize: 13,
+        color: Colors.primaryText,
         marginTop: 2,
         fontWeight: '600',
     },
     warningCategorySection: {
-        marginBottom: 14,
+        marginBottom: 16,
     },
     warningCategoryHeader: {
         flexDirection: 'row',
@@ -4600,10 +4599,10 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         backgroundColor: Colors.surface,
         borderRadius: 16,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         minHeight: 56,
         borderWidth: 1,
-        borderColor: '#E8EDF4',
+        borderColor: Colors.border,
     },
     warningCategoryHeaderTitleRow: {
         flexDirection: 'row',
@@ -4623,7 +4622,7 @@ const styles = StyleSheet.create({
     warningCategoryTitleText: {
         fontSize: 15,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
     },
     warningCategoryBadge: {
         backgroundColor: Colors.fill,
@@ -4634,12 +4633,12 @@ const styles = StyleSheet.create({
     warningCategoryBadgeText: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#475569',
+        color: Colors.textSecondary,
     },
     warningCategoryAmountText: {
         fontSize: 15,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         flexShrink: 0,
         fontVariant: ['tabular-nums'],
     },
@@ -4651,10 +4650,10 @@ const styles = StyleSheet.create({
         opacity: 0.85,
     },
     pendingDueChip: {
-        backgroundColor: '#FFFBEB',
+        backgroundColor: Colors.warningLight,
     },
     pendingDueChipText: {
-        color: '#B45309',
+        color: Colors.orangeText,
         fontWeight: '600',
     },
     pendingAmountContainer: {
@@ -4663,18 +4662,18 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         backgroundColor: Colors.warningLight,
         paddingVertical: 12,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         borderRadius: 14,
         marginBottom: 12,
     },
     pendingAmountLabel: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#92400E',
+        color: Colors.orangeText,
     },
     pendingAmountValue: {
         fontSize: 19,
-        fontWeight: '800',
+        fontWeight: '700',
         color: Colors.warningText,
         letterSpacing: -0.3,
         flexShrink: 1,
@@ -4692,12 +4691,12 @@ const styles = StyleSheet.create({
         marginBottom: 12,
     },
     warningCard: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 14,
-        padding: 14,
+        padding: 16,
         marginBottom: 10,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.04,
@@ -4705,8 +4704,8 @@ const styles = StyleSheet.create({
         elevation: 2,
     },
     warningCardPaid: {
-        backgroundColor: '#F8FAFC',
-        borderColor: '#E2E8F0',
+        backgroundColor: Colors.background,
+        borderColor: Colors.border,
         opacity: 0.8,
     },
     warningCardHeader: {
@@ -4724,30 +4723,30 @@ const styles = StyleSheet.create({
         marginRight: 8,
     },
     warningCategoryBadgeTag: {
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         paddingHorizontal: 8,
         paddingVertical: 3,
         borderRadius: 6,
     },
     warningCategoryTagText: {
         fontSize: 11,
-        color: '#475569',
+        color: Colors.textSecondary,
         fontWeight: '600',
     },
     warningAmountText: {
         fontSize: 16,
-        fontWeight: '800',
-        color: '#0F172A',
+        fontWeight: '700',
+        color: Colors.textPrimary,
         flexShrink: 0,
     },
     warningAmountTextPaid: {
-        color: '#10B981',
+        color: Colors.successText,
         textDecorationLine: 'line-through',
     },
     warningTitle: {
         fontSize: 15,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         marginBottom: 6,
     },
     warningMetaRow: {
@@ -4766,25 +4765,25 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 4,
-        backgroundColor: '#FFFBEB',
+        backgroundColor: Colors.warningLight,
         paddingHorizontal: 6,
         paddingVertical: 2,
         borderRadius: 4,
     },
     warningMetaText: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     warningMetaTextDue: {
         fontSize: 11,
-        color: '#B45309',
+        color: Colors.orangeText,
         fontWeight: '600',
     },
     warningDescription: {
         fontSize: 12,
-        color: '#475569',
-        backgroundColor: '#F8FAFC',
+        color: Colors.textSecondary,
+        backgroundColor: Colors.background,
         padding: 8,
         borderRadius: 6,
         marginBottom: 10,
@@ -4812,7 +4811,7 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.fill,
     },
     warningActionBtnText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 14,
         fontWeight: '700',
     },
@@ -4821,12 +4820,12 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: 5,
         minHeight: 44,
-        paddingHorizontal: 18,
+        paddingHorizontal: 16,
         borderRadius: 22,
         backgroundColor: Colors.primaryLight,
     },
     warningActionSecondaryBtnText: {
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
         fontSize: 14,
         fontWeight: '700',
     },
@@ -4834,16 +4833,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         paddingVertical: 36,
-        paddingHorizontal: 24,
+        paddingHorizontal: 26,
         backgroundColor: Colors.surface,
         borderRadius: 20,
         borderWidth: 1,
-        borderColor: '#E8EDF4',
+        borderColor: Colors.border,
     },
     emptyWarningTitle: {
         fontSize: 17,
         fontWeight: '700',
-        color: INK,
+        color: Colors.textPrimary,
     },
     emptyWarningSubtitle: {
         fontSize: 14,
@@ -4853,7 +4852,7 @@ const styles = StyleSheet.create({
         lineHeight: 20,
     },
     warningModalContent: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderTopLeftRadius: 20,
         borderTopRightRadius: 20,
         padding: 20,
@@ -4864,17 +4863,17 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingBottom: 14,
+        paddingBottom: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     warningModalTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
     },
     warningModalBody: {
-        marginTop: 14,
+        marginTop: 16,
     },
     warningModalBadgeRow: {
         flexDirection: 'row',
@@ -4885,17 +4884,17 @@ const styles = StyleSheet.create({
     warningModalItemTitle: {
         fontSize: 17,
         fontWeight: '700',
-        color: '#0F172A',
-        marginBottom: 14,
+        color: Colors.textPrimary,
+        marginBottom: 16,
     },
     warningModalDetailBox: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
-        padding: 14,
+        padding: 16,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         gap: 10,
-        marginBottom: 14,
+        marginBottom: 16,
     },
     warningModalDetailRow: {
         flexDirection: 'row',
@@ -4904,18 +4903,18 @@ const styles = StyleSheet.create({
     },
     warningModalDetailLabel: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     warningModalDetailVal: {
         fontSize: 13,
-        color: '#0F172A',
+        color: Colors.textPrimary,
         fontWeight: '600',
     },
     warningModalDetailAmount: {
         fontSize: 16,
-        color: '#0F172A',
-        fontWeight: '800',
+        color: Colors.textPrimary,
+        fontWeight: '700',
     },
     warningModalDescBox: {
         marginBottom: 16,
@@ -4923,12 +4922,12 @@ const styles = StyleSheet.create({
     warningModalDescTitle: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#334155',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     warningModalDescText: {
         fontSize: 13,
-        color: '#475569',
+        color: Colors.textSecondary,
         lineHeight: 18,
     },
     warningModalActions: {
@@ -4944,7 +4943,7 @@ const styles = StyleSheet.create({
         borderRadius: 24,
     },
     warningModalPrimaryBtnText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 15,
         fontWeight: '700',
     },
@@ -4989,7 +4988,7 @@ const styles = StyleSheet.create({
     },
     segmentSelected: {
         backgroundColor: Colors.surface,
-        shadowColor: INK,
+        shadowColor: Colors.textPrimary,
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.08,
         shadowRadius: 3,
@@ -5001,7 +5000,7 @@ const styles = StyleSheet.create({
         color: Colors.textSecondary,
     },
     segmentTextSelected: {
-        color: INK,
+        color: Colors.textPrimary,
     },
     segmentBadge: {
         minWidth: 20,
@@ -5013,9 +5012,9 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.errorText,
     },
     segmentBadgeText: {
-        fontSize: 11.5,
+        fontSize: 12,
         fontWeight: '700',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontVariant: ['tabular-nums'],
     },
     chipScroll: {
@@ -5039,16 +5038,16 @@ const styles = StyleSheet.create({
         borderColor: Colors.border,
     },
     chipSelected: {
-        backgroundColor: INK,
-        borderColor: INK,
+        backgroundColor: Colors.textPrimary,
+        borderColor: Colors.textPrimary,
     },
     chipText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#334155',
+        color: Colors.textPrimary,
     },
     chipTextSelected: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     subChipRow: {
         flexDirection: 'row',
@@ -5067,12 +5066,12 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.primaryLight,
     },
     subChipText: {
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '600',
         color: Colors.textSecondary,
     },
     subChipTextSelected: {
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
 
     // Day stepper — the heading of the feed
@@ -5111,8 +5110,8 @@ const styles = StyleSheet.create({
     dayStepTitle: {
         flexShrink: 1,
         fontSize: 22,
-        fontWeight: '800',
-        color: INK,
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.5,
     },
     dayStepCaption: {
@@ -5127,15 +5126,15 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: 6,
         minHeight: 36,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         borderRadius: 18,
         marginTop: 10,
         backgroundColor: Colors.primaryLight,
     },
     backToTodayText: {
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '700',
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
 
     // Empty states
@@ -5161,7 +5160,7 @@ const styles = StyleSheet.create({
     paymentTitle: {
         fontSize: 16,
         fontWeight: '700',
-        color: INK,
+        color: Colors.textPrimary,
         lineHeight: 22,
     },
     paymentPayee: {
@@ -5180,15 +5179,15 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.primaryLight,
     },
     paymentPayeeAvatarText: {
-        fontSize: 11.5,
+        fontSize: 12,
         fontWeight: '700',
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
     paymentPayeeName: {
         flexShrink: 1,
         fontSize: 14,
         fontWeight: '600',
-        color: '#334155',
+        color: Colors.textPrimary,
     },
     warningGridLabelRow: {
         flexDirection: 'row',
@@ -5197,7 +5196,7 @@ const styles = StyleSheet.create({
         gap: 4,
     },
     warningGridLabelActive: {
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
     warningCategoryHeaderRight: {
         flexDirection: 'row',
@@ -5205,6 +5204,6 @@ const styles = StyleSheet.create({
         gap: 8,
         flexShrink: 0,
     },
-});
+})));
 
 export default NotificationPage;

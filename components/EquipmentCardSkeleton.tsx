@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Skeleton } from 'moti/skeleton';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
+import { Colors, themed } from '@/constants/theme';
 
 // Placeholder mirroring EquipmentCard's layout (icon + name/category header,
 // detail rows, footer status badge + date) shown while the equipment list loads.
@@ -44,9 +45,9 @@ export const EquipmentListSkeleton: React.FC<{ count?: number }> = ({ count = 4 
   </>
 );
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     marginHorizontal: 20,
     marginVertical: 8,
     borderRadius: 12,
@@ -82,8 +83,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F3F4F6',
+    borderTopColor: Colors.borderLight,
   },
-});
+})));
 
 export default EquipmentCardSkeleton;

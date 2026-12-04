@@ -2,6 +2,7 @@ import React from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { OtherCost } from '@/types/otherCost';
+import { Colors, themed } from '@/constants/theme';
 
 interface Props {
   cost: OtherCost;
@@ -39,7 +40,7 @@ const OtherCostCard: React.FC<Props> = ({ cost, animation }) => {
     <Animated.View style={[styles.card, cardStyle]}>
       {/* Icon */}
       <View style={styles.iconBox}>
-        <Ionicons name="receipt-outline" size={22} color="#3A78B5" />
+        <Ionicons name="receipt-outline" size={22} color={Colors.primaryText} />
       </View>
 
       {/* Info */}
@@ -48,7 +49,7 @@ const OtherCostCard: React.FC<Props> = ({ cost, animation }) => {
           {cost.name ?? cost.title ?? '—'}
         </Text>
         {cost.category ? (
-          <Text style={[styles.description, { color: '#3A78B5', fontWeight: '600', fontSize: 11, marginBottom: 2 }]}>
+          <Text style={[styles.description, { color: Colors.primaryText, fontWeight: '600', fontSize: 11, marginBottom: 2 }]}>
             {cost.category}
           </Text>
         ) : null}
@@ -72,17 +73,17 @@ const OtherCostCard: React.FC<Props> = ({ cost, animation }) => {
 
 export default OtherCostCard;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 16,
     marginHorizontal: 16,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -94,7 +95,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     flexShrink: 0,
@@ -105,12 +106,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 3,
   },
   description: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     lineHeight: 17,
   },
   right: {
@@ -119,13 +120,13 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: 16,
-    fontWeight: '800',
-    color: '#1E293B',
+    fontWeight: '700',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   date: {
     fontSize: 11,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
-});
+})));

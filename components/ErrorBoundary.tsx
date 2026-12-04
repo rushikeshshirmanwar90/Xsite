@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface State {
   hasError: boolean;
@@ -47,36 +48,36 @@ class ErrorBoundary extends React.Component<
   }
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: { 
     flex: 1, 
     justifyContent: 'center', 
     alignItems: 'center', 
-    padding: 24,
-    backgroundColor: '#fff'
+    padding: 26,
+    backgroundColor: Colors.surface
   },
   title: { 
-    fontSize: 20, 
+    fontSize: 19, 
     fontWeight: '600', 
     marginBottom: 12, 
-    color: '#1a1a1a' 
+    color: Colors.textPrimary 
   },
   message: { 
     fontSize: 14, 
-    color: '#666', 
+    color: Colors.textSecondary, 
     textAlign: 'center', 
-    marginBottom: 24 
+    marginBottom: 26 
   },
   button: { 
-    backgroundColor: '#2563eb', 
-    paddingHorizontal: 24, 
+    backgroundColor: Colors.primary, 
+    paddingHorizontal: 26, 
     paddingVertical: 12, 
     borderRadius: 8 
   },
   buttonText: { 
-    color: '#fff', 
+    color: Colors.onPrimary, 
     fontWeight: '600' 
   },
-});
+})));
 
 export default ErrorBoundary;

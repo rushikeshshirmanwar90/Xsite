@@ -1,4 +1,4 @@
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { getClientId } from '@/functions/clientId';
 import { Staff } from '@/types/staff';
 import { Ionicons } from '@expo/vector-icons';
@@ -17,7 +17,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const INK = '#0F172A';
 
 // The API returns at most this many; a full page means there may be older ones
 const ACTIVITY_LIMIT = 100;
@@ -52,12 +51,12 @@ interface GroupedActivities {
 
 // Tinted tones from the shared palette — each label holds ≥4.5:1 on its tint.
 // Green means something was added, red that something was removed; everything else is neutral blue.
-const ACTION_TONES: Record<string, { bg: string; fg: string }> = {
+const ACTION_TONES: Record<string, { bg: string; fg: string }> = themed(() => ({
     create: { bg: Colors.successLight, fg: Colors.successText },
     import: { bg: Colors.successLight, fg: Colors.successText },
     delete: { bg: Colors.errorLight, fg: Colors.errorText },
-};
-const DEFAULT_TONE = { bg: Colors.primaryLight, fg: Colors.primaryDark };
+}));
+const DEFAULT_TONE = themed(() => ({ bg: Colors.primaryLight, fg: Colors.primaryText }));
 
 // "mini_section" → "Mini section", "site-engineer" → "Site engineer"
 const humanize = (value?: string) => {
@@ -233,7 +232,7 @@ const StaffDetailScreen: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel="Back"
         >
-            <Ionicons name="arrow-back" size={22} color={INK} />
+            <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
         </TouchableOpacity>
     );
 
@@ -271,7 +270,7 @@ const StaffDetailScreen: React.FC = () => {
                         refreshing={refreshing}
                         onRefresh={onRefresh}
                         colors={[Colors.primary]}
-                        tintColor={Colors.primary}
+                        tintColor={Colors.primaryText}
                     />
                 }
                 contentContainerStyle={styles.scrollContent}
@@ -302,7 +301,7 @@ const StaffDetailScreen: React.FC = () => {
 
                 {loading ? (
                     <View style={styles.stateContainer}>
-                        <ActivityIndicator size="large" color={Colors.primary} />
+                        <ActivityIndicator size="large" color={Colors.primaryText} />
                         <Text style={styles.loadingText}>Loading activity…</Text>
                     </View>
                 ) : error ? (
@@ -317,14 +316,14 @@ const StaffDetailScreen: React.FC = () => {
                             onPress={() => fetchStaffActivities()}
                             accessibilityRole="button"
                         >
-                            <Ionicons name="refresh" size={17} color="#FFFFFF" />
+                            <Ionicons name="refresh" size={17} color={Colors.onPrimary} />
                             <Text style={styles.retryButtonText}>Try Again</Text>
                         </TouchableOpacity>
                     </View>
                 ) : activities.length === 0 ? (
                     <View style={styles.stateContainer}>
                         <View style={styles.stateIconBadge}>
-                            <Ionicons name="time-outline" size={30} color={Colors.primaryDark} />
+                            <Ionicons name="time-outline" size={30} color={Colors.primaryText} />
                         </View>
                         <Text style={styles.stateTitle}>No activity yet</Text>
                         <Text style={styles.stateBody}>
@@ -409,7 +408,7 @@ const StaffDetailScreen: React.FC = () => {
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: Colors.background,
@@ -435,8 +434,8 @@ const styles = StyleSheet.create({
     },
     headerTitle: {
         fontSize: 22,
-        fontWeight: '800',
-        color: INK,
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.5,
     },
     scroll: {
@@ -451,14 +450,14 @@ const styles = StyleSheet.create({
     profile: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 14,
+        gap: 16,
         backgroundColor: Colors.surface,
         marginHorizontal: 16,
         marginTop: 16,
         padding: 16,
         borderRadius: 20,
         borderWidth: 1,
-        borderColor: '#E8EDF4',
+        borderColor: Colors.border,
     },
     avatar: {
         width: 56,
@@ -469,9 +468,9 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     avatarText: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
     profileInfo: {
         flex: 1,
@@ -479,14 +478,14 @@ const styles = StyleSheet.create({
     },
     profileName: {
         fontSize: 19,
-        fontWeight: '800',
-        color: INK,
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.3,
     },
     profileRole: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#334155',
+        color: Colors.textPrimary,
     },
     profileEmail: {
         fontSize: 13,
@@ -496,9 +495,9 @@ const styles = StyleSheet.create({
         alignItems: 'flex-end',
     },
     countNumber: {
-        fontSize: 26,
-        fontWeight: '800',
-        color: INK,
+        fontSize: 28,
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.6,
         fontVariant: ['tabular-nums'],
     },
@@ -514,7 +513,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         paddingVertical: 48,
-        paddingHorizontal: 24,
+        paddingHorizontal: 26,
         minHeight: 280,
     },
     stateIconBadge: {
@@ -527,9 +526,9 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     stateTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: INK,
+        color: Colors.textPrimary,
         letterSpacing: -0.2,
         textAlign: 'center',
     },
@@ -542,7 +541,7 @@ const styles = StyleSheet.create({
         maxWidth: 300,
     },
     loadingText: {
-        marginTop: 14,
+        marginTop: 16,
         fontSize: 15,
         color: Colors.textSecondary,
     },
@@ -557,7 +556,7 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.primary,
     },
     retryButtonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 15,
         fontWeight: '700',
     },
@@ -580,7 +579,7 @@ const styles = StyleSheet.create({
     dateHeader: {
         fontSize: 17,
         fontWeight: '700',
-        color: INK,
+        color: Colors.textPrimary,
         letterSpacing: -0.3,
     },
     dateCount: {
@@ -614,10 +613,10 @@ const styles = StyleSheet.create({
     activityCard: {
         flex: 1,
         backgroundColor: Colors.surface,
-        padding: 14,
+        padding: 16,
         borderRadius: 16,
         borderWidth: 1,
-        borderColor: '#E8EDF4',
+        borderColor: Colors.border,
         marginBottom: 12,
     },
     activityCardLast: {
@@ -633,7 +632,7 @@ const styles = StyleSheet.create({
         flex: 1,
         fontSize: 15,
         fontWeight: '600',
-        color: INK,
+        color: Colors.textPrimary,
         lineHeight: 20,
     },
     activityTime: {
@@ -644,7 +643,7 @@ const styles = StyleSheet.create({
     activityMessage: {
         fontSize: 14,
         lineHeight: 19,
-        color: '#475569',
+        color: Colors.textSecondary,
         marginTop: 6,
     },
     activityMeta: {
@@ -673,14 +672,14 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         fontSize: 13,
         fontWeight: '500',
-        color: '#475569',
+        color: Colors.textSecondary,
     },
     limitNote: {
         fontSize: 13,
         color: Colors.textSecondary,
         textAlign: 'center',
-        marginTop: 24,
+        marginTop: 26,
     },
-});
+})));
 
 export default StaffDetailScreen;

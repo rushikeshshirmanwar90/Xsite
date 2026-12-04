@@ -9,6 +9,7 @@ import {
     ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Colors, themed } from '@/constants/theme';
 
 interface OTPVerificationModalProps {
     visible: boolean;
@@ -71,13 +72,13 @@ const OTPVerificationModal: React.FC<OTPVerificationModalProps> = ({
                     {/* Header */}
                     <View style={styles.header}>
                         <View style={styles.iconContainer}>
-                            <Ionicons name="mail-outline" size={32} color="#3A78B5" />
+                            <Ionicons name="mail-outline" size={32} color={Colors.primaryText} />
                         </View>
                         <TouchableOpacity
                             style={styles.closeButton}
                             onPress={handleClose}
                         >
-                            <Ionicons name="close" size={24} color="#64748B" />
+                            <Ionicons name="close" size={24} color={Colors.textSecondary} />
                         </TouchableOpacity>
                     </View>
 
@@ -93,7 +94,7 @@ const OTPVerificationModal: React.FC<OTPVerificationModalProps> = ({
                         <TextInput
                             style={styles.input}
                             placeholder="Enter 6-digit OTP"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor={Colors.textTertiary}
                             value={otp}
                             onChangeText={(text) => {
                                 setOtp(text.replace(/[^0-9]/g, ''));
@@ -108,7 +109,7 @@ const OTPVerificationModal: React.FC<OTPVerificationModalProps> = ({
                     {/* Error Message */}
                     {error ? (
                         <View style={styles.errorContainer}>
-                            <Ionicons name="alert-circle" size={16} color="#EF4444" />
+                            <Ionicons name="alert-circle" size={16} color={Colors.errorText} />
                             <Text style={styles.errorText}>{error}</Text>
                         </View>
                     ) : null}
@@ -123,10 +124,10 @@ const OTPVerificationModal: React.FC<OTPVerificationModalProps> = ({
                         disabled={loading || otp.length !== 6}
                     >
                         {loading ? (
-                            <ActivityIndicator color="#FFFFFF" />
+                            <ActivityIndicator color={Colors.onPrimary} />
                         ) : (
                             <>
-                                <Ionicons name="checkmark-circle" size={20} color="#FFFFFF" />
+                                <Ionicons name="checkmark-circle" size={20} color={Colors.onPrimary} />
                                 <Text style={styles.verifyButtonText}>Verify Email</Text>
                             </>
                         )}
@@ -142,7 +143,7 @@ const OTPVerificationModal: React.FC<OTPVerificationModalProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     overlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -151,9 +152,9 @@ const styles = StyleSheet.create({
         padding: 20,
     },
     modalContainer: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
-        padding: 24,
+        padding: 26,
         width: '100%',
         maxWidth: 400,
         shadowColor: '#000',
@@ -172,7 +173,7 @@ const styles = StyleSheet.create({
         width: 56,
         height: 56,
         borderRadius: 28,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -180,40 +181,40 @@ const styles = StyleSheet.create({
         padding: 8,
     },
     title: {
-        fontSize: 24,
+        fontSize: 22,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     subtitle: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginBottom: 4,
     },
     email: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#3A78B5',
-        marginBottom: 24,
+        color: Colors.primaryText,
+        marginBottom: 26,
     },
     inputContainer: {
         marginBottom: 16,
     },
     input: {
         borderWidth: 2,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         borderRadius: 12,
         padding: 16,
-        fontSize: 24,
+        fontSize: 22,
         fontWeight: '600',
         textAlign: 'center',
         letterSpacing: 8,
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     errorContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FEE2E2',
+        backgroundColor: Colors.errorLight,
         padding: 12,
         borderRadius: 8,
         marginBottom: 16,
@@ -221,11 +222,11 @@ const styles = StyleSheet.create({
     },
     errorText: {
         fontSize: 14,
-        color: '#EF4444',
+        color: Colors.errorText,
         flex: 1,
     },
     verifyButton: {
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         borderRadius: 12,
         padding: 16,
         flexDirection: 'row',
@@ -235,19 +236,19 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     verifyButtonDisabled: {
-        backgroundColor: '#CBD5E1',
+        backgroundColor: Colors.fillStrong,
     },
     verifyButtonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 16,
         fontWeight: '600',
     },
     infoText: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         textAlign: 'center',
         lineHeight: 18,
     },
-});
+})));
 
 export default OTPVerificationModal;

@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { SimpleNotificationService } from '@/services/SimpleNotificationService';
 import PushTokenService from '@/services/pushTokenService';
+import { Colors, themed } from '@/constants/theme';
 
 export default function NotificationPermissionFixer() {
   const [loading, setLoading] = useState(false);
@@ -188,7 +189,7 @@ export default function NotificationPermissionFixer() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Ionicons name="settings-outline" size={24} color="#3A78B5" />
+        <Ionicons name="settings-outline" size={24} color={Colors.primaryText} />
         <Text style={styles.title}>Notification Permission Fixer</Text>
       </View>
 
@@ -200,7 +201,7 @@ export default function NotificationPermissionFixer() {
           onPress={checkCurrentStatus}
           disabled={loading}
         >
-          <Ionicons name="information-circle-outline" size={20} color="#FFFFFF" />
+          <Ionicons name="information-circle-outline" size={20} color={Colors.onPrimary} />
           <Text style={styles.buttonText}>Check Current Status</Text>
         </TouchableOpacity>
 
@@ -209,7 +210,7 @@ export default function NotificationPermissionFixer() {
           onPress={setupNotificationsComplete}
           disabled={loading}
         >
-          <Ionicons name="checkmark-circle-outline" size={20} color="#FFFFFF" />
+          <Ionicons name="checkmark-circle-outline" size={20} color={Colors.onPrimary} />
           <Text style={styles.buttonText}>
             {loading ? 'Setting Up...' : 'Complete Setup (Recommended)'}
           </Text>
@@ -220,7 +221,7 @@ export default function NotificationPermissionFixer() {
           onPress={requestPermissionsOnly}
           disabled={loading}
         >
-          <Ionicons name="shield-checkmark-outline" size={20} color="#FFFFFF" />
+          <Ionicons name="shield-checkmark-outline" size={20} color={Colors.onPrimary} />
           <Text style={styles.buttonText}>Request Permissions Only</Text>
         </TouchableOpacity>
 
@@ -229,7 +230,7 @@ export default function NotificationPermissionFixer() {
           onPress={registerTokenOnly}
           disabled={loading}
         >
-          <Ionicons name="key-outline" size={20} color="#FFFFFF" />
+          <Ionicons name="key-outline" size={20} color={Colors.onPrimary} />
           <Text style={styles.buttonText}>Register Token Only</Text>
         </TouchableOpacity>
 
@@ -238,7 +239,7 @@ export default function NotificationPermissionFixer() {
           onPress={clearAllData}
           disabled={loading}
         >
-          <Ionicons name="trash-outline" size={20} color="#FFFFFF" />
+          <Ionicons name="trash-outline" size={20} color={Colors.onPrimary} />
           <Text style={styles.buttonText}>Clear All Data</Text>
         </TouchableOpacity>
       </View>
@@ -256,14 +257,14 @@ export default function NotificationPermissionFixer() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     margin: 16,
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -276,14 +277,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   title: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#1F2937',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     marginLeft: 8,
   },
   status: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     marginBottom: 16,
     textAlign: 'center',
     fontStyle: 'italic',
@@ -301,38 +302,38 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   primaryButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
   successButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
   },
   warningButton: {
-    backgroundColor: '#F59E0B',
+    backgroundColor: Colors.warning,
   },
   dangerButton: {
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.error,
   },
   buttonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '600',
   },
   instructions: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
     padding: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
   },
   instructionsTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   instructionsText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     lineHeight: 18,
   },
-});
+})));

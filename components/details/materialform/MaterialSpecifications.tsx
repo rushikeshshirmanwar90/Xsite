@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SPEC_FIELD_CONFIG } from './constants';
 import { sharedStyles } from './styles';
 import { CustomSpec, MaterialFormData } from './types';
+import { Colors, themed } from '@/constants/theme';
 
 interface MaterialSpecificationsProps {
   specFields: string[];
@@ -107,7 +108,7 @@ const MaterialSpecifications: React.FC<MaterialSpecificationsProps> = ({
                       placeholder={`Enter custom ${config.label.toLowerCase()}`}
                       value={customValue}
                       onChangeText={(value) => handleCustomSpecChange(field, value)}
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor={Colors.textTertiary}
                       returnKeyType="done"
                       onSubmitEditing={() => handleCustomSpecSubmit(field)}
                       autoCapitalize="none"
@@ -119,7 +120,7 @@ const MaterialSpecifications: React.FC<MaterialSpecificationsProps> = ({
                         onPress={() => cancelCustomSpec(field)}
                         activeOpacity={0.7}
                       >
-                        <Ionicons name="close" size={16} color="#EF4444" />
+                        <Ionicons name="close" size={16} color={Colors.errorText} />
                       </TouchableOpacity>
                       <TouchableOpacity
                         style={[styles.customSpecActionButton, styles.customSpecSaveButton]}
@@ -127,7 +128,7 @@ const MaterialSpecifications: React.FC<MaterialSpecificationsProps> = ({
                         activeOpacity={0.7}
                         disabled={!customValue.trim()}
                       >
-                        <Ionicons name="checkmark" size={16} color="#10B981" />
+                        <Ionicons name="checkmark" size={16} color={Colors.successText} />
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -158,7 +159,7 @@ const MaterialSpecifications: React.FC<MaterialSpecificationsProps> = ({
                             activeOpacity={0.7}
                           >
                             <View style={styles.customSpecOptionContent}>
-                              <Ionicons name="create-outline" size={18} color="#3A78B5" />
+                              <Ionicons name="create-outline" size={18} color={Colors.primaryText} />
                               <Text style={[sharedStyles.dropdownItemText, styles.customSpecOptionText]}>
                                 Enter Custom Value
                               </Text>
@@ -199,7 +200,7 @@ const MaterialSpecifications: React.FC<MaterialSpecificationsProps> = ({
                 value={formData.specs[field] || ''}
                 onChangeText={(value) => onSpecChange(field, value)}
                 keyboardType={config.type === 'number' ? 'decimal-pad' : 'default'}
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={Colors.textTertiary}
               />
             )}
           </View>
@@ -220,7 +221,7 @@ const MaterialSpecifications: React.FC<MaterialSpecificationsProps> = ({
                 onPress={() => onRemoveCustomSpec(index)}
                 activeOpacity={0.7}
               >
-                <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                <Ionicons name="trash-outline" size={16} color={Colors.errorText} />
               </TouchableOpacity>
             </View>
           ))}
@@ -243,7 +244,7 @@ type Styles = {
   [key: string]: ViewStyle | TextStyle | any;
 };
 
-const styles = StyleSheet.create<Styles>({
+const styles = themed(() => (StyleSheet.create<Styles>({
   specSectionHeader: {
     flexDirection: 'row' as const,
     justifyContent: 'space-between' as const,
@@ -256,13 +257,13 @@ const styles = StyleSheet.create<Styles>({
     gap: 4,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: '#C4D8FC',
+    backgroundColor: Colors.primaryBorder,
     borderRadius: 6,
   },
   addSpecButtonSmallText: {
     fontSize: 13,
     fontWeight: '600' as const,
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   dropdownScrollView: {
     maxHeight: 200,
@@ -283,20 +284,20 @@ const styles = StyleSheet.create<Styles>({
     width: 32,
     height: 32,
     borderRadius: 6,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     justifyContent: 'center' as const,
     alignItems: 'center' as const,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   customSpecSaveButton: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#10B981',
+    backgroundColor: Colors.successLight,
+    borderColor: Colors.success,
   },
   customSpecOption: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderBottomWidth: 1,
-    borderBottomColor: '#C4D8FC',
+    borderBottomColor: Colors.primaryBorder,
   },
   customSpecOptionContent: {
     flexDirection: 'row' as const,
@@ -304,18 +305,18 @@ const styles = StyleSheet.create<Styles>({
     gap: 8,
   },
   customSpecOptionText: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
     fontWeight: '600' as const,
   },
   customSpecHint: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 4,
     fontStyle: 'italic' as const,
   },
   dropdownSeparator: {
     height: 1,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     marginVertical: 4,
   },
   customSpecsContainer: {
@@ -324,19 +325,19 @@ const styles = StyleSheet.create<Styles>({
   customSpecsTitle: {
     fontSize: 14,
     fontWeight: '600' as const,
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   customSpecItem: {
     flexDirection: 'row' as const,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 8,
     padding: 12,
     marginBottom: 8,
     alignItems: 'center' as const,
     justifyContent: 'space-between' as const,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   customSpecContent: {
     flex: 1,
@@ -344,20 +345,20 @@ const styles = StyleSheet.create<Styles>({
   customSpecName: {
     fontSize: 14,
     fontWeight: '600' as const,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   customSpecValue: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   removeSpecButton: {
     padding: 4,
     borderRadius: 4,
   },
   removeSpecButtonText: {
-    fontSize: 18,
-    color: '#EF4444',
+    fontSize: 19,
+    color: Colors.errorText,
   },
   emptySpecsContainer: {
     alignItems: 'center' as const,
@@ -369,10 +370,10 @@ const styles = StyleSheet.create<Styles>({
   },
   emptySpecsSubtext: {
     fontSize: 14,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     textAlign: 'center' as const,
     maxWidth: 240,
   },
-});
+})));
 
 export default MaterialSpecifications;

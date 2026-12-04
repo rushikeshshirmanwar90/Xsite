@@ -28,6 +28,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ReportGenerator from '@/components/profile/ReportGenerator';
+import { Colors, themed } from '@/constants/theme';
 
 interface UserData {
     name?: string;
@@ -609,8 +610,8 @@ const CompanyProfile: React.FC = () => {
         if (clientData.license === null || clientData.license === undefined) {
             return {
                 status: 'No License Data',
-                color: '#94A3B8',
-                bgColor: '#F8FAFC',
+                color: Colors.textTertiary,
+                bgColor: Colors.background,
                 icon: 'alert-circle-outline'
             };
         }
@@ -619,8 +620,8 @@ const CompanyProfile: React.FC = () => {
         if (clientData.license === -1) {
             return {
                 status: '♾️ Lifetime',
-                color: '#10B981',
-                bgColor: '#ECFDF5',
+                color: Colors.successText,
+                bgColor: Colors.successLight,
                 icon: 'infinite-outline'
             };
         }
@@ -629,8 +630,8 @@ const CompanyProfile: React.FC = () => {
         if (clientData.license === 0) {
             return {
                 status: 'License Expired',
-                color: '#EF4444',
-                bgColor: '#FEF2F2',
+                color: Colors.errorText,
+                bgColor: Colors.errorLight,
                 icon: 'close-circle-outline'
             };
         }
@@ -642,8 +643,8 @@ const CompanyProfile: React.FC = () => {
             
             return {
                 status: `${clientData.license} ${daysText} left`,
-                color: isExpiringSoon ? '#F59E0B' : '#3A78B5',
-                bgColor: isExpiringSoon ? '#FEF3C7' : '#EAF0FE',
+                color: isExpiringSoon ? Colors.warningText : Colors.primaryText,
+                bgColor: isExpiringSoon ? Colors.warningBorder : Colors.primaryLight,
                 icon: isExpiringSoon ? 'warning-outline' : 'time-outline'
             };
         }
@@ -651,8 +652,8 @@ const CompanyProfile: React.FC = () => {
         // Fallback for unexpected values
         return {
             status: 'Unknown Status',
-            color: '#94A3B8',
-            bgColor: '#F8FAFC',
+            color: Colors.textTertiary,
+            bgColor: Colors.background,
             icon: 'help-circle-outline'
         };
     };
@@ -781,7 +782,7 @@ const CompanyProfile: React.FC = () => {
 
     return (
         <SafeAreaView style={styles.container}>
-            <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+            <StatusBar barStyle="dark-content" backgroundColor={Colors.surface} />
 
             <ScrollView 
                 showsVerticalScrollIndicator={false}
@@ -789,8 +790,8 @@ const CompanyProfile: React.FC = () => {
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        colors={['#3A78B5']}
-                        tintColor="#3A78B5"
+                        colors={[Colors.primary]}
+                        tintColor={Colors.primaryText}
                     />
                 }
             >
@@ -798,14 +799,14 @@ const CompanyProfile: React.FC = () => {
                 {!isCurrentUserStaff && !licenseAccess.hasAccess && (
                     <View style={styles.expiredLicenseWarning}>
                         <View style={styles.expiredLicenseHeader}>
-                            <Ionicons name="warning" size={24} color="#EF4444" />
+                            <Ionicons name="warning" size={24} color={Colors.errorText} />
                             <Text style={styles.expiredLicenseTitle}>License Expired</Text>
                         </View>
                         <Text style={styles.expiredLicenseMessage}>
                             {licenseAccess.message}
                         </Text>
                         <TouchableOpacity style={styles.contactSupportButton}>
-                            <Ionicons name="call" size={16} color="#FFFFFF" />
+                            <Ionicons name="call" size={16} color={Colors.onPrimary} />
                             <Text style={styles.contactSupportText}>Contact Support</Text>
                         </TouchableOpacity>
                     </View>
@@ -815,7 +816,7 @@ const CompanyProfile: React.FC = () => {
                 {!isCurrentUserStaff && licenseAccess.hasAccess && typeof clientData.license === 'number' && clientData.license > 0 && clientData.license <= 7 && (
                     <View style={styles.expiringSoonWarning}>
                         <View style={styles.expiringSoonHeader}>
-                            <Ionicons name="time" size={20} color="#F59E0B" />
+                            <Ionicons name="time" size={20} color={Colors.warningText} />
                             <Text style={styles.expiringSoonTitle}>License Expiring Soon</Text>
                         </View>
                         <Text style={styles.expiringSoonMessage}>
@@ -837,7 +838,7 @@ const CompanyProfile: React.FC = () => {
                     <Text style={styles.userEmail}>{userData.email || 'email@example.com'}</Text>
                     {!isCurrentUserStaff && (clientData.companyName || userData.company) && (
                         <View style={styles.companyBadge}>
-                            <Ionicons name="business" size={14} color="#3A78B5" />
+                            <Ionicons name="business" size={14} color={Colors.primaryText} />
                             <Text style={styles.companyText}>{clientData.companyName || userData.company}</Text>
                         </View>
                     )}
@@ -850,7 +851,7 @@ const CompanyProfile: React.FC = () => {
                         {!isCurrentUserStaff && (
                             <View style={[styles.statCard, styles.statCardPrimary]}>
                                 <View style={styles.statIconContainer}>
-                                    <Ionicons name="folder-open" size={24} color="#3A78B5" />
+                                    <Ionicons name="folder-open" size={24} color={Colors.primaryText} />
                                 </View>
                                 {loading ? (
                                     <InlineSkeleton width={40} height={22} />
@@ -872,7 +873,7 @@ const CompanyProfile: React.FC = () => {
                                 activeOpacity={0.7}
                             >
                                 <View style={styles.statIconContainer}>
-                                    <Ionicons name="cash" size={24} color="#EF4444" />
+                                    <Ionicons name="cash" size={24} color={Colors.errorText} />
                                 </View>
                                 {loading ? (
                                     <InlineSkeleton width={70} height={22} />
@@ -881,7 +882,7 @@ const CompanyProfile: React.FC = () => {
                                 )}
                                 <Text style={styles.statLabel}>Total Spent</Text>
                                 <View style={styles.cardClickIndicator}>
-                                    <Ionicons name="chevron-forward" size={16} color="#EF4444" />
+                                    <Ionicons name="chevron-forward" size={16} color={Colors.errorText} />
                                 </View>
                             </TouchableOpacity>
                         )}
@@ -927,9 +928,9 @@ const CompanyProfile: React.FC = () => {
                                             <View style={styles.licenseDetailRow}>
                                                 <Text style={styles.licenseDetailLabel}>License Days:</Text>
                                                 <Text style={[styles.licenseDetailValue, { 
-                                                    color: clientData.license === -1 ? '#10B981' : 
-                                                           clientData.license === 0 ? '#EF4444' : 
-                                                           clientData.license <= 7 ? '#F59E0B' : '#3A78B5' 
+                                                    color: clientData.license === -1 ? Colors.successText : 
+                                                           clientData.license === 0 ? Colors.error : 
+                                                           clientData.license <= 7 ? Colors.warning : Colors.primary 
                                                 }]}>
                                                     {clientData.license === -1 ? 'Unlimited' : clientData.license}
                                                 </Text>
@@ -951,8 +952,8 @@ const CompanyProfile: React.FC = () => {
                                             <View style={styles.licenseDetailRow}>
                                                 <Text style={styles.licenseDetailLabel}>Status:</Text>
                                                 <Text style={[styles.licenseDetailValue, { 
-                                                    color: clientData.license === -1 ? '#10B981' : 
-                                                           clientData.license > 0 ? '#10B981' : '#EF4444'
+                                                    color: clientData.license === -1 ? Colors.successText : 
+                                                           clientData.license > 0 ? Colors.success : Colors.error
                                                 }]}>
                                                     {clientData.license === -1 ? 'Active (Lifetime)' : 
                                                      clientData.license > 0 ? 'Active' : 'Inactive'}
@@ -964,7 +965,7 @@ const CompanyProfile: React.FC = () => {
                                     {/* License Warning/Info Messages */}
                                     {clientData.license === 0 && (
                                         <View style={styles.licenseWarning}>
-                                            <Ionicons name="warning" size={16} color="#EF4444" />
+                                            <Ionicons name="warning" size={16} color={Colors.errorText} />
                                             <Text style={styles.licenseWarningText}>
                                                 Your license has expired. Please contact support to renew.
                                             </Text>
@@ -973,21 +974,21 @@ const CompanyProfile: React.FC = () => {
 
                                     {typeof clientData.license === 'number' && clientData.license > 0 && clientData.license <= 7 && (
                                         <View style={styles.licenseWarning}>
-                                            <Ionicons name="alert-circle" size={16} color="#F59E0B" />
-                                            <Text style={[styles.licenseWarningText, { color: '#F59E0B' }]}>
+                                            <Ionicons name="alert-circle" size={16} color={Colors.warningText} />
+                                            <Text style={[styles.licenseWarningText, { color: Colors.warningText }]}>
                                                 Your license expires soon. Consider renewing to avoid interruption.
                                             </Text>
                                         </View>
                                     )}
 
                                     {clientData.license === -1 && (
-                                        <View style={[styles.licenseWarning, { backgroundColor: '#ECFDF5', borderColor: '#10B981', borderWidth: 2 }]}>
-                                            <Ionicons name="shield-checkmark" size={20} color="#10B981" />
+                                        <View style={[styles.licenseWarning, { backgroundColor: Colors.successLight, borderColor: Colors.success, borderWidth: 2 }]}>
+                                            <Ionicons name="shield-checkmark" size={20} color={Colors.successText} />
                                             <View style={{ flex: 1 }}>
-                                                <Text style={[styles.licenseWarningText, { color: '#10B981', fontWeight: '700', fontSize: 14 }]}>
+                                                <Text style={[styles.licenseWarningText, { color: Colors.successText, fontWeight: '700', fontSize: 14 }]}>
                                                     🎉 Lifetime Access Activated!
                                                 </Text>
-                                                <Text style={[styles.licenseWarningText, { color: '#059669', fontSize: 12, marginTop: 4 }]}>
+                                                <Text style={[styles.licenseWarningText, { color: Colors.successText, fontSize: 12, marginTop: 4 }]}>
                                                     You have unlimited access to all features forever. No expiration date!
                                                 </Text>
                                             </View>
@@ -1005,7 +1006,7 @@ const CompanyProfile: React.FC = () => {
                         <View style={[styles.infoCard, styles.shareCard]}>
                             <View style={styles.shareHeader}>
                                 <View style={styles.shareIconContainer}>
-                                    <Ionicons name="qr-code-outline" size={24} color="#3A78B5" />
+                                    <Ionicons name="qr-code-outline" size={24} color={Colors.primaryText} />
                                 </View>
                                 <View style={styles.shareContent}>
                                     <Text style={styles.shareTitle}>Get Connected</Text>
@@ -1029,8 +1030,8 @@ const CompanyProfile: React.FC = () => {
                                             timestamp: new Date().toISOString()
                                         })}
                                         size={150}
-                                        color="#1E293B"
-                                        backgroundColor="#FFFFFF"
+                                        color={Colors.textPrimary}
+                                        backgroundColor={Colors.surface}
                                     />
                                     <View style={styles.qrCodeInfo}>
                                         <Text style={styles.qrCodeTitle}>Staff QR Code</Text>
@@ -1060,7 +1061,7 @@ const CompanyProfile: React.FC = () => {
                                 <Ionicons 
                                     name={isSharing ? "hourglass-outline" : "share-outline"} 
                                     size={20} 
-                                    color="#FFFFFF" 
+                                    color={Colors.onPrimary} 
                                 />
                                 <Text style={styles.shareButtonText}>
                                     {isSharing ? 'Sharing...' : 'Share QR Code'}
@@ -1079,7 +1080,7 @@ const CompanyProfile: React.FC = () => {
                         {loadingClient ? (
                             <View style={styles.infoRow}>
                                 <View style={styles.infoIconContainer}>
-                                    <Ionicons name="hourglass-outline" size={20} color="#64748B" />
+                                    <Ionicons name="hourglass-outline" size={20} color={Colors.textSecondary} />
                                 </View>
                                 <View style={styles.infoContent}>
                                     <Text style={styles.infoLabel}>Loading</Text>
@@ -1095,13 +1096,13 @@ const CompanyProfile: React.FC = () => {
                                             <>
                                                 <View style={styles.infoRow}>
                                                     <View style={styles.infoIconContainer}>
-                                                        <Ionicons name="business-outline" size={20} color="#10B981" />
+                                                        <Ionicons name="business-outline" size={20} color={Colors.successText} />
                                                     </View>
                                                     <View style={styles.infoContent}>
                                                         <Text style={styles.infoLabel}>
                                                             Assigned Clients ({user.clients.length})
                                                         </Text>
-                                                        <Text style={[styles.infoValue, { color: '#10B981', fontWeight: '700' }]}>
+                                                        <Text style={[styles.infoValue, { color: Colors.successText, fontWeight: '700' }]}>
                                                             Multiple clients assigned
                                                         </Text>
                                                     </View>
@@ -1111,13 +1112,13 @@ const CompanyProfile: React.FC = () => {
                                                 {user.clients.map((client: any, index: number) => (
                                                     <View key={client.clientId || index} style={[styles.infoRow, { paddingLeft: 20 }]}>
                                                         <View style={styles.infoIconContainer}>
-                                                            <Ionicons name="arrow-forward" size={16} color="#64748B" />
+                                                            <Ionicons name="arrow-forward" size={16} color={Colors.textSecondary} />
                                                         </View>
                                                         <View style={styles.infoContent}>
                                                             <Text style={styles.infoLabel}>
                                                                 Client {index + 1}
                                                                 {client.assignedAt && (
-                                                                    <Text style={{ fontSize: 10, color: '#94A3B8' }}>
+                                                                    <Text style={{ fontSize: 11, color: Colors.textTertiary }}>
                                                                         {' '}• Assigned {new Date(client.assignedAt).toLocaleDateString()}
                                                                     </Text>
                                                                 )}
@@ -1126,7 +1127,7 @@ const CompanyProfile: React.FC = () => {
                                                                 {client.clientName || 'Unknown Client'}
                                                             </Text>
                                                             {client.clientId && (
-                                                                <Text style={[styles.infoLabel, { fontSize: 10, marginTop: 2 }]}>
+                                                                <Text style={[styles.infoLabel, { fontSize: 11, marginTop: 2 }]}>
                                                                     ID: {client.clientId}
                                                                 </Text>
                                                             )}
@@ -1137,11 +1138,11 @@ const CompanyProfile: React.FC = () => {
                                         ) : (
                                             <View style={styles.infoRow}>
                                                 <View style={styles.infoIconContainer}>
-                                                    <Ionicons name="alert-circle-outline" size={20} color="#F59E0B" />
+                                                    <Ionicons name="alert-circle-outline" size={20} color={Colors.warningText} />
                                                 </View>
                                                 <View style={styles.infoContent}>
                                                     <Text style={styles.infoLabel}>Assignment Status</Text>
-                                                    <Text style={[styles.infoValue, { color: '#F59E0B' }]}>
+                                                    <Text style={[styles.infoValue, { color: Colors.warningText }]}>
                                                         Not assigned to any client yet
                                                     </Text>
                                                 </View>
@@ -1154,7 +1155,7 @@ const CompanyProfile: React.FC = () => {
                                         {clientData.companyName && (
                                             <View style={styles.infoRow}>
                                                 <View style={styles.infoIconContainer}>
-                                                    <Ionicons name="business-outline" size={20} color="#64748B" />
+                                                    <Ionicons name="business-outline" size={20} color={Colors.textSecondary} />
                                                 </View>
                                                 <View style={styles.infoContent}>
                                                     <Text style={styles.infoLabel}>Company Name</Text>
@@ -1166,7 +1167,7 @@ const CompanyProfile: React.FC = () => {
                                         {clientData.email && (
                                             <View style={styles.infoRow}>
                                                 <View style={styles.infoIconContainer}>
-                                                    <Ionicons name="mail-outline" size={20} color="#64748B" />
+                                                    <Ionicons name="mail-outline" size={20} color={Colors.textSecondary} />
                                                 </View>
                                                 <View style={styles.infoContent}>
                                                     <Text style={styles.infoLabel}>Email</Text>
@@ -1178,7 +1179,7 @@ const CompanyProfile: React.FC = () => {
                                         {clientData.phone && (
                                             <View style={styles.infoRow}>
                                                 <View style={styles.infoIconContainer}>
-                                                    <Ionicons name="call-outline" size={20} color="#64748B" />
+                                                    <Ionicons name="call-outline" size={20} color={Colors.textSecondary} />
                                                 </View>
                                                 <View style={styles.infoContent}>
                                                     <Text style={styles.infoLabel}>Phone</Text>
@@ -1190,7 +1191,7 @@ const CompanyProfile: React.FC = () => {
                                         {clientData.gstNumber && (
                                             <View style={styles.infoRow}>
                                                 <View style={styles.infoIconContainer}>
-                                                    <Ionicons name="document-text-outline" size={20} color="#64748B" />
+                                                    <Ionicons name="document-text-outline" size={20} color={Colors.textSecondary} />
                                                 </View>
                                                 <View style={styles.infoContent}>
                                                     <Text style={styles.infoLabel}>GST Number</Text>
@@ -1202,7 +1203,7 @@ const CompanyProfile: React.FC = () => {
                                         {clientData.address && (
                                             <View style={styles.infoRow}>
                                                 <View style={styles.infoIconContainer}>
-                                                    <Ionicons name="location-outline" size={20} color="#64748B" />
+                                                    <Ionicons name="location-outline" size={20} color={Colors.textSecondary} />
                                                 </View>
                                                 <View style={styles.infoContent}>
                                                     <Text style={styles.infoLabel}>Address</Text>
@@ -1219,7 +1220,7 @@ const CompanyProfile: React.FC = () => {
                                         {!clientData.email && !clientData.phone && (
                                             <View style={styles.infoRow}>
                                                 <View style={styles.infoIconContainer}>
-                                                    <Ionicons name="alert-circle-outline" size={20} color="#F59E0B" />
+                                                    <Ionicons name="alert-circle-outline" size={20} color={Colors.warningText} />
                                                 </View>
                                                 <View style={styles.infoContent}>
                                                     <Text style={styles.infoLabel}>No Data</Text>
@@ -1243,13 +1244,13 @@ const CompanyProfile: React.FC = () => {
                                 <>
                                     <View style={styles.infoRow}>
                                         <View style={styles.infoIconContainer}>
-                                            <Ionicons name="folder-open-outline" size={20} color="#3A78B5" />
+                                            <Ionicons name="folder-open-outline" size={20} color={Colors.primaryText} />
                                         </View>
                                         <View style={styles.infoContent}>
                                             <Text style={styles.infoLabel}>
                                                 Total Projects ({user.assignedProjects.length})
                                             </Text>
-                                            <Text style={[styles.infoValue, { color: '#3A78B5', fontWeight: '700' }]}>
+                                            <Text style={[styles.infoValue, { color: Colors.primaryText, fontWeight: '700' }]}>
                                                 Working on multiple projects
                                             </Text>
                                         </View>
@@ -1263,22 +1264,22 @@ const CompanyProfile: React.FC = () => {
                                                     name={project.status === 'active' ? 'play-circle' : 
                                                           project.status === 'completed' ? 'checkmark-circle' : 'pause-circle'} 
                                                     size={16} 
-                                                    color={project.status === 'active' ? '#10B981' : 
-                                                           project.status === 'completed' ? '#3A78B5' : '#F59E0B'} 
+                                                    color={project.status === 'active' ? Colors.successText : 
+                                                           project.status === 'completed' ? Colors.primary : Colors.warning} 
                                                 />
                                             </View>
                                             <View style={styles.infoContent}>
                                                 <Text style={styles.infoLabel}>
                                                     Project {index + 1}
                                                     {project.assignedAt && (
-                                                        <Text style={{ fontSize: 10, color: '#94A3B8' }}>
+                                                        <Text style={{ fontSize: 11, color: Colors.textTertiary }}>
                                                             {' '}• Assigned {new Date(project.assignedAt).toLocaleDateString()}
                                                         </Text>
                                                     )}
                                                     <Text style={{ 
-                                                        fontSize: 10, 
-                                                        color: project.status === 'active' ? '#10B981' : 
-                                                               project.status === 'completed' ? '#3A78B5' : '#F59E0B',
+                                                        fontSize: 11, 
+                                                        color: project.status === 'active' ? Colors.successText : 
+                                                               project.status === 'completed' ? Colors.primary : Colors.warning,
                                                         fontWeight: '600',
                                                         marginLeft: 8
                                                     }}>
@@ -1292,7 +1293,7 @@ const CompanyProfile: React.FC = () => {
                                                     Client: {project.clientName || 'Unknown Client'}
                                                 </Text>
                                                 {project.projectId && (
-                                                    <Text style={[styles.infoLabel, { fontSize: 10, marginTop: 1 }]}>
+                                                    <Text style={[styles.infoLabel, { fontSize: 11, marginTop: 1 }]}>
                                                         ID: {project.projectId}
                                                     </Text>
                                                 )}
@@ -1303,11 +1304,11 @@ const CompanyProfile: React.FC = () => {
                             ) : (
                                 <View style={styles.infoRow}>
                                     <View style={styles.infoIconContainer}>
-                                        <Ionicons name="folder-outline" size={20} color="#94A3B8" />
+                                        <Ionicons name="folder-outline" size={20} color={Colors.textTertiary} />
                                     </View>
                                     <View style={styles.infoContent}>
                                         <Text style={styles.infoLabel}>Project Status</Text>
-                                        <Text style={[styles.infoValue, { color: '#94A3B8' }]}>
+                                        <Text style={[styles.infoValue, { color: Colors.textTertiary }]}>
                                             No projects assigned yet
                                         </Text>
                                     </View>
@@ -1330,7 +1331,7 @@ const CompanyProfile: React.FC = () => {
                             >
                                 <View style={styles.qrCodeButtonLeft}>
                                     <View style={styles.qrCodeButtonIcon}>
-                                        <Ionicons name="qr-code-outline" size={22} color="#3A78B5" />
+                                        <Ionicons name="qr-code-outline" size={22} color={Colors.primaryText} />
                                     </View>
                                     <View style={styles.qrCodeButtonContent}>
                                         <Text style={styles.qrCodeButtonTitle}>View QR Code</Text>
@@ -1340,7 +1341,7 @@ const CompanyProfile: React.FC = () => {
                                     </View>
                                 </View>
                                 <View style={styles.qrCodeButtonBadge}>
-                                    <Ionicons name="scan" size={16} color="#3A78B5" />
+                                    <Ionicons name="scan" size={16} color={Colors.primaryText} />
                                 </View>
                             </TouchableOpacity>
 
@@ -1354,7 +1355,7 @@ const CompanyProfile: React.FC = () => {
                                 activeOpacity={0.7}
                                 disabled={isSharing}
                             >
-                                <Ionicons name="share-outline" size={18} color="#3A78B5" />
+                                <Ionicons name="share-outline" size={18} color={Colors.primaryText} />
                                 <Text style={styles.shareButtonSecondaryText}>Share QR Code</Text>
                             </TouchableOpacity>
                         </View>
@@ -1369,7 +1370,7 @@ const CompanyProfile: React.FC = () => {
                     <View style={styles.infoCard}>
                         <View style={styles.infoRow}>
                             <View style={styles.infoIconContainer}>
-                                <Ionicons name="mail-outline" size={20} color="#64748B" />
+                                <Ionicons name="mail-outline" size={20} color={Colors.textSecondary} />
                             </View>
                             <View style={styles.infoContent}>
                                 <Text style={styles.infoLabel}>Email</Text>
@@ -1384,7 +1385,7 @@ const CompanyProfile: React.FC = () => {
                         {!loading && userData.phone && (
                             <View style={styles.infoRow}>
                                 <View style={styles.infoIconContainer}>
-                                    <Ionicons name="call-outline" size={20} color="#64748B" />
+                                    <Ionicons name="call-outline" size={20} color={Colors.textSecondary} />
                                 </View>
                                 <View style={styles.infoContent}>
                                     <Text style={styles.infoLabel}>Phone</Text>
@@ -1399,7 +1400,7 @@ const CompanyProfile: React.FC = () => {
                         {!isCurrentUserStaff && !loading && userData.clientId && (
                             <View style={styles.infoRow}>
                                 <View style={styles.infoIconContainer}>
-                                    <Ionicons name="key-outline" size={20} color="#64748B" />
+                                    <Ionicons name="key-outline" size={20} color={Colors.textSecondary} />
                                 </View>
                                 <View style={styles.infoContent}>
                                     <Text style={styles.infoLabel}>Client ID</Text>
@@ -1411,7 +1412,7 @@ const CompanyProfile: React.FC = () => {
                         {loading && (
                             <View style={styles.infoRow}>
                                 <View style={styles.infoIconContainer}>
-                                    <Ionicons name="hourglass-outline" size={20} color="#64748B" />
+                                    <Ionicons name="hourglass-outline" size={20} color={Colors.textSecondary} />
                                 </View>
                                 <View style={styles.infoContent}>
                                     <Text style={styles.infoLabel}>Loading</Text>
@@ -1446,14 +1447,14 @@ const CompanyProfile: React.FC = () => {
                     >
                         <View style={styles.activityButtonLeft}>
                             <View style={styles.activityButtonIcon}>
-                                <Ionicons name="time-outline" size={22} color="#3A78B5" />
+                                <Ionicons name="time-outline" size={22} color={Colors.primaryText} />
                             </View>
                             <View style={styles.activityButtonContent}>
                                 <Text style={styles.activityButtonTitle}>View My Activities</Text>
                                 <Text style={styles.activityButtonSubtitle}>See your complete activity history</Text>
                             </View>
                         </View>
-                        <Ionicons name="chevron-forward" size={20} color="#CBD5E1" />
+                        <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
                     </TouchableOpacity>
                 </View>
 
@@ -1469,7 +1470,7 @@ const CompanyProfile: React.FC = () => {
                         >
                             <View style={styles.activityButtonLeft}>
                                 <View style={styles.activityButtonIcon}>
-                                    <Ionicons name="wallet-outline" size={22} color="#3A78B5" />
+                                    <Ionicons name="wallet-outline" size={22} color={Colors.primaryText} />
                                 </View>
                                 <View style={styles.activityButtonContent}>
                                     <Text style={styles.activityButtonTitle}>
@@ -1482,7 +1483,7 @@ const CompanyProfile: React.FC = () => {
                                     </Text>
                                 </View>
                             </View>
-                            <Ionicons name="chevron-forward" size={20} color="#CBD5E1" />
+                            <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
                         </TouchableOpacity>
                     </View>
                 )}
@@ -1498,7 +1499,7 @@ const CompanyProfile: React.FC = () => {
                         >
                             <View style={styles.reportButtonLeft}>
                                 <View style={styles.reportButtonIcon}>
-                                    <Ionicons name="document-text-outline" size={22} color="#10B981" />
+                                    <Ionicons name="document-text-outline" size={22} color={Colors.successText} />
                                 </View>
                                 <View style={styles.reportButtonContent}>
                                     <Text style={styles.reportButtonTitle}>Generate Complete Report</Text>
@@ -1506,7 +1507,7 @@ const CompanyProfile: React.FC = () => {
                                 </View>
                             </View>
                             <View style={styles.reportButtonBadge}>
-                                <Ionicons name="download" size={16} color="#10B981" />
+                                <Ionicons name="download" size={16} color={Colors.successText} />
                             </View>
                         </TouchableOpacity>
                     </View>
@@ -1519,7 +1520,7 @@ const CompanyProfile: React.FC = () => {
                         onPress={handleLogout}
                         activeOpacity={0.8}
                     >
-                        <Ionicons name="log-out-outline" size={22} color="#EF4444" />
+                        <Ionicons name="log-out-outline" size={22} color={Colors.errorText} />
                         <Text style={styles.logoutText}>Logout</Text>
                     </TouchableOpacity>
                 </View>
@@ -1557,7 +1558,7 @@ const CompanyProfile: React.FC = () => {
                                     style={styles.qrModalCloseButton}
                                     onPress={() => setShowQRCode(false)}
                                 >
-                                    <Ionicons name="close" size={24} color="#64748B" />
+                                    <Ionicons name="close" size={24} color={Colors.textSecondary} />
                                 </TouchableOpacity>
                             </View>
                             
@@ -1574,8 +1575,8 @@ const CompanyProfile: React.FC = () => {
                                             timestamp: new Date().toISOString()
                                         })}
                                         size={200}
-                                        color="#1E293B"
-                                        backgroundColor="#FFFFFF"
+                                        color={Colors.textPrimary}
+                                        backgroundColor={Colors.surface}
                                     />
                                     <View style={styles.modalQrCodeInfo}>
                                         <Text style={styles.modalQrCodeTitle}>Staff QR Code</Text>
@@ -1627,7 +1628,7 @@ const CompanyProfile: React.FC = () => {
                                 <View style={styles.qrInfoRow}>
                                     <Text style={styles.qrInfoLabel}>Status:</Text>
                                     <Text style={[styles.qrInfoValue, { 
-                                        color: userData.clientId ? '#10B981' : '#F59E0B' 
+                                        color: userData.clientId ? Colors.successText : Colors.warningText 
                                     }]}>
                                         {userData.clientId ? 'Assigned to Client' : 'Not Assigned'}
                                     </Text>
@@ -1650,7 +1651,7 @@ const CompanyProfile: React.FC = () => {
                                 <Ionicons 
                                     name={isSharing ? "hourglass-outline" : "share-outline"} 
                                     size={18} 
-                                    color="#3A78B5" 
+                                    color={Colors.primaryText} 
                                 />
                                 <Text style={styles.modalShareButtonText}>
                                     {isSharing ? 'Sharing...' : 'Share This QR Code'}
@@ -1664,19 +1665,19 @@ const CompanyProfile: React.FC = () => {
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
     },
     header: {
         paddingTop: 32,
         paddingBottom: 32,
-        paddingHorizontal: 24,
+        paddingHorizontal: 26,
         alignItems: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderBottomWidth: 1,
-        borderBottomColor: '#E2E8F0',
+        borderBottomColor: Colors.border,
     },
     avatarContainer: {
         marginBottom: 16,
@@ -1685,61 +1686,61 @@ const styles = StyleSheet.create({
         width: 88,
         height: 88,
         borderRadius: 44,
-        backgroundColor: '#DCEEFF',
+        backgroundColor: Colors.primaryLight,
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 3,
-        borderColor: '#B8D8F8',
+        borderColor: Colors.primaryBorder,
     },
     avatarText: {
-        fontSize: 30,
+        fontSize: 28,
         fontWeight: '700',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     userName: {
         fontSize: 22,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 4,
         letterSpacing: -0.4,
     },
     userEmail: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginBottom: 12,
         fontWeight: '500',
     },
     companyBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#DCEEFF',
+        backgroundColor: Colors.primaryLight,
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 16,
         gap: 6,
         borderWidth: 1,
-        borderColor: '#B8D8F8',
+        borderColor: Colors.primaryBorder,
     },
     companyText: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     staffBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#ECFDF5',
+        backgroundColor: Colors.successLight,
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 16,
         gap: 6,
         borderWidth: 1,
-        borderColor: '#BBF7D0',
+        borderColor: Colors.successBorder,
     },
     staffBadgeText: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#10B981',
+        color: Colors.successText,
     },
     statsContainer: {
         padding: 16,
@@ -1752,7 +1753,7 @@ const styles = StyleSheet.create({
     },
     statCard: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         padding: 16,
         alignItems: 'center',
@@ -1764,16 +1765,16 @@ const styles = StyleSheet.create({
         borderWidth: 1,
     },
     statCardPrimary: {
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
     },
     statCardSuccess: {
-        borderColor: '#D1FAE5',
+        borderColor: Colors.successBorder,
     },
     statCardWarning: {
-        borderColor: '#FEF3C7',
+        borderColor: Colors.warningBorder,
     },
     statCardDanger: {
-        borderColor: '#FEE2E2',
+        borderColor: Colors.errorBorder,
     },
     cardClickIndicator: {
         position: 'absolute',
@@ -1785,29 +1786,29 @@ const styles = StyleSheet.create({
         marginBottom: 8,
     },
     statValue: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     statLabel: {
         fontSize: 12,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
         textAlign: 'center',
     },
     section: {
         paddingHorizontal: 16,
-        marginBottom: 24,
+        marginBottom: 26,
     },
     sectionTitle: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 12,
     },
     infoCard: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         padding: 16,
         shadowColor: '#000',
@@ -1816,17 +1817,17 @@ const styles = StyleSheet.create({
         shadowRadius: 2,
         elevation: 1,
         borderWidth: 1,
-        borderColor: '#F1F5F9',
+        borderColor: Colors.borderLight,
     },
     urgentCard: {
-        borderColor: '#FED7AA',
-        backgroundColor: '#FFFBEB',
+        borderColor: Colors.warningBorder,
+        backgroundColor: Colors.warningLight,
         shadowColor: '#F59E0B',
         shadowOpacity: 0.1,
     },
     shareCard: {
-        borderColor: '#C4D8FC',
-        backgroundColor: '#F8FAFC',
+        borderColor: Colors.primaryBorder,
+        backgroundColor: Colors.background,
         shadowColor: '#3A78B5',
         shadowOpacity: 0.1,
     },
@@ -1835,13 +1836,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 12,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     infoIconContainer: {
         width: 40,
         height: 40,
         borderRadius: 10,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
@@ -1851,17 +1852,17 @@ const styles = StyleSheet.create({
     },
     infoLabel: {
         fontSize: 12,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         fontWeight: '500',
         marginBottom: 2,
     },
     infoValue: {
         fontSize: 15,
-        color: '#1E293B',
+        color: Colors.textPrimary,
         fontWeight: '600',
     },
     menuCard: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         overflow: 'hidden',
         shadowColor: '#000',
@@ -1870,7 +1871,7 @@ const styles = StyleSheet.create({
         shadowRadius: 2,
         elevation: 1,
         borderWidth: 1,
-        borderColor: '#F1F5F9',
+        borderColor: Colors.borderLight,
     },
     menuItem: {
         flexDirection: 'row',
@@ -1881,7 +1882,7 @@ const styles = StyleSheet.create({
     },
     menuItemBorder: {
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     menuItemLeft: {
         flexDirection: 'row',
@@ -1892,26 +1893,26 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 10,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
     },
     menuItemText: {
         fontSize: 15,
-        color: '#1E293B',
+        color: Colors.textPrimary,
         fontWeight: '500',
     },
     logoutButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         paddingVertical: 16,
         gap: 10,
         borderWidth: 2,
-        borderColor: '#FEE2E2',
+        borderColor: Colors.errorBorder,
         shadowColor: '#EF4444',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
@@ -1921,29 +1922,29 @@ const styles = StyleSheet.create({
     logoutText: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#EF4444',
+        color: Colors.errorText,
     },
     footer: {
         alignItems: 'center',
-        paddingVertical: 24,
-        paddingBottom: 40,
+        paddingVertical: 26,
+        paddingBottom: 42,
     },
     footerText: {
         fontSize: 13,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         fontWeight: '500',
         marginBottom: 4,
     },
     footerVersion: {
         fontSize: 12,
-        color: '#CBD5E1',
+        color: Colors.textTertiary,
     },
     // Activity button styles
     activityButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         padding: 16,
         shadowColor: '#000',
@@ -1952,7 +1953,7 @@ const styles = StyleSheet.create({
         shadowRadius: 2,
         elevation: 1,
         borderWidth: 1,
-        borderColor: '#F1F5F9',
+        borderColor: Colors.borderLight,
     },
     activityButtonLeft: {
         flexDirection: 'row',
@@ -1963,7 +1964,7 @@ const styles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 12,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
@@ -1974,19 +1975,19 @@ const styles = StyleSheet.create({
     activityButtonTitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     activityButtonSubtitle: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     // Report button styles
     reportButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         padding: 16,
         shadowColor: '#000',
@@ -1995,7 +1996,7 @@ const styles = StyleSheet.create({
         shadowRadius: 2,
         elevation: 1,
         borderWidth: 1,
-        borderColor: '#D1FAE5',
+        borderColor: Colors.successBorder,
     },
     reportButtonLeft: {
         flexDirection: 'row',
@@ -2006,7 +2007,7 @@ const styles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 12,
-        backgroundColor: '#ECFDF5',
+        backgroundColor: Colors.successLight,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
@@ -2017,18 +2018,18 @@ const styles = StyleSheet.create({
     reportButtonTitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     reportButtonSubtitle: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     reportButtonBadge: {
         width: 32,
         height: 32,
         borderRadius: 8,
-        backgroundColor: '#ECFDF5',
+        backgroundColor: Colors.successLight,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -2037,7 +2038,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         padding: 16,
         shadowColor: '#000',
@@ -2046,7 +2047,7 @@ const styles = StyleSheet.create({
         shadowRadius: 2,
         elevation: 1,
         borderWidth: 1,
-        borderColor: '#E9D5FF',
+        borderColor: Colors.purpleBorder,
     },
     qrCodeButtonLeft: {
         flexDirection: 'row',
@@ -2057,7 +2058,7 @@ const styles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 12,
-        backgroundColor: '#F3E8FF',
+        backgroundColor: Colors.purpleLight,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
@@ -2068,18 +2069,18 @@ const styles = StyleSheet.create({
     qrCodeButtonTitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     qrCodeButtonSubtitle: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     qrCodeButtonBadge: {
         width: 32,
         height: 32,
         borderRadius: 8,
-        backgroundColor: '#F3E8FF',
+        backgroundColor: Colors.purpleLight,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -2092,9 +2093,9 @@ const styles = StyleSheet.create({
         padding: 20,
     },
     qrModalContainer: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 20,
-        padding: 24,
+        padding: 26,
         width: '100%',
         maxWidth: 350,
         alignItems: 'center',
@@ -2109,26 +2110,26 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         width: '100%',
-        marginBottom: 24,
+        marginBottom: 26,
     },
     qrModalTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     qrModalCloseButton: {
         width: 32,
         height: 32,
         borderRadius: 16,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         justifyContent: 'center',
         alignItems: 'center',
     },
     qrCodeContainer: {
         padding: 20,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
-        marginBottom: 24,
+        marginBottom: 26,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
@@ -2137,7 +2138,7 @@ const styles = StyleSheet.create({
     },
     qrInfoContainer: {
         width: '100%',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         padding: 16,
         marginBottom: 16,
@@ -2145,7 +2146,7 @@ const styles = StyleSheet.create({
     qrInfoTitle: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 12,
         textAlign: 'center',
     },
@@ -2157,12 +2158,12 @@ const styles = StyleSheet.create({
     },
     qrInfoLabel: {
         fontSize: 13,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     qrInfoValue: {
         fontSize: 13,
-        color: '#1F2937',
+        color: Colors.textPrimary,
         fontWeight: '600',
         flex: 1,
         textAlign: 'right',
@@ -2170,24 +2171,24 @@ const styles = StyleSheet.create({
     },
     qrInstructions: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         textAlign: 'center',
         lineHeight: 18,
         paddingHorizontal: 8,
     },
     // Debug button styles
     debugButton: {
-        backgroundColor: '#F3F4F6',
+        backgroundColor: Colors.fill,
         paddingHorizontal: 16,
         paddingVertical: 8,
         borderRadius: 8,
         marginTop: 12,
         borderWidth: 1,
-        borderColor: '#D1D5DB',
+        borderColor: Colors.border,
     },
     debugButtonText: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         textAlign: 'center',
         fontWeight: '500',
     },
@@ -2195,7 +2196,7 @@ const styles = StyleSheet.create({
     embeddedQrContainer: {
         alignItems: 'center',
         padding: 20,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         marginBottom: 16,
     },
@@ -2205,14 +2206,14 @@ const styles = StyleSheet.create({
     embeddedQrTitle: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     embeddedQrId: {
         fontSize: 12,
         fontFamily: 'monospace',
-        color: '#6B7280',
-        backgroundColor: '#F3F4F6',
+        color: Colors.textSecondary,
+        backgroundColor: Colors.fill,
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 6,
@@ -2220,7 +2221,7 @@ const styles = StyleSheet.create({
     },
     embeddedQrInstructions: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         textAlign: 'center',
         lineHeight: 16,
     },
@@ -2234,7 +2235,7 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 12,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
@@ -2245,18 +2246,18 @@ const styles = StyleSheet.create({
     shareTitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     shareSubtitle: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     shareButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         paddingHorizontal: 20,
         paddingVertical: 12,
         borderRadius: 10,
@@ -2266,18 +2267,18 @@ const styles = StyleSheet.create({
     shareButtonText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     shareButtonSecondary: {
-        backgroundColor: '#F3E8FF',
+        backgroundColor: Colors.purpleLight,
         borderWidth: 1,
-        borderColor: '#E9D5FF',
+        borderColor: Colors.purpleBorder,
         marginTop: 12,
     },
     shareButtonSecondaryText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     shareButtonDisabled: {
         opacity: 0.6,
@@ -2288,25 +2289,25 @@ const styles = StyleSheet.create({
         marginTop: 16,
         paddingTop: 16,
         borderTopWidth: 1,
-        borderTopColor: '#E5E7EB',
+        borderTopColor: Colors.border,
     },
     qrCodeTitle: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     qrCodeSubtitle: {
         fontSize: 13,
         fontWeight: '500',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     qrCodeId: {
         fontSize: 11,
         fontFamily: 'monospace',
-        color: '#6B7280',
-        backgroundColor: '#F3F4F6',
+        color: Colors.textSecondary,
+        backgroundColor: Colors.fill,
         paddingHorizontal: 6,
         paddingVertical: 2,
         borderRadius: 4,
@@ -2317,25 +2318,25 @@ const styles = StyleSheet.create({
         marginTop: 16,
         paddingTop: 16,
         borderTopWidth: 1,
-        borderTopColor: '#E5E7EB',
+        borderTopColor: Colors.border,
     },
     modalQrCodeTitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     modalQrCodeSubtitle: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     modalQrCodeId: {
         fontSize: 12,
         fontFamily: 'monospace',
-        color: '#6B7280',
-        backgroundColor: '#F3F4F6',
+        color: Colors.textSecondary,
+        backgroundColor: Colors.fill,
         paddingHorizontal: 8,
         paddingVertical: 3,
         borderRadius: 4,
@@ -2345,24 +2346,24 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         paddingHorizontal: 16,
         paddingVertical: 10,
         borderRadius: 8,
         marginTop: 16,
         gap: 6,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
     },
     modalShareButtonText: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     // License card styles
     licenseCard: {
-        borderColor: '#E0E7FF',
-        backgroundColor: '#FAFAFF',
+        borderColor: Colors.primaryBorder,
+        backgroundColor: Colors.background,
     },
     licenseHeader: {
         flexDirection: 'row',
@@ -2370,7 +2371,7 @@ const styles = StyleSheet.create({
         marginBottom: 16,
         paddingBottom: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     licenseIconContainer: {
         width: 48,
@@ -2386,7 +2387,7 @@ const styles = StyleSheet.create({
     licenseTitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     licenseStatus: {
@@ -2402,11 +2403,11 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: 8,
         borderBottomWidth: 1,
-        borderBottomColor: '#F8FAFC',
+        borderBottomColor: Colors.borderLight,
     },
     licenseDetailLabel: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     licenseDetailValue: {
@@ -2416,8 +2417,8 @@ const styles = StyleSheet.create({
     licenseWarning: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FEF2F2',
-        borderColor: '#FECACA',
+        backgroundColor: Colors.errorLight,
+        borderColor: Colors.errorBorder,
         borderWidth: 1,
         borderRadius: 8,
         padding: 12,
@@ -2425,14 +2426,14 @@ const styles = StyleSheet.create({
     },
     licenseWarningText: {
         fontSize: 12,
-        color: '#EF4444',
+        color: Colors.errorText,
         flex: 1,
         lineHeight: 16,
     },
     // License expiry warning styles
     expiredLicenseWarning: {
-        backgroundColor: '#FEF2F2',
-        borderColor: '#FECACA',
+        backgroundColor: Colors.errorLight,
+        borderColor: Colors.errorBorder,
         borderWidth: 1,
         borderRadius: 12,
         padding: 16,
@@ -2447,12 +2448,12 @@ const styles = StyleSheet.create({
     expiredLicenseTitle: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#EF4444',
+        color: Colors.errorText,
         marginLeft: 8,
     },
     expiredLicenseMessage: {
         fontSize: 14,
-        color: '#7F1D1D',
+        color: Colors.errorText,
         lineHeight: 20,
         marginBottom: 12,
     },
@@ -2460,7 +2461,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#EF4444',
+        backgroundColor: Colors.error,
         paddingHorizontal: 16,
         paddingVertical: 10,
         borderRadius: 8,
@@ -2469,12 +2470,12 @@ const styles = StyleSheet.create({
     contactSupportText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     // License expiring soon warning styles
     expiringSoonWarning: {
-        backgroundColor: '#FFFBEB',
-        borderColor: '#FED7AA',
+        backgroundColor: Colors.warningLight,
+        borderColor: Colors.warningBorder,
         borderWidth: 1,
         borderRadius: 12,
         padding: 16,
@@ -2489,14 +2490,14 @@ const styles = StyleSheet.create({
     expiringSoonTitle: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#F59E0B',
+        color: Colors.warningText,
         marginLeft: 8,
     },
     expiringSoonMessage: {
         fontSize: 13,
-        color: '#92400E',
+        color: Colors.orangeText,
         lineHeight: 18,
     },
-});
+})));
 
 export default CompanyProfile;

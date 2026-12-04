@@ -22,6 +22,7 @@ import { importedMaterials, usedMaterials, periods } from '../_data/materialData
 
 // Import styles
 import { detailsStyles as styles } from '../_styles/detailsStyles';
+import { Colors } from '@/constants/theme';
 
 const Details = () => {
   // State variables
@@ -131,7 +132,7 @@ const Details = () => {
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <TouchableOpacity style={styles.backButton}>
-            <Ionicons name="chevron-back" size={24} color="#000" />
+            <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
           </TouchableOpacity>
           <View style={styles.projectInfo}>
             <Text style={styles.projectName}>Materials</Text>
@@ -142,7 +143,7 @@ const Details = () => {
           style={styles.searchButton} 
           onPress={() => setShowSearchModal(true)}
         >
-          <Ionicons name="search" size={20} color="#6B7280" />
+          <Ionicons name="search" size={20} color={Colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
@@ -207,7 +208,7 @@ const Details = () => {
             <MaterialCommunityIcons
               name="package-variant-closed"
               size={18}
-              color={activeTab === 'imported' ? '#000' : '#6B7280'}
+              color={activeTab === 'imported' ? Colors.textPrimary : Colors.textSecondary}
             />
             <Text
               style={[
@@ -226,7 +227,7 @@ const Details = () => {
             <MaterialIcons
               name="construction"
               size={18}
-              color={activeTab === 'used' ? '#000' : '#6B7280'}
+              color={activeTab === 'used' ? Colors.textPrimary : Colors.textSecondary}
             />
             <Text
               style={[
@@ -261,38 +262,38 @@ const Details = () => {
             switch (material.category.toLowerCase()) {
               case 'steel':
                 iconName = 'construction';
-                iconColor = '#3A78B5';
-                categoryColor = '#3A78B5';
+                iconColor = Colors.primaryText;
+                categoryColor = Colors.primaryText;
                 break;
               case 'brick':
                 iconName = 'foundation';
-                iconColor = '#EF4444';
-                categoryColor = '#EF4444';
+                iconColor = Colors.errorText;
+                categoryColor = Colors.errorText;
                 break;
               case 'electrical':
                 iconName = 'electrical-services';
-                iconColor = '#F59E0B';
-                categoryColor = '#F59E0B';
+                iconColor = Colors.warningText;
+                categoryColor = Colors.warningText;
                 break;
               case 'plumbing':
                 iconName = 'plumbing';
-                iconColor = '#10B981';
-                categoryColor = '#10B981';
+                iconColor = Colors.successText;
+                categoryColor = Colors.successText;
                 break;
               case 'granite':
                 iconName = 'dashboard';
-                iconColor = '#3A78B5';
-                categoryColor = '#3A78B5';
+                iconColor = Colors.primaryText;
+                categoryColor = Colors.primaryText;
                 break;
               case 'wall putty':
                 iconName = 'format-paint';
-                iconColor = '#EC4899';
-                categoryColor = '#EC4899';
+                iconColor = Colors.pinkText;
+                categoryColor = Colors.pinkText;
                 break;
               default:
                 iconName = 'category';
-                iconColor = '#6B7280';
-                categoryColor = '#6B7280';
+                iconColor = Colors.textSecondary;
+                categoryColor = Colors.textSecondary;
             }
 
             return (
@@ -316,7 +317,7 @@ const Details = () => {
                   <View style={styles.dateContainer}>
                     <Text style={styles.dateText}>{material.date}</Text>
                     <TouchableOpacity style={styles.moreButton}>
-                      <MaterialIcons name="more-vert" size={20} color="#64748B" />
+                      <MaterialIcons name="more-vert" size={20} color={Colors.textSecondary} />
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -428,7 +429,7 @@ const Details = () => {
                     <Text style={styles.addCharacteristicsButtonText}>
                       Add Material Characteristics
                     </Text>
-                    <Ionicons name="add-circle" size={16} color="#3A78B5" />
+                    <Ionicons name="add-circle" size={16} color={Colors.primaryText} />
                   </TouchableOpacity>
                 )}
 
@@ -437,7 +438,7 @@ const Details = () => {
                   onPress={() => handleViewDetails(material)}
                 >
                   <Text style={styles.viewDetailsButtonText}>View Details</Text>
-                  <Ionicons name="chevron-forward" size={14} color="#3A78B5" />
+                  <Ionicons name="chevron-forward" size={14} color={Colors.primaryText} />
                 </TouchableOpacity>
               </Animated.View>
             );

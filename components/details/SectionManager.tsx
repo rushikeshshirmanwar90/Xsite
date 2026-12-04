@@ -6,6 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { toast } from 'sonner-native';
 import { logMiniSectionCreated, logMiniSectionUpdated, logMiniSectionDeleted } from '@/utils/activityLogger';
+import { Colors, themed } from '@/constants/theme';
 
 type Section = {
   id: string;
@@ -378,7 +379,7 @@ const SectionManager: React.FC<SectionManagerProps> = ({
               onSectionSelect(itemValue);
             }
           }}
-          dropdownIconColor="#000"
+          dropdownIconColor={Colors.textPrimary}
         >
           {sections.map((section) => (
             <Picker.Item
@@ -395,13 +396,13 @@ const SectionManager: React.FC<SectionManagerProps> = ({
                 style={[styles.iconButton, compact && styles.compactIconButton]}
                 onPress={() => handleEditSection(currentSection)}
               >
-                <MaterialIcons name="edit" size={compact ? 13 : 20} color="#3A78B5" />
+                <MaterialIcons name="edit" size={compact ? 13 : 20} color={Colors.primaryText} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.iconButton, compact && styles.compactIconButton]}
                 onPress={() => handleDeleteSection(currentSection)}
               >
-                <MaterialIcons name="delete" size={compact ? 13 : 20} color="#EF4444" />
+                <MaterialIcons name="delete" size={compact ? 13 : 20} color={Colors.errorText} />
               </TouchableOpacity>
             </>
           )}
@@ -409,7 +410,7 @@ const SectionManager: React.FC<SectionManagerProps> = ({
             style={[styles.addSectionButton, compact && styles.compactAddButton]}
             onPress={() => setShowAddSectionModal(true)}
           >
-            <MaterialIcons name="add" size={compact ? 15 : 24} color="#fff" />
+            <MaterialIcons name="add" size={compact ? 15 : 24} color={Colors.onPrimary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -438,7 +439,7 @@ const SectionManager: React.FC<SectionManagerProps> = ({
           <MaterialIcons 
             name={miniSectionCompletions[currentSection.id] ? "check-circle" : "radio-button-unchecked"} 
             size={16} 
-            color={miniSectionCompletions[currentSection.id] ? "#059669" : "#6B7280"} 
+            color={miniSectionCompletions[currentSection.id] ? Colors.successText : Colors.textSecondary} 
           />
           <Text style={[
             styles.miniSectionCompletionButtonText,
@@ -471,7 +472,7 @@ const SectionManager: React.FC<SectionManagerProps> = ({
               value={newSectionName}
               onChangeText={setNewSectionName}
               placeholder="e.g., Base, First Slab, Second Slab"
-              placeholderTextColor="#999"
+              placeholderTextColor={Colors.textTertiary}
             />
 
             <Text style={styles.label}>Description (Optional)</Text>
@@ -480,7 +481,7 @@ const SectionManager: React.FC<SectionManagerProps> = ({
               value={newSectionDesc}
               onChangeText={setNewSectionDesc}
               placeholder="Add a description for this section"
-              placeholderTextColor="#999"
+              placeholderTextColor={Colors.textTertiary}
               multiline
               numberOfLines={3}
             />
@@ -526,7 +527,7 @@ const SectionManager: React.FC<SectionManagerProps> = ({
               value={newSectionName}
               onChangeText={setNewSectionName}
               placeholder="e.g., Base, First Slab, Second Slab"
-              placeholderTextColor="#999"
+              placeholderTextColor={Colors.textTertiary}
             />
 
             <Text style={styles.label}>Description (Optional)</Text>
@@ -535,7 +536,7 @@ const SectionManager: React.FC<SectionManagerProps> = ({
               value={newSectionDesc}
               onChangeText={setNewSectionDesc}
               placeholder="Add a description for this section"
-              placeholderTextColor="#999"
+              placeholderTextColor={Colors.textTertiary}
               multiline
               numberOfLines={3}
             />
@@ -568,7 +569,7 @@ const SectionManager: React.FC<SectionManagerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     marginBottom: 16,
     width: '100%',
@@ -580,7 +581,7 @@ const styles = StyleSheet.create({
   sectionSelector: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 8,
     elevation: 2,
     shadowColor: '#000',
@@ -598,11 +599,11 @@ const styles = StyleSheet.create({
   picker: {
     flex: 1,
     height: 50,
-    color: '#333',
+    color: Colors.textPrimary,
   },
   compactPicker: {
     height: 34,
-    color: '#1F2937',
+    color: Colors.textPrimary,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -617,7 +618,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
   },
   compactIconButton: {
     height: 26,
@@ -626,7 +627,7 @@ const styles = StyleSheet.create({
     margin: 1,
   },
   addSectionButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     height: 40,
     width: 40,
     borderRadius: 8,
@@ -640,10 +641,10 @@ const styles = StyleSheet.create({
     margin: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
   emptyState: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     padding: 20,
     borderRadius: 8,
     alignItems: 'center',
@@ -652,17 +653,17 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#666',
+    color: Colors.textSecondary,
     marginBottom: 12,
   },
   addButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 8,
   },
   addButtonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontWeight: '600',
     fontSize: 14,
   },
@@ -674,33 +675,33 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 20,
     width: '100%',
     maxWidth: 400,
   },
   modalTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 19,
+    fontWeight: '700',
     marginBottom: 20,
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   label: {
     fontSize: 14,
-    color: '#4B5563',
+    color: Colors.textSecondary,
     marginBottom: 6,
     fontWeight: '500',
   },
   input: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     borderRadius: 8,
     padding: 12,
     marginBottom: 16,
     fontSize: 14,
-    color: '#111827',
+    color: Colors.textPrimary,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: Colors.border,
   },
   textArea: {
     minHeight: 80,
@@ -721,29 +722,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelButton: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
   },
   cancelButtonText: {
-    color: '#4B5563',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   updateButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
   },
   miniSectionCompletionButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.border,
     marginTop: 6,
   },
   miniSectionCompletionButtonCompleted: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#059669',
+    backgroundColor: Colors.successLight,
+    borderColor: Colors.success,
   },
   miniSectionCompletionButtonDisabled: {
     opacity: 0.6,
@@ -752,11 +753,11 @@ const styles = StyleSheet.create({
     marginLeft: 4,
     fontSize: 12,
     fontWeight: '500',
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   miniSectionCompletionButtonTextCompleted: {
-    color: '#059669',
+    color: Colors.successText,
   },
-});
+})));
 
 export default SectionManager;

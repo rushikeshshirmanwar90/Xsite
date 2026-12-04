@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useOnboarding } from '@/hooks/useOnboarding';
+import { Colors, themed } from '@/constants/theme';
 
 const OnboardingDemo: React.FC = () => {
     const { 
@@ -43,14 +44,14 @@ const OnboardingDemo: React.FC = () => {
     return (
         <View style={styles.container}>
             <View style={styles.card}>
-                <Ionicons name="information-circle-outline" size={48} color="#3A78B5" />
+                <Ionicons name="information-circle-outline" size={48} color={Colors.primaryText} />
                 <Text style={styles.title}>Onboarding Status</Text>
                 
                 <View style={styles.statusContainer}>
                     <Text style={styles.statusLabel}>Status:</Text>
                     <Text style={[
                         styles.status,
-                        { color: hasSeenOnboarding ? '#10B981' : '#F59E0B' }
+                        { color: hasSeenOnboarding ? Colors.successText : Colors.warningText }
                     ]}>
                         {hasSeenOnboarding ? 'Completed' : 'Not Completed'}
                     </Text>
@@ -73,7 +74,7 @@ const OnboardingDemo: React.FC = () => {
                         style={[styles.button, styles.resetButton]} 
                         onPress={handleResetOnboarding}
                     >
-                        <Ionicons name="refresh-outline" size={20} color="#FFFFFF" />
+                        <Ionicons name="refresh-outline" size={20} color={Colors.onPrimary} />
                         <Text style={styles.buttonText}>Reset Onboarding</Text>
                     </TouchableOpacity>
 
@@ -82,7 +83,7 @@ const OnboardingDemo: React.FC = () => {
                             style={[styles.button, styles.showButton]} 
                             onPress={handleForceShow}
                         >
-                            <Ionicons name="play-outline" size={20} color="#FFFFFF" />
+                            <Ionicons name="play-outline" size={20} color={Colors.onPrimary} />
                             <Text style={styles.buttonText}>Show Now</Text>
                         </TouchableOpacity>
                     )}
@@ -92,18 +93,18 @@ const OnboardingDemo: React.FC = () => {
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#F0F4FF', // Light blue background
+        backgroundColor: Colors.fill, // Light blue background
         padding: 20,
     },
     card: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
-        padding: 24,
+        padding: 26,
         alignItems: 'center',
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
@@ -112,12 +113,12 @@ const styles = StyleSheet.create({
         elevation: 4,
         maxWidth: 320,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     title: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#295E94', // Indigo
+        color: Colors.primaryText, // Indigo
         marginTop: 16,
         marginBottom: 16,
     },
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
     statusLabel: {
         fontSize: 16,
         fontWeight: '500',
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginRight: 8,
     },
     status: {
@@ -144,24 +145,24 @@ const styles = StyleSheet.create({
     versionLabel: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginRight: 8,
     },
     version: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#295E94',
-        backgroundColor: '#EAF0FE',
+        color: Colors.primaryText,
+        backgroundColor: Colors.primaryLight,
         paddingHorizontal: 8,
         paddingVertical: 2,
         borderRadius: 4,
     },
     description: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         textAlign: 'center',
         lineHeight: 20,
-        marginBottom: 24,
+        marginBottom: 26,
     },
     buttonContainer: {
         gap: 12,
@@ -181,18 +182,18 @@ const styles = StyleSheet.create({
         elevation: 3,
     },
     resetButton: {
-        backgroundColor: '#EF4444', // Red
+        backgroundColor: Colors.error, // Red
         shadowColor: '#EF4444',
     },
     showButton: {
-        backgroundColor: '#10B981', // Green
+        backgroundColor: Colors.success, // Green
         shadowColor: '#10B981',
     },
     buttonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 16,
         fontWeight: '600',
     },
-});
+})));
 
 export default OnboardingDemo;

@@ -34,6 +34,7 @@ import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import apiClient from '@/utils/axiosConfig';
 import { BillImage, toBillPayload } from '@/utils/billUpload';
 import { MaterialSiteImage } from '@/utils/locationPhoto';
+import { Colors, themed } from '@/constants/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -988,7 +989,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
       onRequestClose={() => handleClose(false)}
       presentationStyle="fullScreen"
     >
-      <SafeAreaView style={{ flex: 1, backgroundColor: '#F8FAFC' }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: Colors.background }}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={{ flex: 1 }}
@@ -996,7 +997,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
         >
           <ProgressIndicator currentStep={currentStep} />
 
-          <View style={{ flex: 1, overflow: 'hidden', backgroundColor: '#F8FAFC' }}>
+          <View style={{ flex: 1, overflow: 'hidden', backgroundColor: Colors.background }}>
             <Animated.View
               style={[
                 {
@@ -1006,7 +1007,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                   right: 0,
                   bottom: 0,
                   width: SCREEN_WIDTH,
-                  backgroundColor: '#F8FAFC',
+                  backgroundColor: Colors.background,
                 },
                 { transform: [{ translateX: slideAnim }] }
               ]}
@@ -1052,7 +1053,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                   right: -SCREEN_WIDTH,
                   bottom: 0,
                   width: SCREEN_WIDTH,
-                  backgroundColor: '#F8FAFC',
+                  backgroundColor: Colors.background,
                 },
                 { transform: [{ translateX: slideAnim }] }
               ]}
@@ -1078,7 +1079,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                   right: -SCREEN_WIDTH * 2,
                   bottom: 0,
                   width: SCREEN_WIDTH,
-                  backgroundColor: '#F8FAFC',
+                  backgroundColor: Colors.background,
                 },
                 { transform: [{ translateX: slideAnim }] }
               ]}
@@ -1108,7 +1109,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                   right: -SCREEN_WIDTH * 3,
                   bottom: 0,
                   width: SCREEN_WIDTH,
-                  backgroundColor: '#F8FAFC',
+                  backgroundColor: Colors.background,
                 },
                 { transform: [{ translateX: slideAnim }] }
               ]}
@@ -1230,7 +1231,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                           }),
                           backgroundColor: swipeAnimation.interpolate({
                             inputRange: [0, 0.7, 1],
-                            outputRange: ['#3A78B5', '#10B981', '#10B981'],
+                            outputRange: [Colors.primary, Colors.success, Colors.success],
                             extrapolate: 'clamp',
                           }),
                         }
@@ -1243,7 +1244,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                       {
                         color: swipeAnimation.interpolate({
                           inputRange: [0, 0.7, 1],
-                          outputRange: ['#64748B', '#10B981', '#10B981'],
+                          outputRange: [Colors.textSecondary, Colors.success, Colors.success],
                           extrapolate: 'clamp',
                         }),
                       }
@@ -1318,7 +1319,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                         }],
                         backgroundColor: swipeAnimation.interpolate({
                           inputRange: [0, 0.65, 0.7, 1],
-                          outputRange: ['#3A78B5', '#3A78B5', '#10B981', '#10B981'],
+                          outputRange: [Colors.primary, Colors.primary, Colors.success, Colors.success],
                           extrapolate: 'clamp',
                         }),
                       }
@@ -1344,7 +1345,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                         }}
                       >
                         <View style={styles.doubleChevron}>
-                          <Ionicons name="chevron-forward" size={22} color="#FFFFFF" style={styles.chevronFirst} />
+                          <Ionicons name="chevron-forward" size={22} color={Colors.onPrimary} style={styles.chevronFirst} />
                           <Ionicons name="chevron-forward" size={22} color="rgba(255,255,255,0.6)" style={styles.chevronSecond} />
                         </View>
                       </Animated.View>
@@ -1360,7 +1361,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                           }
                         ]}
                       >
-                        <Ionicons name="checkmark" size={28} color="#FFFFFF" />
+                        <Ionicons name="checkmark" size={28} color={Colors.onPrimary} />
                       </Animated.View>
                     </Animated.View>
                   </Animated.View>
@@ -1413,7 +1414,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                   },
                 ]}
               >
-                <Ionicons name="cube" size={48} color="#3A78B5" />
+                <Ionicons name="cube" size={48} color={Colors.primaryText} />
               </Animated.View>
               <Text style={styles.loadingTitle}>Adding Materials</Text>
               <Text style={styles.loadingSubtitle}>Please wait while we process your materials</Text>
@@ -1454,17 +1455,17 @@ type Styles = {
   [key: string]: ViewStyle | TextStyle | any;
 };
 
-const styles = StyleSheet.create<Styles>({
+const styles = themed(() => (StyleSheet.create<Styles>({
   floatingButtonContainer: {
     position: 'absolute' as const,
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.1,
@@ -1472,7 +1473,7 @@ const styles = StyleSheet.create<Styles>({
     elevation: 8,
   },
   floatingNextButton: {
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
     borderRadius: 10,
     padding: 16,
     alignItems: 'center' as const,
@@ -1483,12 +1484,12 @@ const styles = StyleSheet.create<Styles>({
     elevation: 4,
   },
   floatingNextButtonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600' as const,
   },
   floatingSendButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 10,
     padding: 16,
     alignItems: 'center' as const,
@@ -1499,12 +1500,12 @@ const styles = StyleSheet.create<Styles>({
     elevation: 4,
   },
   floatingSendButtonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600' as const,
   },
   floatingSendButtonDisabled: {
-    backgroundColor: '#93C5FD',
+    backgroundColor: Colors.primary,
     opacity: 0.7,
   },
   loadingContainer: {
@@ -1512,7 +1513,7 @@ const styles = StyleSheet.create<Styles>({
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
     gap: 12,
-     backgroundColor: '#FFFFFF',
+     backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 32,
     shadowColor: '#000',
@@ -1532,7 +1533,7 @@ const styles = StyleSheet.create<Styles>({
     alignItems: 'center' as const,
   },
   loadingText: {
-    fontSize: 20,
+    fontSize: 19,
   },
   // Swipe to Submit Styles
   swipeToSubmitContainer: {
@@ -1545,7 +1546,7 @@ const styles = StyleSheet.create<Styles>({
   swipeProgressTrack: {
     width: '100%',
     height: 4,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     borderRadius: 2,
     overflow: 'hidden' as const,
     marginBottom: 6,
@@ -1657,15 +1658,15 @@ const styles = StyleSheet.create<Styles>({
     marginBottom: 16,
   },
   loadingTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600' as const,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 8,
     textAlign: 'center' as const,
   },
   loadingSubtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center' as const,
     marginBottom: 20,
   },
@@ -1677,8 +1678,8 @@ const styles = StyleSheet.create<Styles>({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
-});
+})));
 
 export default MaterialFormModal;

@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import apiClient from '@/utils/axiosConfig';
+import { Colors, themed } from '@/constants/theme';
 
 interface ContractorFormModalProps {
   visible: boolean;
@@ -248,7 +249,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
           <View style={styles.header}>
             <Text style={styles.headerTitle}>{contractorToEdit ? 'Edit Contractor' : 'Assign Contractor'}</Text>
             <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-              <Ionicons name="close-circle" size={28} color="#94A3B8" />
+              <Ionicons name="close-circle" size={28} color={Colors.textTertiary} />
             </TouchableOpacity>
           </View>
 
@@ -274,7 +275,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
               }}
             >
               {loadingStaff ? (
-                <ActivityIndicator size="small" color="#3A78B5" style={{ marginRight: 8 }} />
+                <ActivityIndicator size="small" color={Colors.primaryText} style={{ marginRight: 8 }} />
               ) : null}
               <Text style={[styles.selectorText, !selectedStaffId && styles.selectorPlaceholderText]}>
                 {selectedStaffObj
@@ -287,7 +288,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
                 <Ionicons
                   name={showStaffDropdown ? 'chevron-up' : 'chevron-down'}
                   size={20}
-                  color="#64748B"
+                  color={Colors.textSecondary}
                 />
               )}
             </TouchableOpacity>
@@ -324,7 +325,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
                           <Text style={styles.staffMetaText}>{staff.role} • {staff.phoneNumber}</Text>
                         </View>
                         {selectedStaffId === staff._id && (
-                          <Ionicons name="checkmark" size={18} color="#3A78B5" />
+                          <Ionicons name="checkmark" size={18} color={Colors.primaryText} />
                         )}
                       </TouchableOpacity>
                     ))}
@@ -341,7 +342,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
                 value={selectedCategory}
                 onChangeText={setSelectedCategory}
                 placeholder="Select from list or type custom category"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={Colors.textTertiary}
                 autoCapitalize="words"
                 onFocus={() => setShowCategoryDropdown(true)}
               />
@@ -352,7 +353,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
                 <Ionicons
                   name={showCategoryDropdown ? 'chevron-up' : 'chevron-down'}
                   size={20}
-                  color="#64748B"
+                  color={Colors.textSecondary}
                 />
               </TouchableOpacity>
             </View>
@@ -379,7 +380,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
                     >
                       <Text style={styles.categoryText}>{cat}</Text>
                       {selectedCategory === cat && (
-                        <Ionicons name="checkmark" size={18} color="#3A78B5" />
+                        <Ionicons name="checkmark" size={18} color={Colors.primaryText} />
                       )}
                     </TouchableOpacity>
                   ))}
@@ -394,7 +395,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
               <TextInput
                 style={styles.amountInput}
                 placeholder="Enter total payable amount"
-                placeholderTextColor="#94A3B8"
+                placeholderTextColor={Colors.textTertiary}
                 keyboardType="numeric"
                 value={amount}
                 onChangeText={setAmount}
@@ -420,7 +421,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
                   <Ionicons
                     name={option.icon as any}
                     size={20}
-                    color={paymentSchedule === option.value ? '#3A78B5' : '#94A3B8'}
+                    color={paymentSchedule === option.value ? Colors.primaryText : Colors.textTertiary}
                   />
                   <Text
                     style={[
@@ -440,7 +441,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
                   </Text>
                   {paymentSchedule === option.value && (
                     <View style={styles.scheduleCheck}>
-                      <Ionicons name="checkmark-circle" size={18} color="#3A78B5" />
+                      <Ionicons name="checkmark-circle" size={18} color={Colors.primaryText} />
                     </View>
                   )}
                 </TouchableOpacity>
@@ -466,7 +467,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
               disabled={submitting}
             >
               {submitting ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={Colors.onPrimary} />
               ) : (
                 <Text style={styles.submitButtonText}>{contractorToEdit ? 'Update Contract' : 'Assign Contract'}</Text>
               )}
@@ -478,7 +479,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -488,7 +489,7 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   sheetContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     maxHeight: '85%',
@@ -503,7 +504,7 @@ const styles = StyleSheet.create({
   dragHandle: {
     width: 48,
     height: 5,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
     borderRadius: 2.5,
     alignSelf: 'center',
     marginTop: 12,
@@ -512,28 +513,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingVertical: 18,
+    paddingHorizontal: 26,
+    paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#0F172A',
+    color: Colors.textPrimary,
     fontFamily: Platform.OS === 'ios' ? 'System' : 'sans-serif-medium',
   },
   closeButton: {
     padding: 2,
   },
   formContent: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 26,
     paddingVertical: 16,
   },
   inputLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.textSecondary,
     letterSpacing: 0.8,
     marginBottom: 8,
     marginTop: 16,
@@ -542,34 +543,34 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
   },
   dropdownActive: {
-    borderColor: '#3A78B5',
-    backgroundColor: '#FFFFFF',
+    borderColor: Colors.primary,
+    backgroundColor: Colors.surface,
   },
   disabledDropdownSelector: {
     opacity: 0.7,
-    backgroundColor: '#E2E8F0',
-    borderColor: '#CBD5E1',
+    backgroundColor: Colors.fillStrong,
+    borderColor: Colors.border,
   },
   selectorText: {
     fontSize: 15,
-    color: '#0F172A',
+    color: Colors.textPrimary,
     fontWeight: '500',
   },
   selectorPlaceholderText: {
-    color: '#94A3B8',
+    color: Colors.textTertiary,
   },
   dropdownListContainer: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     marginTop: 4,
     shadowColor: '#000',
@@ -590,29 +591,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   dropdownItemSelected: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
   },
   staffNameText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#0F172A',
+    color: Colors.textPrimary,
   },
   staffMetaText: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 2,
   },
   categoryText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#334155',
+    color: Colors.textPrimary,
   },
   emptyText: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     width: '100%',
     paddingVertical: 8,
@@ -620,57 +621,57 @@ const styles = StyleSheet.create({
   amountInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     paddingHorizontal: 16,
   },
   currencySymbol: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#475569',
+    color: Colors.textSecondary,
     marginRight: 8,
   },
   amountInput: {
     flex: 1,
     fontSize: 16,
-    color: '#0F172A',
-    paddingVertical: 14,
+    color: Colors.textPrimary,
+    paddingVertical: 16,
     fontWeight: '600',
   },
   footer: {
     flexDirection: 'row',
-    paddingHorizontal: 24,
+    paddingHorizontal: 26,
     paddingTop: 12,
     gap: 12,
   },
   cancelButton: {
     flex: 1,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: Colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelButtonText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#475569',
+    color: Colors.textSecondary,
   },
   submitButton: {
     flex: 2,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 12,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   submitButtonText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
   },
   scheduleContainer: {
     flexDirection: 'row',
@@ -679,35 +680,35 @@ const styles = StyleSheet.create({
   scheduleOption: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 6,
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#F8FAFC',
+    borderColor: Colors.border,
+    backgroundColor: Colors.background,
     position: 'relative',
   },
   scheduleOptionSelected: {
-    borderColor: '#3A78B5',
-    backgroundColor: '#EAF0FE',
+    borderColor: Colors.primary,
+    backgroundColor: Colors.primaryLight,
   },
   scheduleLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 6,
   },
   scheduleLabelSelected: {
-    color: '#1E40AF',
+    color: Colors.primaryText,
   },
   scheduleDesc: {
-    fontSize: 10,
-    color: '#94A3B8',
+    fontSize: 11,
+    color: Colors.textTertiary,
     marginTop: 2,
     textAlign: 'center',
   },
   scheduleDescSelected: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   scheduleCheck: {
     position: 'absolute',
@@ -717,20 +718,20 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 12,
     paddingHorizontal: 16,
   },
   textInput: {
     flex: 1,
     fontSize: 15,
-    color: '#0F172A',
-    paddingVertical: 14,
+    color: Colors.textPrimary,
+    paddingVertical: 16,
     fontWeight: '500',
   },
   dropdownToggle: {
     padding: 4,
   },
-});
+})));

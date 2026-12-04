@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";
 import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { schemeScreenLayout, useScheme } from '@/components/ThemeRoot';
 
 // ✅ Check if we're running in Expo Go (which doesn't support push notifications in SDK 53+)
 const isExpoGo = Constants.appOwnership === 'expo' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
@@ -42,6 +43,7 @@ const AppNavigator: React.FC = () => {
   const { isAuthenticated, isLoading, user } = useAuth();
   const router = useRouter();
   const segments = useSegments();
+  const scheme = useScheme();
 
   // Notification responses already navigated for — prevents the cold-start check
   // and the live tap listener from handling the same tap twice.
@@ -244,7 +246,7 @@ const AppNavigator: React.FC = () => {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack screenOptions={{ headerShown: false }} screenLayout={schemeScreenLayout}>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="register" options={{ headerShown: false }} />
@@ -252,7 +254,7 @@ const AppNavigator: React.FC = () => {
         <Stack.Screen name="details" options={{ headerShown: false }} />
         <Stack.Screen name="notification" options={{ headerShown: false }} />
       </Stack>
-      <Toaster position="bottom-center" />
+      <Toaster position="bottom-center" theme={scheme} />
       <StatusBar style="auto" />
     </GestureHandlerRootView>
   );

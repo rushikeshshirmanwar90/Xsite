@@ -1,4 +1,4 @@
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Radius, themed } from '@/constants/theme';
 import { formatRupees, PaidBy, Partnership } from '@/functions/partnership';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
@@ -95,7 +95,7 @@ const PaidByPicker: React.FC<PaidByPickerProps> = ({
                                 </View>
                             ) : (
                                 <View style={[styles.avatar, styles.poolAvatar]}>
-                                    <Ionicons name="wallet-outline" size={18} color={Colors.primaryDark} />
+                                    <Ionicons name="wallet-outline" size={18} color={Colors.primaryText} />
                                 </View>
                             )}
                             <View style={styles.rowText}>
@@ -115,7 +115,7 @@ const PaidByPicker: React.FC<PaidByPickerProps> = ({
                             <Ionicons
                                 name={selected ? 'radio-button-on' : 'radio-button-off'}
                                 size={22}
-                                color={selected ? Colors.primary : Colors.textSecondary}
+                                color={selected ? Colors.primaryText : Colors.textSecondary}
                             />
                         </Pressable>
                     );
@@ -131,7 +131,7 @@ const PaidByPicker: React.FC<PaidByPickerProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     label: {
         fontSize: 15,
         fontWeight: '600',
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         paddingVertical: 10,
     },
     rowDivider: {
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
         backgroundColor: Colors.primaryLight,
     },
     avatarText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 13,
         fontWeight: '700',
     },
@@ -209,6 +209,6 @@ const styles = StyleSheet.create({
         lineHeight: 19,
         color: Colors.errorText,
     },
-});
+})));
 
 export default PaidByPicker;

@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface BillingDateModalProps {
   visible: boolean;
@@ -150,12 +151,12 @@ const BillingDateModal: React.FC<BillingDateModalProps> = ({
           <View style={styles.header}>
             <View style={styles.headerLeft}>
               <View style={styles.headerIcon}>
-                <Ionicons name="calendar-outline" size={18} color="#3A78B5" />
+                <Ionicons name="calendar-outline" size={18} color={Colors.primaryText} />
               </View>
               <Text style={styles.title}>Billing Date</Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={20} color="#64748B" />
+              <Ionicons name="close" size={20} color={Colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -192,7 +193,7 @@ const BillingDateModal: React.FC<BillingDateModalProps> = ({
               hitSlop={8}
               activeOpacity={0.7}
             >
-              <Ionicons name="chevron-back" size={18} color="#3A78B5" />
+              <Ionicons name="chevron-back" size={18} color={Colors.primaryText} />
             </TouchableOpacity>
             <Text style={styles.monthLabel}>
               {MONTH_NAMES[viewMonth - 1]} {viewYear}
@@ -203,7 +204,7 @@ const BillingDateModal: React.FC<BillingDateModalProps> = ({
               hitSlop={8}
               activeOpacity={0.7}
             >
-              <Ionicons name="chevron-forward" size={18} color="#3A78B5" />
+              <Ionicons name="chevron-forward" size={18} color={Colors.primaryText} />
             </TouchableOpacity>
           </View>
 
@@ -263,7 +264,7 @@ const BillingDateModal: React.FC<BillingDateModalProps> = ({
                 style={styles.clearBtn}
                 onPress={() => { onClear(); onClose(); }}
               >
-                <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                <Ionicons name="trash-outline" size={16} color={Colors.errorText} />
                 <Text style={styles.clearBtnText}>Clear</Text>
               </TouchableOpacity>
             ) : (
@@ -283,15 +284,15 @@ const BillingDateModal: React.FC<BillingDateModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.55)',
     justifyContent: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 26,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 18,
     padding: 20,
     gap: 12,
@@ -310,21 +311,21 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: Colors.fill,
     justifyContent: 'center',
     alignItems: 'center',
   },
   title: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   closeBtn: {
     padding: 4,
   },
   subtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     lineHeight: 18,
   },
   chipsRow: {
@@ -332,24 +333,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 7,
     borderRadius: 20,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   chipActive: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#3A78B5',
+    backgroundColor: Colors.fill,
+    borderColor: Colors.primary,
   },
   chipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#3A78B5',
+    color: Colors.primaryText,
   },
   chipTextActive: {
-    color: '#1E40AF',
+    color: Colors.primaryText,
   },
   monthRow: {
     flexDirection: 'row',
@@ -362,15 +363,15 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#F8FAFC',
+    borderColor: Colors.border,
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
   monthLabel: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   weekRow: {
     flexDirection: 'row',
@@ -384,7 +385,7 @@ const styles = StyleSheet.create({
   weekdayText: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     textTransform: 'uppercase',
   },
   grid: {
@@ -406,22 +407,22 @@ const styles = StyleSheet.create({
   },
   dayPillToday: {
     borderWidth: 1.5,
-    borderColor: '#3A78B5',
+    borderColor: Colors.primary,
   },
   dayPillSelected: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
   dayText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   dayTextToday: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
     fontWeight: '700',
   },
   dayTextSelected: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontWeight: '700',
   },
   actionsRow: {
@@ -439,30 +440,30 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#FECACA',
-    backgroundColor: '#FEF2F2',
+    borderColor: Colors.errorBorder,
+    backgroundColor: Colors.errorLight,
   },
   clearBtnText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#EF4444',
+    color: Colors.errorText,
   },
   confirmBtn: {
     flex: 1.5,
     paddingVertical: 12,
     borderRadius: 10,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     alignItems: 'center',
   },
   confirmBtnDisabled: {
-    backgroundColor: '#93C5FD',
+    backgroundColor: Colors.primary,
     opacity: 0.7,
   },
   confirmBtnText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#fff',
+    color: Colors.onPrimary,
   },
-});
+})));
 
 export default BillingDateModal;

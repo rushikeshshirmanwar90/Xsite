@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Skeleton } from 'moti/skeleton';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
+import { Colors, themed } from '@/constants/theme';
 
 // Placeholder card shown while materials are loading. Mirrors MaterialCardEnhanced's
 // compact layout (icon, title, meta, three stat rows, action button) so the real
@@ -49,9 +50,9 @@ export const MaterialListSkeleton: React.FC<{ count?: number }> = ({ count = 4 }
   </>
 );
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   materialCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     marginBottom: 10,
     shadowColor: '#000',
@@ -80,7 +81,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   statsListSection: {
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
     borderRadius: 10,
     paddingVertical: 8,
     paddingHorizontal: 12,
@@ -92,6 +93,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-});
+})));
 
 export default MaterialCardSkeleton;

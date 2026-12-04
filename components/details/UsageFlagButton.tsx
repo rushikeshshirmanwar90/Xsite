@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, TouchableOpacity } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface UsageFlagButtonProps {
   /** Called when the flag is tapped (after it activates/expands). */
@@ -107,31 +108,31 @@ const UsageFlagButton: React.FC<UsageFlagButtonProps> = ({
         <Ionicons
           name={expanded ? 'chevron-forward' : 'chevron-back'}
           size={18}
-          color="#B45309"
+          color={Colors.orangeText}
         />
         <Animated.Text numberOfLines={1} style={[styles.label, { opacity: contentOpacity }]}>
           Add Usage
         </Animated.Text>
         {/* Solid amber button keeps the "Material Used" identity */}
         <Animated.View style={[styles.iconBtn, { opacity: contentOpacity }]}>
-          <Ionicons name="construct" size={18} color="#FFFFFF" />
+          <Ionicons name="construct" size={18} color={Colors.onPrimary} />
         </Animated.View>
       </TouchableOpacity>
     </Animated.View>
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   wrap: {
     position: 'absolute',
     right: 0,
     width: FLAG_WIDTH,
     height: 64,
     // Faded amber flag body
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.warningBorder,
     borderWidth: 1,
     borderRightWidth: 0,
-    borderColor: '#FDE68A',
+    borderColor: Colors.warning,
     borderTopLeftRadius: 32,
     borderBottomLeftRadius: 32,
     overflow: 'hidden',
@@ -154,7 +155,7 @@ const styles = StyleSheet.create({
   },
   label: {
     flex: 1,
-    color: '#B45309',
+    color: Colors.orangeText,
     fontWeight: '700',
     fontSize: 14,
   },
@@ -163,10 +164,10 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     // Solid amber — the actual "button"
-    backgroundColor: '#D97706',
+    backgroundColor: Colors.warning,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+})));
 
 export default UsageFlagButton;

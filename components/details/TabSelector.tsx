@@ -40,7 +40,7 @@ const TabSelector: React.FC<TabSelectorProps> = ({ activeTab, onSelectTab }) => 
                         bottom: PILL_INSET,
                         left: PILL_INSET,
                         width: pillWidth,
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: Colors.surface,
                         borderRadius: 10,
                         shadowColor: '#0F172A',
                         shadowOffset: { width: 0, height: 1 },
@@ -66,7 +66,7 @@ const TabSelector: React.FC<TabSelectorProps> = ({ activeTab, onSelectTab }) => 
                 <Ionicons
                     name="download-outline"
                     size={16}
-                    color={activeTab === 'imported' ? '#0F172A' : Colors.textSecondary}
+                    color={activeTab === 'imported' ? Colors.textPrimary : Colors.textSecondary}
                 />
                 <Text
                     style={[styles.tabText, activeTab === 'imported' && styles.activeTabText]}
@@ -85,7 +85,7 @@ const TabSelector: React.FC<TabSelectorProps> = ({ activeTab, onSelectTab }) => 
                 <Ionicons
                     name="trending-down-outline"
                     size={16}
-                    color={activeTab === 'used' ? '#0F172A' : Colors.textSecondary}
+                    color={activeTab === 'used' ? Colors.textPrimary : Colors.textSecondary}
                 />
                 <Text
                     style={[styles.tabText, activeTab === 'used' && styles.activeTabText]}

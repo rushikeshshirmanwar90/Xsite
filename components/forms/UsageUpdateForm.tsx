@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useSimpleNotifications } from '@/hooks/useSimpleNotifications';
 import { useAuth } from '@/contexts/AuthContext';
+import { Colors, themed } from '@/constants/theme';
 
 interface UsageUpdateFormProps {
   projectId: string;
@@ -130,7 +131,7 @@ const UsageUpdateForm: React.FC<UsageUpdateFormProps> = ({
           value={activity}
           onChangeText={setActivity}
           placeholder="e.g., Foundation work, Wall construction"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Colors.textTertiary}
         />
 
         <Text style={styles.label}>Material Used *</Text>
@@ -139,7 +140,7 @@ const UsageUpdateForm: React.FC<UsageUpdateFormProps> = ({
           value={materialUsed}
           onChangeText={setMaterialUsed}
           placeholder="e.g., Cement, Steel bars, Bricks"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Colors.textTertiary}
         />
 
         <Text style={styles.label}>Quantity Used *</Text>
@@ -148,7 +149,7 @@ const UsageUpdateForm: React.FC<UsageUpdateFormProps> = ({
           value={quantityUsed}
           onChangeText={setQuantityUsed}
           placeholder="e.g., 25 bags, 2 tons"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Colors.textTertiary}
         />
 
         <Text style={styles.label}>Notes (Optional)</Text>
@@ -157,7 +158,7 @@ const UsageUpdateForm: React.FC<UsageUpdateFormProps> = ({
           value={notes}
           onChangeText={setNotes}
           placeholder="Additional notes about the usage..."
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={Colors.textTertiary}
           multiline
           numberOfLines={3}
         />
@@ -182,15 +183,15 @@ const UsageUpdateForm: React.FC<UsageUpdateFormProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -200,29 +201,29 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 8,
     marginTop: 16,
   },
   input: {
     backgroundColor: 'white',
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
-    color: '#111827',
+    color: Colors.textPrimary,
   },
   textArea: {
     height: 80,
     textAlignVertical: 'top',
   },
   button: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
-    marginTop: 24,
+    marginTop: 26,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -235,20 +236,20 @@ const styles = StyleSheet.create({
   buttonText: {
     color: 'white',
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: '700',
   },
   info: {
-    backgroundColor: '#EBF8FF',
+    backgroundColor: Colors.primaryLight,
     padding: 12,
     borderRadius: 8,
     marginTop: 16,
     borderLeftWidth: 4,
-    borderLeftColor: '#3A78B5',
+    borderLeftColor: Colors.primary,
   },
   infoText: {
-    color: '#1E40AF',
+    color: Colors.primaryText,
     fontSize: 14,
   },
-});
+})));
 
 export default UsageUpdateForm;

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Skeleton } from 'moti/skeleton';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 
 // Placeholder mirroring the Cost Summary screen block for block, so nothing
 // jumps when the figures arrive: the "Total Spent" card (label, amount, budget
@@ -46,7 +46,7 @@ const CostSummarySkeleton: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   heroCard: {
     backgroundColor: Colors.surface,
     borderRadius: 20,
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     gap: 12,
     minHeight: 72,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 16,
     marginBottom: 12,
     backgroundColor: Colors.surface,
     borderRadius: 16,
@@ -80,6 +80,6 @@ const styles = StyleSheet.create({
   info: {
     flex: 1,
   },
-});
+})));
 
 export default CostSummarySkeleton;

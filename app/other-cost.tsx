@@ -22,6 +22,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
+import { Colors, themed } from '@/constants/theme';
 
 const OtherCostPage = () => {
   const params = useLocalSearchParams();
@@ -254,8 +255,8 @@ const OtherCostPage = () => {
           onPress={() => setShowForm(true)}
         >
           {isSubmitting
-            ? <Ionicons name="sync" size={16} color="#fff" />
-            : <Ionicons name="add" size={17} color="#fff" />}
+            ? <Ionicons name="sync" size={16} color={Colors.onPrimary} />
+            : <Ionicons name="add" size={17} color={Colors.onPrimary} />}
           <Text style={pageBannerStyles.addBtnText}>Add Cost</Text>
         </TouchableOpacity>
       </View>
@@ -277,14 +278,14 @@ const OtherCostPage = () => {
               {/* Date header */}
               <View style={styles.dateHeader}>
                 <View style={styles.dateHeaderLeft}>
-                  <Ionicons name="receipt-outline" size={14} color="#3A78B5" />
+                  <Ionicons name="receipt-outline" size={14} color={Colors.primaryText} />
                   <Text style={styles.dateHeaderCount}>
                     {group.entries.length} {group.entries.length === 1 ? 'Entry' : 'Entries'}
                   </Text>
                 </View>
                 <View style={styles.dateHeaderRight}>
                   <Text style={styles.dateHeaderText}>{formatDateHeader(group.date)}</Text>
-                  <Ionicons name="calendar-outline" size={14} color="#64748B" />
+                  <Ionicons name="calendar-outline" size={14} color={Colors.textSecondary} />
                 </View>
               </View>
 
@@ -308,7 +309,7 @@ const OtherCostPage = () => {
           ))
         ) : (
           <View style={styles.emptyContainer}>
-            <Ionicons name="receipt-outline" size={64} color="#CBD5E1" />
+            <Ionicons name="receipt-outline" size={64} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No Other Costs Yet</Text>
             <Text style={styles.emptyDesc}>
               Tap the + button to record transportation, utilities, safety, or any miscellaneous
@@ -325,10 +326,10 @@ const OtherCostPage = () => {
             <Animated.View
               style={{
                 transform: [{ rotate: loadingAnim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }],
-                marginBottom: 14,
+                marginBottom: 16,
               }}
             >
-              <Ionicons name="receipt" size={44} color="#3A78B5" />
+              <Ionicons name="receipt" size={44} color={Colors.primaryText} />
             </Animated.View>
             <Text style={styles.loadingTitle}>Adding Costs...</Text>
           </View>
@@ -340,16 +341,16 @@ const OtherCostPage = () => {
 
 export default OtherCostPage;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   scroll: {
     flex: 1,
   },
   scrollContent: {
-    paddingBottom: 40,
+    paddingBottom: 42,
     paddingTop: 8,
   },
   dateGroup: {
@@ -361,9 +362,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 11,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.border,
   },
   dateHeaderLeft: {
     flexDirection: 'row',
@@ -377,12 +378,12 @@ const styles = StyleSheet.create({
   },
   dateHeaderCount: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
   },
   dateHeaderText: {
     fontSize: 13,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '600',
   },
   subtotal: {
@@ -396,12 +397,12 @@ const styles = StyleSheet.create({
   },
   subtotalLabel: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
   },
   subtotalValue: {
     fontSize: 13,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '700',
   },
   emptyContainer: {
@@ -411,16 +412,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#334155',
+    color: Colors.textPrimary,
     marginTop: 16,
     marginBottom: 8,
     textAlign: 'center',
   },
   emptyDesc: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
   },
@@ -433,9 +434,9 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   loadingCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 18,
-    padding: 28,
+    padding: 26,
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
@@ -447,32 +448,32 @@ const styles = StyleSheet.create({
   loadingTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
-});
+})));
 
-const pageBannerStyles = StyleSheet.create({
+const pageBannerStyles = themed(() => (StyleSheet.create({
   headingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     marginHorizontal: 16,
-    marginTop: 14,
+    marginTop: 16,
     marginBottom: 4,
   },
   headingTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     paddingVertical: 9,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     flexShrink: 0,
     shadowColor: '#3A78B5',
     shadowOffset: { width: 0, height: 3 },
@@ -481,8 +482,8 @@ const pageBannerStyles = StyleSheet.create({
     elevation: 4,
   },
   addBtnText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 13,
     fontWeight: '700',
   },
-});
+})));

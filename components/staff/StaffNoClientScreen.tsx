@@ -13,6 +13,7 @@ import { AlertCircle, QrCode, RefreshCw, LogOut, Copy } from 'lucide-react-nativ
 import QRCode from 'react-native-qrcode-svg';
 import * as Clipboard from 'expo-clipboard';
 import { toast } from 'sonner-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface StaffNoClientScreenProps {
   staffData: any;
@@ -114,7 +115,7 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.iconContainer}>
-          <AlertCircle size={48} color="#F59E0B" />
+          <AlertCircle size={48} color={Colors.warningText} />
         </View>
         <Text style={styles.title}>No Client Assigned</Text>
         <Text style={styles.subtitle}>
@@ -157,7 +158,7 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
               {staffData._id}
             </Text>
             <TouchableOpacity onPress={handleCopyStaffId} style={styles.copyButton}>
-              <Copy size={16} color="#3A78B5" />
+              <Copy size={16} color={Colors.primaryText} />
             </TouchableOpacity>
           </View>
         </View>
@@ -166,7 +167,7 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
       {/* QR Code Section */}
       <View style={styles.card}>
         <View style={styles.qrHeader}>
-          <QrCode size={24} color="#3A78B5" />
+          <QrCode size={24} color={Colors.primaryText} />
           <Text style={styles.cardTitle}>QR Code</Text>
         </View>
         <Text style={styles.qrSubtitle}>
@@ -178,11 +179,11 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
             <QRCode
               value={qrData}
               size={200}
-              color="#000000"
-              backgroundColor="#FFFFFF"
+              color={Colors.textPrimary}
+              backgroundColor={Colors.surface}
               logo={require('@/assets/images/icon.png')}
               logoSize={40}
-              logoBackgroundColor="#FFFFFF"
+              logoBackgroundColor={Colors.surface}
               logoMargin={2}
               logoBorderRadius={20}
             />
@@ -210,7 +211,7 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
         >
           <RefreshCw
             size={20}
-            color="#3A78B5"
+            color={Colors.primaryText}
             style={isRefreshing ? styles.rotating : undefined}
           />
           <Text style={styles.secondaryButtonText}>
@@ -222,7 +223,7 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
           style={[styles.button, styles.logoutButton]}
           onPress={handleLogout}
         >
-          <LogOut size={20} color="#EF4444" />
+          <LogOut size={20} color={Colors.errorText} />
           <Text style={styles.logoutButtonText}>Logout</Text>
         </TouchableOpacity>
       </View>
@@ -250,38 +251,38 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F9FAFB',
+    backgroundColor: Colors.background,
   },
   contentContainer: {
     padding: 20,
-    paddingBottom: 40,
+    paddingBottom: 42,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 24,
-    marginTop: 40,
+    marginBottom: 26,
+    marginTop: 42,
   },
   iconContainer: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: Colors.warningBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#111827',
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     textAlign: 'center',
     paddingHorizontal: 20,
     lineHeight: 20,
@@ -298,9 +299,9 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   cardTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#111827',
+    color: Colors.textPrimary,
     marginBottom: 16,
   },
   detailRow: {
@@ -311,13 +312,13 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     fontWeight: '500',
     flex: 1,
   },
   detailValue: {
     fontSize: 14,
-    color: '#111827',
+    color: Colors.textPrimary,
     fontWeight: '600',
     flex: 2,
     textAlign: 'right',
@@ -340,7 +341,7 @@ const styles = StyleSheet.create({
   },
   qrSubtitle: {
     fontSize: 13,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     marginBottom: 20,
   },
   qrContainer: {
@@ -360,7 +361,7 @@ const styles = StyleSheet.create({
   },
   qrNote: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: Colors.textTertiary,
     textAlign: 'center',
     fontStyle: 'italic',
   },
@@ -372,13 +373,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 14,
+    paddingVertical: 16,
     paddingHorizontal: 20,
     borderRadius: 10,
     gap: 8,
   },
   primaryButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
   primaryButtonText: {
     color: 'white',
@@ -386,22 +387,22 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   secondaryButton: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderWidth: 1,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
   },
   secondaryButtonText: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
     fontSize: 16,
     fontWeight: '600',
   },
   logoutButton: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: Colors.errorLight,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: Colors.errorBorder,
   },
   logoutButtonText: {
-    color: '#EF4444',
+    color: Colors.errorText,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -409,24 +410,24 @@ const styles = StyleSheet.create({
     // Add rotation animation if needed
   },
   instructionsCard: {
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderRadius: 12,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
   },
   instructionsTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E40AF',
+    color: Colors.primaryText,
     marginBottom: 12,
   },
   instructionText: {
     fontSize: 14,
-    color: '#1E40AF',
+    color: Colors.primaryText,
     marginBottom: 8,
     lineHeight: 20,
   },
-});
+})));
 
 export default StaffNoClientScreen;

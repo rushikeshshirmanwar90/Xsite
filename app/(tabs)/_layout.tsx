@@ -1,44 +1,34 @@
-import { hp, iconSize, isTablet, wp } from '@/utils/responsive'
+import { iconSize } from '@/utils/responsive'
 import { Ionicons } from '@expo/vector-icons'
 import { Tabs } from 'expo-router'
 import React from 'react'
-import { StyleSheet, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { FloatingTabBar, useTabBarSpace } from '@/components/FloatingTabBar'
 import { useAuth } from '@/contexts/AuthContext'
 import { LicenseGuard } from '@/components/LicenseGuard'
-import { Colors } from '@/constants/theme'
-
-const ACTIVE_COLOR   = Colors.primary
-// Slate-500, not slate-400: inactive icons and labels still need ≥4.5:1 on white
-const INACTIVE_COLOR = Colors.textSecondary
+import { Colors } from '@/constants/theme';
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 
-// A single tab icon with a soft "pill" highlight behind it when active.
+// Icon for the floating tab bar; the bar supplies the colour for the active state
 const TabIcon = ({
   focused,
+  color,
   activeIcon,
   inactiveIcon,
   size,
 }: {
   focused: boolean
+  color: unknown
   activeIcon: IoniconName
   inactiveIcon: IoniconName
   size: number
-}) => (
-  <View style={[styles.iconPill, focused && styles.iconPillActive]}>
-    <Ionicons
-      name={focused ? activeIcon : inactiveIcon}
-      size={size}
-      color={focused ? ACTIVE_COLOR : INACTIVE_COLOR}
-    />
-  </View>
-)
+}) => <Ionicons name={focused ? activeIcon : inactiveIcon} size={size} color={String(color)} />
 
 const TabLayout = () => {
-  const insets = useSafeAreaInsets()
-  const tabBarHeight = isTablet() ? 72 : 64
   const { user } = useAuth()
+  const tabBarSpace = useTabBarSpace()
+  // Screens other than Home stop above the floating bar; Home scrolls beneath it
+  const sceneAboveBar = { paddingBottom: tabBarSpace, backgroundColor: Colors.background }
 
   // Check if user is staff - use multiple methods
   const isStaff = user?.userType === 'staff' || ('role' in (user || {}))
@@ -46,32 +36,21 @@ const TabLayout = () => {
   return (
     <LicenseGuard>
       <Tabs
+        tabBar={(props) => <FloatingTabBar {...props} />}
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: ACTIVE_COLOR,
-          tabBarInactiveTintColor: INACTIVE_COLOR,
-          tabBarLabelStyle: styles.label,
-          tabBarStyle: {
-            backgroundColor: Colors.surface,
-            borderTopWidth: StyleSheet.hairlineWidth,
-            borderTopColor: Colors.border,
-            height: tabBarHeight + insets.bottom,
-            paddingBottom: insets.bottom + 6,
-            paddingTop: 8,
-            shadowColor: '#0F172A',
-            shadowOffset: { width: 0, height: -2 },
-            shadowOpacity: 0.04,
-            shadowRadius: 12,
-            elevation: 8,
-          },
+          sceneStyle: sceneAboveBar,
         }}
       >
         <Tabs.Screen
           name="index"
           options={{
             title: 'Home',
-            tabBarIcon: ({ focused }) => (
-              <TabIcon focused={focused} activeIcon="home" inactiveIcon="home-outline" size={iconSize(22)} />
+            sceneStyle: { backgroundColor: Colors.background },
+            // Always mounted: Home supplies the analytics button shown in the bar on every tab
+            lazy: false,
+            tabBarIcon: ({ focused, color }) => (
+              <TabIcon focused={focused} color={color} activeIcon="home" inactiveIcon="home-outline" size={iconSize(22)} />
             ),
           }}
         />
@@ -81,24 +60,21 @@ const TabLayout = () => {
           options={{
             title: 'Dashboard',
             href: isStaff ? null : '/dashboard', // Hide for staff
-            tabBarIcon: ({ focused }) => (
-              <TabIcon focused={focused} activeIcon="pulse" inactiveIcon="pulse-outline" size={iconSize(22)} />
+            tabBarIcon: ({ focused, color }) => (
+              <TabIcon focused={focused} color={color} activeIcon="pulse" inactiveIcon="pulse-outline" size={iconSize(22)} />
             ),
           }}
         />
 
-        {/* Add Project - elevated center button; the round button is its own label */}
+        {/* Add Project */}
         <Tabs.Screen
           name="add-project"
           options={{
-            title: 'Add Project',
+            title: 'Add',
             href: isStaff ? null : '/add-project',
-            tabBarLabel: () => null,
             tabBarAccessibilityLabel: 'Add project',
-            tabBarIcon: ({ focused }) => (
-              <View style={[styles.centerButton, focused && styles.centerButtonFocused]}>
-                <Ionicons name="add" size={iconSize(28)} color="#FFFFFF" />
-              </View>
+            tabBarIcon: ({ focused, color }) => (
+              <TabIcon focused={focused} color={color} activeIcon="add-circle" inactiveIcon="add-circle-outline" size={iconSize(22)} />
             ),
           }}
         />
@@ -108,8 +84,8 @@ const TabLayout = () => {
           options={{
             title: 'Staff',
             href: isStaff ? null : '/staff', // Hide for staff
-            tabBarIcon: ({ focused }) => (
-              <TabIcon focused={focused} activeIcon="people" inactiveIcon="people-outline" size={iconSize(22)} />
+            tabBarIcon: ({ focused, color }) => (
+              <TabIcon focused={focused} color={color} activeIcon="people" inactiveIcon="people-outline" size={iconSize(22)} />
             ),
           }}
         />
@@ -118,8 +94,11 @@ const TabLayout = () => {
           name="profile"
           options={{
             title: 'Profile',
-            tabBarIcon: ({ focused }) => (
-              <TabIcon focused={focused} activeIcon="person-circle" inactiveIcon="person-circle-outline" size={iconSize(23)} />
+            // Opened from the avatar on Home. Not `href: null`: expo-router sends hidden
+            // tabs back to Home, so the route stays and only its bar button is hidden.
+            tabBarItemStyle: { display: 'none' },
+            tabBarIcon: ({ focused, color }) => (
+              <TabIcon focused={focused} color={color} activeIcon="person-circle" inactiveIcon="person-circle-outline" size={iconSize(22)} />
             ),
           }}
         />
@@ -127,43 +106,5 @@ const TabLayout = () => {
     </LicenseGuard>
   )
 }
-
-const styles = StyleSheet.create({
-  label: {
-    fontSize: 11,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  iconPill: {
-    width: 52,
-    height: 28,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'transparent',
-  },
-  iconPillActive: {
-    backgroundColor: Colors.primaryLight,
-  },
-  centerButton: {
-    width: wp(52),
-    height: wp(52),
-    borderRadius: wp(26),
-    marginTop: -hp(22),
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.primary,
-    borderWidth: 4,
-    borderColor: Colors.surface,
-    shadowColor: Colors.primary,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.28,
-    shadowRadius: 10,
-    elevation: 8,
-  },
-  centerButtonFocused: {
-    backgroundColor: Colors.primaryDark,
-  },
-})
 
 export default TabLayout

@@ -1,9 +1,10 @@
 import { StyleSheet } from "react-native";
+import { Colors, themed } from '@/constants/theme';
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: Colors.background,
   },
   header: {
     backgroundColor: "white",
@@ -11,17 +12,17 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 25,
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: Colors.border,
   },
   headerTitle: {
     fontSize: 28,
-    fontWeight: "bold",
-    color: "#111827",
+    fontWeight: "700",
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   headerSubtitle: {
     fontSize: 16,
-    color: "#6B7280",
+    color: Colors.textSecondary,
     marginBottom: 20,
   },
   addButton: {
@@ -85,9 +86,9 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   projectTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#111827",
+    fontSize: 19,
+    fontWeight: "700",
+    color: Colors.textPrimary,
     marginBottom: 12,
   },
   infoRow: {
@@ -98,13 +99,13 @@ const styles = StyleSheet.create({
   infoText: {
     marginLeft: 8,
     fontSize: 14,
-    color: "#6B7280",
+    color: Colors.textSecondary,
     flex: 1,
   },
   infoTextBold: {
     marginLeft: 8,
     fontSize: 14,
-    color: "#374151",
+    color: Colors.textPrimary,
     fontWeight: "600",
     flex: 1,
   },
@@ -119,16 +120,16 @@ const styles = StyleSheet.create({
   },
   progressLabel: {
     fontSize: 14,
-    color: "#6B7280",
+    color: Colors.textSecondary,
   },
   progressValue: {
     fontSize: 14,
-    color: "#374151",
+    color: Colors.textPrimary,
     fontWeight: "600",
   },
   progressBar: {
     height: 8,
-    backgroundColor: "#E5E7EB",
+    backgroundColor: Colors.fillStrong,
     borderRadius: 4,
     overflow: "hidden",
   },
@@ -172,9 +173,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   modalTitle: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#111827",
+    fontSize: 19,
+    fontWeight: "700",
+    color: Colors.textPrimary,
   },
   form: {
     marginBottom: 20,
@@ -182,42 +183,42 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#374151",
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   input: {
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: Colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 10,
     fontSize: 16,
     marginBottom: 16,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: Colors.background,
   },
   dropdown: {
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: Colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 12,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    backgroundColor: "#F9FAFB",
+    backgroundColor: Colors.background,
     marginBottom: 16,
   },
   dropdownText: {
     fontSize: 16,
-    color: "#374151",
+    color: Colors.textPrimary,
   },
   dropdownPlaceholder: {
     fontSize: 16,
-    color: "#9CA3AF",
+    color: Colors.textTertiary,
   },
   dropdownList: {
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: Colors.border,
     borderRadius: 8,
     backgroundColor: "white",
     marginTop: -16,
@@ -228,11 +229,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: Colors.borderLight,
   },
   dropdownItemText: {
     fontSize: 16,
-    color: "#374151",
+    color: Colors.textPrimary,
   },
   modalActions: {
     flexDirection: "row",
@@ -244,29 +245,29 @@ const styles = StyleSheet.create({
     marginRight: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: "#D1D5DB",
+    borderColor: Colors.border,
     alignItems: "center",
   },
   cancelButtonText: {
     fontSize: 16,
-    color: "#6B7280",
+    color: Colors.textSecondary,
     fontWeight: "600",
   },
   detailsContainer: {
     flex: 1,
     padding: 20,
-    backgroundColor: "#F9FAFB",
+    backgroundColor: Colors.background,
   },
   projectName: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#111827",
+    fontSize: 22,
+    fontWeight: "700",
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   projectAddress: {
     fontSize: 16,
-    color: "#6B7280",
-    marginBottom: 24,
+    color: Colors.textSecondary,
+    marginBottom: 26,
   },
   detailRow: {
     flexDirection: "row",
@@ -276,32 +277,32 @@ const styles = StyleSheet.create({
   detailLabel: {
     width: 100,
     fontSize: 14,
-    color: "#6B7280",
+    color: Colors.textSecondary,
   },
   detailValue: {
     flex: 1,
     fontSize: 14,
-    color: "#111827",
+    color: Colors.textPrimary,
     fontWeight: "500",
   },
   metricsContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginVertical: 24,
+    marginVertical: 26,
   },
   metricItem: {
     alignItems: "center",
     flex: 1,
   },
   metricValue: {
-    fontSize: 20,
-    fontWeight: "bold",
-    color: "#111827",
+    fontSize: 19,
+    fontWeight: "700",
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   metricLabel: {
     fontSize: 14,
-    color: "#6B7280",
+    color: Colors.textSecondary,
     textAlign: "center",
   },
   activityItem: {
@@ -312,7 +313,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: "#E5E7EB",
+    backgroundColor: Colors.fillStrong,
     justifyContent: "center",
     alignItems: "center",
     marginRight: 12,
@@ -322,16 +323,16 @@ const styles = StyleSheet.create({
   },
   activityText: {
     fontSize: 14,
-    color: "#111827",
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   activityType: {
     fontSize: 12,
-    color: "#6B7280",
+    color: Colors.textSecondary,
   },
   activityDate: {
     fontSize: 12,
-    color: "#9CA3AF",
+    color: Colors.textTertiary,
   },
   detailsHeader: {
     flexDirection: "row",
@@ -340,26 +341,26 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     backgroundColor: "white",
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
+    borderBottomColor: Colors.border,
   },
   backButton: {
     marginRight: 16,
   },
   detailsTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#111827",
+    fontSize: 19,
+    fontWeight: "700",
+    color: Colors.textPrimary,
   },
   detailsContent: {
     flex: 1,
   },
   projectHeader: {
-    padding: 24,
+    padding: 26,
     alignItems: "center",
   },
   projectHeaderTitle: {
-    fontSize: 24,
-    fontWeight: "bold",
+    fontSize: 22,
+    fontWeight: "700",
     color: "white",
     textAlign: "center",
     marginBottom: 8,
@@ -390,14 +391,14 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   statValue: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#111827",
+    fontSize: 22,
+    fontWeight: "700",
+    color: Colors.textPrimary,
     marginTop: 8,
   },
   statLabel: {
     fontSize: 12,
-    color: "#6B7280",
+    color: Colors.textSecondary,
     marginTop: 4,
     textAlign: "center",
   },
@@ -414,30 +415,30 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#111827",
+    fontSize: 19,
+    fontWeight: "700",
+    color: Colors.textPrimary,
     marginBottom: 16,
   },
   infoTable: {
     borderTopWidth: 1,
-    borderTopColor: "#E5E7EB",
+    borderTopColor: Colors.border,
   },
   tableRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
+    borderBottomColor: Colors.borderLight,
   },
   tableLabel: {
     fontSize: 14,
-    color: "#6B7280",
+    color: Colors.textSecondary,
     fontWeight: "500",
   },
   tableValue: {
     fontSize: 14,
-    color: "#111827",
+    color: Colors.textPrimary,
     fontWeight: "600",
     flex: 1,
     textAlign: "right",
@@ -446,14 +447,14 @@ const styles = StyleSheet.create({
   activityMaterial: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#111827",
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   activityQuantity: {
     fontSize: 14,
-    color: "#6B7280",
+    color: Colors.textSecondary,
     marginBottom: 2,
   },
-});
+})));
 
 export default styles;

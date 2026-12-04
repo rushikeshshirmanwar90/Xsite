@@ -1,5 +1,5 @@
 import { AUTH_FORM_MAX_WIDTH, AUTH_GUTTER, AuthButton, BlueprintBackdrop } from '@/components/auth/AuthUI';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -197,7 +197,7 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
                                             <Ionicons
                                                 name={point.icon}
                                                 size={20}
-                                                color={Colors.primaryDark}
+                                                color={Colors.primaryText}
                                                 accessibilityElementsHidden
                                                 importantForAccessibility="no"
                                             />
@@ -254,7 +254,7 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: Colors.background,
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
     skipText: {
         fontSize: 17,
         fontWeight: '600',
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
     // Sized by the space left over, never by the logo, so the logo can follow it
     hero: {
@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
     wordmark: {
         marginTop: 4,
         fontSize: 22,
-        fontWeight: '800',
+        fontWeight: '700',
         color: Colors.textPrimary,
         letterSpacing: -0.4,
     },
@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     title: {
         fontSize: 28,
         lineHeight: 34,
-        fontWeight: '800',
+        fontWeight: '700',
         color: Colors.textPrimary,
         letterSpacing: -0.6,
     },
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     footer: {
         alignItems: 'center',
         paddingHorizontal: AUTH_GUTTER,
-        paddingTop: 28,
+        paddingTop: 26,
         gap: 20,
     },
     dots: {
@@ -360,6 +360,6 @@ const styles = StyleSheet.create({
         width: '100%',
         maxWidth: AUTH_FORM_MAX_WIDTH,
     },
-});
+})));
 
 export default OnboardingScreen;

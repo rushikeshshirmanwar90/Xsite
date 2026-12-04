@@ -1,7 +1,7 @@
 import { AuthButton } from '@/components/auth/AuthUI';
 import { partnerColor } from '@/components/partnership/partnerStyle';
 import ShareBar from '@/components/partnership/ShareBar';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Radius, themed } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
 import { getClientId } from '@/functions/clientId';
 import {
@@ -115,7 +115,7 @@ export default function PartnershipsScreen() {
         if (loading) {
             return (
                 <View style={styles.centered}>
-                    <ActivityIndicator size="large" color={Colors.primary} />
+                    <ActivityIndicator size="large" color={Colors.primaryText} />
                 </View>
             );
         }
@@ -138,7 +138,7 @@ export default function PartnershipsScreen() {
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={() => { setRefreshing(true); load(); }}
-                        tintColor={Colors.primary}
+                        tintColor={Colors.primaryText}
                     />
                 }
             >
@@ -153,7 +153,7 @@ export default function PartnershipsScreen() {
 
                 {withPartners.length === 0 && (isStaffUser || withoutPartners.length === 0) && (
                     <View style={styles.emptyCard}>
-                        <Ionicons name="wallet-outline" size={26} color={Colors.primaryDark} />
+                        <Ionicons name="wallet-outline" size={26} color={Colors.primaryText} />
                         <Text style={styles.emptyCardText}>
                             {isStaffUser
                                 ? 'You’re not a partner on any project yet. Your admin can add you to one.'
@@ -291,7 +291,7 @@ const PartnershipCard = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: Colors.background,
@@ -320,10 +320,10 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: 32,
-        paddingBottom: 40,
+        paddingBottom: 42,
     },
     emptyTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
         color: Colors.textPrimary,
         textAlign: 'center',
@@ -337,20 +337,20 @@ const styles = StyleSheet.create({
     },
     emptyButton: {
         alignSelf: 'stretch',
-        marginTop: 24,
+        marginTop: 26,
     },
     content: {
         paddingHorizontal: 20,
         paddingTop: 4,
-        paddingBottom: 40,
+        paddingBottom: 42,
     },
     heading: {
         marginBottom: 20,
     },
     title: {
-        fontSize: 30,
+        fontSize: 28,
         lineHeight: 36,
-        fontWeight: '800',
+        fontWeight: '700',
         color: Colors.textPrimary,
         letterSpacing: -0.6,
     },
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     emptyCard: {
         alignItems: 'center',
         gap: 10,
-        padding: 24,
+        padding: 26,
         borderRadius: Radius.lg,
         backgroundColor: Colors.surface,
         borderWidth: 1,
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     },
     cardTitle: {
         flex: 1,
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
         color: Colors.textPrimary,
     },
@@ -435,11 +435,11 @@ const styles = StyleSheet.create({
         marginTop: 2,
     },
     sectionTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
         color: Colors.textPrimary,
         letterSpacing: -0.3,
-        marginTop: 28,
+        marginTop: 26,
         marginBottom: 10,
     },
     group: {
@@ -454,7 +454,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         paddingVertical: 12,
     },
     rowDivider: {
@@ -472,6 +472,6 @@ const styles = StyleSheet.create({
     rowAction: {
         fontSize: 15,
         fontWeight: '600',
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
-});
+})));

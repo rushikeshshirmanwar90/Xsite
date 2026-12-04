@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import TabBarButton from './TabBarButton';
+import { Colors, themed } from '@/constants/theme';
 
 type BottomTabBarProps = {
     state: any;
@@ -50,12 +51,12 @@ const TabBar = ({ state, descriptors, navigation }: BottomTabBarProps) => {
                     position: 'absolute',
                     top: 33,
                     left: -0,
-                    marginHorizontal: 40,
+                    marginHorizontal: 42,
                     width: 25,
                     height: 25,
                     borderLeftWidth: 4,
                     borderBottomWidth: 4,
-                    borderColor: '#CC5500',
+                    borderColor: Colors.orange,
                     borderRadius: 5,
                 }, animatedStyle]
             }>
@@ -67,12 +68,12 @@ const TabBar = ({ state, descriptors, navigation }: BottomTabBarProps) => {
                     position: 'absolute',
                     top: 15,
                     left: 18,
-                    marginHorizontal: 40,
+                    marginHorizontal: 42,
                     width: 25,
                     height: 25,
                     borderRightWidth: 4,
                     borderTopWidth: 4,
-                    borderColor: '#CC5500',
+                    borderColor: Colors.orange,
                     borderRadius: 5
                 }, animatedStyle]
             }>
@@ -121,7 +122,7 @@ const TabBar = ({ state, descriptors, navigation }: BottomTabBarProps) => {
                         onLongPress={onLongPress}
                         isFocused={isFocused}
                         routeName={route.name}
-                        color={isFocused ? '#673ab7' : '#222'}
+                        color={isFocused ? Colors.purpleText : Colors.textPrimary}
                         label={label}
                     />
                 );
@@ -130,14 +131,14 @@ const TabBar = ({ state, descriptors, navigation }: BottomTabBarProps) => {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     tabBar: {
         position: "relative",
         width: "100%",
         flexDirection: "row",
         justifyContent: 'space-between',
         alignItems: "center",
-        backgroundColor: "#fff",
+        backgroundColor: Colors.surface,
         paddingVertical: 15,
         borderRadius: 10,
         shadowColor: '#000',
@@ -157,7 +158,7 @@ const styles = StyleSheet.create({
         height: 12,
         borderLeftWidth: 2,
         borderBottomWidth: 2,
-        borderColor: '#CC5500',
+        borderColor: Colors.orange,
         transform: [{ rotate: '-45deg' }],
     },
     rightTriangle: {
@@ -167,7 +168,7 @@ const styles = StyleSheet.create({
         height: 12,
         borderRightWidth: 2,
         borderBottomWidth: 2,
-        borderColor: '#CC5500',
+        borderColor: Colors.orange,
         transform: [{ rotate: '45deg' }],
     },
 
@@ -177,6 +178,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         gap: 5
     }
-})
+})))
 
 export default TabBar

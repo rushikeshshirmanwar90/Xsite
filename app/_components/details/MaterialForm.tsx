@@ -17,6 +17,7 @@ import 'react-native'; // This imports the JSX namespace
 import { Ionicons } from '@expo/vector-icons';
 import { MaterialTemplate, MaterialFormData } from '@/types/material';
 import { SPEC_FIELD_CONFIG } from '../../_constants/materials';
+import { Colors, themed } from '@/constants/theme';
 
 interface SpecFieldConfig {
   type: string;
@@ -69,13 +70,13 @@ const MaterialForm: React.FC<MaterialFormProps> = ({
             style={styles.selectInput}
             onPress={() => setShowSpecDropdown(showSpecDropdown === fieldName ? null : fieldName)}
           >
-            <Text style={[styles.selectText, !value && { color: '#94A3B8' }]}>
+            <Text style={[styles.selectText, !value && { color: Colors.textTertiary }]}>
               {value || `Select ${fieldConfig.label.toLowerCase()}`}
             </Text>
             <Ionicons
               name={showSpecDropdown === fieldName ? 'chevron-up' : 'chevron-down'}
               size={20}
-              color="#64748B"
+              color={Colors.textSecondary}
             />
           </TouchableOpacity>
 
@@ -127,7 +128,7 @@ const MaterialForm: React.FC<MaterialFormProps> = ({
           <View style={styles.formHeader}>
             <Text style={styles.formTitle}>Add Material Entry</Text>
             <TouchableOpacity onPress={onClose} activeOpacity={0.7}>
-              <Ionicons name="close-circle-outline" size={28} color="#64748B" />
+              <Ionicons name="close-circle-outline" size={28} color={Colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -237,10 +238,10 @@ const MaterialForm: React.FC<MaterialFormProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
   },
   scrollView: {
     flex: 1,
@@ -253,20 +254,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 26,
   },
   formTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   templateSection: {
-    marginBottom: 24,
+    marginBottom: 26,
   },
   sectionLabel: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 12,
   },
   templateContainer: {
@@ -275,55 +276,55 @@ const styles = StyleSheet.create({
   templateButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     borderRadius: 8,
     paddingVertical: 8,
     paddingHorizontal: 12,
     marginRight: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   templateButtonActive: {
-    backgroundColor: '#3A78B5',
-    borderColor: '#3A78B5',
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   templateButtonText: {
     marginLeft: 6,
     fontSize: 14,
-    color: '#475569',
+    color: Colors.textSecondary,
   },
   templateButtonTextActive: {
-    color: '#fff',
+    color: Colors.onPrimary,
   },
   input: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   formSection: {
-    marginBottom: 24,
+    marginBottom: 26,
   },
   inputGroup: {
     marginBottom: 16,
   },
   inputLabel: {
     fontSize: 14,
-    color: '#475569',
+    color: Colors.textSecondary,
     marginBottom: 6,
   },
   submitButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 8,
     padding: 16,
     alignItems: 'center',
     marginTop: 16,
   },
   submitButtonText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -331,22 +332,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 8,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   selectText: {
     fontSize: 16,
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   dropdown: {
     position: 'absolute',
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 8,
     marginTop: 4,
     elevation: 4,
@@ -359,11 +360,11 @@ const styles = StyleSheet.create({
   dropdownItem: {
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   dropdownItemText: {
     fontSize: 16,
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   quantityContainer: {
     flexDirection: 'row',
@@ -372,14 +373,14 @@ const styles = StyleSheet.create({
   unitContainer: {
     position: 'absolute',
     right: 12,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 4,
   },
   unitText: {
     fontSize: 12,
-    color: '#3A78B5',
+    color: Colors.primaryText,
     fontWeight: '500',
   },
   notesInput: {
@@ -391,10 +392,10 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.border,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -407,6 +408,6 @@ const styles = StyleSheet.create({
       },
     }),
   },
-});
+})));
 
 export default React.memo(MaterialForm);

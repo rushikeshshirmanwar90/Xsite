@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { UnifiedActivity } from '../hooks/useUnifiedActivities';
+import { Colors, themed } from '@/constants/theme';
 
 interface UnifiedActivityCardProps {
   activity: UnifiedActivity;
@@ -21,23 +22,23 @@ const UnifiedActivityCard: React.FC<UnifiedActivityCardProps> = ({
     if (activity.type === 'material') {
       switch (activity.action) {
         case 'imported':
-          return { name: 'download', color: '#10B981' };
+          return { name: 'download', color: Colors.successText };
         case 'used':
-          return { name: 'arrow-forward', color: '#EF4444' };
+          return { name: 'arrow-forward', color: Colors.errorText };
         case 'transferred':
-          return { name: 'swap-horizontal', color: '#3A78B5' };
+          return { name: 'swap-horizontal', color: Colors.primaryText };
         default:
-          return { name: 'cube', color: '#06B6D4' };
+          return { name: 'cube', color: Colors.tealText };
       }
     } else {
       // Completion activities
       switch (activity.action) {
         case 'complete':
-          return { name: 'checkmark-circle', color: '#10B981' };
+          return { name: 'checkmark-circle', color: Colors.successText };
         case 'reopen':
-          return { name: 'refresh-circle', color: '#F59E0B' };
+          return { name: 'refresh-circle', color: Colors.warningText };
         default:
-          return { name: 'information-circle', color: '#6B7280' };
+          return { name: 'information-circle', color: Colors.textSecondary };
       }
     }
   };
@@ -63,11 +64,11 @@ const UnifiedActivityCard: React.FC<UnifiedActivityCardProps> = ({
     if (activity.type === 'material') {
       switch (activity.action) {
         case 'imported':
-          return '#D1FAE5';
+          return Colors.successBorder;
         case 'used':
-          return '#FEE2E2';
+          return Colors.errorLight;
         case 'transferred':
-          return '#C4D8FC';
+          return Colors.primaryBorder;
         default:
           return '#F0F9FF';
       }
@@ -75,9 +76,9 @@ const UnifiedActivityCard: React.FC<UnifiedActivityCardProps> = ({
       // Completion activities
       switch (activity.action) {
         case 'complete':
-          return '#D1FAE5';
+          return Colors.successBorder;
         case 'reopen':
-          return '#FEF3C7';
+          return Colors.warningBorder;
         default:
           return '#F3F4F6';
       }
@@ -88,23 +89,23 @@ const UnifiedActivityCard: React.FC<UnifiedActivityCardProps> = ({
     if (activity.type === 'material') {
       switch (activity.action) {
         case 'imported':
-          return '#065F46';
+          return Colors.success;
         case 'used':
-          return '#991B1B';
+          return Colors.error;
         case 'transferred':
-          return '#1E40AF';
+          return Colors.primary;
         default:
-          return '#0C4A6E';
+          return Colors.primary;
       }
     } else {
       // Completion activities
       switch (activity.action) {
         case 'complete':
-          return '#065F46';
+          return Colors.success;
         case 'reopen':
-          return '#92400E';
+          return Colors.orange;
         default:
-          return '#374151';
+          return Colors.textPrimary;
       }
     }
   };
@@ -119,7 +120,7 @@ const UnifiedActivityCard: React.FC<UnifiedActivityCardProps> = ({
     >
       {/* Icon */}
       <View style={[styles.iconContainer, { backgroundColor: icon.color }]}>
-        <Ionicons name={icon.name as any} size={24} color="#FFFFFF" />
+        <Ionicons name={icon.name as any} size={24} color={Colors.onPrimary} />
       </View>
 
       {/* Content */}
@@ -140,7 +141,7 @@ const UnifiedActivityCard: React.FC<UnifiedActivityCardProps> = ({
         {/* Location info */}
         {activity.projectName && (
           <View style={styles.locationContainer}>
-            <Ionicons name="location-outline" size={14} color="#6B7280" />
+            <Ionicons name="location-outline" size={14} color={Colors.textSecondary} />
             <Text style={styles.locationText} numberOfLines={1}>
               {activity.projectName}
               {activity.sectionName && ` → ${activity.sectionName}`}
@@ -194,10 +195,10 @@ const UnifiedActivityCard: React.FC<UnifiedActivityCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -207,7 +208,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: Colors.borderLight,
   },
   iconContainer: {
     width: 48,
@@ -230,18 +231,18 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     lineHeight: 20,
     marginRight: 8,
   },
   timestamp: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   description: {
     fontSize: 13,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     lineHeight: 18,
     marginBottom: 8,
   },
@@ -252,7 +253,7 @@ const styles = StyleSheet.create({
   },
   locationText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     marginLeft: 4,
     flex: 1,
   },
@@ -267,7 +268,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   categoryBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
     letterSpacing: 0.5,
   },
@@ -277,9 +278,9 @@ const styles = StyleSheet.create({
   },
   additionalInfoText: {
     fontSize: 11,
-    color: '#9CA3AF',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
-});
+})));
 
 export default UnifiedActivityCard;

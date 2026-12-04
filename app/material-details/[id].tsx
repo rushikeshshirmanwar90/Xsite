@@ -10,6 +10,7 @@ import {
     View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors, themed } from '@/constants/theme';
 
 // Types for material details
 interface MaterialImportRecord {
@@ -221,7 +222,7 @@ const MaterialDetails: React.FC = () => {
             {/* Header */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-                    <Ionicons name="arrow-back" size={24} color="#000" />
+                    <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
                 </TouchableOpacity>
                 <View style={styles.headerContent}>
                     <Text style={styles.materialName}>{materialName}</Text>
@@ -277,19 +278,19 @@ const MaterialDetails: React.FC = () => {
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
     },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 20,
         paddingVertical: 16,
-        backgroundColor: '#fff',
+        backgroundColor: Colors.surface,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     backButton: {
         padding: 8,
@@ -299,15 +300,15 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     materialName: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     materialCategory: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
         textTransform: 'capitalize',
     },
     summaryContainer: {
@@ -320,11 +321,11 @@ const styles = StyleSheet.create({
     summaryCard: {
         flex: 1,
         minWidth: Dimensions.get('window').width / 2 - 32,
-        backgroundColor: '#fff',
+        backgroundColor: Colors.surface,
         borderRadius: 12,
         padding: 16,
         borderWidth: 1,
-        borderColor: '#F1F5F9',
+        borderColor: Colors.borderLight,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,
@@ -334,20 +335,20 @@ const styles = StyleSheet.create({
     summaryLabel: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginBottom: 8,
         textTransform: 'uppercase',
     },
     summaryValue: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     tabContainer: {
         flexDirection: 'row',
         marginHorizontal: 20,
         marginBottom: 20,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         borderRadius: 16,
         padding: 6,
     },
@@ -355,11 +356,11 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 14,
+        paddingVertical: 16,
         borderRadius: 12,
     },
     activeTab: {
-        backgroundColor: '#fff',
+        backgroundColor: Colors.surface,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
@@ -369,35 +370,35 @@ const styles = StyleSheet.create({
     tabText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#6B7280',
+        color: Colors.textSecondary,
     },
     activeTabText: {
-        color: '#000',
+        color: Colors.textPrimary,
     },
     contentContainer: {
         flex: 1,
         paddingHorizontal: 20,
     },
     tableContainer: {
-        backgroundColor: '#fff',
+        backgroundColor: Colors.surface,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#F1F5F9',
+        borderColor: Colors.borderLight,
         overflow: 'hidden',
         marginBottom: 20,
     },
     tableHeader: {
         flexDirection: 'row',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderBottomWidth: 1,
-        borderBottomColor: '#E2E8F0',
+        borderBottomColor: Colors.border,
         paddingHorizontal: 16,
         paddingVertical: 12,
     },
     tableHeaderText: {
         fontSize: 12,
         fontWeight: '700',
-        color: '#374151',
+        color: Colors.textPrimary,
         textTransform: 'uppercase',
     },
     tableBody: {
@@ -406,7 +407,7 @@ const styles = StyleSheet.create({
     tableRow: {
         flexDirection: 'row',
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
         paddingHorizontal: 16,
         paddingVertical: 12,
         alignItems: 'center',
@@ -414,7 +415,7 @@ const styles = StyleSheet.create({
     tableCellText: {
         fontSize: 13,
         fontWeight: '500',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     tableCellDate: {
         width: 80,
@@ -451,6 +452,6 @@ const styles = StyleSheet.create({
         flex: 1,
         textAlign: 'left',
     },
-});
+})));
 
 export default MaterialDetails;

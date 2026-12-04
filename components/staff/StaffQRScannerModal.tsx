@@ -16,6 +16,7 @@ import { X } from 'lucide-react-native';
 import apiClient from '@/utils/axiosConfig';
 import { domain } from '@/lib/domain';
 import { toast } from 'sonner-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface StaffQRScannerModalProps {
   visible: boolean;
@@ -368,7 +369,7 @@ const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
     return (
       <Modal visible={visible} animationType="slide" transparent={false}>
         <View style={styles.container}>
-          <ActivityIndicator size="large" color="#3A78B5" />
+          <ActivityIndicator size="large" color={Colors.primaryText} />
           <Text style={styles.loadingText}>Loading camera...</Text>
         </View>
       </Modal>
@@ -421,7 +422,7 @@ const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
             disabled={isAssigning}
             style={styles.closeButtonHeader}
           >
-            <X size={28} color="#FFFFFF" />
+            <X size={28} color={Colors.onPrimary} />
           </TouchableOpacity>
         </View>
 
@@ -446,13 +447,13 @@ const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
               <View style={styles.overlayLeft} />
               <View style={styles.scanArea}>
                 {/* Top Left - Red */}
-                <View style={[styles.corner, styles.topLeft, { borderColor: '#FF6B6B' }]} />
+                <View style={[styles.corner, styles.topLeft, { borderColor: Colors.error }]} />
                 {/* Top Right - Orange */}
-                <View style={[styles.corner, styles.topRight, { borderColor: '#FFB347' }]} />
+                <View style={[styles.corner, styles.topRight, { borderColor: Colors.warning }]} />
                 {/* Bottom Left - Blue */}
-                <View style={[styles.corner, styles.bottomLeft, { borderColor: '#4DABF7' }]} />
+                <View style={[styles.corner, styles.bottomLeft, { borderColor: Colors.primary }]} />
                 {/* Bottom Right - Green */}
-                <View style={[styles.corner, styles.bottomRight, { borderColor: '#51CF66' }]} />
+                <View style={[styles.corner, styles.bottomRight, { borderColor: Colors.success }]} />
               </View>
               <View style={styles.overlayRight} />
             </View>
@@ -480,7 +481,7 @@ const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
         {isAssigning && (
           <View style={styles.loadingOverlay}>
             <View style={styles.loadingCard}>
-              <ActivityIndicator size="large" color="#3A78B5" />
+              <ActivityIndicator size="large" color={Colors.primaryText} />
               <Text style={styles.loadingCardText}>
                 {scanned ? 'Assigning staff member...' : 'Detecting QR code...'}
               </Text>
@@ -510,7 +511,7 @@ const StaffQRScannerModal: React.FC<StaffQRScannerModalProps> = ({
 const { width } = Dimensions.get('window');
 const scanAreaSize = width * 0.7;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#000000',
@@ -627,7 +628,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    paddingHorizontal: 24,
+    paddingHorizontal: 26,
     paddingVertical: 16,
     borderRadius: 25,
     gap: 12,
@@ -644,7 +645,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 20,
     borderWidth: 2,
-    borderColor: '#666666',
+    borderColor: Colors.textSecondary,
     borderRadius: 3,
     alignItems: 'center',
     justifyContent: 'center',
@@ -653,73 +654,73 @@ const styles = StyleSheet.create({
   galleryIconInner: {
     width: 8,
     height: 6,
-    backgroundColor: '#666666',
+    backgroundColor: Colors.textSecondary,
     borderRadius: 1,
   },
   galleryButtonText: {
-    color: '#333333',
+    color: Colors.textPrimary,
     fontSize: 16,
     fontWeight: '500',
   },
   loadingText: {
     marginTop: 16,
     fontSize: 16,
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   loadingSubText: {
     marginTop: 8,
     fontSize: 14,
-    color: '#9CA3AF',
+    color: Colors.textTertiary,
     textAlign: 'center',
   },
   permissionContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 40,
+    padding: 42,
   },
   permissionIcon: {
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   permissionIconText: {
-    fontSize: 32,
+    fontSize: 34,
   },
   permissionTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#111827',
+    color: Colors.textPrimary,
     marginTop: 20,
     marginBottom: 12,
   },
   permissionText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     textAlign: 'center',
-    marginBottom: 24,
+    marginBottom: 26,
   },
   closeButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     paddingHorizontal: 32,
     paddingVertical: 12,
     borderRadius: 8,
     marginTop: 8,
   },
   closeButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
   secondaryCloseButton: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.border,
   },
   secondaryCloseButtonText: {
-    color: '#374151',
+    color: Colors.textPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -730,7 +731,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 32,
     alignItems: 'center',
@@ -739,7 +740,7 @@ const styles = StyleSheet.create({
   loadingCardText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#111827',
+    color: Colors.textPrimary,
   },
   rescanContainer: {
     position: 'absolute',
@@ -750,17 +751,17 @@ const styles = StyleSheet.create({
     zIndex: 5,
   },
   rescanButton: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     paddingHorizontal: 32,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 10,
     marginBottom: 12,
   },
   rescanButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
-});
+})));
 
 export default StaffQRScannerModal;

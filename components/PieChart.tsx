@@ -1,6 +1,6 @@
 // 20-color palette for pie chart slices
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, View, Text } from 'react-native';
+import { Animated, Dimensions, Easing, Platform, View, Text } from 'react-native';
 import Svg, {
     Defs,
     FeGaussianBlur,
@@ -11,37 +11,45 @@ import Svg, {
     Stop,
     Text as SvgText
 } from 'react-native-svg';
+import { Colors, themed } from '@/constants/theme';
 
 // Vivid categorical palette. `primary` is the slice fill (also used by legends),
 // `secondary` is a darker shade of the same hue for the slice gradients.
 // Hue order is fixed and colorblind-checked pairwise — don't reorder or insert;
 // append only. Every primary keeps >= 3:1 contrast on white so the bold white
 // value labels stay readable.
-export const PieChartColors20 = [
-    { primary: '#3B82F6', secondary: '#1D4ED8' }, // blue
-    { primary: '#EA580C', secondary: '#9A3412' }, // orange
-    { primary: '#059669', secondary: '#065F46' }, // emerald
-    { primary: '#EF4444', secondary: '#B91C1C' }, // red
-    { primary: '#8B5CF6', secondary: '#6D28D9' }, // violet
-    { primary: '#0D9488', secondary: '#115E59' }, // teal
-    { primary: '#D97706', secondary: '#92400E' }, // amber
-    { primary: '#EC4899', secondary: '#BE185D' }, // pink
-    { primary: '#65A30D', secondary: '#3F6212' }, // lime
-    { primary: '#6366F1', secondary: '#4338CA' }, // indigo
-    { primary: '#0891B2', secondary: '#155E75' }, // cyan
-    { primary: '#C2410C', secondary: '#7C2D12' }, // burnt orange
-    { primary: '#C026D3', secondary: '#86198F' }, // fuchsia
-    { primary: '#15803D', secondary: '#14532D' }, // green
-    { primary: '#E11D48', secondary: '#9F1239' }, // rose
-    { primary: '#4F46E5', secondary: '#3730A3' }, // deep indigo
-    { primary: '#A16207', secondary: '#713F12' }, // gold
-    { primary: '#0369A1', secondary: '#0C4A6E' }, // sky
-    { primary: '#9333EA', secondary: '#6B21A8' }, // purple
-    { primary: '#B91C1C', secondary: '#7F1D1D' }, // dark red
-];
+export const PieChartColors20 = themed(() => ([
+    { primary: Colors.primary, secondary: Colors.primary }, // blue
+    { primary: Colors.orange, secondary: Colors.orange }, // orange
+    { primary: Colors.success, secondary: Colors.success }, // emerald
+    { primary: Colors.error, secondary: Colors.error }, // red
+    { primary: Colors.purple, secondary: Colors.purple }, // violet
+    { primary: Colors.teal, secondary: Colors.teal }, // teal
+    { primary: Colors.warning, secondary: Colors.orange }, // amber
+    { primary: Colors.pink, secondary: Colors.error }, // pink
+    { primary: Colors.success, secondary: Colors.success }, // lime
+    { primary: Colors.primary, secondary: Colors.primary }, // indigo
+    { primary: Colors.primary, secondary: Colors.primary }, // cyan
+    { primary: Colors.orange, secondary: Colors.orange }, // burnt orange
+    { primary: Colors.pink, secondary: Colors.pink }, // fuchsia
+    { primary: Colors.success, secondary: Colors.success }, // green
+    { primary: Colors.error, secondary: Colors.error }, // rose
+    { primary: Colors.primary, secondary: Colors.primary }, // deep indigo
+    { primary: Colors.warning, secondary: Colors.orange }, // gold
+    { primary: Colors.primary, secondary: Colors.primary }, // sky
+    { primary: Colors.purple, secondary: Colors.purple }, // purple
+    { primary: Colors.error, secondary: Colors.error }, // dark red
+]));
 
-const AnimatedPath = Animated.createAnimatedComponent(Path);
-const AnimatedSvgText = Animated.createAnimatedComponent(SvgText);
+// On web, Animated adds collapsable={false} to what it wraps and react-native-svg
+// passes it onto the DOM <path>/<text>, which React warns about. The web chart
+// uses plain shapes instead; it still fades in as a whole (fadeAnim below).
+const IS_WEB = Platform.OS === 'web';
+const AnimatedPath: React.ComponentType<any> = IS_WEB ? Path : Animated.createAnimatedComponent(Path);
+const AnimatedSvgText: React.ComponentType<any> = IS_WEB ? SvgText : Animated.createAnimatedComponent(SvgText);
+// On web, react-native-svg turns onPress into touch-responder props the DOM
+// doesn't know (more warnings), so slices take a normal click there.
+const slicePressProps = (handler: () => void) => (IS_WEB ? { onClick: handler } : { onPress: handler });
 
 export interface PieSliceData {
     key: string;
@@ -265,8 +273,8 @@ const PieChart: React.FC<PieChartProps> = ({
                                 fill={slice.svg.fill}
                                 stroke="#FFFFFF"
                                 strokeWidth="3"
-                                onPress={() => handleSlicePress(slice.key, slice.name)}
-                                opacity={animatedValues[slice.key] || 1}
+                                {...slicePressProps(() => handleSlicePress(slice.key, slice.name))}
+                                opacity={IS_WEB ? 1 : animatedValues[slice.key] || 1}
                             />
                         </G>
                     ))}
@@ -281,8 +289,8 @@ const PieChart: React.FC<PieChartProps> = ({
                                 fontWeight="bold"
                                 textAnchor="middle"
                                 alignmentBaseline="middle"
-                                opacity={animatedValues[slice.key] || 1}
-                                onPress={() => handleSlicePress(slice.key, slice.name)}
+                                opacity={IS_WEB ? 1 : animatedValues[slice.key] || 1}
+                                {...slicePressProps(() => handleSlicePress(slice.key, slice.name))}
                             >
                                 {labelType === 'amount' ? slice.formattedBudget : (slice.percentage || '') + '%'}
                             </AnimatedSvgText>
@@ -301,14 +309,14 @@ const PieChart: React.FC<PieChartProps> = ({
                     alignItems: 'center',
                     justifyContent: 'center'
                 }}>
-                    <Text style={{ fontSize: 11.5, color: '#64748B', fontWeight: '600', textAlign: 'center' }} numberOfLines={2}>
+                    <Text style={{ fontSize: 12, color: Colors.textSecondary, fontWeight: '600', textAlign: 'center' }} numberOfLines={2}>
                         {centerContent.label}
                     </Text>
-                    <Text style={{ fontSize: 18, color: '#0F172A', fontWeight: '800', marginVertical: 2, fontVariant: ['tabular-nums'] }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                    <Text style={{ fontSize: 19, color: Colors.textPrimary, fontWeight: '700', marginVertical: 2, fontVariant: ['tabular-nums'] }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
                         {centerContent.value}
                     </Text>
                     {centerContent.subtitle && (
-                        <Text style={{ fontSize: 12, color: '#64748B', fontWeight: '500' }}>
+                        <Text style={{ fontSize: 12, color: Colors.textSecondary, fontWeight: '500' }}>
                             {centerContent.subtitle}
                         </Text>
                     )}

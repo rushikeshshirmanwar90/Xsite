@@ -9,6 +9,7 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { getUserDisplayName, getUserRole, isAdmin, isCustomer, isStaff, useUser } from './useUser';
+import { Colors, themed } from '@/constants/theme';
 
 // Example 1: Basic usage - Display user info
 export const UserProfileExample = () => {
@@ -18,7 +19,7 @@ export const UserProfileExample = () => {
   if (loading) {
     return (
       <View style={styles.container}>
-        <ActivityIndicator size="large" color="#2E72F0" />
+        <ActivityIndicator size="large" color={Colors.primaryText} />
         <Text>Loading user data...</Text>
       </View>
     );
@@ -189,7 +190,7 @@ export const UserManagementExample = () => {
   if (loading) {
     return (
       <View style={styles.centerContainer}>
-        <ActivityIndicator size="large" color="#2E72F0" />
+        <ActivityIndicator size="large" color={Colors.primaryText} />
       </View>
     );
   }
@@ -253,7 +254,7 @@ export const UserManagementExample = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     padding: 20,
   },
@@ -267,15 +268,15 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
     marginBottom: 20,
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   label: {
     fontSize: 16,
     marginBottom: 10,
-    color: '#4B5563',
+    color: Colors.textSecondary,
   },
   button: {
-    backgroundColor: '#2E72F0',
+    backgroundColor: Colors.primary,
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
@@ -287,20 +288,20 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   logoutButton: {
-    backgroundColor: '#EF4444',
+    backgroundColor: Colors.error,
   },
   errorText: {
-    color: '#EF4444',
+    color: Colors.errorText,
     fontSize: 14,
   },
   errorContainer: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: Colors.errorLight,
     padding: 10,
     borderRadius: 8,
     marginBottom: 15,
   },
   roleSection: {
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     padding: 15,
     borderRadius: 10,
     marginTop: 10,
@@ -309,10 +310,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 10,
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   infoCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     padding: 20,
     borderRadius: 12,
     marginBottom: 20,
@@ -326,14 +327,14 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 15,
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   infoText: {
     fontSize: 14,
     marginBottom: 8,
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   buttonGroup: {
     gap: 10,
   },
-});
+})));

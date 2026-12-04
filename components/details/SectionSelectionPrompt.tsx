@@ -11,6 +11,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface SectionSelectionPromptProps {
     visible: boolean;
@@ -72,11 +73,11 @@ const SectionSelectionPrompt: React.FC<SectionSelectionPromptProps> = ({
                     {/* Header */}
                     <View style={styles.header}>
                         <View style={styles.headerContent}>
-                            <Ionicons name="layers-outline" size={24} color="#3A78B5" />
+                            <Ionicons name="layers-outline" size={24} color={Colors.primaryText} />
                             <Text style={styles.title}>Select a Slab</Text>
                         </View>
                         <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-                            <Ionicons name="close" size={24} color="#64748B" />
+                            <Ionicons name="close" size={24} color={Colors.textSecondary} />
                         </TouchableOpacity>
                     </View>
 
@@ -100,7 +101,7 @@ const SectionSelectionPrompt: React.FC<SectionSelectionPromptProps> = ({
                     <ScrollView style={styles.sectionsList} showsVerticalScrollIndicator={false}>
                         {loading ? (
                             <View style={styles.loadingContainer}>
-                                <ActivityIndicator size="large" color="#3A78B5" />
+                                <ActivityIndicator size="large" color={Colors.primaryText} />
                                 <Text style={styles.loadingText}>Loading sections...</Text>
                             </View>
                         ) : sections.length > 0 ? (
@@ -115,7 +116,7 @@ const SectionSelectionPrompt: React.FC<SectionSelectionPromptProps> = ({
                                     activeOpacity={0.7}
                                 >
                                     <View style={styles.sectionIcon}>
-                                        <Ionicons name="cube-outline" size={20} color="#3A78B5" />
+                                        <Ionicons name="cube-outline" size={20} color={Colors.primaryText} />
                                     </View>
                                     <View style={styles.sectionInfo}>
                                         <Text style={styles.sectionName}>{section.name}</Text>
@@ -123,12 +124,12 @@ const SectionSelectionPrompt: React.FC<SectionSelectionPromptProps> = ({
                                             Tap to view materials for this slab
                                         </Text>
                                     </View>
-                                    <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+                                    <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
                                 </TouchableOpacity>
                             ))
                         ) : (
                             <View style={styles.emptyContainer}>
-                                <Ionicons name="cube-outline" size={48} color="#9CA3AF" />
+                                <Ionicons name="cube-outline" size={48} color={Colors.textTertiary} />
                                 <Text style={styles.emptyTitle}>No Sections Found</Text>
                                 <Text style={styles.emptyDescription}>
                                     No slabs are available for this section yet.
@@ -149,7 +150,7 @@ const SectionSelectionPrompt: React.FC<SectionSelectionPromptProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     overlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -158,7 +159,7 @@ const styles = StyleSheet.create({
         padding: 20,
     },
     container: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         width: '100%',
         maxWidth: 400,
@@ -175,7 +176,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         padding: 20,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     headerContent: {
         flexDirection: 'row',
@@ -183,14 +184,14 @@ const styles = StyleSheet.create({
         gap: 12,
     },
     title: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     closeButton: {
         padding: 4,
         borderRadius: 8,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
     },
     subtitleContainer: {
         padding: 20,
@@ -198,24 +199,24 @@ const styles = StyleSheet.create({
     },
     subtitle: {
         fontSize: 16,
-        color: '#64748B',
+        color: Colors.textSecondary,
         lineHeight: 24,
         marginBottom: 8,
     },
     projectName: {
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     separator: {
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
     },
     sectionName: {
         fontWeight: '600',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     description: {
         fontSize: 14,
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
         lineHeight: 20,
     },
     sectionsList: {
@@ -225,23 +226,23 @@ const styles = StyleSheet.create({
     loadingContainer: {
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 40,
+        paddingVertical: 42,
         gap: 16,
     },
     loadingText: {
         fontSize: 16,
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     sectionItem: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingVertical: 16,
         paddingHorizontal: 16,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         marginBottom: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     lastSectionItem: {
         marginBottom: 0,
@@ -250,7 +251,7 @@ const styles = StyleSheet.create({
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: '#C4D8FC',
+        backgroundColor: Colors.primaryBorder,
         alignItems: 'center',
         justifyContent: 'center',
         marginRight: 12,
@@ -260,30 +261,30 @@ const styles = StyleSheet.create({
     },
     sectionDescription: {
         fontSize: 14,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 2,
     },
     emptyContainer: {
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 40,
+        paddingVertical: 42,
         gap: 16,
     },
     emptyTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     emptyDescription: {
         fontSize: 14,
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
         textAlign: 'center',
         lineHeight: 20,
     },
     footer: {
         padding: 20,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
+        borderTopColor: Colors.borderLight,
     },
     skipButton: {
         alignItems: 'center',
@@ -291,9 +292,9 @@ const styles = StyleSheet.create({
     },
     skipButtonText: {
         fontSize: 16,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
-});
+})));
 
 export default SectionSelectionPrompt;

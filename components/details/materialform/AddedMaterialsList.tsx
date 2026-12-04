@@ -3,6 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { sharedStyles } from './styles';
 import { InternalMaterial } from './types';
+import { Colors, themed } from '@/constants/theme';
 
 interface AddedMaterialsListProps {
   materials: InternalMaterial[];
@@ -57,14 +58,14 @@ const AddedMaterialsList: React.FC<AddedMaterialsListProps> = ({
               onPress={() => onEdit(index)}
               activeOpacity={0.7}
             >
-              <Text style={styles.actionButtonText}> <Edit size={16} color="#3A78B5" /> </Text>
+              <Text style={styles.actionButtonText}> <Edit size={16} color={Colors.primaryText} /> </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.removeMaterialButton}
               onPress={() => onRemove(index)}
               activeOpacity={0.7}
             >
-              <Text style={styles.actionButtonText}> <Trash2 size={16} color="#EF4444" /> </Text>
+              <Text style={styles.actionButtonText}> <Trash2 size={16} color={Colors.errorText} /> </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -77,10 +78,10 @@ type Styles = {
   [key: string]: ViewStyle | TextStyle | any;
 };
 
-const styles = StyleSheet.create<Styles>({
+const styles = themed(() => (StyleSheet.create<Styles>({
   addedMaterialsSection: {
-    marginBottom: 24,
-    backgroundColor: '#fff',
+    marginBottom: 26,
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     shadowColor: '#000',
@@ -91,7 +92,7 @@ const styles = StyleSheet.create<Styles>({
   },
   addedMaterialItem: {
     flexDirection: 'row' as const,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     borderRadius: 10,
     padding: 12,
     marginBottom: 10,
@@ -99,11 +100,11 @@ const styles = StyleSheet.create<Styles>({
     borderColor: 'transparent',
   },
   editingMaterialItem: {
-    borderColor: '#3A78B5',
-    backgroundColor: '#EAF0FE',
+    borderColor: Colors.primary,
+    backgroundColor: Colors.primaryLight,
   },
   materialIcon: {
-    fontSize: 20,
+    fontSize: 19,
     marginRight: 12,
   },
   addedMaterialInfo: {
@@ -112,29 +113,29 @@ const styles = StyleSheet.create<Styles>({
   addedMaterialName: {
     fontSize: 16,
     fontWeight: '600' as const,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   addedMaterialDetails: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 8,
   },
   materialSpecsPreview: {
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: Colors.border,
   },
   materialSpecsTitle: {
     fontSize: 12,
     fontWeight: '600' as const,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 4,
   },
   materialSpecItem: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginLeft: 8,
     marginTop: 2,
   },
@@ -145,17 +146,17 @@ const styles = StyleSheet.create<Styles>({
   },
   editMaterialButton: {
     padding: 8,
-    backgroundColor: '#C4D8FC',
+    backgroundColor: Colors.primaryBorder,
     borderRadius: 6,
   },
   removeMaterialButton: {
     padding: 8,
-    backgroundColor: '#FEE2E2',
+    backgroundColor: Colors.errorLight,
     borderRadius: 6,
   },
   actionButtonText: {
     fontSize: 16,
   },
-});
+})));
 
 export default AddedMaterialsList;

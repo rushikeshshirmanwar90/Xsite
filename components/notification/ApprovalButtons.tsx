@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { ApprovalButtonsProps } from './types';
+import { Colors, themed } from '@/constants/theme';
 
 const ApprovalButtons: React.FC<ApprovalButtonsProps> = ({ notification, onApprove, onReject }) => {
     if (!notification.requiresApproval || notification.approvalStatus !== 'pending') {
@@ -14,21 +15,21 @@ const ApprovalButtons: React.FC<ApprovalButtonsProps> = ({ notification, onAppro
                 style={[styles.approvalButton, styles.rejectButton]}
                 onPress={() => onReject(notification.id)}
             >
-                <Ionicons name="close" size={14} color="#FFFFFF" />
+                <Ionicons name="close" size={14} color={Colors.onPrimary} />
                 <Text style={styles.approvalButtonText}>Reject</Text>
             </TouchableOpacity>
             <TouchableOpacity
                 style={[styles.approvalButton, styles.approveButton]}
                 onPress={() => onApprove(notification.id)}
             >
-                <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                <Ionicons name="checkmark" size={14} color={Colors.onPrimary} />
                 <Text style={styles.approvalButtonText}>Approve</Text>
             </TouchableOpacity>
         </View>
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     approvalContainer: {
         flexDirection: 'row',
         marginTop: 8,
@@ -44,17 +45,17 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     approveButton: {
-        backgroundColor: '#10B981',
+        backgroundColor: Colors.success,
     },
     rejectButton: {
-        backgroundColor: '#EF4444',
+        backgroundColor: Colors.error,
     },
     approvalButtonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 12,
         fontWeight: '600',
         marginLeft: 4,
     },
-});
+})));
 
 export default ApprovalButtons;

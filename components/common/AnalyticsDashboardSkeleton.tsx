@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Skeleton } from 'moti/skeleton';
 import { SKELETON_COLORS } from './skeletonTheme';
 import { IconRowCardListSkeleton } from './IconRowCardSkeleton';
+import { Colors, themed } from '@/constants/theme';
 
 // Pie-chart card placeholder (heading + circle + legend rows) — used standalone
 // on chart-only screens (e.g. the main Analysis Dashboard) and as part of the
@@ -73,12 +74,12 @@ const AnalyticsDashboardSkeleton: React.FC<{ listCount?: number }> = ({ listCoun
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   totalCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     margin: 20,
     borderRadius: 16,
-    padding: 24,
+    padding: 26,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -99,21 +100,21 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
-    backgroundColor: '#FFFFFF',
+    borderColor: Colors.borderLight,
+    backgroundColor: Colors.surface,
   },
   statInfo: {
     flex: 1,
     marginLeft: 12,
   },
   chartCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 20,
     marginHorizontal: 20,
-    marginBottom: 24,
+    marginBottom: 26,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     alignItems: 'center',
   },
   chartCircleWrap: {
@@ -126,6 +127,6 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     marginBottom: 10,
   },
-});
+})));
 
 export default AnalyticsDashboardSkeleton;

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, StyleSheet, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 /**
  * Debug component to clear AsyncStorage and force re-login
@@ -58,7 +59,7 @@ export default function ClearDataButton() {
             disabled={clearing}
         >
             {clearing ? (
-                <ActivityIndicator color="#fff" />
+                <ActivityIndicator color={Colors.onPrimary} />
             ) : (
                 <Text style={styles.buttonText}>🧹 Clear Data & Re-login</Text>
             )}
@@ -66,9 +67,9 @@ export default function ClearDataButton() {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     button: {
-        backgroundColor: '#ef4444',
+        backgroundColor: Colors.error,
         paddingVertical: 12,
         paddingHorizontal: 20,
         borderRadius: 8,
@@ -77,8 +78,8 @@ const styles = StyleSheet.create({
         marginVertical: 10,
     },
     buttonText: {
-        color: '#fff',
+        color: Colors.onPrimary,
         fontSize: 14,
         fontWeight: '600',
     },
-});
+})));

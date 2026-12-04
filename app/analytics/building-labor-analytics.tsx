@@ -16,6 +16,7 @@ import {
     View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors, themed } from '@/constants/theme';
 
 interface LaborDetail {
   _id: string;
@@ -136,21 +137,21 @@ const BuildingLaborAnalytics: React.FC = () => {
   // Get labor icon and color based on category
   const getLaborIconAndColor = (category: string) => {
     const categoryMap: { [key: string]: { icon: keyof typeof Ionicons.glyphMap, color: string } } = {
-      'Civil / Structural Works': { icon: 'hammer-outline', color: '#EF4444' },
-      'Electrical Works': { icon: 'flash-outline', color: '#F59E0B' },
-      'Plumbing & Sanitary Works': { icon: 'water-outline', color: '#3A78B5' },
-      'Finishing Works': { icon: 'brush-outline', color: '#EC4899' },
-      'Mechanical & HVAC Works': { icon: 'thermometer-outline', color: '#F97316' },
-      'Fire Fighting & Safety Works': { icon: 'flame-outline', color: '#DC2626' },
-      'External & Infrastructure Works': { icon: 'leaf-outline', color: '#65A30D' },
-      'Waterproofing & Treatment Works': { icon: 'shield-outline', color: '#10B981' },
-      'Site Management & Support Staff': { icon: 'people-outline', color: '#1E40AF' },
-      'Equipment Operators': { icon: 'car-outline', color: '#7C2D12' },
-      'Security & Housekeeping': { icon: 'shield-checkmark-outline', color: '#374151' },
-      'RCC contractor': { icon: 'grid-outline', color: '#475569' }
+      'Civil / Structural Works': { icon: 'hammer-outline', color: Colors.errorText },
+      'Electrical Works': { icon: 'flash-outline', color: Colors.warningText },
+      'Plumbing & Sanitary Works': { icon: 'water-outline', color: Colors.primaryText },
+      'Finishing Works': { icon: 'brush-outline', color: Colors.pinkText },
+      'Mechanical & HVAC Works': { icon: 'thermometer-outline', color: Colors.orangeText },
+      'Fire Fighting & Safety Works': { icon: 'flame-outline', color: Colors.errorText },
+      'External & Infrastructure Works': { icon: 'leaf-outline', color: Colors.successText },
+      'Waterproofing & Treatment Works': { icon: 'shield-outline', color: Colors.successText },
+      'Site Management & Support Staff': { icon: 'people-outline', color: Colors.primaryText },
+      'Equipment Operators': { icon: 'car-outline', color: Colors.orangeText },
+      'Security & Housekeeping': { icon: 'shield-checkmark-outline', color: Colors.textPrimary },
+      'RCC contractor': { icon: 'grid-outline', color: Colors.textSecondary }
     };
 
-    return categoryMap[category] || { icon: 'people-outline', color: '#10B981' };
+    return categoryMap[category] || { icon: 'people-outline', color: Colors.successText };
   };
 
   return (
@@ -160,7 +161,7 @@ const BuildingLaborAnalytics: React.FC = () => {
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={24} color="#3A78B5" />
+              <Ionicons name="arrow-back" size={24} color={Colors.primaryText} />
             </TouchableOpacity>
             <View style={styles.projectInfo}>
               <Text style={styles.projectName}>General Building Labor</Text>
@@ -172,9 +173,9 @@ const BuildingLaborAnalytics: React.FC = () => {
         {/* Breadcrumb */}
         <View style={styles.breadcrumb}>
           <Text style={styles.breadcrumbText}>{projectName}</Text>
-          <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+          <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbText}>{sectionName}</Text>
-          <Ionicons name="chevron-forward" size={16} color="#94A3B8" />
+          <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbText}>General Building Labor</Text>
         </View>
 
@@ -182,7 +183,7 @@ const BuildingLaborAnalytics: React.FC = () => {
           <AnalyticsDashboardSkeleton />
         ) : laborDetails.length === 0 ? (
           <View style={styles.emptyContainer}>
-            <Ionicons name="people-outline" size={64} color="#CBD5E1" />
+            <Ionicons name="people-outline" size={64} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No Building Labor Found</Text>
             <Text style={styles.emptySubtitle}>
               No general building labor entries found for this section.
@@ -193,7 +194,7 @@ const BuildingLaborAnalytics: React.FC = () => {
             {/* Total Expense Card */}
             <View style={styles.totalCard}>
               <View style={styles.totalIconContainer}>
-                <Ionicons name="people" size={32} color="#10B981" />
+                <Ionicons name="people" size={32} color={Colors.successText} />
               </View>
               <View style={styles.totalInfo}>
                 <Text style={styles.totalLabel}>TOTAL EXPENSE</Text>
@@ -206,22 +207,22 @@ const BuildingLaborAnalytics: React.FC = () => {
 
             {/* Stats Cards */}
             <View style={styles.statsRow}>
-              <View style={[styles.statCard, { backgroundColor: '#F0FDF4' }]}>
+              <View style={[styles.statCard, { backgroundColor: Colors.successLight }]}>
                 <View style={styles.statIconContainer}>
-                  <Ionicons name="people-outline" size={20} color="#10B981" />
+                  <Ionicons name="people-outline" size={20} color={Colors.successText} />
                 </View>
                 <View style={styles.statInfo}>
                   <Text style={styles.statLabel}>Total Workers</Text>
-                  <Text style={[styles.statValue, { color: '#10B981' }]}>{totalWorkers}</Text>
+                  <Text style={[styles.statValue, { color: Colors.successText }]}>{totalWorkers}</Text>
                 </View>
               </View>
-              <View style={[styles.statCard, { backgroundColor: '#FEF3C7' }]}>
+              <View style={[styles.statCard, { backgroundColor: Colors.warningBorder }]}>
                 <View style={styles.statIconContainer}>
-                  <Ionicons name="cash-outline" size={20} color="#F59E0B" />
+                  <Ionicons name="cash-outline" size={20} color={Colors.warningText} />
                 </View>
                 <View style={styles.statInfo}>
                   <Text style={styles.statLabel}>Labor Cost</Text>
-                  <Text style={[styles.statValue, { color: '#F59E0B' }]}>{formatCurrency(totalExpense)}</Text>
+                  <Text style={[styles.statValue, { color: Colors.warningText }]}>{formatCurrency(totalExpense)}</Text>
                 </View>
               </View>
             </View>
@@ -273,7 +274,7 @@ const BuildingLaborAnalytics: React.FC = () => {
                   )}
 
                   <View style={styles.laborFooter}>
-                    <Ionicons name="calendar-outline" size={14} color="#94A3B8" />
+                    <Ionicons name="calendar-outline" size={14} color={Colors.textTertiary} />
                     <Text style={styles.dateText}>
                       Added: {new Date(labor.addedAt).toLocaleDateString('en-IN', {
                         day: 'numeric',
@@ -294,10 +295,10 @@ const BuildingLaborAnalytics: React.FC = () => {
 
 export default BuildingLaborAnalytics;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F0F3F7',
+    backgroundColor: Colors.fill,
   },
   scrollView: {
     flex: 1,
@@ -308,7 +309,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -324,20 +325,20 @@ const styles = StyleSheet.create({
     marginRight: 12,
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
   },
   projectInfo: {
     flex: 1,
   },
   projectName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   projectSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   breadcrumb: {
@@ -345,25 +346,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
     gap: 8,
   },
   breadcrumbText: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   totalCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     margin: 20,
     borderRadius: 16,
-    padding: 24,
+    padding: 26,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
@@ -374,7 +375,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 16,
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.successLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -384,7 +385,7 @@ const styles = StyleSheet.create({
   },
   totalLabel: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     letterSpacing: 0.5,
     marginBottom: 4,
@@ -392,12 +393,12 @@ const styles = StyleSheet.create({
   totalValue: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#10B981',
+    color: Colors.successText,
     marginBottom: 4,
   },
   totalSubtext: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   statsRow: {
@@ -413,7 +414,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
   },
   statIconContainer: {
     marginRight: 12,
@@ -423,7 +424,7 @@ const styles = StyleSheet.create({
   },
   statLabel: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     marginBottom: 4,
   },
@@ -436,12 +437,12 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   chartCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 20,
-    marginBottom: 24,
+    marginBottom: 26,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
@@ -453,14 +454,14 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   chartTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   chartSubtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   chartContainer: {
@@ -468,18 +469,18 @@ const styles = StyleSheet.create({
     marginVertical: 16,
   },
   sectionTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   laborCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     marginHorizontal: 20,
     marginBottom: 16,
     borderRadius: 16,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
@@ -505,21 +506,21 @@ const styles = StyleSheet.create({
   laborType: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   laborCategory: {
     fontSize: 12,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   laborCost: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
     marginLeft: 8,
   },
   laborDetails: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
@@ -532,36 +533,36 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   detailValue: {
     fontSize: 14,
-    color: '#1E293B',
+    color: Colors.textPrimary,
     fontWeight: '600',
   },
   totalCostValue: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#10B981',
+    color: Colors.successText,
   },
   notesContainer: {
-    backgroundColor: '#FEF7F0',
+    backgroundColor: Colors.warningLight,
     borderRadius: 12,
     padding: 12,
     marginBottom: 12,
     borderLeftWidth: 3,
-    borderLeftColor: '#F59E0B',
+    borderLeftColor: Colors.warning,
   },
   notesLabel: {
     fontSize: 12,
-    color: '#92400E',
+    color: Colors.orangeText,
     fontWeight: '600',
     marginBottom: 4,
   },
   notesText: {
     fontSize: 13,
-    color: '#78350F',
+    color: Colors.orangeText,
     lineHeight: 18,
   },
   laborFooter: {
@@ -570,11 +571,11 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: Colors.borderLight,
   },
   dateText: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   loadingContainer: {
@@ -586,7 +587,7 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 16,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   emptyContainer: {
@@ -594,19 +595,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 100,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   emptyTitle: {
     marginTop: 16,
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   emptySubtitle: {
     marginTop: 8,
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
   },
-});
+})));

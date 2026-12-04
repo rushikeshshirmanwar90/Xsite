@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 // Types
 interface Project {
@@ -46,14 +47,14 @@ const mockProjects: Project[] = [
   { id: '2', name: 'Commercial Building B' },
 ];
 
-const mockBuildingSections: BuildingSection[] = [
+const mockBuildingSections: BuildingSection[] = themed(() => ([
   {
     id: '1',
     name: 'Foundation',
     budgetAllocated: 500000,
     budgetUsed: 350000,
     progress: 70,
-    color: '#4CAF50',
+    color: Colors.successText,
     daysCompleted: 14,
     daysRequired: 20,
   },
@@ -63,11 +64,11 @@ const mockBuildingSections: BuildingSection[] = [
     budgetAllocated: 800000,
     budgetUsed: 400000,
     progress: 50,
-    color: '#2196F3',
+    color: Colors.primaryText,
     daysCompleted: 10,
     daysRequired: 25,
   },
-];
+]));
 
 const mockMaterials: MaterialItem[] = [
   {
@@ -147,7 +148,7 @@ export default function BuildingSectionDetails() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color="#fff" />
+            <Ionicons name="arrow-back" size={24} color={Colors.onPrimary} />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.sectionName}>{section.name}</Text>
@@ -225,7 +226,7 @@ export default function BuildingSectionDetails() {
               <Text style={styles.materialStatLabel}>Total Used</Text>
             </View>
             <View style={styles.materialStat}>
-              <Text style={[styles.materialStatValue, { color: '#FF5722' }]}>
+              <Text style={[styles.materialStatValue, { color: Colors.orangeText }]}>
                 {totalWastedQuantity} units
               </Text>
               <Text style={styles.materialStatLabel}>Total Wasted</Text>
@@ -269,7 +270,7 @@ export default function BuildingSectionDetails() {
                     <Text style={styles.materialStatLabel}>Used</Text>
                   </View>
                   <View style={styles.materialStat}>
-                    <Text style={[styles.materialStatValue, { color: '#FF5722' }]}>
+                    <Text style={[styles.materialStatValue, { color: Colors.orangeText }]}>
                       {material.wastedQuantity} {material.unit}
                     </Text>
                     <Text style={styles.materialStatLabel}>Wasted</Text>
@@ -297,7 +298,7 @@ export default function BuildingSectionDetails() {
                 {/* Waste Indicator */}
                 {wastePercentage > 0 && (
                   <View style={styles.wasteIndicator}>
-                    <Ionicons name="alert-circle" size={16} color="#FF5722" />
+                    <Ionicons name="alert-circle" size={16} color={Colors.orangeText} />
                     <Text style={styles.wasteText}>
                       {wastePercentage.toFixed(1)}% waste (${(material.wastedQuantity * material.unitCost).toLocaleString()} lost)
                     </Text>
@@ -319,7 +320,7 @@ export default function BuildingSectionDetails() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#1a1a2e',
@@ -337,14 +338,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   sectionName: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.onPrimary,
     marginBottom: 4,
   },
   projectName: {
     fontSize: 14,
-    color: '#ccc',
+    color: Colors.textTertiary,
   },
   statsSection: {
     paddingHorizontal: 20,
@@ -364,14 +365,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statValue: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#4CAF50',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.successText,
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: '#ccc',
+    color: Colors.textTertiary,
     textAlign: 'center',
   },
   progressContainer: {
@@ -390,7 +391,7 @@ const styles = StyleSheet.create({
   },
   daysProgressText: {
     fontSize: 12,
-    color: '#ccc',
+    color: Colors.textTertiary,
     marginBottom: 4,
   },
   daysProgressBarContainer: {
@@ -408,9 +409,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.onPrimary,
     marginBottom: 16,
   },
   materialsStats: {
@@ -427,13 +428,13 @@ const styles = StyleSheet.create({
   },
   materialStatValue: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#4CAF50',
+    fontWeight: '700',
+    color: Colors.successText,
     marginBottom: 4,
   },
   materialStatLabel: {
     fontSize: 11,
-    color: '#ccc',
+    color: Colors.textTertiary,
     textAlign: 'center',
   },
   materialsSection: {
@@ -459,13 +460,13 @@ const styles = StyleSheet.create({
   },
   materialName: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontWeight: '700',
+    color: Colors.onPrimary,
     marginBottom: 4,
   },
   materialCategory: {
     fontSize: 12,
-    color: '#ccc',
+    color: Colors.textTertiary,
   },
   materialStatusDot: {
     width: 12,
@@ -482,7 +483,7 @@ const styles = StyleSheet.create({
   },
   usageProgressText: {
     fontSize: 12,
-    color: '#ccc',
+    color: Colors.textTertiary,
     marginBottom: 4,
   },
   usageProgressBarContainer: {
@@ -505,7 +506,7 @@ const styles = StyleSheet.create({
   },
   wasteText: {
     fontSize: 12,
-    color: '#FF5722',
+    color: Colors.orangeText,
     marginLeft: 8,
     flex: 1,
   },
@@ -519,17 +520,17 @@ const styles = StyleSheet.create({
   },
   materialCostLabel: {
     fontSize: 14,
-    color: '#ccc',
+    color: Colors.textTertiary,
   },
   materialCostValue: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#4CAF50',
+    fontWeight: '700',
+    color: Colors.successText,
   },
   errorText: {
-    fontSize: 18,
-    color: '#fff',
+    fontSize: 19,
+    color: Colors.onPrimary,
     textAlign: 'center',
     marginTop: 50,
   },
-});
+})));

@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useUnifiedActivities, UnifiedActivity } from '../hooks/useUnifiedActivities';
 import UnifiedActivityCard from '../components/UnifiedActivityCard';
+import { Colors, themed } from '@/constants/theme';
 
 const ActivitiesScreen: React.FC = () => {
   const router = useRouter();
@@ -62,7 +63,7 @@ const ActivitiesScreen: React.FC = () => {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#1F2937" />
+          <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
         </TouchableOpacity>
         
         <View style={styles.headerContent}>
@@ -73,7 +74,7 @@ const ActivitiesScreen: React.FC = () => {
         </View>
 
         <TouchableOpacity onPress={onRefresh} style={styles.refreshButton}>
-          <Ionicons name="refresh" size={20} color="#3A78B5" />
+          <Ionicons name="refresh" size={20} color={Colors.primaryText} />
         </TouchableOpacity>
       </View>
 
@@ -114,15 +115,15 @@ const ActivitiesScreen: React.FC = () => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={['#3A78B5']}
-            tintColor="#3A78B5"
+            colors={[Colors.primary]}
+            tintColor={Colors.primaryText}
           />
         }
       >
         {error ? (
           <View style={styles.errorState}>
             <View style={styles.errorIconContainer}>
-              <Ionicons name="alert-circle" size={64} color="#EF4444" />
+              <Ionicons name="alert-circle" size={64} color={Colors.errorText} />
             </View>
             <Text style={styles.errorTitle}>Error Loading Activities</Text>
             <Text style={styles.errorSubtitle}>{error}</Text>
@@ -136,7 +137,7 @@ const ActivitiesScreen: React.FC = () => {
         ) : isLoading ? (
           <View style={styles.loadingState}>
             <View style={styles.loadingIconContainer}>
-              <Ionicons name="hourglass" size={64} color="#6B7280" />
+              <Ionicons name="hourglass" size={64} color={Colors.textSecondary} />
             </View>
             <Text style={styles.loadingTitle}>Loading Activities...</Text>
             <Text style={styles.loadingSubtitle}>Please wait while we load your activities.</Text>
@@ -147,7 +148,7 @@ const ActivitiesScreen: React.FC = () => {
               <Ionicons 
                 name={filter === 'material' ? 'cube-outline' : filter === 'completion' ? 'checkmark-circle-outline' : 'list-outline'} 
                 size={64} 
-                color="#9CA3AF" 
+                color={Colors.textTertiary} 
               />
             </View>
             <Text style={styles.emptyTitle}>
@@ -167,7 +168,7 @@ const ActivitiesScreen: React.FC = () => {
               <View style={styles.summaryContainer}>
                 <View style={styles.summaryCard}>
                   <View style={styles.summaryIconContainer}>
-                    <Ionicons name="cube" size={20} color="#06B6D4" />
+                    <Ionicons name="cube" size={20} color={Colors.tealText} />
                   </View>
                   <View style={styles.summaryContent}>
                     <Text style={styles.summaryNumber}>{materialCount}</Text>
@@ -177,7 +178,7 @@ const ActivitiesScreen: React.FC = () => {
 
                 <View style={styles.summaryCard}>
                   <View style={styles.summaryIconContainer}>
-                    <Ionicons name="checkmark-circle" size={20} color="#10B981" />
+                    <Ionicons name="checkmark-circle" size={20} color={Colors.successText} />
                   </View>
                   <View style={styles.summaryContent}>
                     <Text style={styles.summaryNumber}>{completionCount}</Text>
@@ -202,19 +203,19 @@ const ActivitiesScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 18,
-    backgroundColor: '#FFFFFF',
+    paddingVertical: 16,
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
@@ -231,13 +232,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     marginRight: 8,
   },
   totalBadge: {
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   totalBadgeText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 12,
     fontWeight: '700',
   },
@@ -254,28 +255,28 @@ const styles = StyleSheet.create({
   },
   filterContainer: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     paddingHorizontal: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
   },
   filterTab: {
     flex: 1,
-    paddingVertical: 14,
+    paddingVertical: 16,
     alignItems: 'center',
     borderBottomWidth: 3,
     borderBottomColor: 'transparent',
   },
   filterTabActive: {
-    borderBottomColor: '#3A78B5',
+    borderBottomColor: Colors.primary,
   },
   filterTabText: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   filterTabTextActive: {
-    color: '#3A78B5',
+    color: Colors.primaryText,
     fontWeight: '600',
   },
   scrollView: {
@@ -293,7 +294,7 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     padding: 16,
     borderRadius: 12,
     shadowColor: '#000',
@@ -306,7 +307,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 10,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -315,13 +316,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   summaryNumber: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   summaryLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   // Error, loading, and empty states (same as notifications)
@@ -330,27 +331,27 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 100,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   emptyIconContainer: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 26,
   },
   emptyTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     marginBottom: 8,
     textAlign: 'center',
   },
   emptySubtitle: {
     fontSize: 15,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -359,39 +360,39 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 100,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   errorIconContainer: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.errorLight,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 26,
   },
   errorTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#EF4444',
+    color: Colors.errorText,
     marginBottom: 8,
     textAlign: 'center',
   },
   errorSubtitle: {
     fontSize: 15,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 22,
-    marginBottom: 24,
+    marginBottom: 26,
   },
   retryButton: {
-    backgroundColor: '#3A78B5',
-    paddingHorizontal: 24,
+    backgroundColor: Colors.primary,
+    paddingHorizontal: 26,
     paddingVertical: 12,
     borderRadius: 8,
   },
   retryButtonText: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -400,30 +401,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: 100,
-    paddingHorizontal: 40,
+    paddingHorizontal: 42,
   },
   loadingIconContainer: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 26,
   },
   loadingTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     marginBottom: 8,
     textAlign: 'center',
   },
   loadingSubtitle: {
     fontSize: 15,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 22,
   },
-});
+})));
 
 export default ActivitiesScreen;

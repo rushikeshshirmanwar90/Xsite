@@ -3,6 +3,7 @@ import { Redirect } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, View, Text } from 'react-native';
 import StaffNoClientScreen from '@/components/staff/StaffNoClientScreen';
+import { Colors } from '@/constants/theme';
 
 export default function Index() {
   const [isReady, setIsReady] = useState(false);
@@ -52,11 +53,11 @@ export default function Index() {
   // Show error if auth context is not available
   if (authError) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
-        <Text style={{ color: '#EF4444', fontSize: 16, textAlign: 'center', paddingHorizontal: 20 }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.surface }}>
+        <Text style={{ color: Colors.errorText, fontSize: 16, textAlign: 'center', paddingHorizontal: 20 }}>
           {authError}
         </Text>
-        <Text style={{ color: '#6B7280', fontSize: 14, textAlign: 'center', paddingHorizontal: 20, marginTop: 8 }}>
+        <Text style={{ color: Colors.textSecondary, fontSize: 14, textAlign: 'center', paddingHorizontal: 20, marginTop: 8 }}>
           Please restart the app
         </Text>
       </View>
@@ -67,9 +68,9 @@ export default function Index() {
   if (isLoading || !isReady) {
     console.log('⏳ Index page showing loading...', { isLoading, isReady });
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff' }}>
-        <ActivityIndicator size="large" color="#3A78B5" />
-        <Text style={{ marginTop: 16, color: '#6B7280', fontSize: 14 }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.surface }}>
+        <ActivityIndicator size="large" color={Colors.primaryText} />
+        <Text style={{ marginTop: 16, color: Colors.textSecondary, fontSize: 14 }}>
           {isLoading ? 'Checking authentication...' : 'Loading...'}
         </Text>
       </View>

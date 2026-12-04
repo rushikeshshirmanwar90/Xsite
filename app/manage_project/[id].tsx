@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { Alert, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface BuildingDetails {
     totalFloors: number;
@@ -1230,7 +1231,7 @@ const ManageProject = () => {
                     {buildingDetails.hasBasement && (
                         <View style={styles.floorSummaryItemView}>
                             <View style={styles.floorIconContainer}>
-                                <Ionicons name="arrow-down" size={20} color="#3A78B5" />
+                                <Ionicons name="arrow-down" size={20} color={Colors.primaryText} />
                             </View>
                             <View style={styles.floorInfoView}>
                                 <Text style={styles.floorNameView}>Basement</Text>
@@ -1241,7 +1242,7 @@ const ManageProject = () => {
                     {buildingDetails.hasGroundFloor && (
                         <View style={styles.floorSummaryItemView}>
                             <View style={styles.floorIconContainer}>
-                                <Ionicons name="storefront" size={20} color="#10B981" />
+                                <Ionicons name="storefront" size={20} color={Colors.successText} />
                             </View>
                             <View style={styles.floorInfoView}>
                                 <Text style={styles.floorNameView}>Ground Floor</Text>
@@ -1255,7 +1256,7 @@ const ManageProject = () => {
                         return (
                             <View key={i} style={styles.floorSummaryItemView}>
                                 <View style={styles.floorIconContainer}>
-                                    <Ionicons name="home" size={20} color="#3A78B5" />
+                                    <Ionicons name="home" size={20} color={Colors.primaryText} />
                                 </View>
                                 <View style={styles.floorInfoView}>
                                     <Text style={styles.floorNameView}>{floorName} Floor</Text>
@@ -1281,7 +1282,7 @@ const ManageProject = () => {
             {/* Total Floors Count */}
             <View style={styles.statsContainer}>
                 <View style={styles.statCard}>
-                    <Ionicons name="layers-outline" size={24} color="#3A78B5" />
+                    <Ionicons name="layers-outline" size={24} color={Colors.primaryText} />
                     <Text style={styles.statValue}>
                         {(buildingDetails.hasBasement ? 1 : 0) +
                             (buildingDetails.hasGroundFloor ? 1 : 0) +
@@ -1290,7 +1291,7 @@ const ManageProject = () => {
                     <Text style={styles.statLabel}>Total Floors</Text>
                 </View>
                 <View style={styles.statCard}>
-                    <Ionicons name="business-outline" size={24} color="#10B981" />
+                    <Ionicons name="business-outline" size={24} color={Colors.successText} />
                     <Text style={styles.statValue}>{buildingDetails.totalFloors}</Text>
                     <Text style={styles.statLabel}>Upper Floors</Text>
                 </View>
@@ -1299,7 +1300,7 @@ const ManageProject = () => {
             {/* Manage Floors Button */}
             <View style={styles.manageFloorsSection}>
                 <View style={styles.manageFloorsInfo}>
-                    <Ionicons name="information-circle-outline" size={16} color="#3A78B5" />
+                    <Ionicons name="information-circle-outline" size={16} color={Colors.primaryText} />
                     <Text style={styles.manageFloorsInfoText}>
                         Floors will be created automatically based on your configuration above
                     </Text>
@@ -1308,7 +1309,7 @@ const ManageProject = () => {
                     style={styles.manageFloorsButton}
                     onPress={handleManageFloors}
                 >
-                    <Ionicons name="layers-outline" size={20} color="#FFFFFF" />
+                    <Ionicons name="layers-outline" size={20} color={Colors.onPrimary} />
                     <Text style={styles.manageFloorsText}>Manage Floors & Units</Text>
                 </TouchableOpacity>
             </View>
@@ -1326,7 +1327,7 @@ const ManageProject = () => {
             {/* Info message for new buildings */}
             {!hasExistingData && (
                 <View style={styles.infoMessage}>
-                    <Ionicons name="information-circle-outline" size={20} color="#3A78B5" />
+                    <Ionicons name="information-circle-outline" size={20} color={Colors.primaryText} />
                     <Text style={styles.infoMessageText}>
                         Configure your building details below, or skip to directly manage floors and units.
                     </Text>
@@ -1344,7 +1345,7 @@ const ManageProject = () => {
                 >
                     <View style={[styles.checkbox, buildingDetails.hasBasement && styles.checkboxChecked]}>
                         {buildingDetails.hasBasement && (
-                            <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                            <Ionicons name="checkmark" size={16} color={Colors.onPrimary} />
                         )}
                     </View>
                     <Text style={styles.checkboxLabel}>Include Basement</Text>
@@ -1357,7 +1358,7 @@ const ManageProject = () => {
                 >
                     <View style={[styles.checkbox, buildingDetails.hasGroundFloor && styles.checkboxChecked]}>
                         {buildingDetails.hasGroundFloor && (
-                            <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                            <Ionicons name="checkmark" size={16} color={Colors.onPrimary} />
                         )}
                     </View>
                     <Text style={styles.checkboxLabel}>Include Ground Floor</Text>
@@ -1372,7 +1373,7 @@ const ManageProject = () => {
                     value={buildingDetails.totalFloors.toString()}
                     onChangeText={(text) => setBuildingDetails(prev => ({ ...prev, totalFloors: parseInt(text) || 0 }))}
                     placeholder="Enter number of floors above ground"
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={Colors.textTertiary}
                     keyboardType="numeric"
                 />
                 <Text style={styles.inputHint}>
@@ -1392,13 +1393,13 @@ const ManageProject = () => {
                 <View style={styles.floorSummary}>
                     {buildingDetails.hasBasement && (
                         <View style={styles.floorSummaryItem}>
-                            <Ionicons name="arrow-down" size={16} color="#6B7280" />
+                            <Ionicons name="arrow-down" size={16} color={Colors.textSecondary} />
                             <Text style={styles.floorSummaryText}>Basement (Parking)</Text>
                         </View>
                     )}
                     {buildingDetails.hasGroundFloor && (
                         <View style={styles.floorSummaryItem}>
-                            <Ionicons name="storefront" size={16} color="#6B7280" />
+                            <Ionicons name="storefront" size={16} color={Colors.textSecondary} />
                             <Text style={styles.floorSummaryText}>Ground Floor (Commercial)</Text>
                         </View>
                     )}
@@ -1407,7 +1408,7 @@ const ManageProject = () => {
                         const floorName = floorNum === 1 ? '1st' : floorNum === 2 ? '2nd' : floorNum === 3 ? '3rd' : `${floorNum}th`;
                         return (
                             <View key={i} style={styles.floorSummaryItem}>
-                                <Ionicons name="home" size={16} color="#6B7280" />
+                                <Ionicons name="home" size={16} color={Colors.textSecondary} />
                                 <Text style={styles.floorSummaryText}>{floorName} Floor (Residential)</Text>
                             </View>
                         );
@@ -1426,7 +1427,7 @@ const ManageProject = () => {
                     value={buildingDetails.description}
                     onChangeText={(text) => setBuildingDetails(prev => ({ ...prev, description: text }))}
                     placeholder="Enter building description"
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={Colors.textTertiary}
                     multiline
                     numberOfLines={4}
                 />
@@ -1435,7 +1436,7 @@ const ManageProject = () => {
             {/* Manage Floors Button - Also available in edit mode */}
             <View style={styles.manageFloorsSection}>
                 <View style={styles.manageFloorsInfo}>
-                    <Ionicons name="information-circle-outline" size={16} color="#3A78B5" />
+                    <Ionicons name="information-circle-outline" size={16} color={Colors.primaryText} />
                     <Text style={styles.manageFloorsInfoText}>
                         Floors will be created automatically when you save or navigate to floor management
                     </Text>
@@ -1444,7 +1445,7 @@ const ManageProject = () => {
                     style={styles.manageFloorsButton}
                     onPress={handleManageFloors}
                 >
-                    <Ionicons name="layers-outline" size={20} color="#FFFFFF" />
+                    <Ionicons name="layers-outline" size={20} color={Colors.onPrimary} />
                     <Text style={styles.manageFloorsText}>Manage Floors & Units</Text>
                 </TouchableOpacity>
             </View>
@@ -1456,7 +1457,7 @@ const ManageProject = () => {
             <View style={styles.header}>
                 <View style={styles.headerLeft}>
                     <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-                        <Ionicons name="arrow-back" size={24} color="#000" />
+                        <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
                     </TouchableOpacity>
                     <View style={styles.HeadingInfo}>
                         <Text style={styles.headingTitle}>{name}</Text>
@@ -1466,7 +1467,7 @@ const ManageProject = () => {
                     style={styles.addButton}
                     onPress={() => setShowAddModal(true)}
                 >
-                    <Ionicons name="add-circle" size={24} color="#1F2937" />
+                    <Ionicons name="add-circle" size={24} color={Colors.textPrimary} />
                     <Text style={styles.addButtonText}>Add Section</Text>
                 </TouchableOpacity>
             </View>
@@ -1477,10 +1478,10 @@ const ManageProject = () => {
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        colors={['#3A78B5']}
-                        tintColor="#3A78B5"
+                        colors={[Colors.primary]}
+                        tintColor={Colors.primaryText}
                         title="Pull to refresh"
-                        titleColor="#64748b"
+                        titleColor={Colors.textSecondary}
                     />
                 }
             >
@@ -1492,14 +1493,14 @@ const ManageProject = () => {
                 {loading ? (
                     <View style={styles.centered}>
                         <View style={{ alignItems: 'center', marginBottom: 16 }}>
-                            <Ionicons name="sync" size={48} color="#3A78B5" />
+                            <Ionicons name="sync" size={48} color={Colors.primaryText} />
                         </View>
                         <Text style={styles.loadingText}>Loading sections...</Text>
-                        <Text style={[styles.loadingText, { fontSize: 12, marginTop: 4, color: '#94A3B8' }]}>Please wait...</Text>
+                        <Text style={[styles.loadingText, { fontSize: 12, marginTop: 4, color: Colors.textTertiary }]}>Please wait...</Text>
                     </View>
                 ) : sections.length === 0 ? (
                     <View style={styles.centered}>
-                        <Ionicons name="layers-outline" size={64} color="#CBD5E1" />
+                        <Ionicons name="layers-outline" size={64} color={Colors.textTertiary} />
                         <Text style={styles.emptyTitle}>No sections found</Text>
                         <Text style={styles.emptySubtitle}>Tap "Add Section" to create your first section</Text>
                     </View>
@@ -1519,13 +1520,13 @@ const ManageProject = () => {
                             <View style={styles.sectionCardBody}>
                                 <View style={styles.sectionIconContainer}>
                                     {section.type === "Buildings" && (
-                                        <Ionicons name="business-outline" size={28} color="#3A78B5" />
+                                        <Ionicons name="business-outline" size={28} color={Colors.primaryText} />
                                     )}
                                     {isRowHouse(section.type) && (
-                                        <Ionicons name="home-outline" size={28} color="#10B981" />
+                                        <Ionicons name="home-outline" size={28} color={Colors.successText} />
                                     )}
                                     {section.type === 'other' && (
-                                        <Ionicons name="layers-outline" size={28} color="#3A78B5" />
+                                        <Ionicons name="layers-outline" size={28} color={Colors.primaryText} />
                                     )}
                                 </View>
 
@@ -1537,7 +1538,7 @@ const ManageProject = () => {
                                             style={styles.addDetailsButton}
                                             onPress={() => handleSectionDetails(section)}
                                         >
-                                            <Ionicons name="settings-outline" size={18} color="#3A78B5" />
+                                            <Ionicons name="settings-outline" size={18} color={Colors.primaryText} />
                                             <Text style={styles.addDetailsText}>
                                                 {section.type === 'Buildings' ? 'Building Details' : 'Add Details'}
                                             </Text>
@@ -1549,7 +1550,7 @@ const ManageProject = () => {
                                                 onPress={() => openRowHouse(section)}
                                                 activeOpacity={0.8}
                                             >
-                                                <Ionicons name="business-outline" size={18} color="#10B981" />
+                                                <Ionicons name="business-outline" size={18} color={Colors.successText} />
                                                 <Text style={styles.openRowHouseText}>Open Buildings</Text>
                                             </TouchableOpacity>
                                         )}
@@ -1560,7 +1561,7 @@ const ManageProject = () => {
                                                 onPress={() => handleEditSection(section)}
                                                 activeOpacity={0.7}
                                             >
-                                                <Ionicons name="create-outline" size={18} color="#D97706" />
+                                                <Ionicons name="create-outline" size={18} color={Colors.warningText} />
                                                 <Text style={styles.editButtonText}>Edit</Text>
                                             </TouchableOpacity>
 
@@ -1569,7 +1570,7 @@ const ManageProject = () => {
                                                 onPress={() => handleDeleteSection(section)}
                                                 activeOpacity={0.7}
                                             >
-                                                <Ionicons name="trash-outline" size={18} color="#DC2626" />
+                                                <Ionicons name="trash-outline" size={18} color={Colors.errorText} />
                                                 <Text style={styles.deleteButtonText}>Delete</Text>
                                             </TouchableOpacity>
                                         </View>
@@ -1612,7 +1613,7 @@ const ManageProject = () => {
                                 }}
                                 style={styles.editCloseButton}
                             >
-                                <Ionicons name="close" size={24} color="#64748B" />
+                                <Ionicons name="close" size={24} color={Colors.textSecondary} />
                             </TouchableOpacity>
                         </View>
 
@@ -1624,7 +1625,7 @@ const ManageProject = () => {
                                     value={editSectionName}
                                     onChangeText={setEditSectionName}
                                     placeholder="Enter section name"
-                                    placeholderTextColor="#94A3B8"
+                                    placeholderTextColor={Colors.textTertiary}
                                     autoFocus={true}
                                 />
                                 {editingSection && (
@@ -1655,7 +1656,7 @@ const ManageProject = () => {
                                 onPress={handleUpdateSection}
                                 disabled={!editSectionName.trim() || editSectionName.trim() === editingSection?.name}
                             >
-                                <Ionicons name="checkmark" size={18} color="#FFFFFF" />
+                                <Ionicons name="checkmark" size={18} color={Colors.onPrimary} />
                                 <Text style={styles.editUpdateButtonText}>Update Section</Text>
                             </TouchableOpacity>
                         </View>
@@ -1687,7 +1688,7 @@ const ManageProject = () => {
                                         onPress={() => setIsEditMode(true)}
                                         style={styles.editModeButton}
                                     >
-                                        <Ionicons name="create-outline" size={20} color="#3A78B5" />
+                                        <Ionicons name="create-outline" size={20} color={Colors.primaryText} />
                                         <Text style={styles.editModeButtonText}>Edit</Text>
                                     </TouchableOpacity>
                                 )}
@@ -1699,7 +1700,7 @@ const ManageProject = () => {
                                     }}
                                     style={styles.closeButton}
                                 >
-                                    <Ionicons name="close" size={24} color="#64748B" />
+                                    <Ionicons name="close" size={24} color={Colors.textSecondary} />
                                 </TouchableOpacity>
                             </View>
                         </View>
@@ -1717,7 +1718,7 @@ const ManageProject = () => {
                                     bounces={true}
                                 >
                                     <View style={styles.comingSoonContainer}>
-                                        <Ionicons name="construct-outline" size={64} color="#94A3B8" />
+                                        <Ionicons name="construct-outline" size={64} color={Colors.textTertiary} />
                                         <Text style={styles.comingSoonTitle}>Coming Soon</Text>
                                         <Text style={styles.comingSoonText}>
                                             Details management for {selectedSection?.type} sections will be available in a future update.
@@ -1771,10 +1772,10 @@ const ManageProject = () => {
 
 export default ManageProject;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
     },
     header: {
         flexDirection: 'row',
@@ -1782,7 +1783,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 20,
         paddingVertical: 16,
-        backgroundColor: '#fff',
+        backgroundColor: Colors.surface,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,
@@ -1804,15 +1805,15 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     headingTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#000',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     addButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Colors.fillStrong,
         paddingHorizontal: 12,
         paddingVertical: 8,
         borderRadius: 8,
@@ -1820,7 +1821,7 @@ const styles = StyleSheet.create({
     addButtonText: {
         marginLeft: 4,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     content: {
         flex: 1,
@@ -1830,17 +1831,17 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     sectionTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     sectionDivider: {
         height: 1,
-        backgroundColor: '#E5E7EB',
+        backgroundColor: Colors.fillStrong,
     },
     sectionCard: {
-        backgroundColor: '#fff',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         marginBottom: 12,
         shadowColor: '#000',
@@ -1850,7 +1851,7 @@ const styles = StyleSheet.create({
         elevation: 2,
         overflow: 'hidden',
         borderWidth: 1,
-        borderColor: '#F1F5F9',
+        borderColor: Colors.borderLight,
     },
     sectionCardHeader: {
         flexDirection: 'row',
@@ -1859,17 +1860,17 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 10,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
-        backgroundColor: '#FAFBFC',
+        borderBottomColor: Colors.borderLight,
+        backgroundColor: Colors.background,
     },
     sectionTypeTag: {
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         paddingHorizontal: 10,
         paddingVertical: 5,
         borderRadius: 6,
     },
     sectionTypeText: {
-        color: '#475569',
+        color: Colors.textSecondary,
         fontWeight: '600',
         fontSize: 11,
         textTransform: 'uppercase',
@@ -1882,12 +1883,12 @@ const styles = StyleSheet.create({
     },
     sectionIdLabel: {
         fontSize: 11,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         fontWeight: '500',
     },
     sectionIdValue: {
         fontSize: 11,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '600',
         fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
     },
@@ -1895,17 +1896,17 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         padding: 16,
         alignItems: 'center',
-        gap: 14,
+        gap: 16,
     },
     sectionIconContainer: {
         width: 56,
         height: 56,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     sectionDetails: {
         flex: 1,
@@ -1913,7 +1914,7 @@ const styles = StyleSheet.create({
     sectionName: {
         fontSize: 17,
         fontWeight: '600',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         marginBottom: 12,
         letterSpacing: 0.2,
     },
@@ -1933,7 +1934,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         height: 42,
         borderRadius: 10,
-        backgroundColor: '#FFFBEB',
+        backgroundColor: Colors.warningLight,
         justifyContent: 'center',
         alignItems: 'center',
         gap: 6,
@@ -1941,14 +1942,14 @@ const styles = StyleSheet.create({
     editButtonText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#D97706',
+        color: Colors.warningText,
     },
     deleteButton: {
         flex: 1,
         flexDirection: 'row',
         height: 42,
         borderRadius: 10,
-        backgroundColor: '#FEF2F2',
+        backgroundColor: Colors.errorLight,
         justifyContent: 'center',
         alignItems: 'center',
         gap: 6,
@@ -1956,30 +1957,30 @@ const styles = StyleSheet.create({
     deleteButtonText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#DC2626',
+        color: Colors.errorText,
     },
     centered: {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        padding: 40,
+        padding: 42,
         minHeight: 300,
     },
     loadingText: {
         fontSize: 14,
-        color: '#64748b',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     emptyTitle: {
         marginTop: 16,
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1e293b',
+        color: Colors.textPrimary,
     },
     emptySubtitle: {
         marginTop: 8,
         fontSize: 14,
-        color: '#64748b',
+        color: Colors.textSecondary,
         textAlign: 'center',
     },
     // Modal Styles
@@ -1991,7 +1992,7 @@ const styles = StyleSheet.create({
         padding: 10,
     },
     modalContent: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 16,
         width: '95%',
         maxWidth: 500,
@@ -2013,12 +2014,12 @@ const styles = StyleSheet.create({
         paddingTop: 20,
         paddingBottom: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     modalTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     headerActions: {
         flexDirection: 'row',
@@ -2028,18 +2029,18 @@ const styles = StyleSheet.create({
     editModeButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 8,
         gap: 6,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
     },
     editModeButtonText: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     closeButton: {
         padding: 4,
@@ -2047,30 +2048,30 @@ const styles = StyleSheet.create({
     modalBody: {
         flex: 1,
         paddingHorizontal: 0,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         minHeight: 400,
     },
     modalScrollContent: {
         paddingHorizontal: 20,
         paddingTop: 20,
-        paddingBottom: 40,
+        paddingBottom: 42,
         flexGrow: 1,
     },
     inputLabel: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#475569',
+        color: Colors.textSecondary,
         marginBottom: 8,
     },
     input: {
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         borderRadius: 8,
         paddingHorizontal: 16,
-        paddingVertical: 14,
+        paddingVertical: 16,
         fontSize: 16,
-        color: '#1E293B',
-        backgroundColor: '#F8FAFC',
+        color: Colors.textPrimary,
+        backgroundColor: Colors.background,
         minHeight: 48,
     },
     modalFooter: {
@@ -2081,58 +2082,58 @@ const styles = StyleSheet.create({
         paddingBottom: 20,
         paddingTop: 16,
         borderTopWidth: 1,
-        borderTopColor: '#F1F5F9',
-        backgroundColor: '#FFFFFF',
+        borderTopColor: Colors.borderLight,
+        backgroundColor: Colors.surface,
     },
     cancelButton: {
         paddingVertical: 10,
         paddingHorizontal: 20,
         borderRadius: 8,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
     },
     cancelButtonText: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     updateButton: {
         paddingVertical: 10,
         paddingHorizontal: 20,
         borderRadius: 8,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
     updateButtonText: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     // Building Details Modal Styles
     inputGroup: {
         marginBottom: 16,
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         padding: 12,
         borderRadius: 8,
     },
     textArea: {
         height: 100,
         textAlignVertical: 'top',
-        paddingTop: 14,
+        paddingTop: 16,
     },
     addDetailsButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         paddingVertical: 8,
         paddingHorizontal: 12,
         borderRadius: 8,
         gap: 6,
         flex: 1,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
         display: "none"
     },
     addDetailsText: {
-        color: '#3A78B5',
+        color: Colors.primaryText,
         fontWeight: '600',
         fontSize: 14,
     },
@@ -2140,17 +2141,17 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#F0FDF4',
+        backgroundColor: Colors.successLight,
         paddingVertical: 10,
         paddingHorizontal: 12,
         borderRadius: 10,
         gap: 6,
         flex: 1,
         borderWidth: 1,
-        borderColor: '#BBF7D0',
+        borderColor: Colors.successBorder,
     },
     openRowHouseText: {
-        color: '#10B981',
+        color: Colors.successText,
         fontWeight: '600',
         fontSize: 14,
     },
@@ -2158,9 +2159,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#10B981',
+        backgroundColor: Colors.success,
         paddingVertical: 16,
-        paddingHorizontal: 24,
+        paddingHorizontal: 26,
         borderRadius: 12,
         gap: 10,
         marginTop: 16,
@@ -2171,7 +2172,7 @@ const styles = StyleSheet.create({
         elevation: 3,
     },
     manageFloorsText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontWeight: '700',
         fontSize: 17,
     },
@@ -2179,39 +2180,39 @@ const styles = StyleSheet.create({
         paddingVertical: 10,
         paddingHorizontal: 20,
         borderRadius: 8,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
     },
     saveButtonText: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     skipButton: {
         paddingVertical: 10,
         paddingHorizontal: 20,
         borderRadius: 8,
-        backgroundColor: '#10B981',
+        backgroundColor: Colors.success,
     },
     skipButtonText: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     infoMessage: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         padding: 12,
         borderRadius: 8,
         marginBottom: 16,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
         gap: 8,
     },
     infoMessageText: {
         flex: 1,
         fontSize: 14,
-        color: '#1E40AF',
+        color: Colors.primaryText,
         lineHeight: 18,
     },
     manageFloorsSection: {
@@ -2220,34 +2221,34 @@ const styles = StyleSheet.create({
     manageFloorsInfo: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         padding: 10,
         borderRadius: 8,
         marginBottom: 12,
         gap: 8,
         borderWidth: 1,
-        borderColor: '#C4D8FC',
+        borderColor: Colors.primaryBorder,
     },
     manageFloorsInfoText: {
         flex: 1,
         fontSize: 13,
-        color: '#1E40AF',
+        color: Colors.primaryText,
         lineHeight: 16,
     },
     comingSoonContainer: {
         alignItems: 'center',
-        paddingVertical: 40,
+        paddingVertical: 42,
     },
     comingSoonTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 16,
         marginBottom: 8,
     },
     comingSoonText: {
         fontSize: 14,
-        color: '#94A3B8',
+        color: Colors.textTertiary,
         textAlign: 'center',
         lineHeight: 20,
     },
@@ -2262,33 +2263,33 @@ const styles = StyleSheet.create({
         height: 20,
         borderRadius: 4,
         borderWidth: 2,
-        borderColor: '#D1D5DB',
-        backgroundColor: '#FFFFFF',
+        borderColor: Colors.border,
+        backgroundColor: Colors.surface,
         justifyContent: 'center',
         alignItems: 'center',
         marginRight: 12,
     },
     checkboxChecked: {
-        backgroundColor: '#3A78B5',
-        borderColor: '#3A78B5',
+        backgroundColor: Colors.primary,
+        borderColor: Colors.primary,
     },
     checkboxLabel: {
         fontSize: 16,
-        color: '#374151',
+        color: Colors.textPrimary,
         fontWeight: '500',
     },
     inputHint: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginTop: 4,
         fontStyle: 'italic',
     },
     floorSummary: {
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         borderRadius: 8,
         padding: 12,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     floorSummaryItem: {
         flexDirection: 'row',
@@ -2298,28 +2299,28 @@ const styles = StyleSheet.create({
     },
     floorSummaryText: {
         fontSize: 14,
-        color: '#374151',
+        color: Colors.textPrimary,
         fontWeight: '500',
     },
     noFloorsText: {
         fontSize: 14,
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
         fontStyle: 'italic',
         textAlign: 'center',
     },
     // View Mode Styles
     viewSection: {
-        marginBottom: 24,
-        backgroundColor: '#FFFFFF',
+        marginBottom: 26,
+        backgroundColor: Colors.surface,
         padding: 16,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     viewSectionTitle: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 12,
     },
     floorSummaryView: {
@@ -2328,22 +2329,22 @@ const styles = StyleSheet.create({
     floorSummaryItemView: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         padding: 12,
         borderRadius: 8,
         gap: 12,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     floorIconContainer: {
         width: 40,
         height: 40,
         borderRadius: 8,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     floorInfoView: {
         flex: 1,
@@ -2351,22 +2352,22 @@ const styles = StyleSheet.create({
     floorNameView: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 2,
     },
     floorTypeView: {
         fontSize: 13,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     descriptionText: {
         fontSize: 14,
-        color: '#4B5563',
+        color: Colors.textSecondary,
         lineHeight: 20,
     },
     noDataText: {
         fontSize: 14,
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
         fontStyle: 'italic',
         textAlign: 'center',
         paddingVertical: 20,
@@ -2378,28 +2379,28 @@ const styles = StyleSheet.create({
     },
     statCard: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         padding: 16,
         borderRadius: 12,
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
     },
     statValue: {
-        fontSize: 24,
+        fontSize: 22,
         fontWeight: '700',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginTop: 8,
     },
     statLabel: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginTop: 4,
         fontWeight: '500',
     },
     // Edit Modal Specific Styles
     editModalContent: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 20,
         width: '90%',
         maxWidth: 400,
@@ -2413,25 +2414,25 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingHorizontal: 24,
-        paddingTop: 24,
+        paddingHorizontal: 26,
+        paddingTop: 26,
         paddingBottom: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
+        borderBottomColor: Colors.borderLight,
     },
     editModalTitle: {
-        fontSize: 20,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
     },
     editCloseButton: {
         padding: 8,
         borderRadius: 8,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
     },
     editModalBody: {
-        paddingHorizontal: 24,
-        paddingVertical: 24,
+        paddingHorizontal: 26,
+        paddingVertical: 26,
     },
     editInputGroup: {
         marginBottom: 8,
@@ -2439,24 +2440,24 @@ const styles = StyleSheet.create({
     editInputLabel: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 12,
     },
     editInput: {
         borderWidth: 2,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         borderRadius: 12,
         paddingHorizontal: 16,
         paddingVertical: 16,
         fontSize: 16,
-        color: '#1E293B',
-        backgroundColor: '#FFFFFF',
+        color: Colors.textPrimary,
+        backgroundColor: Colors.surface,
         minHeight: 56,
         fontWeight: '500',
     },
     editInputHint: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         marginTop: 8,
         fontStyle: 'italic',
     },
@@ -2464,35 +2465,35 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         gap: 12,
-        paddingHorizontal: 24,
-        paddingBottom: 24,
+        paddingHorizontal: 26,
+        paddingBottom: 26,
         paddingTop: 8,
     },
     editCancelButton: {
         flex: 1,
-        paddingVertical: 14,
+        paddingVertical: 16,
         paddingHorizontal: 20,
         borderRadius: 12,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
     },
     editCancelButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     editUpdateButton: {
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 14,
+        paddingVertical: 16,
         paddingHorizontal: 20,
         borderRadius: 12,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         gap: 8,
         shadowColor: '#3A78B5',
         shadowOffset: { width: 0, height: 2 },
@@ -2501,13 +2502,13 @@ const styles = StyleSheet.create({
         elevation: 3,
     },
     editUpdateButtonDisabled: {
-        backgroundColor: '#94A3B8',
+        backgroundColor: Colors.textTertiary,
         shadowOpacity: 0,
         elevation: 0,
     },
     editUpdateButtonText: {
         fontSize: 16,
         fontWeight: '700',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
-});
+})));

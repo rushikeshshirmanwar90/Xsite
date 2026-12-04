@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import { domain } from '@/lib/domain';
+import { Colors, themed } from '@/constants/theme';
 
 interface StaffMember {
   staffId: string;
@@ -135,7 +136,7 @@ const ClientStaffsManager: React.FC<ClientStaffsManagerProps> = ({
         <View style={styles.staffInfo}>
           <View style={styles.staffHeader}>
             <View style={styles.staffIcon}>
-              <Ionicons name="person" size={20} color="#3A78B5" />
+              <Ionicons name="person" size={20} color={Colors.primaryText} />
             </View>
             <View style={styles.staffDetails}>
               <Text style={styles.staffName}>{item.staffName}</Text>
@@ -150,9 +151,9 @@ const ClientStaffsManager: React.FC<ClientStaffsManagerProps> = ({
           disabled={isRemoving}
         >
           {isRemoving ? (
-            <ActivityIndicator size="small" color="#EF4444" />
+            <ActivityIndicator size="small" color={Colors.errorText} />
           ) : (
-            <Ionicons name="trash-outline" size={18} color="#EF4444" />
+            <Ionicons name="trash-outline" size={18} color={Colors.errorText} />
           )}
         </TouchableOpacity>
       </View>
@@ -161,7 +162,7 @@ const ClientStaffsManager: React.FC<ClientStaffsManagerProps> = ({
 
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
-      <Ionicons name="people-outline" size={48} color="#9CA3AF" />
+      <Ionicons name="people-outline" size={48} color={Colors.textTertiary} />
       <Text style={styles.emptyTitle}>No Staff Members</Text>
       <Text style={styles.emptySubtitle}>
         No staff members are currently assigned to {clientName}
@@ -172,7 +173,7 @@ const ClientStaffsManager: React.FC<ClientStaffsManagerProps> = ({
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#3A78B5" />
+        <ActivityIndicator size="large" color={Colors.primaryText} />
         <Text style={styles.loadingText}>Loading staff members...</Text>
       </View>
     );
@@ -196,8 +197,8 @@ const ClientStaffsManager: React.FC<ClientStaffsManagerProps> = ({
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={['#3A78B5']}
-            tintColor="#3A78B5"
+            colors={[Colors.primary]}
+            tintColor={Colors.primaryText}
           />
         }
         contentContainerStyle={staffs.length === 0 ? styles.emptyContainer : undefined}
@@ -207,42 +208,42 @@ const ClientStaffsManager: React.FC<ClientStaffsManagerProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   header: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Colors.border,
   },
   title: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '700',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   loadingText: {
     marginTop: 12,
     fontSize: 16,
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   staffItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     marginHorizontal: 16,
     marginVertical: 4,
     padding: 16,
@@ -264,7 +265,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -275,18 +276,18 @@ const styles = StyleSheet.create({
   staffName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     marginBottom: 2,
   },
   staffMeta: {
     fontSize: 12,
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   removeButton: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.errorLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 12,
@@ -304,18 +305,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
   },
   emptyTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#4B5563',
+    color: Colors.textSecondary,
     marginTop: 16,
     marginBottom: 8,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
   },
-});
+})));
 
 export default ClientStaffsManager;

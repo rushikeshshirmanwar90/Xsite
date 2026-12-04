@@ -7,6 +7,7 @@ import {
   Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Colors, themed } from '@/constants/theme';
 
 interface NotificationData {
   activityId?: string;
@@ -41,42 +42,42 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
   onDelete,
 }) => {
   const getIcon = () => {
-    if (!data?.category) return { name: 'notifications', color: '#6B7280' };
+    if (!data?.category) return { name: 'notifications', color: Colors.textSecondary };
 
     // Check for completion actions first
     if (data.action === 'section_completed' || data.action === 'mini_section_completed') {
-      return { name: 'checkmark-circle', color: '#10B981' };
+      return { name: 'checkmark-circle', color: Colors.successText };
     }
     if (data.action === 'section_reopened' || data.action === 'mini_section_reopened') {
-      return { name: 'refresh-circle', color: '#F59E0B' };
+      return { name: 'refresh-circle', color: Colors.warningText };
     }
 
     switch (data.category) {
       case 'project':
-        return { name: 'folder', color: '#3A78B5' };
+        return { name: 'folder', color: Colors.primaryText };
       case 'section':
-        return { name: 'layers', color: '#3A78B5' };
+        return { name: 'layers', color: Colors.primaryText };
       case 'mini_section':
-        return { name: 'grid', color: '#10B981' };
+        return { name: 'grid', color: Colors.successText };
       case 'staff':
-        return { name: 'people', color: '#EF4444' };
+        return { name: 'people', color: Colors.errorText };
       case 'labor':
-        return { name: 'hammer', color: '#F59E0B' };
+        return { name: 'hammer', color: Colors.warningText };
       case 'material':
-        if (data.action === 'imported') return { name: 'download', color: '#10B981' };
-        if (data.action === 'used') return { name: 'arrow-forward', color: '#EF4444' };
-        if (data.action === 'transferred') return { name: 'swap-horizontal', color: '#3A78B5' };
-        return { name: 'cube', color: '#06B6D4' };
+        if (data.action === 'imported') return { name: 'download', color: Colors.successText };
+        if (data.action === 'used') return { name: 'arrow-forward', color: Colors.errorText };
+        if (data.action === 'transferred') return { name: 'swap-horizontal', color: Colors.primaryText };
+        return { name: 'cube', color: Colors.tealText };
       case 'completion':
         if (data.action === 'section_completed' || data.action === 'mini_section_completed') {
-          return { name: 'checkmark-circle', color: '#10B981' };
+          return { name: 'checkmark-circle', color: Colors.successText };
         }
         if (data.action === 'section_reopened' || data.action === 'mini_section_reopened') {
-          return { name: 'refresh-circle', color: '#F59E0B' };
+          return { name: 'refresh-circle', color: Colors.warningText };
         }
-        return { name: 'checkmark-circle', color: '#10B981' };
+        return { name: 'checkmark-circle', color: Colors.successText };
       default:
-        return { name: 'information-circle', color: '#6B7280' };
+        return { name: 'information-circle', color: Colors.textSecondary };
     }
   };
 
@@ -113,7 +114,7 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
 
       {/* Icon */}
       <View style={[styles.iconContainer, { backgroundColor: icon.color }]}>
-        <Ionicons name={icon.name as any} size={24} color="#FFFFFF" />
+        <Ionicons name={icon.name as any} size={24} color={Colors.onPrimary} />
       </View>
 
       {/* Content */}
@@ -149,7 +150,7 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
             onPress={() => onMarkAsRead(id)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <Ionicons name="checkmark-circle-outline" size={20} color="#10B981" />
+            <Ionicons name="checkmark-circle-outline" size={20} color={Colors.successText} />
           </TouchableOpacity>
         )}
         
@@ -159,7 +160,7 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
             onPress={() => onDelete(id)}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <Ionicons name="trash-outline" size={20} color="#EF4444" />
+            <Ionicons name="trash-outline" size={20} color={Colors.errorText} />
           </TouchableOpacity>
         )}
       </View>
@@ -167,10 +168,10 @@ const NotificationCard: React.FC<NotificationCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
@@ -180,11 +181,11 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: Colors.borderLight,
   },
   unreadContainer: {
-    backgroundColor: '#FEFEFE',
-    borderColor: '#E0E7FF',
+    backgroundColor: Colors.surface,
+    borderColor: Colors.primaryBorder,
     shadowColor: '#3A78B5',
     shadowOpacity: 0.1,
   },
@@ -195,7 +196,7 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
   iconContainer: {
     width: 48,
@@ -219,39 +220,39 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
-    color: '#1F2937',
+    color: Colors.textPrimary,
     lineHeight: 20,
     marginRight: 8,
   },
   unreadTitle: {
-    color: '#111827',
+    color: Colors.textPrimary,
     fontWeight: '700',
   },
   timestamp: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: Colors.textTertiary,
     fontWeight: '500',
   },
   body: {
     fontSize: 13,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     lineHeight: 18,
     marginBottom: 8,
   },
   unreadBody: {
-    color: '#4B5563',
+    color: Colors.textSecondary,
   },
   categoryBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
   },
   categoryBadgeText: {
-    fontSize: 10,
+    fontSize: 11,
     fontWeight: '700',
-    color: '#6B7280',
+    color: Colors.textSecondary,
     letterSpacing: 0.5,
   },
   actions: {
@@ -264,6 +265,6 @@ const styles = StyleSheet.create({
   actionButton: {
     padding: 4,
   },
-});
+})));
 
 export default NotificationCard;

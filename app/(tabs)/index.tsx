@@ -1,6 +1,8 @@
 import ProjectCard from '@/components/ProjectCard';
 import { ProjectListSkeleton } from '@/components/ProjectCardSkeleton';
-import FloatingActionMenu from '@/components/FloatingActionMenu';
+import { setTabBarActions, useTabBarSpace } from '@/components/FloatingTabBar';
+import ProjectFilterSheet, { PROJECT_FILTERS, type ProjectFilter } from '@/components/ProjectFilterSheet';
+import { projectStatus } from '@/utils/projectStatus';
 import CostSummaryProjectPicker from '@/components/CostSummaryProjectPicker';
 import { getClientId } from '@/functions/clientId';
 import { getProjectData } from '@/functions/project';
@@ -12,7 +14,7 @@ import { Project } from '@/types/project';
 import { StaffMembers } from '@/types/staff';
 import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useEffect, useState, useRef } from 'react';
 import QRCode from 'react-native-qrcode-svg';
 import * as Sharing from 'expo-sharing';
@@ -20,7 +22,9 @@ import ViewShot from 'react-native-view-shot';
 import PushTokenStatusIndicator from '@/components/PushTokenStatusIndicator';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { exportAllProjectsToExcel, exportProjectMaterialsToExcel } from '@/utils/excelExport';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
+import { useScheme } from '@/components/ThemeRoot';
+import { Image as ExpoImage } from 'expo-image';
 import * as Haptics from 'expo-haptics';
 import {
     Alert,
@@ -31,6 +35,7 @@ import {
     StatusBar,
     StyleSheet,
     Text,
+    TextInput,
     TouchableOpacity,
     View
 } from 'react-native';
@@ -48,8 +53,12 @@ const Index: React.FC = () => {
     const [companyName, setCompanyName] = useState<string>('Company Name');
     const [companyLogo, setCompanyLogo] = useState<string | null>(null);
     const [logoError, setLogoError] = useState<boolean>(false);
+    const [companyPlace, setCompanyPlace] = useState<string>('');
+    const scheme = useScheme();
     const [isSharing, setIsSharing] = useState(false);
-    const [showCompletedProjects, setShowCompletedProjects] = useState(false); // Toggle for completed projects
+    const [statusFilter, setStatusFilter] = useState<ProjectFilter>('active');
+    const [search, setSearch] = useState('');
+    const [filterOpen, setFilterOpen] = useState(false);
     const [pinnedProjects, setPinnedProjects] = useState<Set<string>>(new Set()); // Track pinned projects
     const [featuredProjects, setFeaturedProjects] = useState<Set<string>>(new Set()); // Track featured projects
     const [urgentPayments, setUrgentPayments] = useState<{ count: number; totalAmount: number }>({ count: 0, totalAmount: 0 });
@@ -252,7 +261,8 @@ const Index: React.FC = () => {
                                                 console.log(`📊 Project ${project.name}: isCompleted = ${completionStatus}`);
                                                 return {
                                                     ...project,
-                                                    isCompleted: completionStatus
+                                                    isCompleted: completionStatus,
+                                                    projectType: responseData.data.projectType ?? project.projectType,
                                                 };
                                             }
                                         }
@@ -312,7 +322,8 @@ const Index: React.FC = () => {
                                     console.log(`📊 Project ${project.name}: isCompleted = ${completionStatus}`);
                                     return {
                                         ...project,
-                                        isCompleted: completionStatus
+                                        isCompleted: completionStatus,
+                                        projectType: responseData.data.projectType ?? project.projectType,
                                     };
                                 }
                             }
@@ -351,9 +362,9 @@ const Index: React.FC = () => {
         }
     };
 
-    // Fetch client data for company name and logo
-    useEffect(() => {
-        const fetchClientData = async () => {
+    // Company name and logo. Fetched fresh (no cache) each time Home comes into
+    // view, so a logo changed in the owner portal shows up straight away.
+    const fetchClientData = React.useCallback(async () => {
             try {
                 const clientId = await getClientId();
 
@@ -380,6 +391,10 @@ const Index: React.FC = () => {
 
                     setCompanyName(client.companyName || client.name || 'Company Name');
 
+                    setCompanyPlace([client.city, client.state].filter(Boolean).join(', '));
+
+                    setLogoError(false);
+
                     if (client.logo) {
                         console.log('🖼️ Setting company logo:', client.logo);
                         setCompanyLogo(client.logo);
@@ -400,6 +415,10 @@ const Index: React.FC = () => {
 
                     setCompanyName(client.companyName || client.name || 'Company Name');
 
+                    setCompanyPlace([client.city, client.state].filter(Boolean).join(', '));
+
+                    setLogoError(false);
+
                     if (client.logo) {
                         console.log('🖼️ Setting company logo:', client.logo);
                         setCompanyLogo(client.logo);
@@ -418,10 +437,13 @@ const Index: React.FC = () => {
                     console.error('Response status:', error.response?.status);
                 }
             }
-        };
-
-        fetchClientData();
     }, []);
+
+    useFocusEffect(
+        React.useCallback(() => {
+            fetchClientData();
+        }, [fetchClientData])
+    );
 
     // Initial data fetch
     useEffect(() => {
@@ -472,6 +494,7 @@ const Index: React.FC = () => {
             await Promise.all([
                 fetchProjectData(false),
                 fetchUrgentPayments(true),
+                fetchClientData(),
             ]);
         } finally {
             setRefreshing(false);
@@ -732,36 +755,44 @@ const Index: React.FC = () => {
         }
     };
 
+    const companyInitials = companyName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'X';
+    // Person's initials when we know their name; owners (signed in as the company) get the company's
+    const personName = [user?.firstName, (user as { lastName?: string } | null)?.lastName].filter(Boolean).join(' ');
+    const profileInitials = personName
+        ? personName.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')
+        : companyInitials;
     const greetingHour = new Date().getHours();
     const timeGreeting = greetingHour < 12 ? 'Good morning' : greetingHour < 17 ? 'Good afternoon' : 'Good evening';
-    const firstName = user?.firstName || 'there';
+    // Admins and staff are greeted by name; owners sign in as the company itself
+    const firstName: string | null = user?.firstName || null;
 
-    const ongoingCount = projects.filter(p => !p.isCompleted).length;
-    const viewableCompletedCount = projects.filter(p => p.isCompleted && isAdminForProject(p._id)).length;
-    const completedCount = isStaff ? viewableCompletedCount : projects.filter(p => p.isCompleted).length;
-    const hasAnyPartnerProjects = partnerProjectIds.size > 0;
+    // Status follows the owner portal (ongoing / upcoming / completed). Completed
+    // projects are only listed for admins and that project's active partners.
+    const seeableProjects = projects.filter(p => projectStatus(p) !== 'completed' || isAdminForProject(p._id));
+    const filterCounts: Record<ProjectFilter, number> = { active: 0, ongoing: 0, upcoming: 0, completed: 0, all: seeableProjects.length };
+    seeableProjects.forEach(p => {
+        const status = projectStatus(p);
+        filterCounts[status] += 1;
+        if (status !== 'completed') filterCounts.active += 1;
+    });
+    const ongoingCount = filterCounts.ongoing;
     const adminProjects = userIsAdmin
         ? projects
         : projects.filter((p) => isPartnerOn(p._id));
     const hasAnyAdminAccess = userIsAdmin || adminProjects.length > 0;
+    const tabBarSpace = useTabBarSpace();
 
-    // Only offer the Ongoing / Completed tabs once there is something completed to switch to.
-    // Kept visible while loading so the layout doesn't jump for users who do have completed projects.
-    const showStatusTabs = (!isStaff || hasAnyPartnerProjects) && (loading ? !isStaff : completedCount > 0);
-
-    // If the last completed project goes away (e.g. after a refresh), fall back to Ongoing
-    useEffect(() => {
-        if (!loading && completedCount === 0) setShowCompletedProjects(false);
-    }, [loading, completedCount]);
-
-    // Non-partner staff only see ongoing projects; admins and active partners can switch.
-    // Pinned projects first, then alphabetical.
-    const visibleProjects = projects
-        .filter(p =>
-            !showCompletedProjects
-                ? !p.isCompleted
-                : Boolean(p.isCompleted && isAdminForProject(p._id))
-        )
+    // Search by name or location, then the status filter. Pinned first, then alphabetical.
+    const searchQuery = search.trim().toLowerCase();
+    const visibleProjects = seeableProjects
+        .filter(p => {
+            const status = projectStatus(p);
+            const statusMatches = statusFilter === 'all'
+                || (statusFilter === 'active' ? status !== 'completed' : status === statusFilter);
+            if (!statusMatches) return false;
+            if (!searchQuery) return true;
+            return [p.name, p.address, p.clientName].some(v => typeof v === 'string' && v.toLowerCase().includes(searchQuery));
+        })
         .sort((a, b) => {
             if (a.isPinned && !b.isPinned) return -1;
             if (!a.isPinned && b.isPinned) return 1;
@@ -769,11 +800,18 @@ const Index: React.FC = () => {
         });
     // If nothing has been explicitly featured yet, default the first card to featured
     const anyFeatured = visibleProjects.some(p => p.isFeatured);
+    const filterLabel = PROJECT_FILTERS.find(f => f.key === statusFilter)?.label ?? 'Active';
 
-    const selectFilter = (completed: boolean) => {
-        if (completed === showCompletedProjects) return;
+    const selectFilter = (filter: ProjectFilter) => {
+        setFilterOpen(false);
+        if (filter === statusFilter) return;
         if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
-        setShowCompletedProjects(completed);
+        setStatusFilter(filter);
+    };
+
+    // Completing or reopening from a card updates the list straight away
+    const handleStatusChange = (projectId: string, patch: Pick<Project, 'isCompleted' | 'projectType'>) => {
+        setProjects(prev => prev.map(p => (p._id === projectId ? { ...p, ...patch } : p)));
     };
 
     const openWarnings = () => router.push({ pathname: '/notification', params: { tab: 'warnings' } } as any);
@@ -844,87 +882,68 @@ const Index: React.FC = () => {
         } as any);
     };
 
+    // The analytics button lives in the tab bar (on every tab) for admins and active
+    // partners. Its actions open pickers on this screen; the ref keeps them current.
+    const analyticsHandlers = useRef({ openCostSummaryPicker, openExcelPicker });
+    analyticsHandlers.current = { openCostSummaryPicker, openExcelPicker };
+    useEffect(() => {
+        setTabBarActions(hasAnyAdminAccess ? [
+            {
+                key: 'cost-summary',
+                icon: 'pie-chart-outline',
+                color: Colors.primaryText,
+                label: 'Cost Summary',
+                subtitle: 'Pick a project to see its spend',
+                onPress: () => analyticsHandlers.current.openCostSummaryPicker(),
+            },
+            {
+                key: 'excel',
+                icon: 'document-text-outline',
+                color: Colors.successText,
+                label: exportingExcel ? 'Preparing Excel…' : 'Get Excel File',
+                subtitle: 'Materials, vendors & bills',
+                busy: exportingExcel,
+                onPress: () => analyticsHandlers.current.openExcelPicker(),
+            },
+        ] : null);
+    }, [hasAnyAdminAccess, exportingExcel, scheme]);
+    useEffect(() => () => setTabBarActions(null), []);
+
     return (
         <SafeAreaView style={homeStyles.container} edges={['top', 'left', 'right']}>
-            <StatusBar barStyle="dark-content" backgroundColor={Colors.background} />
+            <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} backgroundColor={Colors.background} />
 
             {/* Fixed top: app identity, greeting, notifications and the project filter */}
             <View style={[homeStyles.topBar, isScrolled && homeStyles.topBarScrolled]}>
                 <View style={homeStyles.brandRow}>
-                    <View style={homeStyles.brandLeft}>
-                        <View style={homeStyles.brandLogo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                            <Text style={homeStyles.brandLogoText}>EX</Text>
+                    <View style={homeStyles.brandLeft} accessible accessibilityRole="header" accessibilityLabel={companyName}>
+                        <View style={[homeStyles.brandLogo, !!companyLogo && !logoError && homeStyles.brandLogoWithImage]}>
+                            {companyLogo && !logoError ? (
+                                <ExpoImage
+                                    source={{ uri: companyLogo }}
+                                    style={homeStyles.brandLogoImage}
+                                    contentFit="contain"
+                                    transition={150}
+                                    cachePolicy="memory-disk"
+                                    onError={() => setLogoError(true)}
+                                    accessible={false}
+                                />
+                            ) : (
+                                <Text style={homeStyles.brandLogoText}>{companyInitials}</Text>
+                            )}
                         </View>
                         <View style={homeStyles.brandTextBlock}>
-                            <Text style={homeStyles.brandTitle} numberOfLines={1}>Exponentor</Text>
-                            <Text style={homeStyles.brandSubtitle} numberOfLines={1}>{timeGreeting}, {firstName}</Text>
+                            <Text style={homeStyles.brandTitle} numberOfLines={1}>{companyName.toUpperCase()}</Text>
+                            <Text style={homeStyles.brandSubtitle} numberOfLines={1}>{(companyPlace || 'Real estate').toUpperCase()}</Text>
                         </View>
                     </View>
-                    <Pressable
-                        style={({ pressed }) => [homeStyles.notifButton, pressed && homeStyles.notifButtonPressed]}
-                        onPress={openWarnings}
-                        accessibilityRole="button"
-                        accessibilityLabel={urgentPayments.count > 0
-                            ? `Notifications, ${urgentPayments.count} urgent payment${urgentPayments.count === 1 ? '' : 's'}`
-                            : 'Notifications'}
-                    >
-                        <Ionicons name="notifications-outline" size={22} color="#0F172A" />
-                        {urgentPayments.count > 0 && (
-                            <View style={homeStyles.notifBadge}>
-                                <Text style={homeStyles.notifBadgeText}>
-                                    {urgentPayments.count > 99 ? '99+' : urgentPayments.count}
-                                </Text>
-                            </View>
-                        )}
-                    </Pressable>
                 </View>
 
-                <View style={homeStyles.sectionHeader}>
-                    <View style={homeStyles.sectionTitleGroup}>
-                        <Text style={homeStyles.sectionTitle} accessibilityRole="header">Projects</Text>
-                        {!showStatusTabs && !loading && (
-                            <Text style={homeStyles.sectionCount}>{ongoingCount} ongoing</Text>
-                        )}
-                    </View>
-                </View>
-
-                {/* Ongoing / Completed - Only for non-staff users with at least one completed project */}
-                {showStatusTabs && (
-                    <View style={homeStyles.segmented} accessibilityRole="tablist">
-                        {[
-                            { key: 'ongoing', label: 'Ongoing', count: ongoingCount, completed: false },
-                            { key: 'completed', label: 'Completed', count: completedCount, completed: true },
-                        ].map(seg => {
-                            const selected = showCompletedProjects === seg.completed;
-                            return (
-                                <Pressable
-                                    key={seg.key}
-                                    style={[homeStyles.segment, selected && homeStyles.segmentSelected]}
-                                    onPress={() => selectFilter(seg.completed)}
-                                    accessibilityRole="tab"
-                                    accessibilityState={{ selected }}
-                                    accessibilityLabel={loading ? seg.label : `${seg.label}, ${seg.count} projects`}
-                                >
-                                    <Text style={[homeStyles.segmentText, selected && homeStyles.segmentTextSelected]}>
-                                        {seg.label}
-                                    </Text>
-                                    {!loading && (
-                                        <View style={[homeStyles.segmentCount, selected && homeStyles.segmentCountSelected]}>
-                                            <Text style={[homeStyles.segmentCountText, selected && homeStyles.segmentCountTextSelected]}>
-                                                {seg.count}
-                                            </Text>
-                                        </View>
-                                    )}
-                                </Pressable>
-                            );
-                        })}
-                    </View>
-                )}
             </View>
 
             <ScrollView
                 style={homeStyles.scroll}
-                contentContainerStyle={[homeStyles.scrollContent, userIsAdmin && homeStyles.scrollContentWithFab]}
+                contentContainerStyle={[homeStyles.scrollContent, { paddingBottom: tabBarSpace + 16 }]}
                 onScroll={handleScroll}
                 scrollEventThrottle={32}
                 refreshControl={
@@ -932,12 +951,98 @@ const Index: React.FC = () => {
                         refreshing={refreshing}
                         onRefresh={onRefresh}
                         colors={[Colors.primary]}
-                        tintColor={Colors.primary}
+                        tintColor={Colors.primaryText}
                         title="Pull to refresh"
                         titleColor={Colors.textSecondary}
                     />
                 }
             >
+                {/* Greeting with notifications and profile, then search + filter */}
+                <View style={homeStyles.greetingRow}>
+                    <View style={homeStyles.greeting}>
+                        <Text style={homeStyles.greetingHi}>{firstName ? `Hi, ${firstName}` : 'Hi there'} 👋</Text>
+                        <Text style={homeStyles.greetingHeadline} accessibilityRole="header" numberOfLines={2}>
+                            {loading ? 'Your sites at a glance'
+                                : ongoingCount > 0 ? `${ongoingCount} ${ongoingCount === 1 ? 'site' : 'sites'} in progress`
+                                : filterCounts.upcoming > 0 ? `${filterCounts.upcoming} upcoming ${filterCounts.upcoming === 1 ? 'site' : 'sites'}`
+                                : projects.length > 0 ? 'Your sites at a glance'
+                                : 'Start your first project'}
+                        </Text>
+                    </View>
+                        <View style={homeStyles.headerActions}>
+                            <Pressable
+                                style={({ pressed }) => [homeStyles.notifButton, pressed && homeStyles.notifButtonPressed]}
+                                onPress={openWarnings}
+                                accessibilityRole="button"
+                                accessibilityLabel={urgentPayments.count > 0
+                                    ? `Notifications, ${urgentPayments.count} urgent payment${urgentPayments.count === 1 ? '' : 's'}`
+                                    : 'Notifications'}
+                            >
+                                <Ionicons name="notifications-outline" size={22} color={Colors.textPrimary} />
+                                {urgentPayments.count > 0 && (
+                                    <View style={homeStyles.notifBadge}>
+                                        <Text style={homeStyles.notifBadgeText}>
+                                            {urgentPayments.count > 99 ? '99+' : urgentPayments.count}
+                                        </Text>
+                                    </View>
+                                )}
+                            </Pressable>
+
+                            {/* Profile lives here instead of the tab bar */}
+                            <Pressable
+                                style={({ pressed }) => [homeStyles.avatarButton, pressed && homeStyles.avatarButtonPressed]}
+                                onPress={() => router.push('/(tabs)/profile' as any)}
+                                accessibilityRole="button"
+                                accessibilityLabel="Profile"
+                            >
+                                <Text style={homeStyles.avatarText}>{profileInitials}</Text>
+                            </Pressable>
+                        </View>
+                </View>
+
+                <View style={homeStyles.searchBar}>
+                    <Ionicons name="search" size={20} color={Colors.textSecondary} />
+                    <TextInput
+                        style={homeStyles.searchInput}
+                        value={search}
+                        onChangeText={setSearch}
+                        placeholder="Search projects or locations"
+                        placeholderTextColor={Colors.textTertiary}
+                        returnKeyType="search"
+                        autoCorrect={false}
+                        autoCapitalize="none"
+                        accessibilityLabel="Search projects"
+                    />
+                    {search.length > 0 && (
+                        <Pressable onPress={() => setSearch('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
+                            <Ionicons name="close-circle" size={18} color={Colors.textTertiary} />
+                        </Pressable>
+                    )}
+                    <View style={homeStyles.searchDivider} />
+                    <Pressable
+                        onPress={() => setFilterOpen(true)}
+                        style={({ pressed }) => [homeStyles.filterButton, pressed && homeStyles.filterButtonPressed]}
+                        hitSlop={6}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Filter projects, showing ${filterLabel}`}
+                    >
+                        <Ionicons name="options-outline" size={22} color={Colors.textPrimary} />
+                        {statusFilter !== 'active' && <View style={homeStyles.filterDot} />}
+                    </Pressable>
+                </View>
+
+                {statusFilter !== 'active' && (
+                    <Pressable
+                        onPress={() => selectFilter('active')}
+                        style={({ pressed }) => [homeStyles.filterChip, pressed && homeStyles.filterButtonPressed]}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Showing ${filterLabel}. Tap to clear`}
+                    >
+                        <Text style={homeStyles.filterChipText}>{filterLabel} · {filterCounts[statusFilter]}</Text>
+                        <Ionicons name="close" size={14} color={Colors.primaryText} />
+                    </Pressable>
+                )}
+
                 {/* Urgent Payment Banner – collapsible, expanded by default */}
                 {urgentPayments.count > 0 && (
                     <View style={homeStyles.urgentBanner}>
@@ -978,7 +1083,7 @@ const Index: React.FC = () => {
                                 </View>
                                 <View style={homeStyles.urgentAction}>
                                     <Text style={homeStyles.urgentActionText}>Review</Text>
-                                    <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
+                                    <Ionicons name="arrow-forward" size={15} color={Colors.onPrimary} />
                                 </View>
                             </Pressable>
                         )}
@@ -991,7 +1096,7 @@ const Index: React.FC = () => {
                         <View style={[styles.qrCodeCard, styles.shareCard]}>
                             <View style={styles.shareHeader}>
                                 <View style={styles.shareIconContainer}>
-                                    <Ionicons name="qr-code-outline" size={24} color={Colors.primary} />
+                                    <Ionicons name="qr-code-outline" size={24} color={Colors.primaryText} />
                                 </View>
                                 <View style={styles.shareContent}>
                                     <Text style={styles.shareTitle}>Get Connected</Text>
@@ -1015,8 +1120,8 @@ const Index: React.FC = () => {
                                             timestamp: new Date().toISOString()
                                         })}
                                         size={150}
-                                        color="#1E293B"
-                                        backgroundColor="#FFFFFF"
+                                        color={Colors.textPrimary}
+                                        backgroundColor={Colors.surface}
                                     />
                                     <View style={styles.qrCodeInfo}>
                                         <Text style={styles.qrCodeTitle}>Staff QR Code</Text>
@@ -1046,7 +1151,7 @@ const Index: React.FC = () => {
                                 <Ionicons
                                     name={isSharing ? "hourglass-outline" : "share-outline"}
                                     size={20}
-                                    color="#FFFFFF"
+                                    color={Colors.onPrimary}
                                 />
                                 <Text style={styles.shareButtonText}>
                                     {isSharing ? 'Sharing...' : 'Share QR Code'}
@@ -1073,7 +1178,7 @@ const Index: React.FC = () => {
                             onPress={() => fetchProjectData()}
                             accessibilityRole="button"
                         >
-                            <Ionicons name="refresh" size={17} color="#FFFFFF" />
+                            <Ionicons name="refresh" size={17} color={Colors.onPrimary} />
                             <Text style={homeStyles.stateButtonText}>Try Again</Text>
                         </Pressable>
                     </View>
@@ -1087,6 +1192,7 @@ const Index: React.FC = () => {
                                 onFeaturedToggle={handleFeaturedToggle}
                                 userType={isAdminForProject(project._id) ? 'admin' : (isStaff ? 'staff' : 'client')}
                                 featured={project.isFeatured || (index === 0 && !anyFeatured)}
+                                onStatusChange={handleStatusChange}
                             />
                         </View>
                     ))
@@ -1094,9 +1200,9 @@ const Index: React.FC = () => {
                     <View style={homeStyles.stateContainer}>
                         <View style={homeStyles.stateIconBadge}>
                             <Ionicons
-                                name={projects.length > 0 && showCompletedProjects && !isStaff ? "checkmark-done-outline" : "folder-open-outline"}
+                                name={projects.length === 0 ? "folder-open-outline" : searchQuery ? "search-outline" : "funnel-outline"}
                                 size={32}
-                                color={Colors.primary}
+                                color={Colors.primaryText}
                             />
                         </View>
                         {projects.length === 0 ? (
@@ -1113,7 +1219,7 @@ const Index: React.FC = () => {
                                         onPress={() => router.push('/add-project' as any)}
                                         accessibilityRole="button"
                                     >
-                                        <Ionicons name="add" size={18} color="#FFFFFF" />
+                                        <Ionicons name="add" size={18} color={Colors.onPrimary} />
                                         <Text style={homeStyles.stateButtonText}>Add Project</Text>
                                     </Pressable>
                                 )}
@@ -1121,45 +1227,36 @@ const Index: React.FC = () => {
                         ) : (
                             <>
                                 <Text style={homeStyles.stateTitle}>
-                                    {isStaff ? 'No ongoing projects' : (showCompletedProjects ? 'No completed projects' : 'No ongoing projects')}
+                                    {searchQuery ? 'No matching projects' : `No ${filterLabel.toLowerCase()} projects`}
                                 </Text>
                                 <Text style={homeStyles.stateBody}>
-                                    {isStaff
-                                        ? 'Contact your admin to assign projects to you'
-                                        : showCompletedProjects
-                                            ? 'Mark projects as complete to see them here'
-                                            : 'All your projects are completed'}
+                                    {searchQuery
+                                        ? `Nothing matches "${search.trim()}"${statusFilter === 'all' ? '' : ` in ${filterLabel}`}.`
+                                        : isStaff ? 'Contact your admin to assign projects to you' : 'Try another filter to see your other projects.'}
                                 </Text>
+                                {(searchQuery || statusFilter !== 'all') && (
+                                    <Pressable
+                                        style={({ pressed }) => [homeStyles.stateButton, pressed && homeStyles.stateButtonPressed]}
+                                        onPress={() => { setSearch(''); setStatusFilter('all'); }}
+                                        accessibilityRole="button"
+                                    >
+                                        <Ionicons name="albums-outline" size={17} color={Colors.onPrimary} />
+                                        <Text style={homeStyles.stateButtonText}>Show all projects</Text>
+                                    </Pressable>
+                                )}
                             </>
                         )}
                     </View>
                 )}
             </ScrollView>
 
-            {/* Floating analytics menu - admins and active partners (scoped to partnered projects only) */}
-            {hasAnyAdminAccess && (
-                <FloatingActionMenu
-                    actions={[
-                        {
-                            key: 'cost-summary',
-                            icon: 'pie-chart-outline',
-                            color: Colors.primary,
-                            label: 'Cost Summary',
-                            subtitle: 'Pick a project to see its spend',
-                            onPress: openCostSummaryPicker,
-                        },
-                        {
-                            key: 'excel',
-                            icon: 'document-text-outline',
-                            color: Colors.success,
-                            label: exportingExcel ? 'Preparing Excel…' : 'Get Excel File',
-                            subtitle: 'Materials, vendors & bills',
-                            busy: exportingExcel,
-                            onPress: openExcelPicker,
-                        },
-                    ]}
-                />
-            )}
+            <ProjectFilterSheet
+                visible={filterOpen}
+                value={statusFilter}
+                counts={filterCounts}
+                onSelect={selectFilter}
+                onClose={() => setFilterOpen(false)}
+            />
 
             {hasAnyAdminAccess && (
                 <CostSummaryProjectPicker
@@ -1194,9 +1291,8 @@ const Index: React.FC = () => {
 
 export default Index;
 
-const INK = '#0F172A';
 
-const homeStyles = StyleSheet.create({
+const homeStyles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: Colors.background,
@@ -1228,33 +1324,141 @@ const homeStyles = StyleSheet.create({
         gap: 12,
     },
     brandLogo: {
-        width: 40,
-        height: 40,
-        borderRadius: 12,
+        width: 44,
+        height: 44,
+        borderRadius: 13,
         backgroundColor: Colors.primary,
         alignItems: 'center',
         justifyContent: 'center',
+        overflow: 'hidden',
+    },
+    brandLogoWithImage: {
+        backgroundColor: '#FFFFFF', // logos are drawn for a light background
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: Colors.border,
+    },
+    brandLogoImage: {
+        width: '82%',
+        height: '82%',
     },
     brandLogoText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 15,
-        fontWeight: '800',
+        fontWeight: '700',
         letterSpacing: 0.3,
     },
     brandTextBlock: {
         flex: 1,
     },
+    // Company wordmark: spaced capitals, like a printed letterhead
     brandTitle: {
-        fontSize: 17,
+        fontSize: 15,
         fontWeight: '700',
-        color: INK,
-        letterSpacing: -0.3,
+        color: Colors.textPrimary,
+        letterSpacing: 1.6,
     },
     brandSubtitle: {
+        fontSize: 11,
+        color: Colors.textSecondary,
+        fontWeight: '600',
+        letterSpacing: 1.4,
+        marginTop: 2,
+    },
+
+    // Greeting
+    greetingRow: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 12,
+        marginTop: 6,
+    },
+    greeting: {
+        flex: 1,
+        gap: 4,
+    },
+    // Search field with the filter button at its end, like the reference
+    searchBar: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        height: 56,
+        marginTop: 22,
+        marginBottom: 22,
+        paddingLeft: 18,
+        paddingRight: 8,
+        borderRadius: 28,
+        backgroundColor: Colors.surface,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: Colors.border,
+        shadowColor: '#0F172A',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.05,
+        shadowRadius: 12,
+        elevation: 2,
+    },
+    searchInput: {
+        flex: 1,
+        height: '100%',
+        fontSize: 15,
+        color: Colors.textPrimary,
+        paddingVertical: 0,
+    },
+    searchDivider: {
+        width: StyleSheet.hairlineWidth,
+        height: 26,
+        backgroundColor: Colors.border,
+    },
+    filterButton: {
+        width: 42,
+        height: 42,
+        borderRadius: 21,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    filterButtonPressed: {
+        opacity: 0.6,
+    },
+    filterDot: {
+        position: 'absolute',
+        top: 9,
+        right: 9,
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: Colors.primary,
+        borderWidth: 1.5,
+        borderColor: Colors.surface,
+    },
+    filterChip: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        gap: 6,
+        height: 32,
+        paddingHorizontal: 12,
+        marginTop: -10,
+        marginBottom: 16,
+        borderRadius: 16,
+        backgroundColor: Colors.primaryLight,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: Colors.primaryBorder,
+    },
+    filterChipText: {
         fontSize: 13,
+        fontWeight: '600',
+        color: Colors.primaryText,
+    },
+    greetingHi: {
+        fontSize: 15,
         color: Colors.textSecondary,
         fontWeight: '500',
-        marginTop: 1,
+    },
+    greetingHeadline: {
+        fontSize: 28,
+        lineHeight: 34,
+        fontWeight: '700',
+        color: Colors.textPrimary,
+        letterSpacing: -0.35,
     },
     notifButton: {
         width: 44,
@@ -1265,6 +1469,30 @@ const homeStyles = StyleSheet.create({
         justifyContent: 'center',
         borderWidth: 1,
         borderColor: Colors.border,
+    },
+    headerActions: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+    },
+    avatarButton: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: Colors.primaryLight,
+        borderWidth: 1,
+        borderColor: Colors.primaryBorder,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    avatarButtonPressed: {
+        opacity: 0.8,
+    },
+    avatarText: {
+        color: Colors.primaryText,
+        fontSize: 15,
+        fontWeight: '700',
+        letterSpacing: 0.3,
     },
     notifButtonPressed: {
         backgroundColor: Colors.fill,
@@ -1284,7 +1512,7 @@ const homeStyles = StyleSheet.create({
         borderColor: Colors.background,
     },
     notifBadgeText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 11,
         fontWeight: '700',
         fontVariant: ['tabular-nums'],
@@ -1294,7 +1522,7 @@ const homeStyles = StyleSheet.create({
     sectionHeader: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginTop: 24,
+        marginTop: 26,
         marginBottom: 12,
     },
     sectionTitleGroup: {
@@ -1305,8 +1533,8 @@ const homeStyles = StyleSheet.create({
     },
     sectionTitle: {
         fontSize: 28,
-        fontWeight: '800',
-        color: INK,
+        fontWeight: '700',
+        color: Colors.textPrimary,
         letterSpacing: -0.7,
     },
     sectionCount: {
@@ -1332,7 +1560,7 @@ const homeStyles = StyleSheet.create({
     },
     segmentSelected: {
         backgroundColor: Colors.surface,
-        shadowColor: INK,
+        shadowColor: Colors.textPrimary,
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.08,
         shadowRadius: 3,
@@ -1344,7 +1572,7 @@ const homeStyles = StyleSheet.create({
         color: Colors.textSecondary,
     },
     segmentTextSelected: {
-        color: INK,
+        color: Colors.textPrimary,
     },
     segmentCount: {
         minWidth: 22,
@@ -1353,7 +1581,7 @@ const homeStyles = StyleSheet.create({
         borderRadius: 10,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#E2E8F0',
+        backgroundColor: Colors.fillStrong,
     },
     segmentCountSelected: {
         backgroundColor: Colors.primaryLight,
@@ -1365,7 +1593,7 @@ const homeStyles = StyleSheet.create({
         fontVariant: ['tabular-nums'],
     },
     segmentCountTextSelected: {
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
 
     // List
@@ -1377,10 +1605,6 @@ const homeStyles = StyleSheet.create({
         paddingTop: 12,
         paddingBottom: 32,
     },
-    scrollContentWithFab: {
-        // Clears the floating stats button so the last card's footer stays tappable
-        paddingBottom: 104,
-    },
     cardSpacing: {
         marginBottom: 16,
     },
@@ -1389,23 +1613,23 @@ const homeStyles = StyleSheet.create({
     urgentBanner: {
         marginBottom: 16,
         borderRadius: 20,
-        backgroundColor: '#FFF8EB',
+        backgroundColor: Colors.warningLight,
         borderWidth: 1,
-        borderColor: '#FBE3B4',
+        borderColor: Colors.warningBorder,
         overflow: 'hidden',
     },
     urgentHeaderRow: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         minHeight: 52,
     },
     urgentIcon: {
         width: 32,
         height: 32,
         borderRadius: 10,
-        backgroundColor: '#FDEBC8',
+        backgroundColor: Colors.warningBorder,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -1413,7 +1637,7 @@ const homeStyles = StyleSheet.create({
         flex: 1,
         fontSize: 15,
         fontWeight: '700',
-        color: '#7C2D12',
+        color: Colors.orangeText,
     },
     urgentBody: {
         flexDirection: 'row',
@@ -1427,9 +1651,9 @@ const homeStyles = StyleSheet.create({
         flex: 1,
     },
     urgentAmount: {
-        fontSize: 26,
-        fontWeight: '800',
-        color: '#7C2D12',
+        fontSize: 28,
+        fontWeight: '700',
+        color: Colors.orangeText,
         letterSpacing: -0.6,
         fontVariant: ['tabular-nums'],
     },
@@ -1451,7 +1675,7 @@ const homeStyles = StyleSheet.create({
     urgentActionText: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
 
 
@@ -1459,7 +1683,7 @@ const homeStyles = StyleSheet.create({
     stateContainer: {
         alignItems: 'center',
         paddingVertical: 48,
-        paddingHorizontal: 24,
+        paddingHorizontal: 26,
     },
     stateIconBadge: {
         width: 72,
@@ -1473,7 +1697,7 @@ const homeStyles = StyleSheet.create({
     stateTitle: {
         fontSize: 19,
         fontWeight: '700',
-        color: INK,
+        color: Colors.textPrimary,
         letterSpacing: -0.3,
         textAlign: 'center',
         marginBottom: 6,
@@ -1499,8 +1723,8 @@ const homeStyles = StyleSheet.create({
         backgroundColor: Colors.primaryDark,
     },
     stateButtonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 15,
         fontWeight: '700',
     },
-});
+})));

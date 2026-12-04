@@ -1,5 +1,5 @@
 // components/AdminCard.tsx
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
@@ -9,7 +9,6 @@ import {
     View,
 } from 'react-native';
 
-const INK = '#0F172A';
 
 interface Admin {
     _id?: string;
@@ -41,7 +40,7 @@ const AdminCard: React.FC<AdminCardProps> = ({ admin, onPress }) => {
                 <View style={styles.nameRow}>
                     <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
                     <View style={styles.badge}>
-                        <Ionicons name="shield-checkmark" size={12} color={Colors.primaryDark} />
+                        <Ionicons name="shield-checkmark" size={12} color={Colors.primaryText} />
                         <Text style={styles.badgeText}>Admin</Text>
                     </View>
                 </View>
@@ -80,16 +79,16 @@ const AdminCard: React.FC<AdminCardProps> = ({ admin, onPress }) => {
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     card: {
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: Colors.surface,
         borderRadius: 18,
         borderWidth: 1,
-        borderColor: '#E8EDF4',
-        paddingVertical: 14,
-        paddingLeft: 14,
+        borderColor: Colors.border,
+        paddingVertical: 16,
+        paddingLeft: 16,
         paddingRight: 12,
         marginBottom: 10,
     },
@@ -103,7 +102,7 @@ const styles = StyleSheet.create({
         marginRight: 12,
     },
     avatarText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontSize: 16,
         fontWeight: '700',
     },
@@ -121,7 +120,7 @@ const styles = StyleSheet.create({
         flexShrink: 1,
         fontSize: 16,
         fontWeight: '700',
-        color: INK,
+        color: Colors.textPrimary,
         letterSpacing: -0.2,
     },
     badge: {
@@ -136,7 +135,7 @@ const styles = StyleSheet.create({
     badgeText: {
         fontSize: 12,
         fontWeight: '700',
-        color: Colors.primaryDark,
+        color: Colors.primaryText,
     },
     metaItem: {
         flexDirection: 'row',
@@ -149,6 +148,6 @@ const styles = StyleSheet.create({
         color: Colors.textSecondary,
         fontVariant: ['tabular-nums'],
     },
-});
+})));
 
 export default AdminCard;

@@ -25,6 +25,7 @@ import {
 } from 'react-native';
 import { staffStorage } from '@/utils/staffStorage';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors, themed } from '@/constants/theme';
 
 const fmtINR = (v: number) => `₹${Number(v).toLocaleString('en-IN')}`;
 
@@ -1109,7 +1110,7 @@ const ProjectScreen: React.FC = () => {
                         activeOpacity={0.8}
                         disabled={addingProject}
                     >
-                        <View style={[styles.addButtonGradient, { backgroundColor: addingProject ? '#94A3B8' : '#3A78B5' }]}>
+                        <View style={[styles.addButtonGradient, { backgroundColor: addingProject ? Colors.textTertiary : Colors.primary }]}>
                             {addingProject ? (
                                 <Animated.View
                                     style={{
@@ -1135,7 +1136,7 @@ const ProjectScreen: React.FC = () => {
 
                 {!userIsAdmin && (
                     <View style={styles.viewOnlyBanner}>
-                        <Ionicons name="lock-closed-outline" size={16} color="#64748B" />
+                        <Ionicons name="lock-closed-outline" size={16} color={Colors.textSecondary} />
                         <Text style={styles.viewOnlyText}>View Only - Contact admin to add projects</Text>
                     </View>
                 )}
@@ -1147,10 +1148,10 @@ const ProjectScreen: React.FC = () => {
                     <RefreshControl
                         refreshing={refreshing}
                         onRefresh={onRefresh}
-                        colors={['#3A78B5']}
-                        tintColor="#3A78B5"
+                        colors={[Colors.primary]}
+                        tintColor={Colors.primaryText}
                         title="Pull to refresh"
-                        titleColor="#64748b"
+                        titleColor={Colors.textSecondary}
                     />
                 }
             >
@@ -1159,7 +1160,7 @@ const ProjectScreen: React.FC = () => {
                 ) : projects.length === 0 ? (
                     <View style={styles.centered}>
                         <View style={styles.emptyIconWrap}>
-                            <Ionicons name="folder-open-outline" size={34} color="#94A3B8" />
+                            <Ionicons name="folder-open-outline" size={34} color={Colors.textTertiary} />
                         </View>
                         <Text style={styles.emptyTitle}>No projects yet</Text>
                         <Text style={styles.emptySubtitle}>
@@ -1173,7 +1174,7 @@ const ProjectScreen: React.FC = () => {
                                 onPress={() => setShowAddModal(true)}
                                 activeOpacity={0.85}
                             >
-                                <Ionicons name="add" size={18} color="#FFFFFF" />
+                                <Ionicons name="add" size={18} color={Colors.onPrimary} />
                                 <Text style={styles.emptyCtaText}>Add New Project</Text>
                             </TouchableOpacity>
                         )}
@@ -1189,13 +1190,13 @@ const ProjectScreen: React.FC = () => {
                             {/* Top row — icon, name/address, admin actions */}
                             <View style={styles.cardTop}>
                                 <View style={styles.projectIconWrap}>
-                                    <Ionicons name="business" size={20} color="#3A78B5" />
+                                    <Ionicons name="business" size={20} color={Colors.primaryText} />
                                 </View>
 
                                 <View style={styles.projectInfo}>
                                     <Text style={styles.projectName} numberOfLines={1}>{project.name}</Text>
                                     <View style={styles.addressRow}>
-                                        <Ionicons name="location-outline" size={13} color="#94A3B8" />
+                                        <Ionicons name="location-outline" size={13} color={Colors.textTertiary} />
                                         <Text style={styles.projectAddress} numberOfLines={1}>
                                             {project.address}
                                         </Text>
@@ -1209,7 +1210,7 @@ const ProjectScreen: React.FC = () => {
                                             onPress={() => handleEditProject(project)}
                                             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                                         >
-                                            <Ionicons name="create-outline" size={17} color="#3A78B5" />
+                                            <Ionicons name="create-outline" size={17} color={Colors.primaryText} />
                                         </TouchableOpacity>
                                         <TouchableOpacity
                                             style={[
@@ -1232,10 +1233,10 @@ const ProjectScreen: React.FC = () => {
                                                         }]
                                                     }}
                                                 >
-                                                    <Ionicons name="sync" size={17} color="#9CA3AF" />
+                                                    <Ionicons name="sync" size={17} color={Colors.textTertiary} />
                                                 </Animated.View>
                                             ) : (
-                                                <Ionicons name="trash-outline" size={17} color="#EF4444" />
+                                                <Ionicons name="trash-outline" size={17} color={Colors.errorText} />
                                             )}
                                         </TouchableOpacity>
                                     </View>
@@ -1249,12 +1250,12 @@ const ProjectScreen: React.FC = () => {
                                 <View style={styles.metaChips}>
                                     {!!project.budget && (
                                         <View style={styles.metaChip}>
-                                            <Ionicons name="wallet-outline" size={12} color="#64748B" />
+                                            <Ionicons name="wallet-outline" size={12} color={Colors.textSecondary} />
                                             <Text style={styles.metaChipText}>{fmtINR(project.budget)}</Text>
                                         </View>
                                     )}
                                     <View style={styles.metaChip}>
-                                        <Ionicons name="people-outline" size={12} color="#64748B" />
+                                        <Ionicons name="people-outline" size={12} color={Colors.textSecondary} />
                                         <Text style={styles.metaChipText}>
                                             {(project.assignedStaff?.length || 0)} staff
                                         </Text>
@@ -1263,7 +1264,7 @@ const ProjectScreen: React.FC = () => {
 
                                 <View style={styles.openLink}>
                                     <Text style={styles.openLinkText}>View Details</Text>
-                                    <Ionicons name="chevron-forward" size={14} color="#3A78B5" />
+                                    <Ionicons name="chevron-forward" size={14} color={Colors.primaryText} />
                                 </View>
                             </View>
                         </TouchableOpacity>
@@ -1292,7 +1293,7 @@ const ProjectScreen: React.FC = () => {
                             onPress={() => setShowEditModal(false)}
                             activeOpacity={0.8}
                         >
-                            <Ionicons name="close" size={20} color="#475569" />
+                            <Ionicons name="close" size={20} color={Colors.textSecondary} />
                         </TouchableOpacity>
                         <View style={{ flex: 1, alignItems: 'center' }}>
                             <Text style={styles.modalTitle}>Edit Project</Text>
@@ -1312,7 +1313,7 @@ const ProjectScreen: React.FC = () => {
                                 value={editProjectName}
                                 onChangeText={setEditProjectName}
                                 placeholder="Enter project name"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                             />
                         </View>
 
@@ -1324,7 +1325,7 @@ const ProjectScreen: React.FC = () => {
                                 value={editProjectAddress}
                                 onChangeText={setEditProjectAddress}
                                 placeholder="Enter project address"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                                 multiline
                                 numberOfLines={2}
                             />
@@ -1338,7 +1339,7 @@ const ProjectScreen: React.FC = () => {
                                 value={editProjectBudget}
                                 onChangeText={setEditProjectBudget}
                                 placeholder="Enter project budget"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                                 keyboardType="numeric"
                             />
                         </View>
@@ -1351,7 +1352,7 @@ const ProjectScreen: React.FC = () => {
                                 value={editProjectDescription}
                                 onChangeText={setEditProjectDescription}
                                 placeholder="Enter project description"
-                                placeholderTextColor="#9CA3AF"
+                                placeholderTextColor={Colors.textTertiary}
                                 multiline
                                 numberOfLines={4}
                             />
@@ -1380,7 +1381,7 @@ const ProjectScreen: React.FC = () => {
                                                             isEditStaffSelected(staff) && styles.checkboxSelected
                                                         ]}>
                                                             {isEditStaffSelected(staff) && (
-                                                                <Ionicons name="checkmark" size={18} color="#fff" />
+                                                                <Ionicons name="checkmark" size={18} color={Colors.onPrimary} />
                                                             )}
                                                         </View>
                                                         <View style={styles.staffInfo}>
@@ -1398,21 +1399,21 @@ const ProjectScreen: React.FC = () => {
                                                             <Ionicons
                                                                 name={isEditStaffSelected(staff) ? "checkmark-circle" : "ellipse-outline"}
                                                                 size={24}
-                                                                color={isEditStaffSelected(staff) ? "#10B981" : "#D1D5DB"}
+                                                                color={isEditStaffSelected(staff) ? Colors.successText : Colors.textTertiary}
                                                             />
                                                         </View>
                                                     </View>
                                                 </TouchableOpacity>
                                                 {isEditStaffSelected(staff) && (
                                                     <View style={styles.paymentRow}>
-                                                        <Ionicons name="cash-outline" size={16} color="#059669" />
+                                                        <Ionicons name="cash-outline" size={16} color={Colors.successText} />
                                                         <Text style={styles.paymentLabel}>Monthly Payment (₹)</Text>
                                                         <TextInput
                                                             style={styles.paymentInput}
                                                             value={getEditMonthlyPayment(staff._id)}
                                                             onChangeText={(value) => handleEditMonthlyPaymentChange(staff._id, value)}
                                                             placeholder="0"
-                                                            placeholderTextColor="#9CA3AF"
+                                                            placeholderTextColor={Colors.textTertiary}
                                                             keyboardType="numeric"
                                                         />
                                                     </View>
@@ -1421,7 +1422,7 @@ const ProjectScreen: React.FC = () => {
                                         ))
                                     ) : (
                                         <View style={styles.noStaffContainer}>
-                                            <Ionicons name="people-outline" size={32} color="#9CA3AF" />
+                                            <Ionicons name="people-outline" size={32} color={Colors.textTertiary} />
                                             <Text style={styles.noStaffText}>No staff members available</Text>
                                             <Text style={styles.noStaffSubText}>Please add staff members first</Text>
                                         </View>
@@ -1461,18 +1462,18 @@ const ProjectScreen: React.FC = () => {
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
     },
     header: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         paddingHorizontal: 16,
         paddingTop: 16,
         paddingBottom: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#E2E8F0',
+        borderBottomColor: Colors.border,
     },
     titleSection: {
         marginBottom: 16,
@@ -1486,11 +1487,11 @@ const styles = StyleSheet.create({
     headerTitle: {
         fontSize: 22,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         letterSpacing: -0.5,
     },
     countBadge: {
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         borderRadius: 12,
         paddingHorizontal: 10,
         paddingVertical: 3,
@@ -1500,11 +1501,11 @@ const styles = StyleSheet.create({
     countBadgeText: {
         fontSize: 13,
         fontWeight: '700',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     headerSubtitle: {
-        fontSize: 13.5,
-        color: '#64748B',
+        fontSize: 14,
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     addButton: {
@@ -1524,12 +1525,12 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 14,
+        paddingVertical: 16,
         paddingHorizontal: 20,
         gap: 10,
     },
     addButtonText: {
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
         fontWeight: '600',
         fontSize: 15,
         letterSpacing: 0.3,
@@ -1540,16 +1541,16 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingVertical: 12,
         paddingHorizontal: 16,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderRadius: 10,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         gap: 8,
     },
     viewOnlyText: {
         fontSize: 13,
         fontWeight: '500',
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     scrollView: {
         flex: 1,
@@ -1564,54 +1565,54 @@ const styles = StyleSheet.create({
     },
     loadingText: {
         fontSize: 14,
-        color: '#64748b',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     emptyIconWrap: {
         width: 80,
         height: 80,
         borderRadius: 40,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
         marginBottom: 4,
     },
     emptyTitle: {
         marginTop: 16,
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '700',
-        color: '#1e293b',
+        color: Colors.textPrimary,
     },
     emptySubtitle: {
         marginTop: 8,
         fontSize: 14,
-        color: '#64748b',
+        color: Colors.textSecondary,
         textAlign: 'center',
         lineHeight: 20,
-        paddingHorizontal: 24,
+        paddingHorizontal: 26,
     },
     emptyCtaBtn: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 6,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         paddingVertical: 12,
         paddingHorizontal: 22,
         borderRadius: 12,
         marginTop: 20,
     },
     emptyCtaText: {
-        color: '#FFFFFF',
-        fontSize: 14.5,
+        color: Colors.onPrimary,
+        fontSize: 15,
         fontWeight: '600',
     },
     projectCard: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         borderRadius: 14,
-        padding: 14,
+        padding: 16,
         marginBottom: 12,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         shadowColor: '#0F172A',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.04,
@@ -1627,7 +1628,7 @@ const styles = StyleSheet.create({
         width: 42,
         height: 42,
         borderRadius: 12,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -1636,9 +1637,9 @@ const styles = StyleSheet.create({
         gap: 3,
     },
     projectName: {
-        fontSize: 15.5,
+        fontSize: 16,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         letterSpacing: -0.2,
     },
     addressRow: {
@@ -1649,7 +1650,7 @@ const styles = StyleSheet.create({
     projectAddress: {
         flex: 1,
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
     },
     adminActions: {
         flexDirection: 'row',
@@ -1659,19 +1660,19 @@ const styles = StyleSheet.create({
         width: 34,
         height: 34,
         borderRadius: 10,
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         justifyContent: 'center',
         alignItems: 'center',
     },
     iconActionBtnDanger: {
-        backgroundColor: '#FEF2F2',
+        backgroundColor: Colors.errorLight,
     },
     iconActionBtnDisabled: {
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
     },
     cardDivider: {
         height: 1,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         marginVertical: 12,
     },
     cardFooter: {
@@ -1690,9 +1691,9 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 5,
-        backgroundColor: '#F8FAFC',
+        backgroundColor: Colors.background,
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         borderRadius: 8,
         paddingHorizontal: 9,
         paddingVertical: 5,
@@ -1700,7 +1701,7 @@ const styles = StyleSheet.create({
     metaChipText: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#475569',
+        color: Colors.textSecondary,
     },
     openLink: {
         flexDirection: 'row',
@@ -1710,40 +1711,40 @@ const styles = StyleSheet.create({
     openLinkText: {
         fontSize: 13,
         fontWeight: '700',
-        color: '#3A78B5',
+        color: Colors.primaryText,
     },
     // Modal Styles
     modalContainer: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
     },
     modalHeader: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         paddingHorizontal: 16,
-        paddingVertical: 14,
+        paddingVertical: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#E2E8F0',
-        backgroundColor: '#FFFFFF',
+        borderBottomColor: Colors.border,
+        backgroundColor: Colors.surface,
     },
     modalCloseBtn: {
         width: 36,
         height: 36,
         borderRadius: 18,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
     },
     modalTitle: {
         fontSize: 17,
         fontWeight: '700',
-        color: '#1E293B',
+        color: Colors.textPrimary,
         letterSpacing: -0.3,
     },
     modalSubtitle: {
-        fontSize: 12.5,
-        color: '#64748B',
+        fontSize: 13,
+        color: Colors.textSecondary,
         fontWeight: '500',
         marginTop: 1,
         maxWidth: 220,
@@ -1755,9 +1756,9 @@ const styles = StyleSheet.create({
     editStaffScrollableContainer: {
         height: 200, // Fixed height for scrollable area
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderRadius: 12,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
         marginTop: 8,
         marginBottom: 8,
     },
@@ -1768,20 +1769,20 @@ const styles = StyleSheet.create({
         marginBottom: 20,
     },
     inputLabel: {
-        fontSize: 13.5,
+        fontSize: 14,
         fontWeight: '600',
-        color: '#334155',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     textInput: {
         borderWidth: 1,
-        borderColor: '#E2E8F0',
+        borderColor: Colors.border,
         borderRadius: 10,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
         paddingVertical: 12,
-        fontSize: 15.5,
-        color: '#1E293B',
-        backgroundColor: '#F8FAFC',
+        fontSize: 16,
+        color: Colors.textPrimary,
+        backgroundColor: Colors.background,
     },
     textArea: {
         minHeight: 100,
@@ -1792,37 +1793,37 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 16,
         borderTopWidth: 1,
-        borderTopColor: '#E5E7EB',
+        borderTopColor: Colors.border,
         gap: 12,
     },
     cancelButton: {
         flex: 1,
         paddingVertical: 13,
         borderRadius: 12,
-        backgroundColor: '#F1F5F9',
+        backgroundColor: Colors.fill,
         alignItems: 'center',
         justifyContent: 'center',
     },
     cancelButtonText: {
-        fontSize: 15.5,
+        fontSize: 16,
         fontWeight: '600',
-        color: '#475569',
+        color: Colors.textSecondary,
     },
     saveButton: {
         flex: 1,
         paddingVertical: 13,
         borderRadius: 12,
-        backgroundColor: '#3A78B5',
+        backgroundColor: Colors.primary,
         alignItems: 'center',
         justifyContent: 'center',
     },
     saveButtonDisabled: {
-        backgroundColor: '#94A3B8',
+        backgroundColor: Colors.textTertiary,
     },
     saveButtonText: {
-        fontSize: 15.5,
+        fontSize: 16,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
     // Staff Assignment Styles
     staffFlatListContent: {
@@ -1831,10 +1832,10 @@ const styles = StyleSheet.create({
         flexGrow: 1,
     },
     staffItem: {
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         overflow: 'hidden',
         marginVertical: 4,
         marginHorizontal: 4,
@@ -1850,14 +1851,14 @@ const styles = StyleSheet.create({
         height: 24,
         borderRadius: 6,
         borderWidth: 2,
-        borderColor: '#D1D5DB',
-        backgroundColor: '#FFFFFF',
+        borderColor: Colors.border,
+        backgroundColor: Colors.surface,
         alignItems: 'center',
         justifyContent: 'center',
     },
     checkboxSelected: {
-        backgroundColor: '#10B981',
-        borderColor: '#10B981',
+        backgroundColor: Colors.success,
+        borderColor: Colors.success,
     },
     staffInfo: {
         flex: 1,
@@ -1866,11 +1867,11 @@ const styles = StyleSheet.create({
     staffName: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     staffStatus: {
         fontSize: 14,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     selectionIndicator: {
@@ -1885,27 +1886,27 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         paddingVertical: 32,
         paddingHorizontal: 16,
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: Colors.border,
         borderStyle: 'dashed',
     },
     noStaffText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginTop: 12,
     },
     noStaffSubText: {
         fontSize: 14,
-        color: '#9CA3AF',
+        color: Colors.textTertiary,
         marginTop: 4,
         textAlign: 'center',
     },
     scrollHint: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         textAlign: 'center',
         marginTop: 8,
         fontStyle: 'italic',
@@ -1914,7 +1915,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 8,
-        backgroundColor: '#ECFDF5',
+        backgroundColor: Colors.successLight,
         borderRadius: 8,
         paddingHorizontal: 12,
         paddingVertical: 8,
@@ -1925,7 +1926,7 @@ const styles = StyleSheet.create({
     paymentLabel: {
         flex: 1,
         fontSize: 13,
-        color: '#065F46',
+        color: Colors.successText,
         fontWeight: '500',
     },
     paymentInput: {
@@ -1933,14 +1934,14 @@ const styles = StyleSheet.create({
         textAlign: 'right',
         fontSize: 14,
         fontWeight: '600',
-        color: '#065F46',
-        backgroundColor: '#FFFFFF',
+        color: Colors.successText,
+        backgroundColor: Colors.surface,
         borderRadius: 6,
         borderWidth: 1,
-        borderColor: '#A7F3D0',
+        borderColor: Colors.successBorder,
         paddingHorizontal: 10,
         paddingVertical: 4,
     },
-});
+})));
 
 export default ProjectScreen;

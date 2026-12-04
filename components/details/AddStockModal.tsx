@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Modal, ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface AddStockModalProps {
     visible: boolean;
@@ -84,7 +85,7 @@ const AddStockModal: React.FC<AddStockModalProps> = ({
                 {/* Header */}
                 <View style={styles.header}>
                     <TouchableOpacity onPress={handleClose}>
-                        <Ionicons name="close" size={24} color="#374151" />
+                        <Ionicons name="close" size={24} color={Colors.textPrimary} />
                     </TouchableOpacity>
                     <Text style={styles.headerTitle}>Add Material Stock</Text>
                     <View style={{ width: 24 }} />
@@ -99,7 +100,7 @@ const AddStockModal: React.FC<AddStockModalProps> = ({
                             value={materialName}
                             onChangeText={setMaterialName}
                             placeholder="e.g., Steel Rod, Cement, Brick"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor={Colors.textTertiary}
                         />
                     </View>
 
@@ -111,7 +112,7 @@ const AddStockModal: React.FC<AddStockModalProps> = ({
                             value={unit}
                             onChangeText={setUnit}
                             placeholder="e.g., kg, bags, pieces"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor={Colors.textTertiary}
                         />
                     </View>
 
@@ -123,7 +124,7 @@ const AddStockModal: React.FC<AddStockModalProps> = ({
                             value={specs}
                             onChangeText={setSpecs}
                             placeholder="e.g., diameter:18mm, grade:Fe500"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor={Colors.textTertiary}
                             multiline
                         />
                         <Text style={styles.hint}>Format: key:value, key:value</Text>
@@ -137,7 +138,7 @@ const AddStockModal: React.FC<AddStockModalProps> = ({
                             value={quantity}
                             onChangeText={setQuantity}
                             placeholder="Enter quantity"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor={Colors.textTertiary}
                             keyboardType="decimal-pad"
                         />
                     </View>
@@ -150,7 +151,7 @@ const AddStockModal: React.FC<AddStockModalProps> = ({
                             value={cost}
                             onChangeText={setCost}
                             placeholder="Enter total cost"
-                            placeholderTextColor="#9CA3AF"
+                            placeholderTextColor={Colors.textTertiary}
                             keyboardType="decimal-pad"
                         />
                     </View>
@@ -167,14 +168,14 @@ const AddStockModal: React.FC<AddStockModalProps> = ({
                         <Switch
                             value={mergeIfExists}
                             onValueChange={setMergeIfExists}
-                            trackColor={{ false: '#D1D5DB', true: '#86EFAC' }}
-                            thumbColor={mergeIfExists ? '#059669' : '#F3F4F6'}
+                            trackColor={{ false: Colors.textTertiary, true: Colors.success }}
+                            thumbColor={mergeIfExists ? Colors.success : '#F3F4F6'}
                         />
                     </View>
 
                     {/* Info Box */}
                     <View style={styles.infoBox}>
-                        <Ionicons name="information-circle" size={20} color="#3A78B5" />
+                        <Ionicons name="information-circle" size={20} color={Colors.primaryText} />
                         <Text style={styles.infoText}>
                             {mergeIfExists 
                                 ? 'Quantity will be added to existing material if specs match'
@@ -188,7 +189,7 @@ const AddStockModal: React.FC<AddStockModalProps> = ({
                         onPress={handleSubmit}
                         activeOpacity={0.8}
                     >
-                        <Ionicons name="add-circle" size={20} color="#FFFFFF" />
+                        <Ionicons name="add-circle" size={20} color={Colors.onPrimary} />
                         <Text style={styles.submitButtonText}>Add Material Stock</Text>
                     </TouchableOpacity>
                 </ScrollView>
@@ -197,10 +198,10 @@ const AddStockModal: React.FC<AddStockModalProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: Colors.surface,
     },
     header: {
         flexDirection: 'row',
@@ -209,12 +210,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#E5E7EB',
+        borderBottomColor: Colors.border,
     },
     headerTitle: {
-        fontSize: 18,
+        fontSize: 19,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
     },
     content: {
         flex: 1,
@@ -226,29 +227,29 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#374151',
+        color: Colors.textPrimary,
         marginBottom: 8,
     },
     input: {
         borderWidth: 1,
-        borderColor: '#D1D5DB',
+        borderColor: Colors.border,
         borderRadius: 12,
         paddingHorizontal: 16,
         paddingVertical: 12,
         fontSize: 16,
-        color: '#1F2937',
-        backgroundColor: '#FFFFFF',
+        color: Colors.textPrimary,
+        backgroundColor: Colors.surface,
     },
     hint: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginTop: 4,
     },
     switchGroup: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         padding: 16,
         borderRadius: 12,
         marginBottom: 16,
@@ -260,34 +261,34 @@ const styles = StyleSheet.create({
     switchLabel: {
         fontSize: 14,
         fontWeight: '600',
-        color: '#1F2937',
+        color: Colors.textPrimary,
         marginBottom: 4,
     },
     switchDescription: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         lineHeight: 16,
     },
     infoBox: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        backgroundColor: '#EAF0FE',
+        backgroundColor: Colors.primaryLight,
         padding: 12,
         borderRadius: 8,
-        marginBottom: 24,
+        marginBottom: 26,
         gap: 8,
     },
     infoText: {
         flex: 1,
         fontSize: 13,
-        color: '#1E40AF',
+        color: Colors.primaryText,
         lineHeight: 18,
     },
     submitButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#059669',
+        backgroundColor: Colors.success,
         paddingVertical: 16,
         borderRadius: 12,
         gap: 8,
@@ -296,8 +297,8 @@ const styles = StyleSheet.create({
     submitButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#FFFFFF',
+        color: Colors.onPrimary,
     },
-});
+})));
 
 export default AddStockModal;

@@ -1,7 +1,8 @@
 import { domain } from '@/lib/domain';
-import { Colors } from '@/constants/theme';
+import { Colors, themed } from '@/constants/theme';
 import { getClientId } from '@/functions/clientId';
 import { ProjectSection } from '@/types/project';
+import ProjectPhotos from '@/components/ProjectPhotos';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, isStaff, StaffUser, useUser } from '@/hooks/useUser';
 import { Ionicons } from '@expo/vector-icons';
@@ -40,26 +41,26 @@ if (Platform.OS === 'android' && !(global as any).nativeFabricUIManager && UIMan
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
-const OPTION_CONFIG: Record<string, { icon: string; color: string; bg: string; label: string }> = {
-  material: { icon: 'construct', color: '#D97706', bg: '#FFFBEB', label: 'Material Used' },
-  contractor: { icon: 'people', color: '#16A34A', bg: '#F0FDF4', label: 'Contractor' },
-  equipmentCost: { icon: 'hardware-chip', color: '#2563EB', bg: '#EAF0FE', label: 'Equipment' },
-  otherCost: { icon: 'cash', color: '#E11D48', bg: '#FFF1F2', label: 'Other' },
-  report: { icon: 'bar-chart', color: '#F59E0B', bg: '#FEF0E3', label: 'Cost Report' },
-};
+const OPTION_CONFIG: Record<string, { icon: string; color: string; bg: string; label: string }> = themed(() => ({
+  material: { icon: 'construct', color: Colors.warningText, bg: Colors.warningLight, label: 'Material Used' },
+  contractor: { icon: 'people', color: Colors.successText, bg: Colors.successLight, label: 'Contractor' },
+  equipmentCost: { icon: 'hardware-chip', color: Colors.primaryText, bg: Colors.primaryLight, label: 'Equipment' },
+  otherCost: { icon: 'cash', color: Colors.errorText, bg: Colors.errorLight, label: 'Other' },
+  report: { icon: 'bar-chart', color: Colors.warningText, bg: Colors.orangeLight, label: 'Cost Report' },
+}));
 
-const MATERIAL_SUB_OPTIONS = [
-  { key: 'available', icon: 'cube-outline', color: '#7C3AED', bg: '#FAF5FF', label: 'Material Available', desc: 'View all imported materials' },
-  { key: 'used', icon: 'construct-outline', color: '#D97706', bg: '#FFFBEB', label: 'Material Used', desc: 'View material consumption' },
-  { key: 'analysis', icon: 'bar-chart-outline', color: '#3A78B5', bg: '#EAF0FE', label: 'Analysis', desc: 'Stock levels & cost breakdown PDF' },
-];
+const MATERIAL_SUB_OPTIONS = themed(() => ([
+  { key: 'available', icon: 'cube-outline', color: Colors.purpleText, bg: Colors.background, label: 'Material Available', desc: 'View all imported materials' },
+  { key: 'used', icon: 'construct-outline', color: Colors.warningText, bg: Colors.warningLight, label: 'Material Used', desc: 'View material consumption' },
+  { key: 'analysis', icon: 'bar-chart-outline', color: Colors.primaryText, bg: Colors.primaryLight, label: 'Analysis', desc: 'Stock levels & cost breakdown PDF' },
+]));
 
-const REPORT_SUB_OPTIONS = [
-  { key: 'materialAnalysis', icon: 'cube-outline', color: '#7C3AED', bg: '#FAF5FF', label: 'Material Analysis Report', desc: 'Stock levels, costs & usage breakdown' },
-  { key: 'equipmentCost', icon: 'hardware-chip-outline', color: '#3A78B5', bg: '#EAF0FE', label: 'Equipment Cost Report', desc: 'Equipment expenses & details' },
-  { key: 'contractor', icon: 'people-outline', color: '#16A34A', bg: '#F0FDF4', label: 'Contractor Report', desc: 'Labour & contractor summary' },
-  { key: 'otherCost', icon: 'cash-outline', color: '#E11D48', bg: '#FFF1F2', label: 'Other Cost Report', desc: 'Miscellaneous expenses' },
-];
+const REPORT_SUB_OPTIONS = themed(() => ([
+  { key: 'materialAnalysis', icon: 'cube-outline', color: Colors.purpleText, bg: Colors.background, label: 'Material Analysis Report', desc: 'Stock levels, costs & usage breakdown' },
+  { key: 'equipmentCost', icon: 'hardware-chip-outline', color: Colors.primaryText, bg: Colors.primaryLight, label: 'Equipment Cost Report', desc: 'Equipment expenses & details' },
+  { key: 'contractor', icon: 'people-outline', color: Colors.successText, bg: Colors.successLight, label: 'Contractor Report', desc: 'Labour & contractor summary' },
+  { key: 'otherCost', icon: 'cash-outline', color: Colors.errorText, bg: Colors.errorLight, label: 'Other Cost Report', desc: 'Miscellaneous expenses' },
+]));
 
 // ─── Report Generation Overlay ────────────────────────────────────────────────
 const REPORT_STAGES = [
@@ -138,7 +139,7 @@ const ReportGeneratingOverlay: React.FC<{ visible: boolean; label: string }> = (
           {/* Animated icon ring */}
           <Animated.View style={[rStyles.iconRing, { transform: [{ scale: pulseAnim }] }]}>
             <Animated.View style={{ transform: [{ rotate }] }}>
-              <Ionicons name="bar-chart" size={40} color="#3A78B5" />
+              <Ionicons name="bar-chart" size={40} color={Colors.primaryText} />
             </Animated.View>
             <View style={rStyles.iconOrbitDot} />
           </Animated.View>
@@ -305,7 +306,7 @@ const SectionAccordionItem: React.FC<{
             )}
 
             {options.map((option, i) => {
-              const cfg = OPTION_CONFIG[option.key] || { icon: 'ellipsis-horizontal', color: Colors.primary, bg: Colors.primaryLight, label: option.label };
+              const cfg = OPTION_CONFIG[option.key] || { icon: 'ellipsis-horizontal', color: Colors.primaryText, bg: Colors.primaryLight, label: option.label };
               return (
                 <React.Fragment key={option.key}>
                   {i > 0 && <View style={styles.optionDivider} />}
@@ -1067,14 +1068,14 @@ const ProjectSections = () => {
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface} />
       {/* ── Header (white, flat) ────────────────────────────────────────────── */}
       <View style={styles.header}>
         <SafeAreaView edges={['top']}>
           <View style={styles.headerInner}>
             {/* Back */}
             <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Back">
-              <Ionicons name="arrow-back" size={22} color="#0F172A" />
+              <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
             </TouchableOpacity>
 
             {/* Title block */}
@@ -1095,7 +1096,7 @@ const ProjectSections = () => {
               accessibilityRole="button"
               accessibilityLabel={isRowHouseMode ? 'Add building' : 'Add section'}
             >
-              <Ionicons name="add" size={24} color="#FFFFFF" />
+              <Ionicons name="add" size={24} color={Colors.onPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -1120,12 +1121,17 @@ const ProjectSections = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        {/* Site photos uploaded from the owner portal */}
+        {!isRowHouseMode && (
+          <ProjectPhotos projectId={Array.isArray(id) ? id[0] : id} clientId={resolvedClientId || undefined} />
+        )}
+
         {/* Section list heading + project-wide material stock (shared by all sections) */}
         <View style={stockStyles.listHeading}>
           <Text style={stockStyles.listHeadingTitle} accessibilityRole="header">{isRowHouseMode ? 'Buildings' : 'Sections'}</Text>
           {hasPermission('addMaterial') && (
             <TouchableOpacity style={stockStyles.stockBtn} activeOpacity={0.85} onPress={goToProjectStock} accessibilityRole="button">
-              <Ionicons name="cube-outline" size={18} color="#FFFFFF" />
+              <Ionicons name="cube-outline" size={18} color={Colors.onPrimary} />
               <Text style={stockStyles.stockBtnText}>Add / View Material</Text>
             </TouchableOpacity>
           )}
@@ -1161,7 +1167,7 @@ const ProjectSections = () => {
           /* Empty state */
           <View style={styles.emptyState}>
             <View style={styles.emptyIconWrap}>
-              <Ionicons name="folder-open" size={48} color="#3A78B5" />
+              <Ionicons name="folder-open" size={48} color={Colors.primaryText} />
             </View>
             <Text style={styles.emptyTitle}>{isRowHouseMode ? 'No Buildings Yet' : 'No Sections Yet'}</Text>
             <Text style={styles.emptySubtitle}>
@@ -1171,7 +1177,7 @@ const ProjectSections = () => {
             </Text>
             <TouchableOpacity style={styles.emptyAddBtn} onPress={() => setShowAddModal(true)} activeOpacity={0.85}>
               <View style={styles.emptyAddBtnInner}>
-                <Ionicons name="add-circle" size={20} color="#FFFFFF" />
+                <Ionicons name="add-circle" size={20} color={Colors.onPrimary} />
                 <Text style={styles.emptyAddBtnText}>{isRowHouseMode ? 'Add First Building' : 'Add First Section'}</Text>
               </View>
             </TouchableOpacity>
@@ -1217,7 +1223,7 @@ const ProjectSections = () => {
                       <Text style={popupStyles.subtitle} numberOfLines={1}>{optionPopup.section.name}</Text>
                     </View>
                     <TouchableOpacity style={popupStyles.closeBtn} onPress={() => setOptionPopup(null)} hitSlop={6} accessibilityRole="button" accessibilityLabel="Close">
-                      <Ionicons name="close" size={20} color="#64748B" />
+                      <Ionicons name="close" size={20} color={Colors.textSecondary} />
                     </TouchableOpacity>
                   </View>
 
@@ -1265,13 +1271,13 @@ const ProjectSections = () => {
                 </Text>
               </View>
               <TouchableOpacity style={pickerStyles.closeBtn} onPress={() => { setShowContractorPicker(false); setSelectedForReport(new Set()); }}>
-                <Ionicons name="close" size={22} color="#64748B" />
+                <Ionicons name="close" size={22} color={Colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
             <TouchableOpacity style={pickerStyles.selectAllRow} activeOpacity={0.7} onPress={toggleSelectAll}>
               <View style={[pickerStyles.checkbox, allPickerSelected && pickerStyles.checkboxChecked]}>
-                {allPickerSelected && <Ionicons name="checkmark" size={14} color="#fff" />}
+                {allPickerSelected && <Ionicons name="checkmark" size={14} color={Colors.onPrimary} />}
               </View>
               <Text style={pickerStyles.selectAllText}>Select All ({contractorList.length})</Text>
             </TouchableOpacity>
@@ -1293,7 +1299,7 @@ const ProjectSections = () => {
                     onPress={() => toggleContractorSelection(c._id)}
                   >
                     <View style={[pickerStyles.checkbox, checked && pickerStyles.checkboxChecked]}>
-                      {checked && <Ionicons name="checkmark" size={14} color="#fff" />}
+                      {checked && <Ionicons name="checkmark" size={14} color={Colors.onPrimary} />}
                     </View>
                     <View style={pickerStyles.avatar}>
                       <Text style={pickerStyles.avatarText}>{contractName.charAt(0).toUpperCase()}</Text>
@@ -1325,7 +1331,7 @@ const ProjectSections = () => {
                 disabled={selectedForReport.size === 0}
                 onPress={generateReportDirectly}
               >
-                <Ionicons name="document-text" size={18} color="#fff" />
+                <Ionicons name="document-text" size={18} color={Colors.onPrimary} />
                 <Text style={pickerStyles.generateBtnText}>
                   Generate PDF{selectedForReport.size > 0 ? ` (${selectedForReport.size})` : ''}
                 </Text>
@@ -1339,7 +1345,7 @@ const ProjectSections = () => {
       {isGeneratingReport && (
         <View style={pickerStyles.generatingOverlay}>
           <View style={pickerStyles.generatingCard}>
-            <Ionicons name="document-text" size={40} color="#3A78B5" />
+            <Ionicons name="document-text" size={40} color={Colors.primaryText} />
             <Text style={pickerStyles.generatingTitle}>Generating PDF...</Text>
             <Text style={pickerStyles.generatingSubtitle}>Fetching work logs & building report</Text>
           </View>
@@ -1362,21 +1368,21 @@ const ProjectSections = () => {
                 </Text>
               </View>
               <TouchableOpacity onPress={closeAddModal} style={styles.modalCloseBtn} hitSlop={6} accessibilityRole="button" accessibilityLabel="Close">
-                <Ionicons name="close" size={22} color="#64748B" />
+                <Ionicons name="close" size={22} color={Colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
             {/* Name input */}
             <View style={styles.modalInputGroup}>
               <Text style={styles.modalInputLabel}>
-                {isRowHouseMode ? 'Building Name' : 'Section Name'} <Text style={{ color: '#EF4444' }}>*</Text>
+                {isRowHouseMode ? 'Building Name' : 'Section Name'} <Text style={{ color: Colors.errorText }}>*</Text>
               </Text>
               <View style={styles.modalInputWrap}>
-                <Ionicons name="bookmark-outline" size={18} color="#3A78B5" style={{ marginRight: 10 }} />
+                <Ionicons name="bookmark-outline" size={18} color={Colors.primaryText} style={{ marginRight: 10 }} />
                 <TextInput
                   style={styles.modalInput}
                   placeholder={isRowHouseMode ? 'e.g., Building 5, Block C' : 'e.g., Tower A, Building 1, Wing B'}
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor={Colors.textTertiary}
                   value={newSectionName}
                   onChangeText={setNewSectionName}
                   autoFocus
@@ -1400,7 +1406,7 @@ const ProjectSections = () => {
                       onPress={() => setNewSectionType(t.key)}
                       activeOpacity={0.8}
                     >
-                      <Ionicons name={t.icon as any} size={18} color={newSectionType === t.key ? '#3A78B5' : '#64748B'} />
+                      <Ionicons name={t.icon as any} size={18} color={newSectionType === t.key ? Colors.primaryText : Colors.textSecondary} />
                       <Text style={[styles.typeChipText, newSectionType === t.key && styles.typeChipTextActive]}>
                         {t.label}
                       </Text>
@@ -1413,13 +1419,13 @@ const ProjectSections = () => {
             {/* Building count — only when creating a Row House */}
             {!isRowHouseMode && newSectionType === 'rowhouse' && (
               <View style={styles.modalInputGroup}>
-                <Text style={styles.modalInputLabel}>Number of Buildings <Text style={{ color: '#EF4444' }}>*</Text></Text>
+                <Text style={styles.modalInputLabel}>Number of Buildings <Text style={{ color: Colors.errorText }}>*</Text></Text>
                 <View style={styles.modalInputWrap}>
-                  <Ionicons name="business-outline" size={18} color="#10B981" style={{ marginRight: 10 }} />
+                  <Ionicons name="business-outline" size={18} color={Colors.successText} style={{ marginRight: 10 }} />
                   <TextInput
                     style={styles.modalInput}
                     placeholder="e.g., 4"
-                    placeholderTextColor="#94A3B8"
+                    placeholderTextColor={Colors.textTertiary}
                     value={newBuildingCount}
                     onChangeText={setNewBuildingCount}
                     keyboardType="numeric"
@@ -1439,8 +1445,8 @@ const ProjectSections = () => {
               <TouchableOpacity style={[styles.modalAddBtn, isAdding && { opacity: 0.6 }]} onPress={handleAddSection} disabled={isAdding}>
                 <View style={styles.modalAddBtnInner}>
                   {isAdding
-                    ? <ActivityIndicator size="small" color="#FFFFFF" />
-                    : <><Ionicons name="add-circle" size={18} color="#FFFFFF" /><Text style={styles.modalAddText}>{isRowHouseMode ? 'Add Building' : 'Add Section'}</Text></>}
+                    ? <ActivityIndicator size="small" color={Colors.onPrimary} />
+                    : <><Ionicons name="add-circle" size={18} color={Colors.onPrimary} /><Text style={styles.modalAddText}>{isRowHouseMode ? 'Add Building' : 'Add Section'}</Text></>}
                 </View>
               </TouchableOpacity>
             </View>
@@ -1458,8 +1464,8 @@ const ProjectSections = () => {
         <TouchableOpacity style={popupStyles.backdrop} activeOpacity={1} onPress={() => setRhPicker(null)}>
           <TouchableOpacity activeOpacity={1} style={popupStyles.card} onPress={() => { }}>
             <View style={popupStyles.header}>
-              <View style={[popupStyles.headerIcon, { backgroundColor: '#F0FDF4' }]}>
-                <Ionicons name="home" size={20} color="#10B981" />
+              <View style={[popupStyles.headerIcon, { backgroundColor: Colors.successLight }]}>
+                <Ionicons name="home" size={20} color={Colors.successText} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={popupStyles.title}>Select a Building</Text>
@@ -1468,20 +1474,20 @@ const ProjectSections = () => {
                 </Text>
               </View>
               <TouchableOpacity style={popupStyles.closeBtn} onPress={() => setRhPicker(null)}>
-                <Ionicons name="close" size={20} color="#64748B" />
+                <Ionicons name="close" size={20} color={Colors.textSecondary} />
               </TouchableOpacity>
             </View>
 
             {rhBuildingsLoading ? (
-              <View style={{ paddingVertical: 28, alignItems: 'center' }}>
-                <ActivityIndicator size="small" color="#10B981" />
-                <Text style={{ marginTop: 10, fontSize: 13, color: '#64748B' }}>Loading buildings…</Text>
+              <View style={{ paddingVertical: 26, alignItems: 'center' }}>
+                <ActivityIndicator size="small" color={Colors.successText} />
+                <Text style={{ marginTop: 10, fontSize: 13, color: Colors.textSecondary }}>Loading buildings…</Text>
               </View>
             ) : rhBuildings.length === 0 ? (
-              <View style={{ paddingVertical: 24, alignItems: 'center', paddingHorizontal: 12 }}>
-                <Ionicons name="business-outline" size={30} color="#CBD5E1" />
-                <Text style={{ marginTop: 10, fontSize: 14, fontWeight: '700', color: '#334155' }}>No buildings yet</Text>
-                <Text style={{ marginTop: 4, fontSize: 12.5, color: '#94A3B8', textAlign: 'center' }}>
+              <View style={{ paddingVertical: 26, alignItems: 'center', paddingHorizontal: 12 }}>
+                <Ionicons name="business-outline" size={30} color={Colors.textTertiary} />
+                <Text style={{ marginTop: 10, fontSize: 14, fontWeight: '700', color: Colors.textPrimary }}>No buildings yet</Text>
+                <Text style={{ marginTop: 4, fontSize: 13, color: Colors.textTertiary, textAlign: 'center' }}>
                   Add buildings to this row house first.
                 </Text>
                 <TouchableOpacity
@@ -1489,7 +1495,7 @@ const ProjectSections = () => {
                   activeOpacity={0.85}
                   onPress={() => { const rh = rhPicker?.rowHouse; setRhPicker(null); if (rh) openRowHouse(rh); }}
                 >
-                  <Ionicons name="add" size={16} color="#FFFFFF" />
+                  <Ionicons name="add" size={16} color={Colors.onPrimary} />
                   <Text style={rhPickerStyles.addBtnText}>View Buildings</Text>
                 </TouchableOpacity>
               </View>
@@ -1499,14 +1505,14 @@ const ProjectSections = () => {
                   <View key={b._id || i}>
                     {i > 0 && <View style={popupStyles.sep} />}
                     <TouchableOpacity style={popupStyles.item} activeOpacity={0.75} onPress={() => handlePickBuilding(b)}>
-                      <View style={[popupStyles.itemIcon, { backgroundColor: '#EAF0FE' }]}>
-                        <Ionicons name="business" size={18} color="#3A78B5" />
+                      <View style={[popupStyles.itemIcon, { backgroundColor: Colors.primaryLight }]}>
+                        <Ionicons name="business" size={18} color={Colors.primaryText} />
                       </View>
                       <View style={{ flex: 1 }}>
                         <Text style={popupStyles.itemLabel}>{b.name}</Text>
                         <Text style={popupStyles.itemDesc}>Tap to continue</Text>
                       </View>
-                      <Ionicons name="chevron-forward" size={15} color="#CBD5E1" />
+                      <Ionicons name="chevron-forward" size={15} color={Colors.textTertiary} />
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -1519,22 +1525,22 @@ const ProjectSections = () => {
   );
 };
 
-const rhPickerStyles = StyleSheet.create({
+const rhPickerStyles = themed(() => (StyleSheet.create({
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
     paddingVertical: 10,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     borderRadius: 12,
     marginTop: 16,
   },
-  addBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
-});
+  addBtnText: { color: Colors.onPrimary, fontSize: 14, fontWeight: '700' },
+})));
 
 // ─── Styles ────────────────────────────────────────────────────────────────────
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background },
 
   // Header
@@ -1543,15 +1549,15 @@ const styles = StyleSheet.create({
   backBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.fill, justifyContent: 'center', alignItems: 'center' },
   headerCenter: { flex: 1 },
   headerAddBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.primary, justifyContent: 'center', alignItems: 'center' },
-  headerProjectName: { fontSize: 19, fontWeight: '800', color: '#0F172A', letterSpacing: -0.4 },
+  headerProjectName: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.4 },
   headerSubtitle: { fontSize: 13, color: Colors.textSecondary, marginTop: 1, fontWeight: '500' },
-  reportBtn: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#EAF0FE', borderWidth: 1, borderColor: '#E0E7FF', justifyContent: 'center', alignItems: 'center' },
+  reportBtn: { width: 40, height: 40, borderRadius: 13, backgroundColor: Colors.primaryLight, borderWidth: 1, borderColor: Colors.primaryBorder, justifyContent: 'center', alignItems: 'center' },
 
   // Progress
-  progressBlock: { paddingHorizontal: 16, marginTop: 14 },
+  progressBlock: { paddingHorizontal: 16, marginTop: 16 },
   progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 7 },
   progressLabel: { fontSize: 13, color: Colors.textSecondary, fontWeight: '500' },
-  progressPct: { fontSize: 13, fontWeight: '700', color: Colors.primaryDark, fontVariant: ['tabular-nums'] },
+  progressPct: { fontSize: 13, fontWeight: '700', color: Colors.primaryText, fontVariant: ['tabular-nums'] },
   progressTrack: { height: 6, backgroundColor: Colors.fill, borderRadius: 3, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 3, backgroundColor: Colors.primary },
 
@@ -1566,7 +1572,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E8EDF4',
+    borderColor: Colors.border,
     shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.05,
@@ -1575,44 +1581,44 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
   },
   sectionCardExpanded: {
-    borderColor: '#D5E3F3',
+    borderColor: Colors.primaryBorder,
   },
 
   // Row house container card (navigates into its buildings)
   rowHouseCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    backgroundColor: '#FFFFFF',
+    gap: 16,
+    backgroundColor: Colors.surface,
     borderRadius: 18,
-    marginBottom: 14,
+    marginBottom: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#DCFCE7',
+    borderColor: Colors.successBorder,
     shadowColor: '#1E293B',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.06,
     shadowRadius: 14,
     elevation: 3,
   },
-  rowHouseIconWrap: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#F0FDF4', justifyContent: 'center', alignItems: 'center' },
+  rowHouseIconWrap: { width: 44, height: 44, borderRadius: 14, backgroundColor: Colors.successLight, justifyContent: 'center', alignItems: 'center' },
   rowHousePill: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 },
-  rowHousePillText: { fontSize: 11.5, fontWeight: '600', color: '#10B981' },
-  rowHouseChevron: { width: 32, height: 32, borderRadius: 11, backgroundColor: '#F0FDF4', justifyContent: 'center', alignItems: 'center' },
-  rowHouseHint: { fontSize: 12, color: '#64748B', lineHeight: 17, marginTop: 8 },
-  sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, paddingLeft: 16, paddingRight: 12, gap: 14, minHeight: 76 },
+  rowHousePillText: { fontSize: 12, fontWeight: '600', color: Colors.successText },
+  rowHouseChevron: { width: 32, height: 32, borderRadius: 11, backgroundColor: Colors.successLight, justifyContent: 'center', alignItems: 'center' },
+  rowHouseHint: { fontSize: 12, color: Colors.textSecondary, lineHeight: 17, marginTop: 8 },
+  sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, paddingLeft: 16, paddingRight: 12, gap: 16, minHeight: 76 },
   indexBadge: { width: 30, height: 30, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
-  indexBadgeText: { fontSize: 12, fontWeight: '800' },
+  indexBadgeText: { fontSize: 12, fontWeight: '700' },
   sectionIconWrap: { width: 44, height: 44, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
   sectionInfo: { flex: 1 },
-  sectionName: { fontSize: 17, fontWeight: '700', color: '#0F172A', letterSpacing: -0.3 },
+  sectionName: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.3 },
   sectionMeta: { flexDirection: 'row', marginTop: 6, gap: 6 },
   statusPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 99 },
   statusDot: { width: 6, height: 6, borderRadius: 3 },
   statusPillText: { fontSize: 12, fontWeight: '600' },
   chevronWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  viewBuildingsBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F0FDF4', borderWidth: 1, borderColor: '#BBF7D0', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, marginRight: 8 },
-  viewBuildingsBtnText: { fontSize: 12, fontWeight: '700', color: '#10B981' },
+  viewBuildingsBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: Colors.successLight, borderWidth: 1, borderColor: Colors.successBorder, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, marginRight: 8 },
+  viewBuildingsBtnText: { fontSize: 12, fontWeight: '700', color: Colors.successText },
 
   // Options
   optionsContainer: { paddingHorizontal: 12, paddingBottom: 12 },
@@ -1626,16 +1632,16 @@ const styles = StyleSheet.create({
   },
   optionDivider: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.border, marginLeft: 58 },
   optionChipIcon: { width: 34, height: 34, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
-  optionChipLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: '#0F172A' },
+  optionChipLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
 
   // Empty state
-  emptyState: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, paddingHorizontal: 24 },
-  emptyIconWrap: { width: 100, height: 100, borderRadius: 28, justifyContent: 'center', alignItems: 'center', marginBottom: 20, backgroundColor: '#EAF0FE', borderWidth: 1, borderColor: '#E0E7FF' },
-  emptyTitle: { fontSize: 20, fontWeight: '800', color: '#0F172A', marginBottom: 8, letterSpacing: -0.3 },
-  emptySubtitle: { fontSize: 14, color: '#64748B', textAlign: 'center', lineHeight: 22, maxWidth: '80%', marginBottom: 28 },
+  emptyState: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, paddingHorizontal: 26 },
+  emptyIconWrap: { width: 100, height: 100, borderRadius: 28, justifyContent: 'center', alignItems: 'center', marginBottom: 20, backgroundColor: Colors.primaryLight, borderWidth: 1, borderColor: Colors.primaryBorder },
+  emptyTitle: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, marginBottom: 8, letterSpacing: -0.3 },
+  emptySubtitle: { fontSize: 14, color: Colors.textSecondary, textAlign: 'center', lineHeight: 22, maxWidth: '80%', marginBottom: 26 },
   emptyAddBtn: { borderRadius: 14, overflow: 'hidden' },
-  emptyAddBtnInner: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 14, paddingHorizontal: 28, backgroundColor: '#3A78B5' },
-  emptyAddBtnText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF', letterSpacing: 0.3 },
+  emptyAddBtnInner: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 16, paddingHorizontal: 26, backgroundColor: Colors.primary },
+  emptyAddBtnText: { fontSize: 15, fontWeight: '700', color: Colors.onPrimary, letterSpacing: 0.3 },
 
   // Completion button
   completionBtn: {
@@ -1646,71 +1652,71 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingVertical: 16,
     borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: '#E0E7FF',
+    borderColor: Colors.primaryBorder,
   },
-  completionBtnDone: { borderColor: '#BBF7D0', backgroundColor: '#F0FDF4' },
-  completionBtnText: { fontSize: 15, fontWeight: '700', color: '#3A78B5' },
-  completionBtnTextDone: { color: '#16A34A' },
+  completionBtnDone: { borderColor: Colors.successBorder, backgroundColor: Colors.successLight },
+  completionBtnText: { fontSize: 15, fontWeight: '700', color: Colors.primaryText },
+  completionBtnTextDone: { color: Colors.successText },
 
   // FAB
 
   // Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'flex-end' },
-  modalSheet: { backgroundColor: '#FFFFFF', borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingBottom: 36, paddingTop: 12 },
-  modalHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#E2E8F0', alignSelf: 'center', marginBottom: 20 },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 24 },
-  modalTitle: { fontSize: 20, fontWeight: '800', color: '#0F172A', letterSpacing: -0.3 },
-  modalSubtitle: { fontSize: 13, color: '#64748B', marginTop: 3 },
-  modalCloseBtn: { width: 34, height: 34, borderRadius: 11, backgroundColor: '#F1F5F9', justifyContent: 'center', alignItems: 'center' },
+  modalSheet: { backgroundColor: Colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 26, paddingBottom: 36, paddingTop: 12 },
+  modalHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.fillStrong, alignSelf: 'center', marginBottom: 20 },
+  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 26 },
+  modalTitle: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.3 },
+  modalSubtitle: { fontSize: 13, color: Colors.textSecondary, marginTop: 3 },
+  modalCloseBtn: { width: 34, height: 34, borderRadius: 11, backgroundColor: Colors.fill, justifyContent: 'center', alignItems: 'center' },
   modalInputGroup: { marginBottom: 20 },
-  modalInputLabel: { fontSize: 12, fontWeight: '700', color: '#64748B', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 },
-  modalInputWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 14, paddingHorizontal: 14, paddingVertical: 4 },
-  modalInput: { flex: 1, fontSize: 15, color: '#0F172A', paddingVertical: 12 },
+  modalInputLabel: { fontSize: 12, fontWeight: '700', color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 },
+  modalInputWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.background, borderWidth: 1, borderColor: Colors.border, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 4 },
+  modalInput: { flex: 1, fontSize: 15, color: Colors.textPrimary, paddingVertical: 12 },
   typeRow: { flexDirection: 'row', gap: 10 },
   typeChip: {
     flex: 1,
     flexDirection: 'column',
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 14,
-    backgroundColor: '#F8FAFC',
+    paddingVertical: 16,
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 14,
   },
-  typeChipActive: { backgroundColor: '#EAF0FE', borderColor: '#3A78B5' },
-  typeChipText: { fontSize: 12, fontWeight: '600', color: '#64748B' },
-  typeChipTextActive: { color: '#3A78B5' },
+  typeChipActive: { backgroundColor: Colors.primaryLight, borderColor: Colors.primary },
+  typeChipText: { fontSize: 12, fontWeight: '600', color: Colors.textSecondary },
+  typeChipTextActive: { color: Colors.primaryText },
   // Report sub-options
   reportOptionsGrid: { gap: 10, marginBottom: 8 },
   reportOptionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingVertical: 14,
+    gap: 16,
+    paddingVertical: 16,
     paddingHorizontal: 16,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#EEF2F8',
+    borderColor: Colors.border,
   },
   reportOptionIcon: { width: 48, height: 48, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
   reportOptionText: { flex: 1 },
-  reportOptionLabel: { fontSize: 14, fontWeight: '700', color: '#0F172A', marginBottom: 2 },
-  reportOptionDesc: { fontSize: 12, color: '#64748B', fontWeight: '500' },
+  reportOptionLabel: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary, marginBottom: 2 },
+  reportOptionDesc: { fontSize: 12, color: Colors.textSecondary, fontWeight: '500' },
 
   modalActions: { flexDirection: 'row', gap: 12, marginTop: 8 },
-  modalCancelBtn: { flex: 1, paddingVertical: 15, backgroundColor: '#F8FAFC', borderRadius: 14, alignItems: 'center', borderWidth: 1, borderColor: '#E2E8F0' },
-  modalCancelText: { fontSize: 15, fontWeight: '700', color: '#64748B' },
+  modalCancelBtn: { flex: 1, paddingVertical: 15, backgroundColor: Colors.background, borderRadius: 14, alignItems: 'center', borderWidth: 1, borderColor: Colors.border },
+  modalCancelText: { fontSize: 15, fontWeight: '700', color: Colors.textSecondary },
   modalAddBtn: { flex: 1.5, borderRadius: 14, overflow: 'hidden' },
-  modalAddBtnInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 15, backgroundColor: '#3A78B5' },
-  modalAddText: { fontSize: 15, fontWeight: '700', color: '#FFFFFF' },
-});
+  modalAddBtnInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 15, backgroundColor: Colors.primary },
+  modalAddText: { fontSize: 15, fontWeight: '700', color: Colors.onPrimary },
+})));
 
 // ─── Material sub-dropdown styles ─────────────────────────────────────────────
-const popupStyles = StyleSheet.create({
+const popupStyles = themed(() => (StyleSheet.create({
   // Bottom sheet — sits in thumb reach, same pattern as the project card's action sheet
   backdrop: {
     flex: 1,
@@ -1730,16 +1736,16 @@ const popupStyles = StyleSheet.create({
     width: 36,
     height: 5,
     borderRadius: 3,
-    backgroundColor: '#CBD5E1',
-    marginBottom: 14,
+    backgroundColor: Colors.fillStrong,
+    marginBottom: 16,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingBottom: 14,
+    paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: Colors.borderLight,
     marginBottom: 4,
   },
   headerIcon: {
@@ -1749,19 +1755,19 @@ const popupStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  title: { fontSize: 16.5, fontWeight: '800', color: '#0F172A', letterSpacing: -0.2 },
-  subtitle: { fontSize: 12.5, color: '#64748B', marginTop: 1, fontWeight: '500' },
+  title: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.2 },
+  subtitle: { fontSize: 13, color: Colors.textSecondary, marginTop: 1, fontWeight: '500' },
   closeBtn: {
     width: 34,
     height: 34,
     borderRadius: 11,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     justifyContent: 'center',
     alignItems: 'center',
   },
   sep: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: Colors.fill,
     marginHorizontal: 4,
   },
   item: {
@@ -1779,30 +1785,30 @@ const popupStyles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  itemLabel: { fontSize: 15, fontWeight: '600', color: '#0F172A' },
+  itemLabel: { fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
   itemDesc: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
-});
+})));
 
-const stockStyles = StyleSheet.create({
-  listHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 },
-  listHeadingTitle: { fontSize: 22, fontWeight: '800', color: '#0F172A', letterSpacing: -0.5 },
+const stockStyles = themed(() => (StyleSheet.create({
+  listHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 16 },
+  listHeadingTitle: { fontSize: 22, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.5 },
   stockBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 20, backgroundColor: Colors.primary },
-  stockBtnText: { fontSize: 14, fontWeight: '700', color: '#FFFFFF' },
-});
+  stockBtnText: { fontSize: 14, fontWeight: '700', color: Colors.onPrimary },
+})));
 
 export default ProjectSections;
 
 // ─── Report Overlay Styles ─────────────────────────────────────────────────────
-const rStyles = StyleSheet.create({
+const rStyles = themed(() => (StyleSheet.create({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(10,18,38,0.70)',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 28,
+    paddingHorizontal: 26,
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 28,
     paddingVertical: 36,
     paddingHorizontal: 32,
@@ -1818,9 +1824,9 @@ const rStyles = StyleSheet.create({
     width: 96,
     height: 96,
     borderRadius: 48,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderWidth: 3,
-    borderColor: '#C4D8FC',
+    borderColor: Colors.primaryBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 26,
@@ -1833,29 +1839,29 @@ const rStyles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: '#F59E0B',
+    backgroundColor: Colors.warning,
     borderWidth: 2,
-    borderColor: '#FFFFFF',
+    borderColor: Colors.surface,
   },
   title: {
-    fontSize: 21,
-    fontWeight: '800',
-    color: '#0F172A',
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.textPrimary,
     letterSpacing: -0.4,
     marginBottom: 6,
   },
   subtitle: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     textAlign: 'center',
-    marginBottom: 28,
+    marginBottom: 26,
     lineHeight: 19,
   },
   progressTrack: {
     width: '100%',
     height: 9,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     borderRadius: 99,
     overflow: 'hidden',
     marginBottom: 16,
@@ -1864,7 +1870,7 @@ const rStyles = StyleSheet.create({
     position: 'absolute',
     left: 0, top: 0, bottom: 0,
     width: '100%',
-    backgroundColor: '#C4D8FC',
+    backgroundColor: Colors.primaryBorder,
     borderRadius: 99,
   },
   shimmerLine: {
@@ -1876,7 +1882,7 @@ const rStyles = StyleSheet.create({
   },
   stageText: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '500',
     marginBottom: 20,
     letterSpacing: 0.1,
@@ -1890,18 +1896,18 @@ const rStyles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: Colors.fillStrong,
   },
   dotActive: {
     width: 26,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
   },
-});
+})));
 
-const pickerStyles = StyleSheet.create({
+const pickerStyles = themed(() => (StyleSheet.create({
   overlay: { flex: 1, backgroundColor: 'rgba(10,18,38,0.55)', justifyContent: 'flex-end' },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -1913,36 +1919,36 @@ const pickerStyles = StyleSheet.create({
     shadowRadius: 24,
     elevation: 20,
   },
-  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: '#E2E8F0', alignSelf: 'center', marginBottom: 18 },
-  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 14 },
-  title: { fontSize: 20, fontWeight: '800', color: '#0F172A', letterSpacing: -0.4 },
-  subtitle: { fontSize: 13, color: '#64748B', fontWeight: '500', marginTop: 3 },
-  closeBtn: { width: 34, height: 34, borderRadius: 11, backgroundColor: '#F1F5F9', alignItems: 'center', justifyContent: 'center' },
+  handle: { width: 40, height: 4, borderRadius: 2, backgroundColor: Colors.fillStrong, alignSelf: 'center', marginBottom: 16 },
+  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 16 },
+  title: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.4 },
+  subtitle: { fontSize: 13, color: Colors.textSecondary, fontWeight: '500', marginTop: 3 },
+  closeBtn: { width: 34, height: 34, borderRadius: 11, backgroundColor: Colors.fill, alignItems: 'center', justifyContent: 'center' },
   selectAllRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 4 },
-  selectAllText: { fontSize: 14, fontWeight: '700', color: '#3A78B5' },
-  dividerLine: { height: 1, backgroundColor: '#E2E8F0', marginBottom: 8 },
-  checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: '#CBD5E1', alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' },
-  checkboxChecked: { backgroundColor: '#3A78B5', borderColor: '#3A78B5' },
-  contractorRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#F8FAFC', borderWidth: 1, borderColor: '#E2E8F0', borderRadius: 14, padding: 14, marginBottom: 8 },
-  contractorRowSelected: { backgroundColor: '#EAF0FE', borderColor: '#C4D8FC' },
+  selectAllText: { fontSize: 14, fontWeight: '700', color: Colors.primaryText },
+  dividerLine: { height: 1, backgroundColor: Colors.fillStrong, marginBottom: 8 },
+  checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: Colors.border, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.surface },
+  checkboxChecked: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+  contractorRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colors.background, borderWidth: 1, borderColor: Colors.border, borderRadius: 14, padding: 16, marginBottom: 8 },
+  contractorRowSelected: { backgroundColor: Colors.primaryLight, borderColor: Colors.primaryBorder },
   cardText: { flex: 1 },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#EAF0FE', borderWidth: 1, borderColor: '#C4D8FC', alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 16, fontWeight: '700', color: '#3A78B5' },
+  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.primaryLight, borderWidth: 1, borderColor: Colors.primaryBorder, alignItems: 'center', justifyContent: 'center' },
+  avatarText: { fontSize: 16, fontWeight: '700', color: Colors.primaryText },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 3, flexWrap: 'wrap' },
-  contractorName: { fontSize: 14, fontWeight: '700', color: '#0F172A', flex: 1 },
-  contractorMeta: { fontSize: 12, color: '#64748B', fontWeight: '500' },
+  contractorName: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary, flex: 1 },
+  contractorMeta: { fontSize: 12, color: Colors.textSecondary, fontWeight: '500' },
   statusPill: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 6 },
-  statusActive: { backgroundColor: '#DCFCE7' },
-  statusDone: { backgroundColor: '#E0E7FF' },
-  statusPillText: { fontSize: 9, fontWeight: '700', letterSpacing: 0.4 },
-  statusActiveText: { color: '#15803D' },
-  statusDoneText: { color: '#4338CA' },
-  footer: { paddingTop: 12, borderTopWidth: 1, borderColor: '#E2E8F0' },
-  generateBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#3A78B5', borderRadius: 14, paddingVertical: 15 },
-  generateBtnDisabled: { backgroundColor: '#CBD5E1' },
-  generateBtnText: { fontSize: 15, fontWeight: '700', color: '#fff', letterSpacing: 0.2 },
+  statusActive: { backgroundColor: Colors.successLight },
+  statusDone: { backgroundColor: Colors.primaryLight },
+  statusPillText: { fontSize: 11, fontWeight: '700', letterSpacing: 0.4 },
+  statusActiveText: { color: Colors.successText },
+  statusDoneText: { color: Colors.primaryText },
+  footer: { paddingTop: 12, borderTopWidth: 1, borderColor: Colors.border },
+  generateBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: Colors.primary, borderRadius: 14, paddingVertical: 15 },
+  generateBtnDisabled: { backgroundColor: Colors.fillStrong },
+  generateBtnText: { fontSize: 15, fontWeight: '700', color: Colors.onPrimary, letterSpacing: 0.2 },
   generatingOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(10,18,38,0.6)', alignItems: 'center', justifyContent: 'center', zIndex: 9999 },
-  generatingCard: { backgroundColor: '#fff', borderRadius: 20, padding: 32, alignItems: 'center', gap: 12, width: 240, shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.15, shadowRadius: 20, elevation: 20 },
-  generatingTitle: { fontSize: 17, fontWeight: '800', color: '#0F172A', textAlign: 'center' },
-  generatingSubtitle: { fontSize: 13, color: '#64748B', textAlign: 'center', fontWeight: '500' },
-});
+  generatingCard: { backgroundColor: Colors.surface, borderRadius: 20, padding: 32, alignItems: 'center', gap: 12, width: 240, shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.15, shadowRadius: 20, elevation: 20 },
+  generatingTitle: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary, textAlign: 'center' },
+  generatingSubtitle: { fontSize: 13, color: Colors.textSecondary, textAlign: 'center', fontWeight: '500' },
+})));

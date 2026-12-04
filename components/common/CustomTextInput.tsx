@@ -11,10 +11,9 @@ import {
     ViewStyle,
 } from 'react-native';
 import { MaterialIcons, Ionicons } from '@expo/vector-icons';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Radius, themed } from '@/constants/theme';
 
 // One step stronger than Colors.border so empty fields stay visible outdoors in bright light
-const FIELD_BORDER = '#CBD5E1';
 
 interface CustomTextInputProps extends TextInputProps {
     ref?: React.Ref<TextInput>;
@@ -70,9 +69,9 @@ const CustomTextInput = ({
 
         // Platform-specific defaults with better contrast
         if (Platform.OS === 'ios') {
-            return '#8E8E93'; // iOS system placeholder color
+            return Colors.textTertiary; // iOS system placeholder color
         } else {
-            return '#6B7280'; // Darker gray for Android
+            return Colors.textSecondary; // Darker gray for Android
         }
     };
 
@@ -92,7 +91,7 @@ const CustomTextInput = ({
                     <MaterialIcons
                         name={icon}
                         size={20}
-                        color={isFocused ? Colors.primary : iconColor}
+                        color={isFocused ? Colors.primaryText : iconColor}
                         style={styles.icon}
                     />
                 )}
@@ -165,7 +164,7 @@ const CustomTextInput = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     label: {
         fontSize: 15,
         fontWeight: '600',
@@ -178,9 +177,9 @@ const styles = StyleSheet.create({
         minHeight: 52,
         backgroundColor: Colors.surface,
         borderWidth: 1.5,
-        borderColor: FIELD_BORDER,
+        borderColor: Colors.textTertiary,
         borderRadius: Radius.md,
-        paddingHorizontal: 14,
+        paddingHorizontal: 16,
     },
     containerReadOnly: {
         backgroundColor: Colors.background,
@@ -196,7 +195,7 @@ const styles = StyleSheet.create({
     },
     input: {
         flex: 1,
-        paddingVertical: 14,
+        paddingVertical: 16,
         fontSize: 17,
         color: Colors.textPrimary,
         fontWeight: '400',
@@ -245,6 +244,6 @@ const styles = StyleSheet.create({
         color: Colors.textSecondary,
         marginTop: 8,
     },
-});
+})));
 
 export default CustomTextInput;

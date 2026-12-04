@@ -1,4 +1,4 @@
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Radius, themed } from '@/constants/theme';
 import {
     CATEGORY_LABELS,
     errorMessage,
@@ -94,12 +94,12 @@ const ChangePayerSheet: React.FC<ChangePayerSheetProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     summary: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-        padding: 14,
+        padding: 16,
         borderRadius: Radius.md,
         backgroundColor: Colors.surface,
         borderWidth: 1,
@@ -124,6 +124,6 @@ const styles = StyleSheet.create({
         color: Colors.textPrimary,
         fontVariant: ['tabular-nums'],
     },
-});
+})));
 
 export default ChangePayerSheet;

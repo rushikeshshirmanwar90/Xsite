@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import MaterialCard from './MaterialCard';
 import { Material } from '@/types/material';
 import { MaterialTab } from '../types/common';
+import { Colors, themed } from '@/constants/theme';
 
 interface MaterialListProps {
   materials: Material[];
@@ -37,7 +38,7 @@ const MaterialList: React.FC<MaterialListProps> = ({
   if (materials.length === 0) {
     return (
       <View style={styles.emptyContainer}>
-        <Ionicons name="cube-outline" size={48} color="#CBD5E1" />
+        <Ionicons name="cube-outline" size={48} color={Colors.textTertiary} />
         <Text style={styles.emptyText}>
           {activeTab === 'imported' 
             ? 'No materials imported yet' 
@@ -108,16 +109,16 @@ const MaterialList: React.FC<MaterialListProps> = ({
         onPress={onAddPress}
         activeOpacity={0.8}
       >
-        <Ionicons name="add" size={28} color="#fff" />
+        <Ionicons name="add" size={28} color={Colors.onPrimary} />
       </TouchableOpacity>
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -130,24 +131,24 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: 26,
   },
   emptyText: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#475569',
+    color: Colors.textSecondary,
     marginTop: 16,
     textAlign: 'center',
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#94A3B8',
+    color: Colors.textTertiary,
     marginTop: 8,
     textAlign: 'center',
     lineHeight: 20,
   },
   summaryCard: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
@@ -164,15 +165,15 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
   },
   summaryValue: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   totalCost: {
-    color: '#059669',
+    color: Colors.successText,
   },
   fab: {
     position: 'absolute',
@@ -181,7 +182,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 4,
@@ -190,6 +191,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 4,
   },
-});
+})));
 
 export default React.memo(MaterialList);

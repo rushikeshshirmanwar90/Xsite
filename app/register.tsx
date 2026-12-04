@@ -11,7 +11,7 @@ import {
     signalSuccess,
 } from '@/components/auth/AuthUI';
 import CustomTextInput from '@/components/common/CustomTextInput';
-import { Colors, Radius } from '@/constants/theme';
+import { Colors, Radius, themed } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
 import { generateOTP } from '@/lib/functions';
 import { Ionicons } from '@expo/vector-icons';
@@ -631,7 +631,7 @@ export default function RegisterScreen() {
                     accessibilityRole="progressbar"
                     accessibilityLabel="Setting up your account"
                 >
-                    <ActivityIndicator size="large" color={Colors.primary} />
+                    <ActivityIndicator size="large" color={Colors.primaryText} />
                     <Text style={styles.navigatingText}>Setting up your account…</Text>
                 </View>
             )}
@@ -639,7 +639,7 @@ export default function RegisterScreen() {
     );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     screen: {
         flex: 1,
         backgroundColor: Colors.background,
@@ -700,7 +700,7 @@ const styles = StyleSheet.create({
         width: '100%',
         maxWidth: AUTH_FORM_MAX_WIDTH,
         alignSelf: 'center',
-        gap: 28,
+        gap: 26,
     },
     group: {
         gap: 16,
@@ -731,7 +731,7 @@ const styles = StyleSheet.create({
         borderColor: Colors.border,
     },
     codeInput: {
-        fontSize: 24,
+        fontSize: 22,
         fontWeight: '600',
         letterSpacing: 6,
         fontVariant: ['tabular-nums'],
@@ -778,4 +778,4 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         color: Colors.textPrimary,
     },
-});
+})));

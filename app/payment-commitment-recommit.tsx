@@ -12,6 +12,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { toast } from 'sonner-native';
 import apiClient from '@/utils/axiosConfig';
 import CommitmentDateModal from '@/components/common/CommitmentDateModal';
+import { Colors, themed } from '@/constants/theme';
 
 /**
  * Deep-link target for the "payment overdue" push notification. Renders
@@ -71,7 +72,7 @@ export default function PaymentCommitmentRecommitScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={goToEntity} style={styles.headerBtn}>
-          <Ionicons name="arrow-back" size={22} color="#1E293B" />
+          <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Payment Overdue</Text>
         <View style={styles.headerBtn} />
@@ -79,7 +80,7 @@ export default function PaymentCommitmentRecommitScreen() {
 
       <View style={styles.content}>
         <View style={styles.iconWrap}>
-          <Ionicons name="alert-circle" size={40} color="#EF4444" />
+          <Ionicons name="alert-circle" size={40} color={Colors.errorText} />
         </View>
 
         <Text style={styles.title}>{entityLabel}</Text>
@@ -94,7 +95,7 @@ export default function PaymentCommitmentRecommitScreen() {
 
         {saved ? (
           <View style={styles.savedCard}>
-            <Ionicons name="checkmark-circle" size={20} color="#10B981" />
+            <Ionicons name="checkmark-circle" size={20} color={Colors.successText} />
             <Text style={styles.savedText}>New commitment date set.</Text>
             <TouchableOpacity style={styles.doneBtn} onPress={goToEntity} activeOpacity={0.8}>
               <Text style={styles.doneBtnText}>Back to project</Text>
@@ -108,10 +109,10 @@ export default function PaymentCommitmentRecommitScreen() {
             activeOpacity={0.8}
           >
             {saving ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={Colors.onPrimary} />
             ) : (
               <>
-                <Ionicons name="alarm-outline" size={18} color="#fff" />
+                <Ionicons name="alarm-outline" size={18} color={Colors.onPrimary} />
                 <Text style={styles.setDateBtnText}>Set New Commitment Date</Text>
               </>
             )}
@@ -129,19 +130,19 @@ export default function PaymentCommitmentRecommitScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
-    backgroundColor: '#fff',
+    paddingVertical: 16,
+    backgroundColor: Colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: Colors.border,
   },
   headerBtn: {
     width: 34,
@@ -151,13 +152,13 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 17,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     textAlign: 'center',
   },
   content: {
     flex: 1,
     alignItems: 'center',
-    paddingHorizontal: 24,
+    paddingHorizontal: 26,
     paddingTop: 32,
     gap: 8,
   },
@@ -165,7 +166,7 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#FEF2F2',
+    backgroundColor: Colors.errorLight,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 8,
@@ -173,41 +174,41 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 19,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 14,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 16,
   },
   amountCard: {
     width: '100%',
-    backgroundColor: '#fff',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#FECACA',
+    borderColor: Colors.errorBorder,
     padding: 20,
     alignItems: 'center',
-    marginBottom: 24,
+    marginBottom: 26,
   },
   amountLabel: {
     fontSize: 13,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginBottom: 6,
   },
   amountValue: {
     fontSize: 28,
-    fontWeight: '800',
-    color: '#EF4444',
+    fontWeight: '700',
+    color: Colors.errorText,
   },
   setDateBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#3A78B5',
-    paddingVertical: 14,
+    backgroundColor: Colors.primary,
+    paddingVertical: 16,
     paddingHorizontal: 20,
     borderRadius: 12,
     width: '100%',
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   setDateBtnText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -224,27 +225,27 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#ECFDF5',
+    backgroundColor: Colors.successLight,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#A7F3D0',
+    borderColor: Colors.successBorder,
     padding: 20,
   },
   savedText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#065F46',
+    color: Colors.successText,
   },
   doneBtn: {
     marginTop: 4,
     paddingVertical: 10,
     paddingHorizontal: 20,
     borderRadius: 10,
-    backgroundColor: '#10B981',
+    backgroundColor: Colors.success,
   },
   doneBtnText: {
-    color: '#fff',
+    color: Colors.onPrimary,
     fontSize: 14,
     fontWeight: '700',
   },
-});
+})));

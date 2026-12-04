@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { toast } from 'sonner-native';
 import apiClient from '@/utils/axiosConfig';
+import { Colors, themed } from '@/constants/theme';
 
 export default function ProjectDetails() {
   const { id } = useLocalSearchParams();
@@ -31,7 +32,7 @@ export default function ProjectDetails() {
       totalBudget: 1000000,
       budgetUsed: 750000,
       progress: 75,
-      color: '#4CAF50'
+      color: Colors.successText
     }
   ];
   
@@ -43,7 +44,7 @@ export default function ProjectDetails() {
       budgetUsed: 200000,
       budgetAllocated: 300000,
       progress: 80,
-      color: '#4CAF50',
+      color: Colors.successText,
       status: 'active',
       daysCompleted: 20,
       daysRequired: 25
@@ -227,7 +228,7 @@ export default function ProjectDetails() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={24} color="#fff" />
+            <Ionicons name="arrow-back" size={24} color={Colors.onPrimary} />
           </TouchableOpacity>
           <View style={styles.headerContent}>
             <Text style={styles.projectName}>{project.name}</Text>
@@ -244,14 +245,14 @@ export default function ProjectDetails() {
                 style={styles.adminButton}
                 disabled={loading}
               >
-                <Ionicons name="create-outline" size={20} color="#4CAF50" />
+                <Ionicons name="create-outline" size={20} color={Colors.successText} />
               </TouchableOpacity>
               <TouchableOpacity 
                 onPress={handleDeleteProject} 
                 style={styles.adminButton}
                 disabled={loading}
               >
-                <Ionicons name="trash-outline" size={20} color="#EF4444" />
+                <Ionicons name="trash-outline" size={20} color={Colors.errorText} />
               </TouchableOpacity>
             </View>
           )}
@@ -371,7 +372,7 @@ export default function ProjectDetails() {
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
             <TouchableOpacity onPress={() => setShowEditModal(false)}>
-              <Ionicons name="close" size={24} color="#374151" />
+              <Ionicons name="close" size={24} color={Colors.textPrimary} />
             </TouchableOpacity>
             <Text style={styles.modalTitle}>Edit Project</Text>
             <View style={{ width: 24 }} />
@@ -386,7 +387,7 @@ export default function ProjectDetails() {
                 value={editProjectName}
                 onChangeText={setEditProjectName}
                 placeholder="Enter project name"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Colors.textTertiary}
               />
             </View>
 
@@ -398,7 +399,7 @@ export default function ProjectDetails() {
                 value={editProjectBudget}
                 onChangeText={setEditProjectBudget}
                 placeholder="Enter total budget"
-                placeholderTextColor="#9CA3AF"
+                placeholderTextColor={Colors.textTertiary}
                 keyboardType="numeric"
               />
             </View>
@@ -453,7 +454,7 @@ export default function ProjectDetails() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#1a1a2e',
@@ -471,14 +472,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   projectName: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontSize: 22,
+    fontWeight: '700',
+    color: Colors.onPrimary,
     marginBottom: 4,
   },
   projectStatus: {
     fontSize: 14,
-    color: '#ccc',
+    color: Colors.textTertiary,
   },
   statsSection: {
     paddingHorizontal: 20,
@@ -498,14 +499,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statValue: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#4CAF50',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.successText,
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: '#ccc',
+    color: Colors.textTertiary,
     textAlign: 'center',
   },
   progressContainer: {
@@ -526,9 +527,9 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontSize: 19,
+    fontWeight: '700',
+    color: Colors.onPrimary,
     marginBottom: 16,
     textAlign: 'center',
   },
@@ -555,13 +556,13 @@ const styles = StyleSheet.create({
   },
   sectionName: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontWeight: '700',
+    color: Colors.onPrimary,
     marginBottom: 4,
   },
   sectionStatus: {
     fontSize: 12,
-    color: '#ccc',
+    color: Colors.textTertiary,
   },
   statusDot: {
     width: 12,
@@ -578,20 +579,20 @@ const styles = StyleSheet.create({
   },
   sectionStatValue: {
     fontSize: 14,
-    fontWeight: 'bold',
-    color: '#4CAF50',
+    fontWeight: '700',
+    color: Colors.successText,
     marginBottom: 2,
   },
   sectionStatLabel: {
     fontSize: 11,
-    color: '#ccc',
+    color: Colors.textTertiary,
   },
   sectionProgress: {
     marginTop: 8,
   },
   sectionProgressText: {
     fontSize: 12,
-    color: '#ccc',
+    color: Colors.textTertiary,
     marginBottom: 4,
   },
   sectionProgressBarContainer: {
@@ -605,8 +606,8 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   errorText: {
-    fontSize: 18,
-    color: '#fff',
+    fontSize: 19,
+    color: Colors.onPrimary,
     textAlign: 'center',
     marginTop: 50,
   },
@@ -628,7 +629,7 @@ const styles = StyleSheet.create({
   // Modal Styles
   modalContainer: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -637,12 +638,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Colors.border,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
-    color: '#1F2937',
+    color: Colors.textPrimary,
   },
   modalContent: {
     flex: 1,
@@ -654,18 +655,18 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 8,
   },
   textInput: {
     borderWidth: 1,
-    borderColor: '#D1D5DB',
+    borderColor: Colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 12,
     fontSize: 16,
-    color: '#1F2937',
-    backgroundColor: '#FFFFFF',
+    color: Colors.textPrimary,
+    backgroundColor: Colors.surface,
   },
   statusContainer: {
     flexDirection: 'row',
@@ -677,56 +678,56 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    backgroundColor: '#F9FAFB',
+    borderColor: Colors.border,
+    backgroundColor: Colors.background,
   },
   statusOptionSelected: {
-    backgroundColor: '#3A78B5',
-    borderColor: '#3A78B5',
+    backgroundColor: Colors.primary,
+    borderColor: Colors.primary,
   },
   statusOptionText: {
     fontSize: 14,
-    color: '#6B7280',
+    color: Colors.textSecondary,
     fontWeight: '500',
   },
   statusOptionTextSelected: {
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
   },
   modalFooter: {
     flexDirection: 'row',
     paddingHorizontal: 16,
     paddingVertical: 16,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Colors.border,
     gap: 12,
   },
   cancelButton: {
     flex: 1,
     paddingVertical: 12,
     borderRadius: 8,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: Colors.fill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#6B7280',
+    color: Colors.textSecondary,
   },
   saveButton: {
     flex: 1,
     paddingVertical: 12,
     borderRadius: 8,
-    backgroundColor: '#3A78B5',
+    backgroundColor: Colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   saveButtonDisabled: {
-    backgroundColor: '#9CA3AF',
+    backgroundColor: Colors.textTertiary,
   },
   saveButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: Colors.onPrimary,
   },
-});
+})));

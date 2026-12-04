@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 interface NotificationBannersProps {
     hasNotifications: boolean;
@@ -16,7 +17,7 @@ const NotificationBanners: React.FC<NotificationBannersProps> = ({
             {/* Instructions */}
             {hasNotifications && (
                 <View style={styles.instructionBanner}>
-                    <Ionicons name="information-circle-outline" size={16} color="#6B7280" />
+                    <Ionicons name="information-circle-outline" size={16} color={Colors.textSecondary} />
                     <Text style={styles.instructionText}>
                         Tap to read • Swipe left to delete • Use action buttons for approvals
                     </Text>
@@ -26,7 +27,7 @@ const NotificationBanners: React.FC<NotificationBannersProps> = ({
             {/* Pending Approvals Alert */}
             {pendingApprovals > 0 && (
                 <View style={styles.approvalAlert}>
-                    <Ionicons name="alert-circle" size={20} color="#F59E0B" />
+                    <Ionicons name="alert-circle" size={20} color={Colors.warningText} />
                     <Text style={styles.approvalAlertText}>
                         {pendingApprovals} request{pendingApprovals > 1 ? 's' : ''} pending your approval
                     </Text>
@@ -36,19 +37,19 @@ const NotificationBanners: React.FC<NotificationBannersProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     instructionBanner: {
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 16,
         paddingVertical: 8,
-        backgroundColor: '#F9FAFB',
+        backgroundColor: Colors.background,
         borderBottomWidth: 1,
-        borderBottomColor: '#F3F4F6',
+        borderBottomColor: Colors.borderLight,
     },
     instructionText: {
         fontSize: 12,
-        color: '#6B7280',
+        color: Colors.textSecondary,
         marginLeft: 6,
     },
     approvalAlert: {
@@ -56,16 +57,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingHorizontal: 16,
         paddingVertical: 12,
-        backgroundColor: '#FEF3C7',
+        backgroundColor: Colors.warningBorder,
         borderBottomWidth: 1,
-        borderBottomColor: '#FDE68A',
+        borderBottomColor: Colors.warning,
     },
     approvalAlertText: {
         fontSize: 14,
-        color: '#92400E',
+        color: Colors.orangeText,
         marginLeft: 8,
         fontWeight: '500',
     },
-});
+})));
 
 export default NotificationBanners;

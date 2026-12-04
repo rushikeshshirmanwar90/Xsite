@@ -20,6 +20,7 @@ import { OtherCostEntry } from '@/types/otherCost';
 import PaidByPicker from '@/components/partnership/PaidByPicker';
 import { PaidBy } from '@/functions/partnership';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
+import { Colors, themed } from '@/constants/theme';
 
 interface Props {
   visible: boolean;
@@ -214,13 +215,13 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                   onPress={() => { resetForm(); setShowAddForm(false); }}
                   style={styles.backBtn}
                 >
-                  <Ionicons name="arrow-back" size={22} color="#374151" />
+                  <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
                 </TouchableOpacity>
               )}
               <Text style={styles.headerTitle}>Add Other Cost</Text>
             </View>
             <TouchableOpacity onPress={handleClose}>
-              <Ionicons name="close" size={24} color="#374151" />
+              <Ionicons name="close" size={24} color={Colors.textPrimary} />
             </TouchableOpacity>
           </View>
 
@@ -238,7 +239,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                 {entries.map((e, i) => (
                   <View key={i} style={styles.entryRow}>
                     <View style={styles.entryIconBox}>
-                      <Ionicons name="receipt-outline" size={18} color="#3A78B5" />
+                      <Ionicons name="receipt-outline" size={18} color={Colors.primaryText} />
                     </View>
                     <View style={styles.entryInfo}>
                       <Text style={styles.entryTitle} numberOfLines={1}>{e.title}</Text>
@@ -248,7 +249,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                     </View>
                     <Text style={styles.entryAmount}>₹{e.amount.toLocaleString('en-IN')}</Text>
                     <TouchableOpacity onPress={() => removeEntry(i)} style={styles.removeBtn}>
-                      <Ionicons name="trash-outline" size={16} color="#EF4444" />
+                      <Ionicons name="trash-outline" size={16} color={Colors.errorText} />
                     </TouchableOpacity>
                   </View>
                 ))}
@@ -265,7 +266,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                 }}
                 activeOpacity={0.7}
               >
-                <Ionicons name="add-circle" size={20} color="#10B981" />
+                <Ionicons name="add-circle" size={20} color={Colors.successText} />
                 <Text style={styles.addAnotherText}>Add Another Cost</Text>
               </TouchableOpacity>
             )}
@@ -300,7 +301,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                       value={title}
                       onChangeText={setTitle}
                       placeholder="e.g. JCB hired, Generator fuel, Site rent"
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor={Colors.textTertiary}
                       autoCapitalize="sentences"
                       returnKeyType="next"
                     />
@@ -315,7 +316,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                       value={amount}
                       onChangeText={setAmount}
                       placeholder="0"
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor={Colors.textTertiary}
                       keyboardType="numeric"
                       returnKeyType="next"
                     />
@@ -329,7 +330,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                       value={description}
                       onChangeText={setDescription}
                       placeholder="Any additional details..."
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor={Colors.textTertiary}
                       multiline
                       numberOfLines={3}
                     />
@@ -343,7 +344,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
           {showForm && isReady && (
             <View style={[styles.footer, { paddingBottom: SAFE_BOTTOM + 8 }]}>
               <TouchableOpacity style={styles.addBtn} onPress={handleAddEntry} activeOpacity={0.8}>
-                <Ionicons name="add-circle-outline" size={20} color="#10B981" />
+                <Ionicons name="add-circle-outline" size={20} color={Colors.successText} />
                 <Text style={styles.addBtnText}>Add Cost Entry</Text>
               </TouchableOpacity>
             </View>
@@ -406,7 +407,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                       transform: [{ translateX: swipeAnim.interpolate({ inputRange: [0, 1], outputRange: [0, MAX_SWIPE], extrapolate: 'clamp' }) }],
                       backgroundColor: swipeAnim.interpolate({
                         inputRange: [0, 0.65, 0.7, 1],
-                        outputRange: ['#3A78B5', '#3A78B5', '#10B981', '#10B981'],
+                        outputRange: [Colors.primary, Colors.primary, Colors.success, Colors.success],
                         extrapolate: 'clamp',
                       }),
                     },
@@ -414,7 +415,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                 >
                   <Animated.View style={{ opacity: swipeAnim.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0], extrapolate: 'clamp' }) }}>
                     <View style={{ flexDirection: 'row' }}>
-                      <Ionicons name="chevron-forward" size={22} color="#FFF" style={{ marginRight: -8 }} />
+                      <Ionicons name="chevron-forward" size={22} color={Colors.onPrimary} style={{ marginRight: -8 }} />
                       <Ionicons name="chevron-forward" size={22} color="rgba(255,255,255,0.6)" style={{ marginLeft: -8 }} />
                     </View>
                   </Animated.View>
@@ -424,7 +425,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                       { opacity: swipeAnim.interpolate({ inputRange: [0, 0.65, 0.7, 1], outputRange: [0, 0, 1, 1], extrapolate: 'clamp' }) },
                     ]}
                   >
-                    <Ionicons name="checkmark" size={28} color="#FFF" />
+                    <Ionicons name="checkmark" size={28} color={Colors.onPrimary} />
                   </Animated.View>
                 </Animated.View>
                 {/* Label */}
@@ -446,14 +447,14 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
 
 export default OtherCostFormModal;
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     height: '90%',
@@ -470,7 +471,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
+    borderBottomColor: Colors.border,
   },
   headerLeft: {
     flexDirection: 'row',
@@ -484,7 +485,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#111827',
+    color: Colors.textPrimary,
   },
   scroll: {
     flex: 1,
@@ -502,7 +503,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#374151',
+    color: Colors.textPrimary,
     marginBottom: 12,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -511,19 +512,19 @@ const styles = StyleSheet.create({
   entryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderRadius: 12,
     padding: 12,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     gap: 10,
   },
   entryIconBox: {
     width: 34,
     height: 34,
     borderRadius: 9,
-    backgroundColor: '#EAF0FE',
+    backgroundColor: Colors.primaryLight,
     justifyContent: 'center',
     alignItems: 'center',
     flexShrink: 0,
@@ -534,17 +535,17 @@ const styles = StyleSheet.create({
   entryTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#1E293B',
+    color: Colors.textPrimary,
   },
   entryDesc: {
     fontSize: 11,
-    color: '#64748B',
+    color: Colors.textSecondary,
     marginTop: 2,
   },
   entryAmount: {
     fontSize: 14,
-    fontWeight: '800',
-    color: '#1E293B',
+    fontWeight: '700',
+    color: Colors.textPrimary,
     flexShrink: 0,
   },
   removeBtn: {
@@ -556,27 +557,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.successLight,
     borderRadius: 10,
     padding: 12,
     marginBottom: 16,
     borderWidth: 2,
-    borderColor: '#BBF7D0',
+    borderColor: Colors.successBorder,
     borderStyle: 'dashed',
     gap: 8,
   },
   addAnotherText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#10B981',
+    color: Colors.successText,
   },
   // Input card
   inputCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.surface,
     borderRadius: 14,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
@@ -586,30 +587,30 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: '#64748B',
+    color: Colors.textSecondary,
     letterSpacing: 0.8,
     marginBottom: 8,
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: Colors.background,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: Colors.border,
     borderRadius: 10,
     paddingHorizontal: 14,
     minHeight: 48,
   },
   currencySymbol: {
     fontSize: 16,
-    color: '#64748B',
+    color: Colors.textSecondary,
     fontWeight: '600',
     marginRight: 8,
   },
   textInput: {
     flex: 1,
     fontSize: 15,
-    color: '#0F172A',
+    color: Colors.textPrimary,
     paddingVertical: 12,
     fontWeight: '500',
   },
@@ -618,17 +619,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#E5E7EB',
+    borderTopColor: Colors.border,
   },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#F0FDF4',
+    backgroundColor: Colors.successLight,
     borderRadius: 12,
     paddingVertical: 14,
     borderWidth: 1,
-    borderColor: '#10B981',
+    borderColor: Colors.success,
     gap: 8,
     shadowColor: '#10B981',
     shadowOffset: { width: 0, height: 2 },
@@ -639,7 +640,7 @@ const styles = StyleSheet.create({
   addBtnText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#10B981',
+    color: Colors.successText,
   },
   // Grand total
   grandTotalRow: {
@@ -652,7 +653,7 @@ const styles = StyleSheet.create({
   },
   grandTotalLabel: {
     fontSize: 15,
-    color: '#374151',
+    color: Colors.textPrimary,
     fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 0.3,
@@ -660,13 +661,13 @@ const styles = StyleSheet.create({
   grandTotalDivider: {
     width: 2,
     height: 20,
-    backgroundColor: '#D1D5DB',
+    backgroundColor: Colors.fillStrong,
     borderRadius: 1,
   },
   grandTotalValue: {
-    fontSize: 26,
-    color: '#111827',
-    fontWeight: '800',
+    fontSize: 28,
+    color: Colors.textPrimary,
+    fontWeight: '700',
     letterSpacing: 0.4,
   },
   // Swipe
@@ -734,4 +735,4 @@ const styles = StyleSheet.create({
     letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
-});
+})));

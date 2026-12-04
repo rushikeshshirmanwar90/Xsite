@@ -6,6 +6,7 @@ import { Project } from '@/types/project';
 import { Ionicons } from '@expo/vector-icons';
 import { ScrollView, StatusBar, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Colors } from '@/constants/theme';
 
 interface ProjectDetailsProps {
     project: Project;
@@ -17,7 +18,7 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ project, onBack }) => {
         <View style={styles.container}>
             <View style={styles.header}>
                 <TouchableOpacity onPress={onBack} style={styles.backButton}>
-                    <Ionicons name="arrow-back" size={24} color="#3A78B5" />
+                    <Ionicons name="arrow-back" size={24} color={Colors.primaryText} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Project Details</Text>
                 <View style={{ width: 24 }} />
@@ -38,8 +39,8 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ project, onBack }) => {
                 </View>
                 <View style={styles.detailRow}>
                     <Text style={styles.detailLabel}>Status:</Text>
-                    <View style={[styles.statusBadge, { backgroundColor: project.status === 'active' ? '#DCFCE7' : project.status === 'planning' ? '#FEF3C7' : '#C4D8FC' }]}>
-                        <Text style={[styles.statusText, { color: project.status === 'active' ? '#166534' : project.status === 'planning' ? '#92400E' : '#1E40AF' }]}>
+                    <View style={[styles.statusBadge, { backgroundColor: project.status === 'active' ? Colors.successLight : project.status === 'planning' ? Colors.warningBorder : Colors.primaryBorder }]}>
+                        <Text style={[styles.statusText, { color: project.status === 'active' ? Colors.successText : project.status === 'planning' ? Colors.orangeText : Colors.primaryText }]}>
                             {project.status.charAt(0).toUpperCase() + project.status.slice(1)}
                         </Text>
                     </View>
@@ -76,7 +77,7 @@ const ProjectDetails: React.FC<ProjectDetailsProps> = ({ project, onBack }) => {
                                 <Ionicons
                                     name={activity.type === 'received' ? 'download' : activity.type === 'issued' ? 'send' : 'cart'}
                                     size={16}
-                                    color="#6B7280"
+                                    color={Colors.textSecondary}
                                 />
                             </View>
                             <View style={styles.activityContent}>
@@ -123,7 +124,7 @@ const App: React.FC = () => {
 
     return (
         <SafeAreaView style={styles.container}>
-            <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+            <StatusBar barStyle="dark-content" backgroundColor={Colors.surface} />
 
             <View style={styles.header}>
                 <Text style={styles.headerTitle}>Construction Materials</Text>
@@ -132,7 +133,7 @@ const App: React.FC = () => {
                     style={styles.addButton}
                     onPress={() => setShowAddModal(true)}
                 >
-                    <View style={[styles.addButtonGradient, { backgroundColor: '#3A78B5' }]}>
+                    <View style={[styles.addButtonGradient, { backgroundColor: Colors.primary }]}>
                         <Ionicons name="add" size={20} color="white" />
                         <Text style={styles.addButtonText}>Add Project</Text>
                     </View>

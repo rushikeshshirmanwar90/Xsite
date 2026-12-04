@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Colors, themed } from '@/constants/theme';
 
 export interface LegendItem {
     key: string;
@@ -103,7 +104,7 @@ const PieChartLegend: React.FC<PieChartLegendProps> = ({
                     </View>
                     {/* Drill-down affordance — only shown when the row is tappable */}
                     {onItemClick && (
-                        <Ionicons name="chevron-forward" size={18} color="#94A3B8" style={styles.chevron} />
+                        <Ionicons name="chevron-forward" size={18} color={Colors.textTertiary} style={styles.chevron} />
                     )}
                 </TouchableOpacity>
             ))}
@@ -116,7 +117,7 @@ const PieChartLegend: React.FC<PieChartLegendProps> = ({
     );
 };
 
-const styles = StyleSheet.create({
+const styles = themed(() => (StyleSheet.create({
     container: {
         gap: 0,
     },
@@ -135,7 +136,7 @@ const styles = StyleSheet.create({
     },
     itemDivider: {
         borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: '#E2E8F0',
+        borderTopColor: Colors.border,
     },
     chevron: {
         marginLeft: 2,
@@ -168,51 +169,51 @@ const styles = StyleSheet.create({
     itemName: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         flex: 1,
         marginRight: 8,
     },
     horizontalItemName: {
         fontSize: 13,
         fontWeight: '600',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         flex: 1,
     },
     itemValue: {
         fontSize: 15,
         fontWeight: '700',
-        color: '#0F172A',
+        color: Colors.textPrimary,
         fontVariant: ['tabular-nums'],
     },
     horizontalItemValue: {
         fontSize: 12,
         fontWeight: '600',
-        color: '#475569',
+        color: Colors.textSecondary,
         fontVariant: ['tabular-nums'],
     },
     percentageText: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
     },
     descriptionContainer: {
         marginTop: 4,
         paddingTop: 6,
         borderTopWidth: 1,
-        borderTopColor: '#ECF0F1',
+        borderTopColor: Colors.border,
     },
     itemDescription: {
         fontSize: 13,
-        color: '#2C3E50',
+        color: Colors.textPrimary,
         lineHeight: 18,
         fontWeight: '600',
     },
     moreText: {
         fontSize: 13,
-        color: '#64748B',
+        color: Colors.textSecondary,
         fontWeight: '500',
         marginTop: 4,
     },
-});
+})));
 
 export default PieChartLegend;
