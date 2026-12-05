@@ -8,6 +8,10 @@ import OnboardingWrapper from '@/components/onboarding/OnboardingWrapper';
 import AppNavigator from '@/components/AppNavigator';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { ThemeRoot } from '@/components/ThemeRoot';
+import * as ScreenOrientation from 'expo-screen-orientation';
+
+// The app is portrait-only; the photo viewer unlocks rotation while it is open.
+ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
 
 export const unstable_settings = {
   initialRouteName: 'index',

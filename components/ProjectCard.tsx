@@ -11,7 +11,7 @@ import { toast } from 'sonner-native';
 import { PROJECT_STATUS_LABEL, projectStatus } from '@/utils/projectStatus';
 
 // Photo area width : height
-const MEDIA_RATIO = 1.128;
+const MEDIA_RATIO = 2.618; // φ²: photo is the smaller golden part of the card, details the larger
 
 interface ProjectCardProps {
     project: Project;
@@ -33,7 +33,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onViewDetails, userT
     const [projectPinned, setProjectPinned] = useState(project.isPinned || false);
     const [isUpdatingPin, setIsUpdatingPin] = useState(false);
     const [cardWidth, setCardWidth] = useState(0);
-    const [photoIndex, setPhotoIndex] = useState(0);
     const insets = useSafeAreaInsets();
 
     const formatCurrency = (amount: number): string => {
@@ -218,7 +217,48 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onViewDetails, userT
         if (v >= 1e5) return `₹${Number((amount / 1e5).toFixed(2))} L`;
         return formatCurrency(amount);
     };
-    const teamLabel = staffCount === 0 ? 'Unassigned' : staffCount === 1 ? (staffNames || '1 person') : `${staffCount} people`;
+    const teamLabel = staffCount === 0 ? 'Unassigned' : staffCount === 1 ? (staffNames || '1 member') : `${staffCount} Members`;
+
+    // Status pill over the photo: its own colour and mark per status
+    const pillTone = isBlocked
+        ? { bg: 'rgba(180, 39, 29, 0.92)', icon: 'lock-closed' as const, dot: null }
+        : status === 'completed'
+            ? { bg: 'rgba(36, 87, 138, 0.92)', icon: 'checkmark-circle' as const, dot: null }
+            : status === 'upcoming'
+                ? { bg: 'rgba(194, 126, 5, 0.94)', icon: 'time-outline' as const, dot: null }
+                : { bg: 'rgba(6, 95, 70, 0.92)', icon: null, dot: '#4ADE80' };
+
+    // Chip beside the name: what matters for this status
+    const daysToStart = (() => {
+        if (!project.startDate) return null;
+        const start = new Date(project.startDate);
+        if (isNaN(start.getTime())) return null;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        start.setHours(0, 0, 0, 0);
+        return Math.round((start.getTime() - today.getTime()) / 86400000);
+    })();
+    const infoChip = isBlocked
+        ? { icon: 'lock-closed-outline' as const, text: 'Blocked', tone: { bg: Colors.errorLight, fg: Colors.errorText } }
+        : status === 'upcoming'
+            ? {
+                icon: 'calendar-outline' as const,
+                text: daysToStart == null ? 'Not started'
+                    : daysToStart > 1 ? `Starts in ${daysToStart} days`
+                    : daysToStart === 1 ? 'Starts tomorrow'
+                    : daysToStart === 0 ? 'Starts today'
+                    : 'Start overdue',
+                tone: { bg: Colors.warningLight, fg: Colors.warningText },
+            }
+            : status === 'completed'
+                ? { icon: 'checkmark-done-outline' as const, text: 'Completed', tone: { bg: Colors.successLight, fg: Colors.successText } }
+                : {
+                    icon: 'pie-chart-outline' as const,
+                    text: `${Math.min(Math.round(budgetProgress), 999)}% Used`,
+                    tone: isOverBudget && expectedBudget > 0
+                        ? { bg: Colors.errorLight, fg: Colors.errorText }
+                        : { bg: Colors.fill, fg: Colors.textPrimary },
+                };
 
     return (
         <View style={styles.cardShadowWrap}>
@@ -240,7 +280,6 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onViewDetails, userT
                             scrollEnabled={photos.length > 1}
                             showsHorizontalScrollIndicator={false}
                             keyExtractor={(uri, i) => `${uri}-${i}`}
-                            onMomentumScrollEnd={(e) => setPhotoIndex(Math.round(e.nativeEvent.contentOffset.x / cardWidth))}
                             renderItem={({ item }) => (
                                 <Image
                                     source={{ uri: item }}
@@ -257,76 +296,86 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onViewDetails, userT
                     ) : (
                         // No photos yet: a branded backdrop so every card reads the same way
                         <LinearGradient colors={[Colors.primary, Colors.primaryDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill}>
-                            <Ionicons name="business" size={132} color="rgba(255,255,255,0.12)" style={styles.placeholderMark} />
+                            <Ionicons name="business" size={89} color="rgba(255,255,255,0.12)" style={styles.placeholderMark} />
                         </LinearGradient>
                     )}
 
-                    {/* Scrim: keeps the overlaid text readable on any photo */}
-                    <LinearGradient
-                        pointerEvents="none"
-                        colors={['rgba(8,12,18,0)', 'rgba(8,12,18,0.55)', 'rgba(8,12,18,0.9)']}
-                        locations={[0.3, 0.62, 1]}
-                        style={StyleSheet.absoluteFill}
-                    />
-
+                    {/* Status pill: a plain photo with just the status on it */}
                     <View style={styles.chipRow} pointerEvents="none">
-                        <View style={styles.statusChip}>
-                            <View style={[styles.statusDot, { backgroundColor: isBlocked ? Colors.error : status === 'completed' ? Colors.success : status === 'upcoming' ? '#FBBF24' : '#7CC4FF' }]} />
+                        <View style={[styles.statusChip, { backgroundColor: pillTone.bg }]}>
+                            {pillTone.dot ? (
+                                <View style={[styles.statusDot, { backgroundColor: pillTone.dot }]} />
+                            ) : pillTone.icon ? (
+                                <Ionicons name={pillTone.icon} size={13} color="#FFFFFF" />
+                            ) : null}
                             <Text style={styles.statusChipText} numberOfLines={1}>{statusLabel}</Text>
                         </View>
                         {projectPinned && userType === 'admin' && (
-                            <View style={styles.statusChip} accessibilityLabel="Pinned">
+                            <View style={[styles.statusChip, styles.pinChip]} accessibilityLabel="Pinned">
                                 <Ionicons name="bookmark" size={12} color="#FFFFFF" />
                             </View>
                         )}
                     </View>
 
-                    <View style={styles.overlay} pointerEvents="none">
-                        <View style={styles.overlayTop}>
-                            <View style={styles.overlayTitleBlock}>
-                                <Text style={styles.overlayTitle} numberOfLines={2}>{project.name}</Text>
-                                {!!project.address && (
-                                    <View style={styles.overlayMeta}>
-                                        <Ionicons name="location-outline" size={13} color="rgba(255,255,255,0.82)" />
-                                        <Text style={styles.overlayMetaText} numberOfLines={1}>{project.address}</Text>
-                                    </View>
-                                )}
-                            </View>
-                            <View style={styles.amountBlock}>
-                                <Text style={styles.amount} numberOfLines={1}>{compactCurrency(totalExpenses)}</Text>
-                                <Text style={styles.amountCaption}>spent</Text>
-                            </View>
-                        </View>
+                </View>
 
-                        <View style={styles.statsRow}>
-                            <View style={styles.stat}>
-                                <Ionicons name={staffCount > 1 ? 'people-outline' : 'person-outline'} size={14} color="rgba(255,255,255,0.82)" />
-                                <Text style={styles.statText} numberOfLines={1}>{teamLabel}</Text>
-                            </View>
-                            <View style={styles.stat}>
-                                <Ionicons name="wallet-outline" size={14} color="rgba(255,255,255,0.82)" />
-                                <Text style={styles.statText} numberOfLines={1}>{expectedBudget ? `of ${compactCurrency(expectedBudget)}` : 'No budget'}</Text>
-                            </View>
-                            <View style={styles.stat}>
-                                <Ionicons name="pie-chart-outline" size={14} color="rgba(255,255,255,0.82)" />
-                                <Text style={[styles.statText, isOverBudget && styles.statTextAlert]} numberOfLines={1}>{percentLabel} used</Text>
-                            </View>
+                {/* Details on the white surface: easier to read in sunlight than text over a photo */}
+                <View style={styles.body}>
+                    <View style={styles.titleRow}>
+                        <View style={styles.titleBlock}>
+                            <Text style={styles.title} numberOfLines={2}>{project.name}</Text>
+                            {!!project.address && (
+                                <View style={styles.metaLine}>
+                                    <Ionicons name="location-outline" size={16} color={Colors.textSecondary} />
+                                    <Text style={styles.metaText} numberOfLines={1}>{project.address}</Text>
+                                </View>
+                            )}
                         </View>
-
-                        <View style={styles.overlayTrack}>
-                            <View style={[styles.overlayFill, {
-                                width: `${Math.min(Math.max(budgetProgress, budgetProgress > 0 ? 1.5 : 0), 100)}%`,
-                                backgroundColor: progressTone.bar,
-                            }]} />
+                        <View style={[styles.infoChip, { backgroundColor: infoChip.tone.bg }]}>
+                            <Ionicons name={infoChip.icon} size={14} color={infoChip.tone.fg} />
+                            <Text style={[styles.infoChipText, { color: infoChip.tone.fg }]} numberOfLines={1}>{infoChip.text}</Text>
                         </View>
+                    </View>
 
-                        {photos.length > 1 && (
-                            <View style={styles.dots}>
-                                {photos.map((_, i) => (
-                                    <View key={i} style={[styles.dot, i === photoIndex && styles.dotActive]} />
-                                ))}
-                            </View>
-                        )}
+                    <View style={styles.stats}>
+                        <View style={styles.statCol}>
+                            <Text style={styles.statLabel}>Spent</Text>
+                            <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                                {formatCurrency(totalExpenses)}
+                            </Text>
+                        </View>
+                        <View style={styles.statDivider} />
+                        <View style={styles.statCol}>
+                            <Text style={styles.statLabel}>Budget</Text>
+                            <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                                {expectedBudget ? formatCurrency(expectedBudget) : '—'}
+                            </Text>
+                        </View>
+                        <View style={styles.statDivider} />
+                        <View style={styles.statCol}>
+                            <Text style={styles.statLabel}>Utilization</Text>
+                            <Text style={[styles.statValue, { color: budgetProgress > 70 ? progressTone.text : Colors.textPrimary }]} numberOfLines={1}>
+                                {expectedBudget ? percentLabel : '—'}
+                            </Text>
+                        </View>
+                    </View>
+
+                    <View style={styles.progressTrack}>
+                        <View style={[styles.progressFill, {
+                            width: `${Math.min(Math.max(budgetProgress, budgetProgress > 0 ? 1.5 : 0), 100)}%`,
+                            backgroundColor: progressTone.bar,
+                        }]} />
+                    </View>
+
+                    <View style={styles.footer}>
+                        <View style={styles.footerPerson}>
+                            <Ionicons name={staffCount > 1 ? 'people-outline' : 'person-outline'} size={18} color={Colors.textSecondary} />
+                            <Text style={styles.footerText} numberOfLines={1}>{teamLabel}</Text>
+                        </View>
+                        <View style={styles.viewDetails}>
+                            <Text style={styles.viewDetailsText}>View Details</Text>
+                            <Ionicons name="arrow-forward" size={16} color={Colors.textPrimary} />
+                        </View>
                     </View>
                 </View>
 
@@ -419,9 +468,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onViewDetails, userT
 };
 export default ProjectCard;
 
+// Golden-ratio scale (φ ≈ 1.618): spacing 6 · 10 · 16 · 26, radii 10 · 13 · 21,
+// type 13 · 17 · 22 (theme tokens), photo : details ≈ 1 : φ.
 const styles = themed(() => (StyleSheet.create({
     cardShadowWrap: {
-        borderRadius: 24,
+        borderRadius: 21,
         backgroundColor: Colors.surface,
         shadowColor: '#0F172A',
         shadowOffset: { width: 0, height: 6 },
@@ -430,7 +481,7 @@ const styles = themed(() => (StyleSheet.create({
         elevation: 3,
     },
     card: {
-        borderRadius: 24,
+        borderRadius: 21,
         overflow: 'hidden',
         backgroundColor: Colors.surface,
     },
@@ -438,112 +489,89 @@ const styles = themed(() => (StyleSheet.create({
         opacity: 0.92,
     },
 
-    // Cover photo: full-bleed across the top of the card, golden-rectangle proportions
-    cover: {
-        marginTop: -16,
-        marginHorizontal: -16,
-        marginBottom: 16,
-        aspectRatio: 1.618,
-        maxHeight: 220,
+    // ── Photo ───────────────────────────────────────────────────────────────
+    media: {
+        aspectRatio: MEDIA_RATIO,
         backgroundColor: Colors.fill,
     },
-    photoCount: {
+    placeholderMark: {
         position: 'absolute',
-        left: 12,
-        bottom: 12,
+        right: -10,
+        top: 10,
+    },
+    chipRow: {
+        position: 'absolute',
+        top: 13,
+        left: 13,
+        right: 68,
+        flexDirection: 'row',
+        gap: 6,
+    },
+    statusChip: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 4,
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 999,
+        gap: 6,
+        height: 29,
+        paddingHorizontal: 13,
+        borderRadius: 15,
+    },
+    pinChip: {
+        paddingHorizontal: 10,
         backgroundColor: 'rgba(15, 23, 42, 0.6)',
     },
-    photoCountText: {
-        color: Colors.onPrimary,
-        fontSize: 12,
-        fontWeight: '600',
+    statusDot: {
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+    },
+    statusChipText: {
+        color: '#FFFFFF',
+        fontSize: 13,
+        fontWeight: '700',
+    },
+    // White bubble over the photo
+    optionsBubble: {
+        position: 'absolute',
+        top: 10,
+        right: 10,
+        width: 42,
+        height: 42,
+        borderRadius: 21,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: '#FFFFFF',
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.18,
+        shadowRadius: 6,
+        elevation: 4,
+    },
+    optionsBubblePressed: {
+        backgroundColor: '#E9EEF4',
     },
 
-    // Header
-    headerRow: {
+    // ── Details ─────────────────────────────────────────────────────────────
+    body: {
+        paddingHorizontal: 16,
+        paddingTop: 16,
+        paddingBottom: 6,
+    },
+    titleRow: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: 12,
+        gap: 10,
     },
     titleBlock: {
         flex: 1,
-        gap: 4,
-    },
-    titleLine: {
-        flexDirection: 'row',
-        alignItems: 'center',
         gap: 6,
     },
     title: {
-        fontSize: 19,
-        lineHeight: 23,
+        fontSize: 22,
+        lineHeight: 28,
         fontWeight: '700',
         color: Colors.textPrimary,
-        letterSpacing: -0.35,
-        flexShrink: 1,
+        letterSpacing: -0.3,
     },
-    pinIcon: {
-        marginTop: 1,
-    },
-    headerRight: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 2,
-        marginRight: -10,
-        marginTop: -2,
-    },
-    statusPill: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderRadius: 999,
-        paddingHorizontal: 10,
-        paddingVertical: 5,
-        gap: 6,
-    },
-    statusDot: {
-        width: 6,
-        height: 6,
-        borderRadius: 3,
-    },
-    statusPillText: {
-        fontSize: 12,
-        fontWeight: '600',
-    },
-    optionsButtonSpacer: {
-        width: 36,
-        height: 36,
-    },
-    optionsButton: {
-        // Overlays optionsButtonSpacer: card border (1) + paddingTop (18) + headerRight offset (-2)
-        position: 'absolute',
-        top: 17,
-        right: 9,
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        alignItems: 'center',
-        justifyContent: 'center',
-    },
-    // Over a cover photo the button floats on the image instead of beside the title
-    optionsButtonOnPhoto: {
-        top: 10,
-        right: 10,
-        backgroundColor: 'rgba(15, 23, 42, 0.45)',
-    },
-    optionsButtonOnPhotoPressed: {
-        backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    },
-    optionsButtonPressed: {
-        backgroundColor: Colors.fill,
-    },
-
-    // Meta rows (address, people, client)
     metaLine: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -551,60 +579,60 @@ const styles = themed(() => (StyleSheet.create({
     },
     metaText: {
         flexShrink: 1,
-        fontSize: 14,
+        fontSize: 15,
         color: Colors.textSecondary,
         fontWeight: '500',
     },
-    peopleBlock: {
-        marginTop: 16,
+    infoChip: {
+        flexDirection: 'row',
+        alignItems: 'center',
         gap: 6,
+        height: 32,
+        paddingHorizontal: 13,
+        borderRadius: 16,
+        maxWidth: '48%',
+        marginTop: -2,
     },
-    peopleText: {
-        flexShrink: 1,
-        fontSize: 14,
-        color: Colors.textPrimary,
+    infoChipText: {
+        fontSize: 13,
         fontWeight: '600',
-    },
-    peopleCaption: {
-        color: Colors.textSecondary,
-        fontWeight: '500',
+        flexShrink: 1,
     },
 
-    // Budget
-    budget: {
+    stats: {
+        flexDirection: 'row',
+        alignItems: 'stretch',
         marginTop: 16,
         paddingTop: 16,
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: Colors.border,
     },
-    budgetTopRow: {
-        flexDirection: 'row',
-        alignItems: 'baseline',
-        justifyContent: 'space-between',
-        gap: 12,
-        marginBottom: 10,
+    statCol: {
+        flex: 1,
+        gap: 3,
+        paddingRight: 6,
     },
-    budgetSpent: {
-        flexShrink: 1,
-        fontSize: 22,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-        letterSpacing: -0.5,
-        fontVariant: ['tabular-nums'],
+    statDivider: {
+        width: StyleSheet.hairlineWidth,
+        backgroundColor: Colors.border,
+        marginRight: 16,
     },
-    budgetSpentLabel: {
-        fontSize: 14,
+    statLabel: {
+        fontSize: 13,
         fontWeight: '500',
-        letterSpacing: 0,
         color: Colors.textSecondary,
     },
-    budgetPercent: {
-        fontSize: 14,
+    statValue: {
+        fontSize: 17,
+        lineHeight: 22,
         fontWeight: '700',
+        color: Colors.textPrimary,
         fontVariant: ['tabular-nums'],
+        letterSpacing: -0.2,
     },
     progressTrack: {
         height: 6,
+        marginTop: 16,
         backgroundColor: Colors.fill,
         borderRadius: 3,
         overflow: 'hidden',
@@ -613,51 +641,48 @@ const styles = themed(() => (StyleSheet.create({
         height: '100%',
         borderRadius: 3,
     },
-    budgetBottomRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        gap: 12,
-        marginTop: 8,
-    },
-    budgetCaption: {
-        flexShrink: 1,
-        fontSize: 13,
-        color: Colors.textSecondary,
-        fontWeight: '500',
-        fontVariant: ['tabular-nums'],
-    },
-    budgetRemaining: {
-        color: Colors.textPrimary,
-        fontWeight: '600',
-    },
 
-    // Footer
     footer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        gap: 8,
-        minHeight: 52,
-        marginTop: 16,
-        borderTopWidth: StyleSheet.hairlineWidth,
-        borderTopColor: Colors.border,
+        gap: 10,
+        minHeight: 42,
+        marginTop: 10,
+    },
+    footerPerson: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
     },
     footerText: {
-        flex: 1,
+        flexShrink: 1,
         fontSize: 15,
-        fontWeight: '600',
-        color: Colors.primaryText,
+        fontWeight: '500',
+        color: Colors.textPrimary,
+    },
+    viewDetails: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+    },
+    viewDetailsText: {
+        fontSize: 15,
+        fontWeight: '700',
+        color: Colors.textPrimary,
     },
 
-    // Block reason styles
+    // Block reason
     blockReasonContainer: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        margin: 12,
-        padding: 12,
+        marginHorizontal: 16,
+        marginBottom: 16,
+        padding: 10,
         backgroundColor: Colors.errorLight,
-        borderRadius: 12,
-        gap: 8,
+        borderRadius: 13,
+        gap: 6,
     },
     blockReasonText: {
         flex: 1,
@@ -667,7 +692,7 @@ const styles = themed(() => (StyleSheet.create({
         fontWeight: '500',
     },
 
-    // Options sheet
+    // ── Options sheet ───────────────────────────────────────────────────────
     optionsOverlay: {
         flex: 1,
         backgroundColor: 'rgba(15, 23, 42, 0.45)',
@@ -675,14 +700,14 @@ const styles = themed(() => (StyleSheet.create({
     },
     optionsSheet: {
         backgroundColor: Colors.background,
-        borderTopLeftRadius: 24,
-        borderTopRightRadius: 24,
+        borderTopLeftRadius: 26,
+        borderTopRightRadius: 26,
         paddingHorizontal: 16,
-        paddingTop: 8,
+        paddingTop: 10,
     },
     sheetGrabber: {
         alignSelf: 'center',
-        width: 36,
+        width: 34,
         height: 5,
         borderRadius: 3,
         backgroundColor: Colors.fillStrong,
@@ -693,7 +718,7 @@ const styles = themed(() => (StyleSheet.create({
         fontWeight: '600',
         color: Colors.textSecondary,
         textAlign: 'center',
-        marginBottom: 12,
+        marginBottom: 10,
     },
     sheetGroup: {
         backgroundColor: Colors.surface,
@@ -703,7 +728,7 @@ const styles = themed(() => (StyleSheet.create({
     optionItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        minHeight: 54,
+        minHeight: 55,
         paddingHorizontal: 16,
         gap: 16,
     },
@@ -716,7 +741,7 @@ const styles = themed(() => (StyleSheet.create({
     optionDivider: {
         height: StyleSheet.hairlineWidth,
         backgroundColor: Colors.border,
-        marginLeft: 50,
+        marginLeft: 52,
     },
     optionText: {
         fontSize: 16,
@@ -725,7 +750,7 @@ const styles = themed(() => (StyleSheet.create({
     },
     cancelButton: {
         marginTop: 10,
-        minHeight: 54,
+        minHeight: 55,
         borderRadius: 16,
         backgroundColor: Colors.surface,
         alignItems: 'center',
@@ -735,157 +760,5 @@ const styles = themed(() => (StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
         color: Colors.primaryText,
-    },
-
-    // ── Photo card ───────────────────────────────────────────────────────────
-    // Full-bleed photo with the details over a scrim
-    media: {
-        aspectRatio: MEDIA_RATIO,
-        backgroundColor: Colors.fill,
-    },
-    placeholderMark: {
-        position: 'absolute',
-        right: -18,
-        top: 12,
-    },
-    chipRow: {
-        position: 'absolute',
-        top: 14,
-        left: 14,
-        right: 64,
-        flexDirection: 'row',
-        gap: 6,
-    },
-    statusChip: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        height: 28,
-        paddingHorizontal: 10,
-        borderRadius: 14,
-        backgroundColor: 'rgba(15, 23, 42, 0.55)',
-        borderWidth: StyleSheet.hairlineWidth,
-        borderColor: 'rgba(255, 255, 255, 0.18)',
-    },
-    statusChipText: {
-        color: '#FFFFFF',
-        fontSize: 12,
-        fontWeight: '600',
-    },
-    overlay: {
-        position: 'absolute',
-        left: 0,
-        right: 0,
-        bottom: 0,
-        paddingHorizontal: 16,
-        paddingBottom: 14,
-        gap: 10,
-    },
-    overlayTop: {
-        flexDirection: 'row',
-        alignItems: 'flex-end',
-        gap: 12,
-    },
-    overlayTitleBlock: {
-        flex: 1,
-        gap: 4,
-    },
-    overlayTitle: {
-        color: '#FFFFFF',
-        fontSize: 19,
-        lineHeight: 24,
-        fontWeight: '700',
-        letterSpacing: -0.2,
-    },
-    overlayMeta: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-    },
-    overlayMetaText: {
-        flex: 1,
-        color: 'rgba(255, 255, 255, 0.82)',
-        fontSize: 13,
-    },
-    amountBlock: {
-        alignItems: 'flex-end',
-    },
-    amount: {
-        color: '#FFFFFF',
-        fontSize: 19,
-        lineHeight: 24,
-        fontWeight: '700',
-        fontVariant: ['tabular-nums'],
-    },
-    amountCaption: {
-        color: 'rgba(255, 255, 255, 0.75)',
-        fontSize: 12,
-    },
-    statsRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 10,
-    },
-    stat: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 5,
-        flexShrink: 1,
-    },
-    statText: {
-        color: 'rgba(255, 255, 255, 0.92)',
-        fontSize: 12,
-        fontWeight: '500',
-        flexShrink: 1,
-    },
-    statTextAlert: {
-        color: '#FFB4AE',
-        fontWeight: '700',
-    },
-    overlayTrack: {
-        height: 4,
-        borderRadius: 2,
-        backgroundColor: 'rgba(255, 255, 255, 0.22)',
-        overflow: 'hidden',
-    },
-    overlayFill: {
-        height: '100%',
-        borderRadius: 2,
-    },
-    dots: {
-        flexDirection: 'row',
-        justifyContent: 'center',
-        gap: 5,
-    },
-    dot: {
-        width: 5,
-        height: 5,
-        borderRadius: 3,
-        backgroundColor: 'rgba(255, 255, 255, 0.45)',
-    },
-    dotActive: {
-        width: 14,
-        backgroundColor: '#FFFFFF',
-    },
-    // White bubble over the photo, like the reference's favourite button
-    optionsBubble: {
-        position: 'absolute',
-        top: 12,
-        right: 12,
-        width: 38,
-        height: 38,
-        borderRadius: 19,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#FFFFFF',
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.18,
-        shadowRadius: 6,
-        elevation: 4,
-    },
-    optionsBubblePressed: {
-        backgroundColor: '#E9EEF4',
     },
 })));

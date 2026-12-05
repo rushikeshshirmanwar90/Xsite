@@ -58,7 +58,8 @@ const TabLayout = () => {
         <Tabs.Screen
           name="dashboard"
           options={{
-            title: 'Dashboard',
+            title: 'Activity',
+            tabBarAccessibilityLabel: 'Activity dashboard',
             href: isStaff ? null : '/dashboard', // Hide for staff
             tabBarIcon: ({ focused, color }) => (
               <TabIcon focused={focused} color={color} activeIcon="pulse" inactiveIcon="pulse-outline" size={iconSize(22)} />
@@ -82,7 +83,8 @@ const TabLayout = () => {
         <Tabs.Screen
           name="staff"
           options={{
-            title: 'Staff',
+            title: 'Team',
+            tabBarAccessibilityLabel: 'Team and staff',
             href: isStaff ? null : '/staff', // Hide for staff
             tabBarIcon: ({ focused, color }) => (
               <TabIcon focused={focused} color={color} activeIcon="people" inactiveIcon="people-outline" size={iconSize(22)} />

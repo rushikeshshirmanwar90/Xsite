@@ -8,6 +8,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 interface ProjectPhotosProps {
   projectId?: string;
   clientId?: string;
+  /** Photos already loaded by the screen; when given, nothing is fetched here. */
+  photos?: string[] | null;
 }
 
 const THUMB_HEIGHT = 96;
@@ -18,12 +20,14 @@ const THUMB_WIDTH = Math.round(THUMB_HEIGHT * 1.618); // golden rectangle
  * on the project). Shows a swipeable strip; tapping a photo opens it full screen.
  * Renders nothing when the project has no photos.
  */
-const ProjectPhotos: React.FC<ProjectPhotosProps> = ({ projectId, clientId }) => {
-  const [photos, setPhotos] = useState<string[] | null>(null);
+const ProjectPhotos: React.FC<ProjectPhotosProps> = ({ projectId, clientId, photos: givenPhotos }) => {
+  const [fetchedPhotos, setPhotos] = useState<string[] | null>(null);
+  const external = givenPhotos !== undefined;
+  const photos = external ? givenPhotos : fetchedPhotos;
   const [viewerIndex, setViewerIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!projectId || !clientId) return;
+    if (external || !projectId || !clientId) return;
     let alive = true;
     apiClient
       .get(`/api/project`, { params: { id: projectId, clientId, excludeMaterials: true } })
@@ -35,11 +39,11 @@ const ProjectPhotos: React.FC<ProjectPhotosProps> = ({ projectId, clientId }) =>
     return () => {
       alive = false;
     };
-  }, [projectId, clientId]);
+  }, [projectId, clientId, external]);
 
   // Nothing to show (or still waiting for the company id)
   if (photos !== null && photos.length === 0) return null;
-  if (!projectId || !clientId) return null;
+  if (!external && (!projectId || !clientId)) return null;
 
   return (
     <View style={styles.wrap}>

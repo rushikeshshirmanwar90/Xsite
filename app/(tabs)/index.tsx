@@ -550,7 +550,10 @@ const Index: React.FC = () => {
                 params: {
                     id: proj._id ?? '',
                     name: proj.name,
-                    sectionData: JSON.stringify(secs)
+                    sectionData: JSON.stringify(secs),
+                    // Lets the details screen draw its header straight away
+                    coverImage: (proj.images ?? []).filter(Boolean)[0] ?? '',
+                    address: proj.address ?? '',
                 }
             });
         };
@@ -624,6 +627,8 @@ const Index: React.FC = () => {
                                     id: project._id ?? '',
                                     name: project.name,
                                     sectionData: JSON.stringify(sections),
+                                    coverImage: (project.images ?? []).filter(Boolean)[0] ?? '',
+                                    address: project.address ?? '',
                                     contractorId: contractor._id,
                                     contractorType: contractor.contractType,
                                     userId: user._id,
@@ -802,6 +807,9 @@ const Index: React.FC = () => {
     const anyFeatured = visibleProjects.some(p => p.isFeatured);
     const filterLabel = PROJECT_FILTERS.find(f => f.key === statusFilter)?.label ?? 'Active';
 
+    // One-tap filters; Completed only appears when there is something in it
+    const quickFilters = PROJECT_FILTERS.filter(f => f.key !== 'completed' || filterCounts.completed > 0 || statusFilter === 'completed');
+
     const selectFilter = (filter: ProjectFilter) => {
         setFilterOpen(false);
         if (filter === statusFilter) return;
@@ -934,8 +942,37 @@ const Index: React.FC = () => {
                         </View>
                         <View style={homeStyles.brandTextBlock}>
                             <Text style={homeStyles.brandTitle} numberOfLines={1}>{companyName.toUpperCase()}</Text>
-                            <Text style={homeStyles.brandSubtitle} numberOfLines={1}>{(companyPlace || 'Real estate').toUpperCase()}</Text>
+                            <Text style={homeStyles.brandSubtitle} numberOfLines={1}>Build · Manage · Grow</Text>
                         </View>
+                    </View>
+
+                    {/* Notifications and profile, right of the company name */}
+                    <View style={homeStyles.headerActions}>
+                        <Pressable
+                            style={({ pressed }) => [homeStyles.notifButton, pressed && homeStyles.notifButtonPressed]}
+                            onPress={openWarnings}
+                            accessibilityRole="button"
+                            accessibilityLabel={urgentPayments.count > 0
+                                ? `Notifications, ${urgentPayments.count} urgent payment${urgentPayments.count === 1 ? '' : 's'}`
+                                : 'Notifications'}
+                        >
+                            <Ionicons name="notifications-outline" size={22} color={Colors.textPrimary} />
+                            {urgentPayments.count > 0 && (
+                                <View style={homeStyles.notifBadge}>
+                                    <Text style={homeStyles.notifBadgeText}>
+                                        {urgentPayments.count > 99 ? '99+' : urgentPayments.count}
+                                    </Text>
+                                </View>
+                            )}
+                        </Pressable>
+                        <Pressable
+                            style={({ pressed }) => [homeStyles.avatarButton, pressed && homeStyles.avatarButtonPressed]}
+                            onPress={() => router.push('/(tabs)/profile' as any)}
+                            accessibilityRole="button"
+                            accessibilityLabel="Profile"
+                        >
+                            <Ionicons name="person" size={20} color={Colors.primaryText} />
+                        </Pressable>
                     </View>
                 </View>
 
@@ -957,7 +994,7 @@ const Index: React.FC = () => {
                     />
                 }
             >
-                {/* Greeting with notifications and profile, then search + filter */}
+                {/* Greeting, then search + filter */}
                 <View style={homeStyles.greetingRow}>
                     <View style={homeStyles.greeting}>
                         <Text style={homeStyles.greetingHi}>{firstName ? `Hi, ${firstName}` : 'Hi there'} 👋</Text>
@@ -969,35 +1006,6 @@ const Index: React.FC = () => {
                                 : 'Start your first project'}
                         </Text>
                     </View>
-                        <View style={homeStyles.headerActions}>
-                            <Pressable
-                                style={({ pressed }) => [homeStyles.notifButton, pressed && homeStyles.notifButtonPressed]}
-                                onPress={openWarnings}
-                                accessibilityRole="button"
-                                accessibilityLabel={urgentPayments.count > 0
-                                    ? `Notifications, ${urgentPayments.count} urgent payment${urgentPayments.count === 1 ? '' : 's'}`
-                                    : 'Notifications'}
-                            >
-                                <Ionicons name="notifications-outline" size={22} color={Colors.textPrimary} />
-                                {urgentPayments.count > 0 && (
-                                    <View style={homeStyles.notifBadge}>
-                                        <Text style={homeStyles.notifBadgeText}>
-                                            {urgentPayments.count > 99 ? '99+' : urgentPayments.count}
-                                        </Text>
-                                    </View>
-                                )}
-                            </Pressable>
-
-                            {/* Profile lives here instead of the tab bar */}
-                            <Pressable
-                                style={({ pressed }) => [homeStyles.avatarButton, pressed && homeStyles.avatarButtonPressed]}
-                                onPress={() => router.push('/(tabs)/profile' as any)}
-                                accessibilityRole="button"
-                                accessibilityLabel="Profile"
-                            >
-                                <Text style={homeStyles.avatarText}>{profileInitials}</Text>
-                            </Pressable>
-                        </View>
                 </View>
 
                 <View style={homeStyles.searchBar}>
@@ -1006,7 +1014,7 @@ const Index: React.FC = () => {
                         style={homeStyles.searchInput}
                         value={search}
                         onChangeText={setSearch}
-                        placeholder="Search projects or locations"
+                        placeholder="Search projects or locations…"
                         placeholderTextColor={Colors.textTertiary}
                         returnKeyType="search"
                         autoCorrect={false}
@@ -1031,16 +1039,40 @@ const Index: React.FC = () => {
                     </Pressable>
                 </View>
 
-                {statusFilter !== 'active' && (
-                    <Pressable
-                        onPress={() => selectFilter('active')}
-                        style={({ pressed }) => [homeStyles.filterChip, pressed && homeStyles.filterButtonPressed]}
-                        accessibilityRole="button"
-                        accessibilityLabel={`Showing ${filterLabel}. Tap to clear`}
+                {/* One-tap status filters */}
+                {projects.length > 0 && (
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        style={homeStyles.quickFilters}
+                        contentContainerStyle={homeStyles.quickFiltersContent}
                     >
-                        <Text style={homeStyles.filterChipText}>{filterLabel} · {filterCounts[statusFilter]}</Text>
-                        <Ionicons name="close" size={14} color={Colors.primaryText} />
-                    </Pressable>
+                        {quickFilters.map((f) => {
+                            const selected = f.key === statusFilter;
+                            return (
+                                <Pressable
+                                    key={f.key}
+                                    onPress={() => selectFilter(f.key)}
+                                    style={({ pressed }) => [
+                                        homeStyles.quickChip,
+                                        selected && homeStyles.quickChipSelected,
+                                        pressed && !selected && homeStyles.filterButtonPressed,
+                                    ]}
+                                    accessibilityRole="button"
+                                    accessibilityState={{ selected }}
+                                    accessibilityLabel={`${f.label}, ${filterCounts[f.key]} projects`}
+                                >
+                                    <Ionicons name={f.icon} size={15} color={selected ? Colors.textInverse : Colors.textSecondary} />
+                                    <Text style={[homeStyles.quickChipText, selected && homeStyles.quickChipTextSelected]}>
+                                        {f.label}
+                                    </Text>
+                                    <Text style={[homeStyles.quickChipCount, selected && homeStyles.quickChipTextSelected]}>
+                                        {filterCounts[f.key]}
+                                    </Text>
+                                </Pressable>
+                            );
+                        })}
+                    </ScrollView>
                 )}
 
                 {/* Urgent Payment Banner – collapsible, expanded by default */}
@@ -1183,7 +1215,16 @@ const Index: React.FC = () => {
                         </Pressable>
                     </View>
                 ) : visibleProjects.length > 0 ? (
-                    visibleProjects.map((project, index) => (
+                    <>
+                    <View style={homeStyles.listHeader}>
+                        <Text style={homeStyles.listTitle} accessibilityRole="header">
+                            {statusFilter === 'active' || statusFilter === 'all' ? 'Your sites' : filterLabel}
+                        </Text>
+                        <Text style={homeStyles.listCount}>
+                            {visibleProjects.length} {visibleProjects.length === 1 ? 'site' : 'sites'}
+                        </Text>
+                    </View>
+                    {visibleProjects.map((project, index) => (
                         <View key={project._id ?? index} style={homeStyles.cardSpacing}>
                             <ProjectCard
                                 project={project}
@@ -1195,7 +1236,8 @@ const Index: React.FC = () => {
                                 onStatusChange={handleStatusChange}
                             />
                         </View>
-                    ))
+                    ))}
+                    </>
                 ) : (
                     <View style={homeStyles.stateContainer}>
                         <View style={homeStyles.stateIconBadge}>
@@ -1301,8 +1343,8 @@ const homeStyles = themed(() => (StyleSheet.create({
     // Fixed top bar
     topBar: {
         backgroundColor: Colors.background,
-        paddingHorizontal: 20,
-        paddingTop: 8,
+        paddingHorizontal: 16,
+        paddingTop: 16,
         paddingBottom: 12,
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: 'transparent',
@@ -1324,13 +1366,19 @@ const homeStyles = themed(() => (StyleSheet.create({
         gap: 12,
     },
     brandLogo: {
-        width: 44,
-        height: 44,
+        width: 42,
+        height: 42,
         borderRadius: 13,
-        backgroundColor: Colors.primary,
+        backgroundColor: '#14202E',
         alignItems: 'center',
         justifyContent: 'center',
         overflow: 'hidden',
+        // soft lift so the mark reads as a badge
+        shadowColor: '#0F172A',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.12,
+        shadowRadius: 6,
+        elevation: 3,
     },
     brandLogoWithImage: {
         backgroundColor: '#FFFFFF', // logos are drawn for a light background
@@ -1342,8 +1390,8 @@ const homeStyles = themed(() => (StyleSheet.create({
         height: '82%',
     },
     brandLogoText: {
-        color: Colors.onPrimary,
-        fontSize: 15,
+        color: '#E8B04B',
+        fontSize: 16,
         fontWeight: '700',
         letterSpacing: 0.3,
     },
@@ -1352,25 +1400,25 @@ const homeStyles = themed(() => (StyleSheet.create({
     },
     // Company wordmark: spaced capitals, like a printed letterhead
     brandTitle: {
-        fontSize: 15,
-        fontWeight: '700',
+        fontSize: 17,
+        fontWeight: '800',
         color: Colors.textPrimary,
-        letterSpacing: 1.6,
+        letterSpacing: 1.3,
     },
     brandSubtitle: {
-        fontSize: 11,
+        fontSize: 13,
         color: Colors.textSecondary,
-        fontWeight: '600',
-        letterSpacing: 1.4,
-        marginTop: 2,
+        fontWeight: '500',
+        letterSpacing: 0.2,
+        marginTop: 1,
     },
 
     // Greeting
     greetingRow: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        gap: 12,
-        marginTop: 6,
+        gap: 10,
+        marginTop: 10,
     },
     greeting: {
         flex: 1,
@@ -1381,12 +1429,12 @@ const homeStyles = themed(() => (StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 10,
-        height: 56,
-        marginTop: 22,
-        marginBottom: 22,
-        paddingLeft: 18,
-        paddingRight: 8,
-        borderRadius: 28,
+        height: 55,
+        marginTop: 16,
+        marginBottom: 16,
+        paddingLeft: 16,
+        paddingRight: 6,
+        borderRadius: 21,
         backgroundColor: Colors.surface,
         borderWidth: StyleSheet.hairlineWidth,
         borderColor: Colors.border,
@@ -1461,14 +1509,19 @@ const homeStyles = themed(() => (StyleSheet.create({
         letterSpacing: -0.35,
     },
     notifButton: {
-        width: 44,
-        height: 44,
-        borderRadius: 22,
+        width: 42,
+        height: 42,
+        borderRadius: 21,
         backgroundColor: Colors.surface,
         alignItems: 'center',
         justifyContent: 'center',
-        borderWidth: 1,
+        borderWidth: StyleSheet.hairlineWidth,
         borderColor: Colors.border,
+        shadowColor: '#0F172A',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 6,
+        elevation: 1,
     },
     headerActions: {
         flexDirection: 'row',
@@ -1476,9 +1529,9 @@ const homeStyles = themed(() => (StyleSheet.create({
         gap: 10,
     },
     avatarButton: {
-        width: 44,
-        height: 44,
-        borderRadius: 22,
+        width: 42,
+        height: 42,
+        borderRadius: 21,
         backgroundColor: Colors.primaryLight,
         borderWidth: 1,
         borderColor: Colors.primaryBorder,
@@ -1601,12 +1654,71 @@ const homeStyles = themed(() => (StyleSheet.create({
         flex: 1,
     },
     scrollContent: {
-        paddingHorizontal: 20,
-        paddingTop: 12,
+        paddingHorizontal: 16,
+        paddingTop: 10,
         paddingBottom: 32,
     },
     cardSpacing: {
         marginBottom: 16,
+    },
+
+    // Quick status filters
+    quickFilters: {
+        marginHorizontal: -16,
+        marginBottom: 16,
+        flexGrow: 0,
+    },
+    quickFiltersContent: {
+        paddingHorizontal: 16,
+        gap: 10,
+    },
+    quickChip: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        height: 34,
+        paddingHorizontal: 13,
+        borderRadius: 17,
+        backgroundColor: Colors.surface,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: Colors.border,
+    },
+    quickChipSelected: {
+        backgroundColor: Colors.textPrimary,
+        borderColor: Colors.textPrimary,
+    },
+    quickChipText: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: Colors.textPrimary,
+    },
+    quickChipCount: {
+        fontSize: 12,
+        fontWeight: '700',
+        color: Colors.textTertiary,
+        fontVariant: ['tabular-nums'],
+    },
+    quickChipTextSelected: {
+        color: Colors.textInverse,
+    },
+
+    // List header
+    listHeader: {
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        justifyContent: 'space-between',
+        marginBottom: 10,
+    },
+    listTitle: {
+        fontSize: 17,
+        fontWeight: '700',
+        color: Colors.textPrimary,
+        letterSpacing: -0.3,
+    },
+    listCount: {
+        fontSize: 13,
+        fontWeight: '500',
+        color: Colors.textSecondary,
     },
 
     // Urgent payments

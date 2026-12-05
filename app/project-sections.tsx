@@ -2,7 +2,13 @@ import { domain } from '@/lib/domain';
 import { Colors, themed } from '@/constants/theme';
 import { getClientId } from '@/functions/clientId';
 import { ProjectSection } from '@/types/project';
-import ProjectPhotos from '@/components/ProjectPhotos';
+import ProjectHero, { HERO_OVERLAP, PULL_TO_VIEW, ProjectTopBar, TOP_BAR_HEIGHT, heroHeight, type HeroStatus } from '@/components/ProjectHero';
+import * as Haptics from 'expo-haptics';
+
+/** Hidden space above the header that pulling down scrolls into (Fibonacci 233). */
+const PULL_ZONE = 233;
+import PhotoViewer from '@/components/PhotoViewer';
+import { useScheme } from '@/components/ThemeRoot';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, isStaff, StaffUser, useUser } from '@/hooks/useUser';
 import { Ionicons } from '@expo/vector-icons';
@@ -30,6 +36,7 @@ import {
   UIManager,
   View,
   Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
@@ -344,6 +351,38 @@ const ProjectSections = () => {
   const rowHouseName = Array.isArray(params.rowHouseName) ? params.rowHouseName[0] : params.rowHouseName;
   const isRowHouseMode = !!rowHouseId;
 
+  // Cover photo and address: passed by Home so the header draws at once, then
+  // confirmed (with budget figures) from the project record.
+  const paramCover = typeof params.coverImage === 'string' ? params.coverImage : '';
+  const paramAddress = typeof params.address === 'string' ? params.address : '';
+  const [projectInfo, setProjectInfo] = useState<{
+    images: string[];
+    address?: string;
+    budget?: number;
+    spent?: number;
+    projectType?: string;
+  } | null>(null);
+  const coverImage: string | null = projectInfo?.images.length ? projectInfo.images[0] : (paramCover || null);
+  const projectAddress = projectInfo?.address || paramAddress;
+  const [photoViewerOpen, setPhotoViewerOpen] = useState(false);
+  const [photoIndex, setPhotoIndex] = useState(0);
+
+  // ── Pull down on the header to open the photos ──────────────────────────────
+  // Uses the scroll view's own native scrolling, so it can't fight other gestures:
+  // a hidden zone of PULL_ZONE points sits above the header and the page starts
+  // scrolled past it. Pulling down scrolls into that zone; the header photo
+  // stretches to fill it. Letting go past PULL_TO_VIEW opens the viewer, otherwise
+  // the page settles back.
+  const scrollRef = useRef<any>(null);
+  const [pullArmed, setPullArmed] = useState(false);
+  const pullArmedRef = useRef(false);
+  const [positioned, setPositioned] = useState(Platform.OS === 'ios');
+  const openingRef = useRef(false);
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const [barSolid, setBarSolid] = useState(false);
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const scheme = useScheme();
+
   const [sections, setSections] = useState<ProjectSection[]>([]);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newSectionName, setNewSectionName] = useState('');
@@ -386,6 +425,26 @@ const ProjectSections = () => {
       try { setResolvedClientId((await getClientId()) || ''); } catch { setResolvedClientId(''); }
     })();
   }, []);
+
+  useEffect(() => {
+    if (!projectIdStr || !resolvedClientId) return;
+    let alive = true;
+    apiClient
+      .get('/api/project', { params: { id: projectIdStr, clientId: resolvedClientId, excludeMaterials: true } })
+      .then((res) => {
+        const d = (res.data as any)?.data;
+        if (!alive || !d) return;
+        setProjectInfo({
+          images: Array.isArray(d.images) ? d.images.filter(Boolean) : [],
+          address: d.address,
+          budget: typeof d.budget === 'number' ? d.budget : undefined,
+          spent: typeof d.spent === 'number' ? d.spent : undefined,
+          projectType: d.projectType,
+        });
+      })
+      .catch(() => alive && setProjectInfo({ images: [] }));
+    return () => { alive = false; };
+  }, [projectIdStr, resolvedClientId]);
 
   useEffect(() => {
     console.log('🔍 [DEBUG] projectCompleted state changed to:', projectCompleted);
@@ -766,6 +825,8 @@ const ProjectSections = () => {
         name: name as string,
         rowHouseId: rhId,
         rowHouseName: section.name,
+        coverImage: coverImage ?? '',
+        address: projectAddress ?? '',
         sectionData: JSON.stringify([]),
         ...(materialAvailable ? { materialAvailable: materialAvailable as string } : {}),
         ...(materialUsed ? { materialUsed: materialUsed as string } : {}),
@@ -1065,65 +1126,145 @@ const ProjectSections = () => {
   const totalCount = sections.length;
   const progressPct = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
+  // ── Header / summary values ─────────────────────────────────────────────────
+  const insetTop = insets.top;
+  const heroH = heroHeight(!!coverImage, windowWidth, insetTop);
+  const solidAt = heroH - HERO_OVERLAP - insetTop - TOP_BAR_HEIGHT;
+  const heroStatus: HeroStatus = projectCompleted ? 'completed' : projectInfo?.projectType === 'upcoming' ? 'upcoming' : 'ongoing';
+  const budget = projectInfo?.budget ?? 0;
+  const spent = projectInfo?.spent ?? 0;
+  const usedPct = budget > 0 ? (spent / budget) * 100 : 0;
+  const usedTone = usedPct > 90 ? Colors.errorText : usedPct > 70 ? Colors.warningText : Colors.successText;
+  const inr = (v: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v);
+  const showSummary = totalCount > 0 || budget > 0;
+  const heroPhotos: string[] = projectInfo?.images.length ? projectInfo.images : (paramCover ? [paramCover] : []);
+  // Header positions with the hidden pull zone taken out: < 0 while pulling down
+  const pageY = scrollY.interpolate({ inputRange: [0, PULL_ZONE], outputRange: [-PULL_ZONE, 0], extrapolate: 'extend' });
+  const pageScroll = pageY.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolateLeft: 'clamp', extrapolateRight: 'extend' });
+  const pullDistance = pageY.interpolate({ inputRange: [-PULL_ZONE, 0], outputRange: [PULL_ZONE, 0], extrapolate: 'clamp' });
+
+  const settle = () => scrollRef.current?.scrollTo({ y: PULL_ZONE, animated: true });
+
+  // Stretch the photo all the way, then fade the viewer in over it
+  const openPhotos = (at: number) => {
+    if (openingRef.current) return;
+    openingRef.current = true;
+    setPhotoIndex(at);
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+    setTimeout(() => {
+      setPhotoViewerOpen(true);
+      // Put the page back behind the viewer once it has faded in
+      setTimeout(() => {
+        scrollRef.current?.scrollTo({ y: PULL_ZONE, animated: false });
+        openingRef.current = false;
+      }, 350);
+    }, 260);
+  };
+
+  const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+    useNativeDriver: true,
+    listener: (e: any) => {
+      const y = e.nativeEvent.contentOffset.y - PULL_ZONE;
+      const solid = y > solidAt - 21;
+      if (solid !== barSolid) setBarSolid(solid);
+      const armed = heroPhotos.length > 0 && -y >= PULL_TO_VIEW && !openingRef.current;
+      if (armed !== pullArmedRef.current) {
+        pullArmedRef.current = armed;
+        setPullArmed(armed);
+        if (armed && Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+      }
+    },
+  });
+
+  // Finger lifted: open the photos if pulled far enough, else settle back
+  const onScrollEndDrag = (e: any) => {
+    const y = e.nativeEvent.contentOffset.y;
+    if (y >= PULL_ZONE - 1 || openingRef.current) return;
+    if (pullArmedRef.current) openPhotos(photoIndex);
+    else settle();
+  };
+  // A fling that drifted into the pull zone settles back too
+  const onMomentumScrollEnd = (e: any) => {
+    if (!openingRef.current && e.nativeEvent.contentOffset.y < PULL_ZONE - 1) settle();
+  };
+
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="dark-content" backgroundColor={Colors.surface} />
-      {/* ── Header (white, flat) ────────────────────────────────────────────── */}
-      <View style={styles.header}>
-        <SafeAreaView edges={['top']}>
-          <View style={styles.headerInner}>
-            {/* Back */}
-            <TouchableOpacity onPress={() => router.back()} style={styles.backBtn} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Back">
-              <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
-            </TouchableOpacity>
+      <StatusBar barStyle={barSolid && scheme !== 'dark' ? 'dark-content' : 'light-content'} />
 
-            {/* Title block */}
-            <View style={styles.headerCenter}>
-              <Text style={styles.headerProjectName} numberOfLines={1}>
-                {isRowHouseMode ? rowHouseName : name}
-              </Text>
-              <Text style={styles.headerSubtitle}>
-                {isRowHouseMode ? `Row House · Buildings` : 'Project Sections'}
-              </Text>
-            </View>
-
-            {/* Add Section */}
-            <TouchableOpacity
-              onPress={() => setShowAddModal(true)}
-              style={styles.headerAddBtn}
-              activeOpacity={0.85}
-              accessibilityRole="button"
-              accessibilityLabel={isRowHouseMode ? 'Add building' : 'Add section'}
-            >
-              <Ionicons name="add" size={24} color={Colors.onPrimary} />
-            </TouchableOpacity>
-          </View>
-
-          {/* Progress Bar */}
-          {totalCount > 0 && (
-            <View style={styles.progressBlock}>
-              <View style={styles.progressLabelRow}>
-                <Text style={styles.progressLabel}>{completedCount} of {totalCount} sections completed</Text>
-                <Text style={styles.progressPct}>{Math.round(progressPct)}%</Text>
-              </View>
-              <View style={styles.progressTrack}>
-                <View style={[styles.progressFill, { width: `${progressPct}%` }]} />
-              </View>
-            </View>
-          )}
-        </SafeAreaView>
-      </View>
-
-      {/* ── Section List ─────────────────────────────────────────────────────── */}
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
+      {/* ── Section List, under a full-bleed project header ───────────────────── */}
+      <Animated.ScrollView
+        ref={scrollRef}
+        style={[styles.scrollView, !positioned && { opacity: 0 }]}
+        contentContainerStyle={styles.scrollContentHero}
         showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        onScrollEndDrag={onScrollEndDrag}
+        onMomentumScrollEnd={onMomentumScrollEnd}
+        scrollEventThrottle={16}
+        // Start scrolled past the hidden pull zone
+        contentOffset={{ x: 0, y: PULL_ZONE }}
+        onContentSizeChange={() => {
+          if (positioned) return;
+          scrollRef.current?.scrollTo({ y: PULL_ZONE, animated: false });
+          requestAnimationFrame(() => setPositioned(true));
+        }}
+        overScrollMode="never"
       >
-        {/* Site photos uploaded from the owner portal */}
-        {!isRowHouseMode && (
-          <ProjectPhotos projectId={Array.isArray(id) ? id[0] : id} clientId={resolvedClientId || undefined} />
+        {/* Hidden pull zone: the stretched header photo fills it while pulling */}
+        <View style={{ height: PULL_ZONE }} />
+        <ProjectHero
+          title={(isRowHouseMode ? rowHouseName : name) as string || 'Project'}
+          eyebrow={isRowHouseMode ? `Row house · ${name ?? ''}` : undefined}
+          address={projectAddress}
+          status={isRowHouseMode ? undefined : heroStatus}
+          photos={heroPhotos}
+          scrollY={pageScroll}
+          insetTop={insetTop}
+          onPressPhoto={heroPhotos.length ? openPhotos : undefined}
+          onIndexChange={setPhotoIndex}
+          pull={pullDistance}
+          pullArmed={pullArmed}
+        />
+
+        <View style={styles.body}>
+        {/* Summary card overlapping the header: section progress and budget */}
+        {showSummary ? (
+          <View style={styles.summaryCard}>
+            {totalCount > 0 && (
+              <View>
+                <View style={styles.progressLabelRow}>
+                  <Text style={styles.summaryTitle}>{isRowHouseMode ? 'Buildings' : 'Sections'} progress</Text>
+                  <Text style={styles.progressPct}>{Math.round(progressPct)}%</Text>
+                </View>
+                <View style={styles.progressTrack}>
+                  <View style={[styles.progressFill, { width: `${progressPct}%` }]} />
+                </View>
+                <Text style={styles.progressLabel}>{completedCount} of {totalCount} completed</Text>
+              </View>
+            )}
+            {budget > 0 && !isRowHouseMode && (
+              <View style={[styles.summaryStats, totalCount > 0 && styles.summaryStatsDivided]}>
+                <View style={styles.summaryStat}>
+                  <Text style={styles.summaryStatLabel}>Spent</Text>
+                  <Text style={styles.summaryStatValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{inr(spent)}</Text>
+                </View>
+                <View style={styles.summaryStatDivider} />
+                <View style={styles.summaryStat}>
+                  <Text style={styles.summaryStatLabel}>Budget</Text>
+                  <Text style={styles.summaryStatValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{inr(budget)}</Text>
+                </View>
+                <View style={styles.summaryStatDivider} />
+                <View style={styles.summaryStat}>
+                  <Text style={styles.summaryStatLabel}>Used</Text>
+                  <Text style={[styles.summaryStatValue, { color: usedTone }]} numberOfLines={1}>{usedPct.toFixed(1)}%</Text>
+                </View>
+              </View>
+            )}
+          </View>
+        ) : (
+          <View style={{ height: HERO_OVERLAP }} />
         )}
 
         {/* Section list heading + project-wide material stock (shared by all sections) */}
@@ -1184,9 +1325,40 @@ const ProjectSections = () => {
           </View>
         )}
 
-        {/* Keeps the last section clear of the home indicator */}
-        <View style={{ height: insets.bottom + 24 }} />
-      </ScrollView>
+        {/* Keeps the last section clear of the floating Add button and the home indicator */}
+        <View style={{ height: insets.bottom + 16 + 55 + 26 }} />
+        </View>
+      </Animated.ScrollView>
+
+      {/* Back / add buttons over the header; a solid title bar fades in on scroll */}
+      <ProjectTopBar
+        title={(isRowHouseMode ? rowHouseName : name) as string || 'Project'}
+        scrollY={pageScroll}
+        solidAt={solidAt}
+        insetTop={insetTop}
+        onBack={() => router.back()}
+      />
+
+      {/* Floating Add button */}
+      <TouchableOpacity
+        style={[styles.fab, { bottom: insets.bottom + 16 }]}
+        activeOpacity={0.85}
+        onPress={() => setShowAddModal(true)}
+        accessibilityRole="button"
+        accessibilityLabel={isRowHouseMode ? 'Add building' : 'Add section'}
+      >
+        <Ionicons name="add" size={30} color={Colors.textInverse} />
+      </TouchableOpacity>
+
+      {heroPhotos.length > 0 && (
+        <PhotoViewer
+          visible={photoViewerOpen}
+          images={heroPhotos}
+          initialIndex={photoIndex}
+          onClose={() => setPhotoViewerOpen(false)}
+          title="Photos"
+        />
+      )}
 
       {/* Animated report generation overlay */}
       <ReportGeneratingOverlay visible={reportGenerating} label={reportGeneratingLabel} />
@@ -1555,11 +1727,36 @@ const styles = themed(() => (StyleSheet.create({
 
   // Progress
   progressBlock: { paddingHorizontal: 16, marginTop: 16 },
-  progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 7 },
-  progressLabel: { fontSize: 13, color: Colors.textSecondary, fontWeight: '500' },
+  progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
+  progressLabel: { fontSize: 13, color: Colors.textSecondary, fontWeight: '500', marginTop: 6 },
   progressPct: { fontSize: 13, fontWeight: '700', color: Colors.primaryText, fontVariant: ['tabular-nums'] },
   progressTrack: { height: 6, backgroundColor: Colors.fill, borderRadius: 3, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 3, backgroundColor: Colors.primary },
+
+  // Summary card that overlaps the bottom of the hero (golden-ratio steps: 10 · 16 · 26, radius 21)
+  body: { paddingHorizontal: 16 },
+  summaryCard: {
+    marginTop: -HERO_OVERLAP,
+    marginBottom: 26,
+    padding: 16,
+    borderRadius: 21,
+    backgroundColor: Colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.borderLight,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.08,
+    shadowRadius: 26,
+    elevation: 6,
+  },
+  summaryTitle: { fontSize: 15, fontWeight: '700', color: Colors.textPrimary },
+  summaryStats: { flexDirection: 'row' },
+  summaryStatsDivided: { marginTop: 16, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border },
+  summaryStat: { flex: 1, gap: 3, paddingRight: 6 },
+  summaryStatDivider: { width: StyleSheet.hairlineWidth, backgroundColor: Colors.border, marginRight: 16 },
+  summaryStatLabel: { fontSize: 13, fontWeight: '500', color: Colors.textSecondary },
+  summaryStatValue: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: Colors.textPrimary, fontVariant: ['tabular-nums'] },
+  scrollContentHero: { paddingBottom: 0 },
 
   // Scroll
   scrollView: { flex: 1 },
@@ -1660,7 +1857,22 @@ const styles = themed(() => (StyleSheet.create({
   completionBtnText: { fontSize: 15, fontWeight: '700', color: Colors.primaryText },
   completionBtnTextDone: { color: Colors.successText },
 
-  // FAB
+  // Floating Add button: 55 (21 · φ²) navy circle, bottom right
+  fab: {
+    position: 'absolute',
+    right: 16,
+    width: 55,
+    height: 55,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.textPrimary,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.28,
+    shadowRadius: 13,
+    elevation: 10,
+  },
 
   // Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'flex-end' },

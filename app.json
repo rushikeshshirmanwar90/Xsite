@@ -4,7 +4,7 @@
     "slug": "site_Ex",
     "owner": "codewithrushi",
     "version": "1.4.5",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "xsite",
     "userInterfaceStyle": "automatic",
@@ -55,6 +55,12 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "PORTRAIT_UP"
+        }
+      ],
       [
         "expo-notifications",
         {
