@@ -33,9 +33,14 @@ export const getUser = async (email: string, userType: string): Promise<UserData
     console.log("   UserType:", userType);
 
     // ✅ FIX: Use correct endpoint based on userType
-    // For clients, use /api/clients (plural) which supports email query
+    // For clients, use /api/clients (plural) which supports email query.
+    // Customers (flat/house buyers) and vendors (shops) read their own profile from the token.
     const endpoint =
-      userType === "clients"
+      userType === "customer"
+        ? `/api/customer/me`
+        : userType === "vendor"
+        ? `/api/vendor/me`
+        : userType === "clients"
         ? `/api/clients?email=${email}`
         : `/api/${userType}?email=${email}`;
 

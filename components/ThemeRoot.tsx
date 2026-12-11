@@ -2,10 +2,9 @@ import { getColorScheme, getPalette, setColorScheme, type ColorScheme } from '@/
 import { DarkTheme, DefaultTheme, ThemeProvider, type Theme } from '@react-navigation/native';
 import * as SystemUI from 'expo-system-ui';
 import React, { createContext, useContext, useEffect, useMemo } from 'react';
-import { useColorScheme } from 'react-native';
 
-// Follows the phone's appearance (light / dark). There is deliberately no
-// in-app switch: people set this once for the whole system.
+// The app uses the light theme only; the phone's dark mode setting is ignored.
+// (Screens still build styles with themed(), so a dark mode could return later.)
 
 const SchemeContext = createContext<ColorScheme>(getColorScheme());
 
@@ -30,8 +29,8 @@ const navigationTheme = (scheme: ColorScheme): Theme => {
 };
 
 export function ThemeRoot({ children }: { children: React.ReactNode }) {
-  const system = useColorScheme();
-  const scheme: ColorScheme = system === 'dark' ? 'dark' : 'light';
+  // Light only: the app keeps its light look even when the phone is in dark mode
+  const scheme: ColorScheme = 'light';
 
   // Set before anything below renders, so every Colors / themed() read this
   // render already resolves to the new appearance

@@ -1,5 +1,5 @@
 import { Colors, themed } from '@/constants/theme';
-import FloatingActionMenu, { type FloatingAction } from '@/components/FloatingActionMenu';
+import { useReportsContext } from '@/components/reports/reportsStore';
 import {
   TAB_BAR_FAB_RISE,
   TAB_BAR_FAB_SIZE,
@@ -10,7 +10,7 @@ import {
 } from '@/components/tabBarMetrics';
 import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs';
-import React, { useState, useSyncExternalStore } from 'react';
+import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
@@ -18,60 +18,34 @@ export { TAB_BAR_FAB_SIZE, TAB_BAR_HEIGHT, TAB_BAR_SIDE, tabBarBottom, useTabBar
 
 // Floating tab bar: every tab shows its icon and label; the active one sits in a
 // filled tile with an underline. The Add tab is a round button raised above the
-// middle of the bar. Reports (admins and active partners) opens the analytics menu.
+// middle of the bar. Reports (admins and active partners) opens the Reports tab,
+// which sits last in the bar and only appears once Home says the user has reports.
 
-// Home owns the analytics actions (they open its project pickers), so it hands
-// them to the bar. null = this user has no Reports menu.
-let barActions: FloatingAction[] | null = null;
-const listeners = new Set<() => void>();
-export const setTabBarActions = (actions: FloatingAction[] | null) => {
-  if (barActions === actions) return;
-  barActions = actions;
-  listeners.forEach((l) => l());
-};
-const subscribe = (l: () => void) => {
-  listeners.add(l);
-  return () => listeners.delete(l);
-};
-const useTabBarActions = () => useSyncExternalStore(subscribe, () => barActions, () => barActions);
-
-// Time for Home to come into view before its picker opens
-const SWITCH_TO_HOME_DELAY = 280;
 const ADD_ROUTE = 'add-project';
+const REPORTS_ROUTE = 'reports';
 
 const haptic = () => {
   if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
 };
 
 export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
-  const actions = useTabBarActions();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const reports = useReportsContext();
   // Where the Add slot sits in the bar, so the raised button lines up over it
   const [addSlot, setAddSlot] = useState<{ x: number; width: number } | null>(null);
   // `href: null` screens aren't listed, so nothing may be focused
   const current = state.routes[state.index] as (typeof state.routes)[number] | undefined;
-  const homeRoute = state.routes.find((r) => r.name === 'index');
+  const reportsRoute = reports ? state.routes.find((r) => r.name === REPORTS_ROUTE) : undefined;
+  const reportsFocused = !!reportsRoute && current?.key === reportsRoute.key;
 
-  // Run each action on Home, switching there first when another tab is open
-  const menuActions = actions?.map((action) => ({
-    ...action,
-    onPress: () => {
-      if (current?.name === 'index' || !homeRoute) {
-        action.onPress();
-        return;
-      }
-      navigateToTab(homeRoute.key);
-      setTimeout(action.onPress, SWITCH_TO_HOME_DELAY);
-    },
-  }));
-
+  // Reports is drawn separately at the end of the bar
   const visibleRoutes = state.routes.filter(
-    (route) => StyleSheet.flatten(descriptors[route.key].options.tabBarItemStyle)?.display !== 'none'
+    (route) =>
+      route.name !== REPORTS_ROUTE &&
+      StyleSheet.flatten(descriptors[route.key].options.tabBarItemStyle)?.display !== 'none'
   );
   const addRoute = visibleRoutes.find((r) => r.name === ADD_ROUTE);
 
   const pressRoute = (routeKey: string, focused: boolean) => {
-    setMenuOpen(false);
     const event = emitter.emit({ type: 'tabPress', target: routeKey, canPreventDefault: true });
     if (!focused && !event.defaultPrevented) {
       haptic();
@@ -112,7 +86,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
         <View style={styles.bar} accessibilityRole="tablist">
           {visibleRoutes.map((route) => {
             const { options } = descriptors[route.key];
-            const focused = current?.key === route.key && !menuOpen;
+            const focused = current?.key === route.key;
             const label = typeof options.title === 'string' ? options.title : route.name;
             const onLongPress = () => emitter.emit({ type: 'tabLongPress', target: route.key });
 
@@ -150,24 +124,20 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
             });
           })}
 
-          {menuActions &&
+          {reportsRoute &&
             renderItem({
-              key: 'reports',
+              key: reportsRoute.key,
               label: 'Reports',
-              focused: menuOpen,
-              role: 'button',
+              focused: reportsFocused,
               icon: (
                 <Ionicons
-                  name={menuOpen ? 'stats-chart' : 'stats-chart-outline'}
+                  name={reportsFocused ? 'stats-chart' : 'stats-chart-outline'}
                   size={20}
-                  color={String(menuOpen ? Colors.textInverse : Colors.textSecondary)}
+                  color={String(reportsFocused ? Colors.textInverse : Colors.textSecondary)}
                 />
               ),
-              onPress: () => {
-                haptic();
-                setMenuOpen((o) => !o);
-              },
-              accessibilityLabel: menuOpen ? 'Close reports menu' : 'Reports',
+              onPress: () => pressRoute(reportsRoute.key, reportsFocused),
+              accessibilityLabel: 'Reports',
             })}
         </View>
 
@@ -188,8 +158,6 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
         )}
       </View>
 
-      {/* After the bar so its backdrop dims the bar too */}
-      {menuActions && <FloatingActionMenu actions={menuActions} open={menuOpen} onClose={() => setMenuOpen(false)} />}
     </>
   );
 }

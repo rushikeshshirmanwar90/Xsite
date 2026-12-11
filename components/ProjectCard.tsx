@@ -112,6 +112,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onViewDetails, userT
                 } else {
                     // Fallback to toggle logic if API doesn't return the new status
                     setProjectCompleted(!projectCompleted);
+                    if (project._id) onStatusChange?.(project._id, { isCompleted: !projectCompleted });
                     toast.success(responseData.message || `Project completion updated successfully`);
                 }
             } else {

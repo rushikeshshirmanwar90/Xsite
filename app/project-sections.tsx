@@ -11,12 +11,14 @@ import PhotoViewer from '@/components/PhotoViewer';
 import { useScheme } from '@/components/ThemeRoot';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, isStaff, StaffUser, useUser } from '@/hooks/useUser';
+import { customerUpdateNewHref } from '@/constants/customerRoutes';
+import LinkCustomerModal, { type LinkCustomerTarget } from '@/components/customer/LinkCustomerModal';
+import { linkErrorMessage, unlinkCustomer } from '@/services/customerLinkService';
 import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PDFReportGenerator } from '@/utils/pdfReportGenerator';
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
+import { contractorDisplayName, shareContractorReport } from '@/utils/contractorReport';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -54,7 +56,13 @@ const OPTION_CONFIG: Record<string, { icon: string; color: string; bg: string; l
   equipmentCost: { icon: 'hardware-chip', color: Colors.primaryText, bg: Colors.primaryLight, label: 'Equipment' },
   otherCost: { icon: 'cash', color: Colors.errorText, bg: Colors.errorLight, label: 'Other' },
   report: { icon: 'bar-chart', color: Colors.warningText, bg: Colors.orangeLight, label: 'Cost Report' },
+  linkCustomer: { icon: 'person-add', color: Colors.primaryText, bg: Colors.primaryLight, label: 'Link customer' },
+  unlinkCustomer: { icon: 'person-remove', color: Colors.warningText, bg: Colors.warningLight, label: 'Unlink customer' },
+  customerUpdate: { icon: 'paper-plane', color: Colors.tealText, bg: Colors.tealLight, label: 'Update to Customer' },
 }));
+
+// Sections whose buyers can receive "Update to Customer" (apartment buildings; houses in row-house mode)
+const isBuildingType = (type?: string) => ['building', 'buildings'].includes((type || '').trim().toLowerCase());
 
 const MATERIAL_SUB_OPTIONS = themed(() => ([
   { key: 'available', icon: 'cube-outline', color: Colors.purpleText, bg: Colors.background, label: 'Material Available', desc: 'View all imported materials' },
@@ -199,6 +207,11 @@ const houseNumber = (name?: string) => {
 
 const sortHousesAsc = <T extends { name?: string }>(list: T[]): T[] =>
   [...list].sort((a, b) => houseNumber(a.name) - houseNumber(b.name));
+
+// A house inside a row house, with the buyer linked to it in the customer app
+type HouseSection = ProjectSection & {
+  ownerInfo?: { customerId: string; name?: string; phone?: string; email?: string } | null;
+};
 
 type SectionOption = {
   key: string;
@@ -473,6 +486,8 @@ const ProjectSections = () => {
         sectionId: b._id,
         name: toHouseLabel(b.name),
         type: 'Buildings',
+        // The buyer linked to this house in the customer app, if any
+        ownerInfo: b.ownerInfo?.customerId ? b.ownerInfo : null,
       }));
       setSections(mapped);
     } catch (error) {
@@ -673,12 +688,7 @@ const ProjectSections = () => {
   };
 
   // ── Contractor picker helpers ────────────────────────────────────────────────
-  const getContractorDisplayName = (c: any) => {
-    const s = c.staffId;
-    if (!s) return 'Contractor';
-    if (typeof s === 'string') return s;
-    return [s.firstName, s.lastName].filter(Boolean).join(' ') || 'Contractor';
-  };
+  const getContractorDisplayName = contractorDisplayName;
 
   const allPickerSelected = contractorList.length > 0 && selectedForReport.size === contractorList.length;
   const toggleSelectAll = () => setSelectedForReport(
@@ -691,62 +701,14 @@ const ProjectSections = () => {
   });
 
   const fmtCurrency = (v: number) => `₹${v.toLocaleString('en-IN')}`;
-  const fmtDateRpt = (d: string) => {
-    try { return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }); } catch { return d; }
-  };
-
-  const paymentRowsHTML = (payments: any[]) => {
-    if (!payments?.length) return '';
-    const byDate: Record<string, any[]> = {};
-    payments.forEach(p => { const k = new Date(p.paymentDate).toDateString(); (byDate[k] = byDate[k] || []).push(p); });
-    return Object.entries(byDate).sort(([a], [b]) => new Date(a).getTime() - new Date(b).getTime()).map(([date, ps]) => {
-      const dayTotal = ps.reduce((s, p) => s + p.amount, 0);
-      return `<tr style="background:#059669;"><td colspan="3" style="padding:10px;color:white;font-weight:600;font-size:13px;">💰 ${fmtDateRpt(date)} — Paid: ${fmtCurrency(dayTotal)}</td></tr>`
-        + ps.map(p => `<tr style="background:#f0fdf4;"><td style="padding:8px;border:1px solid #e2e8f0;font-size:12px;"><span style="background:#dcfce7;color:#166534;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;">${(p.paymentType || 'payment').toUpperCase()}</span></td><td style="padding:8px;border:1px solid #e2e8f0;font-size:12px;">${p.notes || 'Payment recorded'}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:right;font-weight:600;color:#059669;font-size:12px;">${fmtCurrency(p.amount)}</td></tr>`).join('');
-    }).join('');
-  };
-
-  const buildReportHTML = (selected: any[]) => {
-    const now = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' } as any);
-    const totalAmount = selected.reduce((s, c) => s + (c.totalAmount || 0), 0);
-    const totalPaid = selected.reduce((s, c) => s + (c.totalPaid || 0), 0);
-    const css = `body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;padding:20px;background:#fff;color:#1e293b;line-height:1.4;}table{width:100%;border-collapse:collapse;margin-bottom:16px;background:white;box-shadow:0 1px 3px rgba(0,0,0,0.1);}th{background:#374151;color:white;padding:10px 12px;text-align:left;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;}td{padding:10px;border:1px solid #e2e8f0;font-size:13px;}.no-data{text-align:center;padding:30px;color:#64748b;font-style:italic;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:16px;}.section-title{font-size:15px;font-weight:700;color:#1e293b;margin:20px 0 10px 0;padding:10px 14px;background:#f1f5f9;border-left:4px solid #3A78B5;border-radius:4px;}.summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;}.summary-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;text-align:center;}.summary-card h3{margin:0 0 6px 0;font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;}.summary-card p{margin:0;font-size:16px;font-weight:700;color:#1e293b;}.footer{margin-top:40px;padding:16px;background:#f8fafc;border-radius:8px;text-align:center;font-size:12px;color:#64748b;}`;
-    const sections = selected.map(c => {
-      const staffName = getContractorDisplayName(c);
-      const contractName = c.contractType || 'Contract';
-      return `<div style="margin-bottom:36px;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
-        <div style="background:#3A78B5;padding:16px 20px;color:white;">
-          <div style="font-size:18px;font-weight:700;">${contractName}</div>
-          <div style="font-size:13px;opacity:0.85;margin-top:3px;">${staffName}</div>
-        </div>
-        <div style="padding:16px 20px;">
-          <div class="summary-grid"><div class="summary-card"><h3>Total Amount</h3><p>${fmtCurrency(c.totalAmount || 0)}</p></div><div class="summary-card"><h3>Paid Amount</h3><p style="color:#059669;">${fmtCurrency(c.totalPaid || 0)}</p></div></div>
-          <div class="section-title">Transaction Details</div>
-          ${(c.payments || []).length ? `<table><thead><tr><th>Type</th><th>Notes</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${paymentRowsHTML(c.payments)}</tbody></table>` : '<div class="no-data">No transactions recorded.</div>'}
-        </div></div>`;
-    }).join('');
-    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Contractor Report</title><style>${css}.main-header{text-align:center;margin-bottom:24px;padding:20px;background:#3A78B5;color:white;border-radius:12px;}.main-header h1{margin:0 0 6px 0;font-size:24px;font-weight:700;}.main-header p{margin:3px 0;font-size:13px;opacity:0.9;}</style></head><body>
-      <div class="main-header"><h1>Contractor Report</h1><p><strong>${name as string}</strong></p><p>${selected.length} Contractor${selected.length !== 1 ? 's' : ''} selected</p><p>Generated: ${now}</p></div>
-      ${selected.length > 1 ? `<div style="margin-bottom:24px;"><h2 style="font-size:16px;font-weight:700;margin-bottom:12px;">Project Summary</h2><div class="summary-grid"><div class="summary-card"><h3>Total Amount</h3><p>${fmtCurrency(totalAmount)}</p></div><div class="summary-card"><h3>Paid Amount</h3><p style="color:#059669;">${fmtCurrency(totalPaid)}</p></div></div></div>` : ''}
-      ${sections}
-      <div class="footer"><p><strong>Construction Management System</strong></p><p>Generated: ${new Date().toISOString()}</p></div>
-    </body></html>`;
-  };
-
   const generateReportDirectly = async () => {
     const selected = contractorList.filter((c: any) => selectedForReport.has(c._id));
     if (!selected.length) return;
     setShowContractorPicker(false);
     setIsGeneratingReport(true);
     try {
-      const html = buildReportHTML(selected);
-      const { uri } = await Print.printToFileAsync({ html, base64: false });
-      const isAvailable = await Sharing.isAvailableAsync();
-      if (isAvailable) {
-        await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: `Contractor Report — ${name as string}`, UTI: 'com.adobe.pdf' });
-      } else {
-        Alert.alert('Report Ready', `PDF saved to: ${uri}`);
-      }
+      const savedTo = await shareContractorReport(selected, name as string);
+      if (savedTo) Alert.alert('Report Ready', `PDF saved to: ${savedTo}`);
       setSelectedForReport(new Set());
     } catch {
       Alert.alert('Error', 'Failed to generate report. Please try again.');
@@ -760,8 +722,60 @@ const ProjectSections = () => {
 
   const canSeeSectionMaterial = () => hasPermission('addMaterialUsage');
 
+  // ── Row house houses: link the buyer's customer-app login (owner/admin only) ──
+  const canLinkCustomers = isRowHouseMode && isAdmin(user);
+  const [linkTarget, setLinkTarget] = useState<LinkCustomerTarget | null>(null);
+
+  const handleUnlinkHouse = (section: ProjectSection) => {
+    const owner = (section as HouseSection).ownerInfo;
+    Alert.alert(
+      'Unlink customer',
+      `${owner?.name || 'The buyer'} will no longer see ${section.name} in the app.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Unlink',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              toast.success(await unlinkCustomer(section.sectionId || section._id));
+              await fetchRowHouseBuildings();
+            } catch (error: any) {
+              toast.error(linkErrorMessage(error, 'Could not unlink the customer'));
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const goToCustomerUpdate = (section: ProjectSection) =>
+    router.push(customerUpdateNewHref({
+      sectionId: section.sectionId || section._id,
+      sectionName: section.name,
+    }));
+
   const getSectionOptions = (section: ProjectSection): SectionOption[] => {
     const options: SectionOption[] = [];
+    if (canLinkCustomers) {
+      const owner = (section as HouseSection).ownerInfo;
+      options.push(
+        owner?.customerId
+          ? { key: 'unlinkCustomer', label: `Owner: ${owner.name || owner.email || 'linked'} · Unlink`, icon: 'person-remove', onPress: () => handleUnlinkHouse(section) }
+          : {
+            key: 'linkCustomer',
+            label: 'Link customer',
+            icon: 'person-add',
+            onPress: () => setLinkTarget({
+              buildingId: section.sectionId || section._id,
+              label: `${section.name}${rowHouseName ? ` · ${rowHouseName}` : ''}`,
+            }),
+          }
+      );
+    }
+    // Every login (owner, site engineer, supervisor, manager) can send buyers an update
+    if (isRowHouseMode || isBuildingType(section.type))
+      options.push({ key: 'customerUpdate', label: 'Update to Customer', icon: 'paper-plane-outline', onPress: () => goToCustomerUpdate(section) });
     if (canSeeSectionMaterial())
       options.push({ key: 'material', label: 'Material Used', icon: 'construct-outline', onPress: () => openSectionMaterial(section) });
     if (hasPermission('contractor'))
@@ -846,10 +860,13 @@ const ProjectSections = () => {
     equipmentCost: 'Equipment',
     otherCost: 'Other Cost',
     report: 'Cost Report',
+    customerUpdate: 'Update to Customer',
   };
 
   const getRowHouseOptions = (section: ProjectSection): SectionOption[] => {
     const options: SectionOption[] = [];
+    // Updates go to one house's buyer, so ask which house first
+    options.push({ key: 'customerUpdate', label: 'Update to Customer', icon: 'paper-plane-outline', onPress: () => openBuildingPicker(section, 'customerUpdate') });
     if (canSeeSectionMaterial())
       options.push({ key: 'material', label: 'Material Used', icon: 'construct-outline', onPress: () => openSectionMaterial(section) });
     if (hasPermission('contractor'))
@@ -888,6 +905,9 @@ const ProjectSections = () => {
       case 'contractor': goToContractor(building); break;
       case 'equipmentCost': goToEquipment(building); break;
       case 'report': setOptionPopup({ type: 'report', section: building }); break;
+      case 'customerUpdate':
+        router.push(customerUpdateNewHref({ sectionId: building.sectionId || building._id, sectionName: building.name }));
+        break;
     }
   };
 
@@ -1359,6 +1379,13 @@ const ProjectSections = () => {
           title="Photos"
         />
       )}
+
+      {/* Link a buyer's customer-app login to a row-house house */}
+      <LinkCustomerModal
+        target={linkTarget}
+        onClose={() => setLinkTarget(null)}
+        onLinked={fetchRowHouseBuildings}
+      />
 
       {/* Animated report generation overlay */}
       <ReportGeneratingOverlay visible={reportGenerating} label={reportGeneratingLabel} />

@@ -26,10 +26,13 @@ import {
 import { staffStorage } from '@/utils/staffStorage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, themed } from '@/constants/theme';
+import { useTabBarSpace } from '@/components/tabBarMetrics';
 
 const fmtINR = (v: number) => `₹${Number(v).toLocaleString('en-IN')}`;
 
 const ProjectScreen: React.FC = () => {
+    // Bottom padding so the last item scrolls clear of the floating tab bar
+    const tabBarSpace = useTabBarSpace();
     const [addingProject, setAddingProject] = useState(false);
     const [clientId, setClientId] = useState('');
     const [projects, setProjects] = useState<BaseProject[]>([]);
@@ -1144,6 +1147,7 @@ const ProjectScreen: React.FC = () => {
 
             <ScrollView
                 style={styles.scrollView}
+                contentContainerStyle={{ paddingBottom: tabBarSpace }}
                 refreshControl={
                     <RefreshControl
                         refreshing={refreshing}

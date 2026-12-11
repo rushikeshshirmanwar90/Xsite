@@ -4,13 +4,13 @@
  */
 
 import { Colors } from "@/constants/theme";
-import { useColorScheme } from "@/hooks/use-color-scheme";
 
 export function useThemeColor(
   props: { light?: string; dark?: string },
   colorName: keyof typeof Colors.light & keyof typeof Colors.dark
 ) {
-  const theme = useColorScheme() === "dark" ? "dark" : "light";
+  // The app is light-only, whatever the phone is set to
+  const theme = "light" as const;
   const colorFromProps = props[theme];
 
   if (colorFromProps) {

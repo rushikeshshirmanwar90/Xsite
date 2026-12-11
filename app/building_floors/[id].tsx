@@ -2,11 +2,15 @@ import { domain } from '@/lib/domain';
 import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import { router, useLocalSearchParams } from 'expo-router';
+import { customerUpdateNewHref } from '@/constants/customerRoutes';
 import React, { useEffect, useState } from 'react';
 import { Alert, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { toast } from 'sonner-native';
 import { Colors, themed } from '@/constants/theme';
+import LinkCustomerModal, { type LinkCustomerTarget } from '@/components/customer/LinkCustomerModal';
+import { isStaff, useUser } from '@/hooks/useUser';
+import { linkErrorMessage, unlinkCustomer } from '@/services/customerLinkService';
 
 interface Floor {
     _id: string;
@@ -39,6 +43,8 @@ interface Unit {
     status: string;
     sold?: boolean; // New field
     customerInfo?: {
+        /** Set when the buyer has a customer-app login linked to this flat */
+        customerId?: string | null;
         name?: string | null;
         phone?: string | null;
         email?: string | null;
@@ -50,6 +56,10 @@ interface Unit {
 const BuildingFloorsPage = () => {
     const params = useLocalSearchParams();
     const { id: buildingId, buildingName } = params;
+    const { user } = useUser();
+    // Only the owner/admin may give buyers app access (the server checks this too)
+    const canLinkCustomers = !!user && !isStaff(user);
+    const [linkTarget, setLinkTarget] = useState<LinkCustomerTarget | null>(null);
 
     // State management
     const [floors, setFloors] = useState<Floor[]>([]);
@@ -449,6 +459,66 @@ const BuildingFloorsPage = () => {
                         }
                     }
                 }
+            ]
+        );
+    };
+
+    // Re-reads floors and keeps the open units list in step with them
+    const refreshAfterLinkChange = async () => {
+        const floorId = selectedFloor?._id;
+        try {
+            const response = await apiClient.get(`/api/floors?buildingId=${buildingId}`);
+            const data = (response.data as any)?.data || [];
+            const sorted = data.sort((a: Floor, b: Floor) => a.floorNumber - b.floorNumber);
+            setFloors(sorted);
+            if (floorId) {
+                const updated = sorted.find((f: Floor) => f._id === floorId);
+                if (updated) setSelectedFloor(updated);
+            }
+        } catch (error) {
+            console.error('Error refreshing floors after customer link change:', error);
+        }
+    };
+
+    const handleLinkCustomer = (unit: Unit) => {
+        setLinkTarget({
+            buildingId: String(buildingId),
+            unitId: unit._id,
+            label: `Flat ${unit.unitNumber}${buildingName ? ` · ${buildingName}` : ''}`,
+            prefill: unit.customerInfo,
+        });
+    };
+
+    // Opens "Update to Customer" pre-set to this flat's owner
+    const handleSendUpdate = (unit: Unit) => {
+        setShowUnitsModal(false);
+        setSelectedFloor(null);
+        router.push(customerUpdateNewHref({
+            sectionId: String(buildingId),
+            sectionName: buildingName ? String(buildingName) : undefined,
+            unitId: unit._id,
+        }));
+    };
+
+    const handleUnlinkCustomer = (unit: Unit) => {
+        Alert.alert(
+            'Unlink customer',
+            `${unit.customerInfo?.name || 'The buyer'} will no longer see Flat ${unit.unitNumber} in the app. The flat stays booked with their details.`,
+            [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                    text: 'Unlink',
+                    style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            const message = await unlinkCustomer(String(buildingId), unit._id);
+                            toast.success(message);
+                            await refreshAfterLinkChange();
+                        } catch (error: any) {
+                            toast.error(linkErrorMessage(error, 'Could not unlink the customer'));
+                        }
+                    },
+                },
             ]
         );
     };
@@ -861,6 +931,12 @@ const BuildingFloorsPage = () => {
                                                     Customer: {unit.customerInfo.name}
                                                 </Text>
                                             )}
+                                            {!!unit.customerInfo?.customerId && (
+                                                <View style={styles.linkedBadge}>
+                                                    <Ionicons name="phone-portrait-outline" size={12} color="#047857" />
+                                                    <Text style={styles.linkedBadgeText}>Linked to customer app</Text>
+                                                </View>
+                                            )}
                                             {unit.description && (
                                                 <Text style={styles.unitDescription} numberOfLines={2}>
                                                     {unit.description}
@@ -868,6 +944,39 @@ const BuildingFloorsPage = () => {
                                             )}
                                             
                                             <View style={styles.unitActions}>
+                                                {/* Anyone on the team can send this flat's owner an update */}
+                                                {!!unit.customerInfo?.customerId && (
+                                                    <TouchableOpacity
+                                                        style={styles.sendUpdateButton}
+                                                        onPress={() => handleSendUpdate(unit)}
+                                                        accessibilityRole="button"
+                                                        accessibilityLabel={`Send an update to the owner of flat ${unit.unitNumber}`}
+                                                    >
+                                                        <Ionicons name="paper-plane-outline" size={14} color="#0369A1" />
+                                                        <Text style={styles.sendUpdateText}>Send update</Text>
+                                                    </TouchableOpacity>
+                                                )}
+                                                {canLinkCustomers && (
+                                                    unit.customerInfo?.customerId ? (
+                                                        <TouchableOpacity
+                                                            style={styles.unlinkCustomerButton}
+                                                            onPress={() => handleUnlinkCustomer(unit)}
+                                                            accessibilityLabel={`Unlink customer from flat ${unit.unitNumber}`}
+                                                        >
+                                                            <Ionicons name="person-remove-outline" size={14} color="#B45309" />
+                                                            <Text style={styles.unlinkCustomerText}>Unlink</Text>
+                                                        </TouchableOpacity>
+                                                    ) : (
+                                                        <TouchableOpacity
+                                                            style={styles.linkCustomerButton}
+                                                            onPress={() => handleLinkCustomer(unit)}
+                                                            accessibilityLabel={`Link customer to flat ${unit.unitNumber}`}
+                                                        >
+                                                            <Ionicons name="person-add-outline" size={14} color="#2563EB" />
+                                                            <Text style={styles.linkCustomerText}>Link customer</Text>
+                                                        </TouchableOpacity>
+                                                    )
+                                                )}
                                                 <TouchableOpacity
                                                     style={styles.editUnitButton}
                                                     onPress={() => handleEditUnit(unit)}
@@ -908,6 +1017,13 @@ const BuildingFloorsPage = () => {
                     </View>
                 </View>
             </Modal>
+
+            {/* Link a buyer's customer-app login to a flat */}
+            <LinkCustomerModal
+                target={linkTarget}
+                onClose={() => setLinkTarget(null)}
+                onLinked={refreshAfterLinkChange}
+            />
 
             {/* Bulk Add Units Modal */}
             <Modal
@@ -1810,6 +1926,50 @@ const styles = themed(() => (StyleSheet.create({
         padding: 16,
         paddingBottom: 42, // Extra bottom padding for units
     },
+    linkedBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        gap: 4,
+        backgroundColor: '#ECFDF5',
+        borderRadius: 999,
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        marginTop: 4,
+    },
+    linkedBadgeText: { fontSize: 11, fontWeight: '600', color: '#047857' },
+    linkCustomerButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: 8,
+        backgroundColor: '#EFF6FF',
+        marginRight: 'auto',
+    },
+    linkCustomerText: { fontSize: 12, fontWeight: '600', color: '#2563EB' },
+    sendUpdateButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: 8,
+        backgroundColor: '#E0F2FE',
+    },
+    sendUpdateText: { fontSize: 12, fontWeight: '600', color: '#0369A1' },
+    unlinkCustomerButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: 8,
+        backgroundColor: '#FFFBEB',
+        marginRight: 'auto',
+    },
+    unlinkCustomerText: { fontSize: 12, fontWeight: '600', color: '#B45309' },
     unitCard: {
         backgroundColor: Colors.surface,
         borderRadius: 12,

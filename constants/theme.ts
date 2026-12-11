@@ -1,4 +1,4 @@
-import { Appearance, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 // ─── Design system ──────────────────────────────────────────────────────────
 // One semantic palette with light and dark values. The app follows the phone's
@@ -132,9 +132,10 @@ const dark: Palette = {
 
 const palettes: Record<ColorScheme, Palette> = { light, dark };
 
-// The active appearance. Read from the system before the first render and
-// updated by <ThemeRoot> when the user changes it.
-let currentScheme: ColorScheme = Appearance.getColorScheme() === 'dark' ? 'dark' : 'light';
+// The active appearance. The app is light-only: it ignores the phone's dark
+// mode setting. (The dark palette above is kept for a possible future switch;
+// to follow the phone again, read Appearance.getColorScheme() here and in ThemeRoot.)
+let currentScheme: ColorScheme = 'light';
 
 export const getColorScheme = (): ColorScheme => currentScheme;
 export const setColorScheme = (scheme: ColorScheme) => {

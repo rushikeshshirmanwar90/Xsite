@@ -42,6 +42,8 @@ interface ReportGeneratorProps {
     onClose: () => void;
     clientData: any;
     userData: any;
+    /** Open with this project already chosen (the Reports page passes its current project) */
+    initialProjectId?: string;
 }
 
 type ActivityFilter = 'all' | 'imported' | 'used' | 'transferred';
@@ -86,7 +88,8 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
     visible,
     onClose,
     clientData,
-    userData
+    userData,
+    initialProjectId,
 }) => {
     const getLocalDateString = (date: Date): string => {
         const year = date.getFullYear();
@@ -142,9 +145,13 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
     // Fetch projects when modal opens
     useEffect(() => {
         if (visible) {
+            if (initialProjectId) {
+                setSelectedProjectId(initialProjectId);
+                fetchProjectSections(initialProjectId);
+            }
             fetchProjects();
         }
-    }, [visible]);
+    }, [visible, initialProjectId]);
 
     const fetchProjects = async () => {
         try {
@@ -165,7 +172,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                 setProjects(projectsList);
                 
                 // Auto-select first project if no project is selected and projects exist
-                if (projectsList.length > 0 && !selectedProjectId) {
+                if (projectsList.length > 0 && !selectedProjectId && !initialProjectId) {
                     setSelectedProjectId(projectsList[0]._id);
                     // Fetch sections for the first project
                     await fetchProjectSections(projectsList[0]._id);

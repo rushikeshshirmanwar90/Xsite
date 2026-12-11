@@ -6,7 +6,7 @@ import Constants from "expo-constants";
 //      (the API's `npm run dev` port). Expo already knows that computer's LAN
 //      address, so this keeps working when the router hands it a new IP.
 //   3. Production: https://xsite.tech
-const PRODUCTION_API = "https://xsite.tech";
+const PRODUCTION_API = "http://10.232.157.135:8080";
 const DEV_API_PORT = 8080;
 
 const devServerApi = (): string | null => {

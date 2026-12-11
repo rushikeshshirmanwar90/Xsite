@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, View, Text } from 'react-native';
 import StaffNoClientScreen from '@/components/staff/StaffNoClientScreen';
 import { Colors } from '@/constants/theme';
+import { CUSTOMER_HOME } from '@/constants/customerRoutes';
+import { VENDOR_HOME } from '@/constants/vendorRoutes';
 
 export default function Index() {
   const [isReady, setIsReady] = useState(false);
@@ -111,6 +113,16 @@ export default function Index() {
     }
     
     console.log('✅ User has clients or is not staff - proceeding to tabs');
+  }
+
+  // Vendors (shops) get their own section
+  if (isAuthenticated && user?.userType === 'vendor') {
+    return <Redirect href={VENDOR_HOME} />;
+  }
+
+  // Customers (flat/house buyers) get their own read-only section
+  if (isAuthenticated && user?.userType === 'customer') {
+    return <Redirect href={CUSTOMER_HOME} />;
   }
 
   // Redirect based on authentication status

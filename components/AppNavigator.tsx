@@ -6,6 +6,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Toaster } from "sonner-native";
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { schemeScreenLayout, useScheme } from '@/components/ThemeRoot';
+import { CUSTOMER_HOME, CUSTOMER_UPDATES, customerPropertyHref } from '@/constants/customerRoutes';
+import { VENDOR_HOME } from '@/constants/vendorRoutes';
 
 // ✅ Check if we're running in Expo Go (which doesn't support push notifications in SDK 53+)
 const isExpoGo = Constants.appOwnership === 'expo' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
@@ -72,6 +74,23 @@ const AppNavigator: React.FC = () => {
   // to the existing generic behavior.
   const navigateForNotification = React.useCallback((data: any) => {
     try {
+      // Vendors have only their own section; order notifications come in plan step 23
+      if (user?.userType === 'vendor') {
+        router.replace(VENDOR_HOME);
+        return;
+      }
+      // Customers have no admin/staff screens; open their own section instead
+      if (user?.userType === 'customer') {
+        // "Update to Customer": open the home it's for, or the Updates tab for building-wide ones
+        if (data?.type === 'customer_update') {
+          router.replace(CUSTOMER_HOME);
+          if (data.propertyId) router.push(customerPropertyHref(String(data.propertyId)));
+          else router.push(CUSTOMER_UPDATES);
+          return;
+        }
+        router.replace(CUSTOMER_HOME);
+        return;
+      }
       if (data?.category === 'payment_commitment') {
         if (data.action === 'overdue') {
           router.push({ pathname: '/payment-commitment-recommit', params: data });
@@ -92,7 +111,7 @@ const AppNavigator: React.FC = () => {
       console.error('❌ Navigation error from notification:', error);
       router.replace('/(tabs)');
     }
-  }, [router, navigateToNotifications]);
+  }, [router, navigateToNotifications, user]);
 
   // ✅ Handle notification tap while the app is running (skip in Expo Go)
   useEffect(() => {
@@ -191,9 +210,15 @@ const AppNavigator: React.FC = () => {
     // Don't do anything while loading
     if (isLoading) return;
 
-    const inAuthGroup = segments[0] === '(tabs)' || segments[0] === 'details';
     const currentRoute = segments.join('/') || 'index';
     const currentSegment = String(segments[0]);
+    // Customer-only screens all live under app/customer (/customer/...)
+    const inCustomerArea = currentSegment === 'customer';
+    // Vendor-only screens all live under app/vendor (/vendor/...)
+    const inVendorArea = currentSegment === 'vendor';
+    const inAuthGroup = segments[0] === '(tabs)' || segments[0] === 'details' || inCustomerArea || inVendorArea;
+    const isCustomer = user?.userType === 'customer';
+    const isVendor = user?.userType === 'vendor';
 
     console.log('🧭 Navigation check:', {
       isAuthenticated,
@@ -220,6 +245,24 @@ const AppNavigator: React.FC = () => {
           // User is not authenticated but trying to access protected route
           console.log('🚫 Redirecting to login - not authenticated in protected route');
           router.replace('/login');
+        } else if (isAuthenticated && isVendor) {
+          // Vendors only ever see their own shop screens; this also catches deep
+          // links or notification taps into builder or customer screens
+          if (!inVendorArea) {
+            router.replace(VENDOR_HOME);
+          }
+        } else if (isAuthenticated && inVendorArea) {
+          // Builders, staff and customers never land in the vendor section
+          router.replace(isCustomer ? CUSTOMER_HOME : '/(tabs)');
+        } else if (isAuthenticated && isCustomer) {
+          // Customers only ever see their own read-only section; this also catches
+          // deep links or notification taps into admin/staff screens
+          if (!inCustomerArea) {
+            router.replace(CUSTOMER_HOME);
+          }
+        } else if (isAuthenticated && inCustomerArea) {
+          // Admin/staff never land in the customer section
+          router.replace('/(tabs)');
         } else if (isAuthenticated && isStaffWithoutClients && currentSegment !== 'index') {
           // Staff without clients should stay on index page (which shows QR screen)
           console.log('⚠️ Staff without clients - redirecting to index for QR screen');
@@ -250,12 +293,15 @@ const AppNavigator: React.FC = () => {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="register" options={{ headerShown: false }} />
+        <Stack.Screen name="vendor-register" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="customer" options={{ headerShown: false }} />
+        <Stack.Screen name="vendor" options={{ headerShown: false }} />
         <Stack.Screen name="details" options={{ headerShown: false }} />
         <Stack.Screen name="notification" options={{ headerShown: false }} />
       </Stack>
       <Toaster position="bottom-center" theme={scheme} />
-      <StatusBar style="auto" />
+      <StatusBar style="dark" />
     </GestureHandlerRootView>
   );
 };

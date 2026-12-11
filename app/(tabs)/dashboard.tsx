@@ -23,6 +23,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, themed } from '@/constants/theme';
+import { useTabBarSpace } from '@/components/tabBarMetrics';
 import { projectStatus } from '@/utils/projectStatus';
 
 const SLAB_ORDINALS = ['First','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth'];
@@ -58,6 +59,8 @@ const sortHousesAsc = <T extends { name?: string }>(list: T[]): T[] =>
   [...list].sort((a, b) => houseNumber(a.name) - houseNumber(b.name));
 
 const AnalyticsDashboard: React.FC = () => {
+    // Bottom padding so the last item scrolls clear of the floating tab bar
+    const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const { user } = useUser(); // Add user context for staff filtering
   const fadeAnim = React.useRef(new Animated.Value(0)).current;
@@ -1186,6 +1189,7 @@ const AnalyticsDashboard: React.FC = () => {
 
       <ScrollView
         style={styles.scrollView}
+        contentContainerStyle={{ paddingBottom: tabBarSpace }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl

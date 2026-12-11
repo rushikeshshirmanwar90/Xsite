@@ -405,6 +405,10 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
         }
     };
 
+    // Always points at the latest handleSubmit (see handleSwipeEnd).
+    const handleSubmitRef = useRef(handleSubmit);
+    handleSubmitRef.current = handleSubmit;
+
     const handleClose = () => {
         setSelectedMiniSectionId('');
         setSelectedMaterials({});
@@ -540,7 +544,10 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                 useNativeDriver: false,
             }).start(async () => {
                 console.log('Animation completed, calling handleSubmit');
-                await handleSubmit();
+                // Call through the ref: this handler is captured once by the PanResponder,
+                // so calling `handleSubmit` directly would run the FIRST render's copy —
+                // with an empty material list and the parent's first-render onSubmit.
+                await handleSubmitRef.current();
             });
         } else {
             // Light haptic feedback for incomplete swipe

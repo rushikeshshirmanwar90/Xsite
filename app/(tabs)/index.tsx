@@ -1,9 +1,9 @@
 import ProjectCard from '@/components/ProjectCard';
 import { ProjectListSkeleton } from '@/components/ProjectCardSkeleton';
-import { setTabBarActions, useTabBarSpace } from '@/components/FloatingTabBar';
+import { useTabBarSpace } from '@/components/FloatingTabBar';
+import { setReportsContext } from '@/components/reports/reportsStore';
 import ProjectFilterSheet, { PROJECT_FILTERS, type ProjectFilter } from '@/components/ProjectFilterSheet';
 import { projectStatus } from '@/utils/projectStatus';
-import CostSummaryProjectPicker from '@/components/CostSummaryProjectPicker';
 import { getClientId } from '@/functions/clientId';
 import { getProjectData } from '@/functions/project';
 import { fetchActivePartnerProjectIds, useMyPartnerProjectIds } from '@/hooks/useProjectPartnership';
@@ -21,7 +21,6 @@ import * as Sharing from 'expo-sharing';
 import ViewShot from 'react-native-view-shot';
 import PushTokenStatusIndicator from '@/components/PushTokenStatusIndicator';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { exportAllProjectsToExcel, exportProjectMaterialsToExcel } from '@/utils/excelExport';
 import { Colors, themed } from '@/constants/theme';
 import { useScheme } from '@/components/ThemeRoot';
 import { Image as ExpoImage } from 'expo-image';
@@ -64,9 +63,6 @@ const Index: React.FC = () => {
     const [urgentPayments, setUrgentPayments] = useState<{ count: number; totalAmount: number }>({ count: 0, totalAmount: 0 });
     const [isScrolled, setIsScrolled] = useState(false); // Shows the header hairline once content slides under it
     const [bannerCollapsed, setBannerCollapsed] = useState(false); // Urgent banner collapsed state
-    const [showCostPicker, setShowCostPicker] = useState(false); // Project picker behind the Cost Summary button
-    const [showExcelPicker, setShowExcelPicker] = useState(false); // Project picker behind "Get Excel File"
-    const [exportingExcel, setExportingExcel] = useState(false); // Excel export from the floating menu
 
     const handleScroll = (event: any) => {
         const scrolled = event.nativeEvent.contentOffset.y > 4;
@@ -824,98 +820,22 @@ const Index: React.FC = () => {
 
     const openWarnings = () => router.push({ pathname: '/notification', params: { tab: 'warnings' } } as any);
 
-    // Cost Summary: pick a project first, then open the same screen Project Sections uses
-    const openCostSummaryPicker = () => {
-        if (loading) return;
-        if (adminProjects.length === 0) {
-            Alert.alert('No projects yet', 'Add a project to see its cost summary.');
-            return;
-        }
-        if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
-        setShowCostPicker(true);
-    };
-
-    // Excel: pick one project for its material purchases, or download every project's overview
-    const openExcelPicker = () => {
-        if (exportingExcel || loading) return;
-        if (adminProjects.length === 0) {
-            Alert.alert('No projects yet', 'Add a project to export it to Excel.');
-            return;
-        }
-        if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
-        setShowExcelPicker(true);
-    };
-
-    const runExcelExport = async (task: () => Promise<void>) => {
-        setShowExcelPicker(false);
-        setExportingExcel(true);
-        try {
-            // iOS can't present the share sheet while the picker sheet is still sliding away
-            await new Promise(resolve => setTimeout(resolve, 400));
-            await task();
-        } catch (err) {
-            console.error('❌ Excel export failed:', err);
-            Alert.alert('Export Failed', 'Could not create the Excel file. Please check your connection and try again.');
-        } finally {
-            setExportingExcel(false);
-        }
-    };
-
-    const exportMaterialsExcel = (project: Project) =>
-        runExcelExport(async () => {
-            const count = await exportProjectMaterialsToExcel(project);
-            if (count === 0) {
-                Alert.alert('No materials yet', `No materials have been added to ${project.name} yet.`);
-            }
-        });
-
-    // One workbook: a Summary tab, then a tab of materials for every project
-    const exportAllProjectsExcel = () =>
-        runExcelExport(async () => {
-            const { failedProjects } = await exportAllProjectsToExcel(projects, companyName);
-            if (failedProjects.length > 0) {
-                Alert.alert(
-                    'Some projects were skipped',
-                    `Couldn't load materials for: ${failedProjects.join(', ')}. Their tabs say so — export again to fill them in.`
-                );
-            }
-        });
-
-    const openCostSummary = (project: Project) => {
-        if (!project._id) return;
-        setShowCostPicker(false);
-        router.push({
-            pathname: '/cost-summary',
-            params: { projectId: project._id, projectName: project.name },
-        } as any);
-    };
-
-    // The analytics button lives in the tab bar (on every tab) for admins and active
-    // partners. Its actions open pickers on this screen; the ref keeps them current.
-    const analyticsHandlers = useRef({ openCostSummaryPicker, openExcelPicker });
-    analyticsHandlers.current = { openCostSummaryPicker, openExcelPicker };
+    // The Reports tab (shown in the bar for admins and active partners) works from the
+    // projects loaded here; the ref keeps its pull-to-refresh pointing at the latest handler.
+    const refreshRef = useRef(onRefresh);
+    refreshRef.current = onRefresh;
     useEffect(() => {
-        setTabBarActions(hasAnyAdminAccess ? [
-            {
-                key: 'cost-summary',
-                icon: 'pie-chart-outline',
-                color: Colors.primaryText,
-                label: 'Cost Summary',
-                subtitle: 'Pick a project to see its spend',
-                onPress: () => analyticsHandlers.current.openCostSummaryPicker(),
-            },
-            {
-                key: 'excel',
-                icon: 'document-text-outline',
-                color: Colors.successText,
-                label: exportingExcel ? 'Preparing Excel…' : 'Get Excel File',
-                subtitle: 'Materials, vendors & bills',
-                busy: exportingExcel,
-                onPress: () => analyticsHandlers.current.openExcelPicker(),
-            },
-        ] : null);
-    }, [hasAnyAdminAccess, exportingExcel, scheme]);
-    useEffect(() => () => setTabBarActions(null), []);
+        setReportsContext(hasAnyAdminAccess ? {
+            projects: adminProjects,
+            companyName,
+            canExportAll: userIsAdmin,
+            loading,
+            refresh: () => refreshRef.current(),
+        } : null);
+        // adminProjects is rebuilt each render; `projects` and the partner list are what it comes from
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [hasAnyAdminAccess, projects, partnerProjectIds, companyName, userIsAdmin, loading]);
+    useEffect(() => () => setReportsContext(null), []);
 
     return (
         <SafeAreaView style={homeStyles.container} edges={['top', 'left', 'right']}>
@@ -1300,33 +1220,6 @@ const Index: React.FC = () => {
                 onClose={() => setFilterOpen(false)}
             />
 
-            {hasAnyAdminAccess && (
-                <CostSummaryProjectPicker
-                    visible={showCostPicker}
-                    projects={adminProjects}
-                    onClose={() => setShowCostPicker(false)}
-                    onSelect={openCostSummary}
-                />
-            )}
-
-            {hasAnyAdminAccess && (
-                <CostSummaryProjectPicker
-                    visible={showExcelPicker}
-                    projects={adminProjects}
-                    onClose={() => setShowExcelPicker(false)}
-                    onSelect={exportMaterialsExcel}
-                    title="Get Excel File"
-                    subtitle="Every material with vendor, billing date and bill photo"
-                    selectHint="Download materials Excel"
-                    emptyBody="Add a project first to export it to Excel."
-                    topAction={userIsAdmin ? {
-                        icon: 'albums-outline',
-                        label: 'Download all projects',
-                        subtitle: `${adminProjects.length} project${adminProjects.length === 1 ? '' : 's'} · materials, one tab each`,
-                        onPress: exportAllProjectsExcel,
-                    } : undefined}
-                />
-            )}
         </SafeAreaView>
     );
 };

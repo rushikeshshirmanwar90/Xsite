@@ -1,0 +1,11 @@
+// constants/vendorRoutes.ts
+import type { Href } from 'expo-router';
+
+// Routes of the vendor (shop) section, app/vendor/ (Xsite-Vendor-Plan.md step 6).
+// It lives under a real "/vendor" path, like /customer, so its screens never clash
+// with the builder (tabs) routes. Cast once here because typed-route generation
+// lags behind new screens.
+export const VENDOR_HOME = '/vendor' as Href;
+
+export const vendorProfileHref = (focus?: 'gstin') =>
+  (focus ? { pathname: '/vendor/profile', params: { focus } } : '/vendor/profile') as unknown as Href;

@@ -8,6 +8,7 @@ import StaffQRScannerModal from '@/components/staff/StaffQRScannerModal';
 import ManualStaffAssignModal from '@/components/staff/ManualStaffAssignModal';
 import ManagePaymentModal from '@/components/staff/ManagePaymentModal';
 import { Colors, themed } from '@/constants/theme';
+import { useTabBarSpace } from '@/components/tabBarMetrics';
 import { getClientId } from '@/functions/clientId';
 import { addStaff, removeStaff } from '@/functions/staff';
 import { isAdmin, useUser } from '@/hooks/useUser';
@@ -66,6 +67,8 @@ interface ClientData {
 }
 
 const StaffManagement: React.FC = () => {
+    // Bottom padding so the last item scrolls clear of the floating tab bar
+    const tabBarSpace = useTabBarSpace();
     const [staffList, setStaffList] = useState<Staff[]>([]);
     const [adminList, setAdminList] = useState<Admin[]>([]);
     const [showAddModal, setShowAddModal] = useState(false);
@@ -912,7 +915,7 @@ const StaffManagement: React.FC = () => {
                     keyExtractor={(item) => item.id}
                     renderItem={renderItem}
                     showsVerticalScrollIndicator={false}
-                    contentContainerStyle={styles.listContainer}
+                    contentContainerStyle={[styles.listContainer, { paddingBottom: tabBarSpace + 16 }]}
                     refreshControl={
                         <RefreshControl
                             refreshing={refreshing}

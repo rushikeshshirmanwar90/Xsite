@@ -219,6 +219,17 @@ export class SimpleNotificationService {
         return false;
       }
 
+      // Customers (flat/house buyers): stored under their Customer _id; the server fills in the builder
+      if (userData.userType === 'customer') {
+        return await this.postRegistration({
+          userId,
+          clientId: userData.clientId?.toString() || userId,
+          role: 'customer',
+          token: this.currentToken,
+          platform: Platform.OS as 'ios' | 'android',
+        });
+      }
+
       // ✅ FIX: Determine role
       const staffRoles = ["site-engineer", "supervisor", "manager"];
       const isStaff = staffRoles.includes(userData.role);
@@ -252,38 +263,13 @@ export class SimpleNotificationService {
         return false;
       }
 
-      const payload = {
+      return await this.postRegistration({
         userId,
         clientId,
         role,
         token: this.currentToken,
         platform: Platform.OS as 'ios' | 'android', // ✅ FIX: Add platform field for Android notifications
-      };
-
-      console.log('📤 Registering push token with backend:', {
-        userId,
-        clientId,
-        role,
-        platform: Platform.OS,
-        tokenPreview: this.currentToken.substring(0, 20) + '...'
       });
-
-      const response = await apiClient.post(`/api/notifications/register-token`, payload, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        timeout: 10000,
-      });
-
-      if ((response.data as any)?.success) {
-        console.log('✅ Push token registered successfully');
-        await AsyncStorage.setItem('pushTokenRegistered', 'true');
-        await AsyncStorage.setItem('registeredClientId', clientId);
-        return true;
-      } else {
-        console.log('❌ Push token registration failed:', response.data);
-        return false;
-      }
     } catch (error: any) {
       console.error('❌ Error registering push token:', error);
       if (error?.response) {
@@ -292,6 +278,37 @@ export class SimpleNotificationService {
       }
       return false;
     }
+  }
+
+  /** Sends a token registration to the backend; true when it was stored */
+  private async postRegistration(payload: {
+    userId: string;
+    clientId: string;
+    role: 'admin' | 'staff' | 'customer';
+    token: string;
+    platform: 'ios' | 'android';
+  }): Promise<boolean> {
+    console.log('📤 Registering push token with backend:', {
+      userId: payload.userId,
+      clientId: payload.clientId,
+      role: payload.role,
+      platform: payload.platform,
+      tokenPreview: payload.token.substring(0, 20) + '...',
+    });
+
+    const response = await apiClient.post(`/api/notifications/register-token`, payload, {
+      headers: { 'Content-Type': 'application/json' },
+      timeout: 10000,
+    });
+
+    if ((response.data as any)?.success) {
+      console.log('✅ Push token registered successfully');
+      await AsyncStorage.setItem('pushTokenRegistered', 'true');
+      await AsyncStorage.setItem('registeredClientId', payload.clientId);
+      return true;
+    }
+    console.log('❌ Push token registration failed:', response.data);
+    return false;
   }
 
   /**

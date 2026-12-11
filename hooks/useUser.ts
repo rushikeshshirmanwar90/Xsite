@@ -47,6 +47,12 @@ export interface CustomerUser {
   password?: string;
   clientId: string;
   verified: boolean;
+  userType?: 'customer';
+  builderName?: string | null;
+  flatsCount?: number;
+  housesCount?: number;
+  /** QR the builder scans to add this customer: JSON { customerId, mobile, timestamp } */
+  qrCodeData?: string | null;
   otp?: number;
   properties?: any;
   createdAt?: string;
@@ -54,7 +60,7 @@ export interface CustomerUser {
 }
 
 export type User = AdminUser | StaffUser | CustomerUser;
-export type UserType = 'admin' | 'staff' | 'user';
+export type UserType = 'admin' | 'staff' | 'user' | 'customer';
 
 interface UseUserReturn {
   user: User | null;
@@ -86,7 +92,9 @@ export const useUser = (): UseUserReturn => {
         setUser(parsedUser);
         
         // Determine user type based on user data structure
-        if ('role' in parsedUser && parsedUser.role) {
+        if (parsedUser.userType === 'customer') {
+          setUserType('customer');
+        } else if ('role' in parsedUser && parsedUser.role) {
           setUserType('staff');
         } else if ('verified' in parsedUser) {
           setUserType('user');
@@ -130,7 +138,9 @@ export const useUser = (): UseUserReturn => {
       setError(null);
 
       const response = await apiClient.get(
-        `/api/${userType}?email=${user.email}`
+        userType === 'customer'
+          ? '/api/customer/me'
+          : `/api/${userType}?email=${user.email}`
       );
 
       if ((response.data as any).success) {
@@ -154,6 +164,11 @@ export const useUser = (): UseUserReturn => {
   const updateUser = async (updates: Partial<User>): Promise<boolean> => {
     if (!user || !userType) {
       console.warn('No user to update');
+      return false;
+    }
+    if (userType === 'customer') {
+      // Customer profiles are managed by the builder; there is no customer edit route
+      console.warn('Customers cannot update their profile from the app');
       return false;
     }
 
@@ -225,7 +240,7 @@ export const getUserDisplayName = (user: User | null): string => {
 // Helper function to check if user is admin
 export const isAdmin = (user: User | null): boolean => {
   if (!user) return false;
-  return 'clientId' in user && !('role' in user) && !('verified' in user);
+  return 'clientId' in user && !('role' in user) && !('verified' in user) && !isCustomer(user);
 };
 
 // Helper function to check if user is staff
@@ -235,9 +250,10 @@ export const isStaff = (user: User | null): boolean => {
 };
 
 // Helper function to check if user is customer
+// (flat/house buyer). Set by /api/customer/me; don't rely on `verified`, other records can have it.
 export const isCustomer = (user: User | null): boolean => {
   if (!user) return false;
-  return 'verified' in user;
+  return (user as any).userType === 'customer';
 };
 
 // Helper function to get user role (for staff)

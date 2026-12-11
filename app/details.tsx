@@ -1646,6 +1646,28 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
         return /^[0-9a-fA-F]{24}$/.test(id);
     };
 
+    // A section can be stored under more than one ID (the project's section `_id` vs the
+    // `sectionId` the mini-sections point at). Usage is SAVED with the mini-section's
+    // `mainSectionDetails.sectionId` (see handleAddMaterialUsage), which can differ from
+    // the route's `sectionId` — so matching usage against the route ID alone hides it.
+    // A usage entry belongs to this section if its sectionId is any known alias of this
+    // section, OR it was recorded against one of this section's mini-sections.
+    const sectionAliasSet = new Set(
+        [
+            sectionId,
+            ...miniSections.map(s => s.mainSectionDetails?.sectionId),
+            ...miniSections.map(s => (s as any).sectionId),
+        ]
+            .filter(Boolean)
+            .map(id => String(id))
+    );
+    const miniSectionIdSet = new Set(miniSections.map(s => String(s._id)));
+    const belongsToCurrentSection = (m: any) => {
+        if (!sectionId) return true;
+        if (sectionAliasSet.has(String(m.sectionId || ''))) return true;
+        return !!m.miniSectionId && miniSectionIdSet.has(String(m.miniSectionId));
+    };
+
     // ✅ NEW: Helper function to calculate section-aware material totals
     const calculateMaterialTotals = (materialName: string, materialUnit: string, isUsedTab: boolean, materialSpecs?: any) => {
         const availableMaterials = materials?.available || [];
@@ -1667,7 +1689,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
         // Section-specific used calculation. Usage is owned by a single building /
         // section, so the "used" figure is scoped to this section (and further to a
         // mini-section when one is selected). Available/imported stay project-wide.
-        const inSection = (m: any) => !sectionId || String(m.sectionId || '') === String(sectionId);
+        const inSection = belongsToCurrentSection;
 
         let sectionSpecificUsed = usedMaterials
             .filter(m => m.name === materialName && m.unit === materialUnit && matchesSpecs(m) && inSection(m))
@@ -4178,8 +4200,10 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
             let list = rawMaterials;
 
             // Restrict to this section/building's own usage.
+            // Match any alias of this section (see belongsToCurrentSection) — not just the
+            // route ID, since usage is saved under the mini-section's parent section ID.
             if (sectionId) {
-                list = list.filter(m => String(m.sectionId || '') === String(sectionId));
+                list = list.filter(belongsToCurrentSection);
             }
 
             // Optional further narrowing to a selected mini-section (sub-phase).
@@ -4681,10 +4705,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 onSubmit={handleAddMaterialUsage}
                 availableMaterials={(materials?.available || []).filter(m => {
                     // Show materials that have no sectionId (global) OR match current sectionId
-                    const isAvailable = !m.sectionId || m.sectionId === sectionId;
-                    if (!isAvailable) {
-                    }
-                    return isAvailable;
+                    return !m.sectionId || belongsToCurrentSection(m);
                 })}
                 miniSections={miniSections}
                 projectId={projectId}

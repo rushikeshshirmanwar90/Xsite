@@ -494,7 +494,7 @@ export default function LoginScreen() {
                 return (
                     <>
                         <AuthHeading title="Log In">
-                            Track materials, labor, and payments across every site.
+                            Track materials, labor, and payments across every site, or follow how your new home is being built.
                         </AuthHeading>
                         <CustomTextInput
                             label="Email"
@@ -663,19 +663,31 @@ export default function LoginScreen() {
                             </Animated.View>
                         </View>
 
-                        {/* Registration Link */}
+                        {/* Registration Links */}
                         {currentStep === 'email' && (
-                            <View style={styles.footer}>
-                                <Text style={styles.footerText}>New staff member?</Text>
-                                <AuthButton
-                                    variant="plain"
-                                    title="Create Account"
-                                    onPress={() => {
-                                        console.log('Register button pressed');
-                                        router.push('/register');
-                                    }}
-                                    style={styles.footerLink}
-                                />
+                            <View style={styles.footerGroup}>
+                                <View style={styles.footer}>
+                                    <Text style={styles.footerText}>New staff member?</Text>
+                                    <AuthButton
+                                        variant="plain"
+                                        title="Create Account"
+                                        onPress={() => {
+                                            console.log('Register button pressed');
+                                            router.push('/register');
+                                        }}
+                                        style={styles.footerLink}
+                                    />
+                                </View>
+                                {/* Shops selling construction material (Xsite-Vendor-Plan step 5) */}
+                                <View style={styles.footerRow}>
+                                    <Text style={styles.footerText}>Sell construction material?</Text>
+                                    <AuthButton
+                                        variant="plain"
+                                        title="Register as Vendor"
+                                        onPress={() => router.push('/vendor-register' as any)}
+                                        style={styles.footerLink}
+                                    />
+                                </View>
                             </View>
                         )}
                     </ScrollView>
@@ -742,6 +754,17 @@ const styles = themed(() => (StyleSheet.create({
         alignSelf: 'flex-end',
         marginTop: -12,
         marginRight: -12,
+    },
+    footerGroup: {
+        width: '100%',
+        maxWidth: AUTH_FORM_MAX_WIDTH,
+        alignSelf: 'center',
+    },
+    footerRow: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     footer: {
         width: '100%',

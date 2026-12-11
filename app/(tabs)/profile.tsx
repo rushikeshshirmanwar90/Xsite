@@ -17,6 +17,7 @@ import * as FileSystem from 'expo-file-system';
 import ViewShot, { ViewShotRef } from 'react-native-view-shot';
 import {
     Alert,
+    Linking,
     Modal,
     RefreshControl,
     ScrollView,
@@ -29,6 +30,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ReportGenerator from '@/components/profile/ReportGenerator';
 import { Colors, themed } from '@/constants/theme';
+import { useTabBarSpace } from '@/components/tabBarMetrics';
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from '@/constants/support';
+import Constants from 'expo-constants';
 
 interface UserData {
     name?: string;
@@ -60,6 +64,8 @@ interface ProjectStats {
 }
 
 const CompanyProfile: React.FC = () => {
+    // Bottom padding so the last item scrolls clear of the floating tab bar
+    const tabBarSpace = useTabBarSpace();
     const { logout } = useAuth();
     const { user, refreshUser } = useUser();
     const router = useRouter();
@@ -780,12 +786,25 @@ const CompanyProfile: React.FC = () => {
 
 
 
+    // Opens the phone or mail app for support; the button stays hidden until a contact is set in constants/support.ts
+    const hasSupportContact = !!(SUPPORT_PHONE || SUPPORT_EMAIL);
+    const contactSupport = async () => {
+        const url = SUPPORT_PHONE ? `tel:${SUPPORT_PHONE}` : `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('License renewal')}`;
+        try {
+            await Linking.openURL(url);
+        } catch {
+            Alert.alert('Contact Support', SUPPORT_PHONE || SUPPORT_EMAIL);
+        }
+    };
+    const appVersion = Constants.expoConfig?.version || '1.0.0';
+
     return (
         <SafeAreaView style={styles.container}>
             <StatusBar barStyle="dark-content" backgroundColor={Colors.surface} />
 
             <ScrollView 
                 showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ paddingBottom: tabBarSpace }}
                 refreshControl={
                     <RefreshControl
                         refreshing={refreshing}
@@ -805,10 +824,17 @@ const CompanyProfile: React.FC = () => {
                         <Text style={styles.expiredLicenseMessage}>
                             {licenseAccess.message}
                         </Text>
-                        <TouchableOpacity style={styles.contactSupportButton}>
-                            <Ionicons name="call" size={16} color={Colors.onPrimary} />
-                            <Text style={styles.contactSupportText}>Contact Support</Text>
-                        </TouchableOpacity>
+                        {hasSupportContact && (
+                            <TouchableOpacity
+                                style={styles.contactSupportButton}
+                                onPress={contactSupport}
+                                accessibilityRole="button"
+                                accessibilityHint={SUPPORT_PHONE ? 'Calls support' : 'Opens an email to support'}
+                            >
+                                <Ionicons name={SUPPORT_PHONE ? 'call' : 'mail'} size={16} color={Colors.onPrimary} />
+                                <Text style={styles.contactSupportText}>Contact Support</Text>
+                            </TouchableOpacity>
+                        )}
                     </View>
                 )}
 
@@ -1458,6 +1484,52 @@ const CompanyProfile: React.FC = () => {
                     </TouchableOpacity>
                 </View>
 
+                {/* Customers — owner/admin adds buyers (scan their QR or type details) and links their home */}
+                {!isCurrentUserStaff && (
+                    <View style={styles.section}>
+                        <Text style={styles.sectionTitle}>Customers</Text>
+                        <View style={styles.customerActions}>
+                            <TouchableOpacity
+                                style={[styles.customerActionBtn, styles.customerActionPrimary]}
+                                onPress={() => router.push({ pathname: '/customers/add', params: { scan: '1' } } as any)}
+                                activeOpacity={0.85}
+                                accessibilityRole="button"
+                                accessibilityLabel="Scan a customer's QR code and add them"
+                            >
+                                <Ionicons name="qr-code-outline" size={22} color={Colors.onPrimary} />
+                                <Text style={styles.customerActionPrimaryText}>Scan & Add</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={styles.customerActionBtn}
+                                onPress={() => router.push('/customers/add' as any)}
+                                activeOpacity={0.85}
+                                accessibilityRole="button"
+                                accessibilityLabel="Add a customer by entering their details"
+                            >
+                                <Ionicons name="person-add-outline" size={22} color={Colors.primaryText} />
+                                <Text style={styles.customerActionText}>Add Customer</Text>
+                            </TouchableOpacity>
+                        </View>
+                        <TouchableOpacity
+                            style={styles.activityButton}
+                            onPress={() => router.push('/customers' as any)}
+                            activeOpacity={0.7}
+                            accessibilityRole="button"
+                        >
+                            <View style={styles.activityButtonLeft}>
+                                <View style={styles.activityButtonIcon}>
+                                    <Ionicons name="people-outline" size={22} color={Colors.primaryText} />
+                                </View>
+                                <View style={styles.activityButtonContent}>
+                                    <Text style={styles.activityButtonTitle}>All Customers</Text>
+                                    <Text style={styles.activityButtonSubtitle}>Buyers and the flats or houses they own</Text>
+                                </View>
+                            </View>
+                            <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
+                        </TouchableOpacity>
+                    </View>
+                )}
+
                 {/* Partnerships — partners and money pools per project */}
                 {showPartnerships && (
                     <View style={styles.section}>
@@ -1528,7 +1600,7 @@ const CompanyProfile: React.FC = () => {
                 {/* Footer */}
                 <View style={styles.footer}>
                     <Text style={styles.footerText}>Construction Manager</Text>
-                    <Text style={styles.footerVersion}>Version 1.0.0</Text>
+                    <Text style={styles.footerVersion}>Version {appVersion}</Text>
                 </View>
             </ScrollView>
 
@@ -1666,6 +1738,37 @@ const CompanyProfile: React.FC = () => {
 };
 
 const styles = themed(() => (StyleSheet.create({
+    customerActions: {
+        flexDirection: 'row',
+        gap: 10,
+        marginBottom: 10,
+    },
+    customerActionBtn: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        minHeight: 52,
+        borderRadius: 12,
+        backgroundColor: Colors.primaryLight,
+        borderWidth: 1,
+        borderColor: Colors.primaryBorder,
+    },
+    customerActionPrimary: {
+        backgroundColor: Colors.primary,
+        borderColor: Colors.primary,
+    },
+    customerActionText: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: Colors.primaryText,
+    },
+    customerActionPrimaryText: {
+        fontSize: 15,
+        fontWeight: '600',
+        color: Colors.onPrimary,
+    },
     container: {
         flex: 1,
         backgroundColor: Colors.background,

@@ -129,6 +129,29 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
               data.email &&
               data.email.includes('@')) {
             
+            // Customers (flat/house buyers): read-only, their clientId is the builder.
+            // Handled before staff/admin so they're never treated as an admin.
+            if (data.userType === 'customer') {
+              console.log('🏠 Customer user detected');
+              setIsAuthenticated(true);
+              setUser(data);
+              setClientId(data.clientId ? data.clientId.toString() : null);
+              // Push: "Update to Customer" notifications (customerlogin.md step 9)
+              await initializePushTokens(data);
+              return;
+            }
+
+            // Vendors (shops selling material) belong to no builder company, so no
+            // clientId and no license. Push registration needs a company today, so it
+            // waits for vendor notifications (Xsite-Vendor-Plan.md step 23).
+            if (data.userType === 'vendor') {
+              console.log('🏪 Vendor user detected');
+              setIsAuthenticated(true);
+              setUser(data);
+              setClientId(null);
+              return;
+            }
+
             // Check if user is staff
             const isStaff = data.role && ['site-engineer', 'supervisor', 'manager'].includes(data.role);
             
@@ -434,7 +457,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       console.log('   UserType:', userType);
 
       // Determine the correct endpoint based on userType
-      const endpoint = userType === 'staff' 
+      const endpoint = userType === 'customer'
+        ? `${domain}/api/customer/me`
+        : userType === 'vendor'
+        ? `${domain}/api/vendor/me`
+        : userType === 'staff'
         ? `${domain}/api/staff?email=${userEmail}`
         : `${domain}/api/${userType}?email=${userEmail}`;
 
