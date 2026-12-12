@@ -100,7 +100,7 @@ const failure = (error: any, fallback: string) => ({
   status: error?.response?.status as number | undefined,
 });
 
-const call = async <T,>(request: () => Promise<{ data: any }>, fallback: string): Promise<ApiResult<T>> => {
+export const call = async <T,>(request: () => Promise<{ data: any }>, fallback: string): Promise<ApiResult<T>> => {
   try {
     const res = await request();
     return { success: true, data: res.data?.data as T, message: res.data?.message };

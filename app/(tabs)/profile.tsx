@@ -1530,6 +1530,30 @@ const CompanyProfile: React.FC = () => {
                     </View>
                 )}
 
+                {/* Suppliers — shops the company buys material from (vendor plan step 14) */}
+                <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Suppliers</Text>
+                    <TouchableOpacity
+                        style={styles.activityButton}
+                        onPress={() => router.push('/suppliers' as any)}
+                        activeOpacity={0.7}
+                        accessibilityRole="button"
+                    >
+                        <View style={styles.activityButtonLeft}>
+                            <View style={styles.activityButtonIcon}>
+                                <Ionicons name="storefront-outline" size={22} color={Colors.primaryText} />
+                            </View>
+                            <View style={styles.activityButtonContent}>
+                                <Text style={styles.activityButtonTitle}>My suppliers</Text>
+                                <Text style={styles.activityButtonSubtitle}>
+                                    {isCurrentUserStaff ? 'Shops your company buys from' : 'Favourites, past suppliers and invites'}
+                                </Text>
+                            </View>
+                        </View>
+                        <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
+                    </TouchableOpacity>
+                </View>
+
                 {/* Partnerships — partners and money pools per project */}
                 {showPartnerships && (
                     <View style={styles.section}>

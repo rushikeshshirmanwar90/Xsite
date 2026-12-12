@@ -3,8 +3,9 @@ import { Colors, Radius, Spacing, Type, themed } from '@/constants/theme'
 import { adjustStock, formatQty, unitLabel, type VendorProductRow } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import React, { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Keyboard, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useKeyboardOverlap } from '@/hooks/useKeyboardOverlap'
 
 // Bottom sheet for changing one product's stock (Xsite-Vendor-Plan.md step 12).
 // The + button opens "Add stock" (goods received) and the − button opens
@@ -20,29 +21,6 @@ const COPY: Record<StockMode, { title: string; field: string; button: string; ic
 }
 
 const QUICK = [10, 25, 50, 100]
-
-/** How much of the screen the keyboard covers, measured against the sheet's own window */
-const useKeyboardOverlap = (visible: boolean) => {
-  const [keyboardTop, setKeyboardTop] = useState<number | null>(null)
-  const [windowHeight, setWindowHeight] = useState(0)
-
-  useEffect(() => {
-    if (!visible) return
-    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', (e) =>
-      setKeyboardTop(e.endCoordinates.screenY)
-    )
-    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKeyboardTop(null))
-    return () => {
-      show.remove()
-      hide.remove()
-      setKeyboardTop(null)
-    }
-  }, [visible])
-
-  // If the window already shrank for the keyboard (Android resize), the overlap is 0
-  const overlap = keyboardTop === null || windowHeight === 0 ? 0 : Math.max(0, windowHeight - keyboardTop)
-  return { overlap, onRootLayout: (h: number) => setWindowHeight(h) }
-}
 
 export default function StockChangeSheet({
   visible,
