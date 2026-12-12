@@ -18,7 +18,13 @@ export type VendorField =
   | 'address.pincode'
   | 'location'
   | 'categories'
-  | 'deliveryRadiusKm';
+  | 'deliveryRadiusKm'
+  | 'minOrderValue'
+  | 'deliveryCharge'
+  | 'upiId'
+  | 'bank.name'
+  | 'bank.account'
+  | 'bank.ifsc';
 
 export interface VendorRegistration {
   shopName: string;
@@ -34,6 +40,30 @@ export interface VendorRegistration {
 
 export type VendorStatus = 'setup' | 'active' | 'suspended';
 
+/** Home tab numbers from GET /api/vendor/me (step 13). Orders start in Phase 3. */
+export interface VendorSummary {
+  products: number;
+  lowStock: number;
+  outOfStock: number;
+  /** Products running low first, then empty ones (up to 5) */
+  needStock: { _id: string; name: string; size: string | null; unit: string; qtyOnHand: number; reorderLevel: number; status: 'low' | 'out' }[];
+  ordersEnabled: boolean;
+  newOrders: number;
+  toDispatch: number;
+  /** paise */
+  salesThisMonth: number;
+}
+
+/** Payment and delivery terms a shop can edit (step 13). Money in paise. */
+export interface VendorTermsChanges {
+  minOrderValue?: number;
+  deliveryCharge?: number;
+  /** '' removes it */
+  upiId?: string;
+  /** null removes it; leave account out to keep the saved number */
+  bank?: { name: string; account?: string; ifsc: string } | null;
+}
+
 export interface VendorProfile {
   _id: string;
   vendorId: string;
@@ -47,6 +77,14 @@ export interface VendorProfile {
   location: { latitude: number; longitude: number } | null;
   categories: string[];
   deliveryRadiusKm: number;
+  /** paise; 0 = no minimum */
+  minOrderValue: number;
+  /** paise; 0 = free delivery */
+  deliveryCharge: number;
+  upiId: string | null;
+  /** The full account number is never sent to the app */
+  bank: { name: string | null; ifsc: string | null; accountLast4: string } | null;
+  summary?: VendorSummary;
   status: VendorStatus;
   /** What the "go live" banner asks for; null once live */
   goLiveBlocker: string | null;
@@ -90,7 +128,7 @@ export const getVendorProfile = async (): Promise<VendorResult<VendorProfile>> =
 
 /** PATCH /api/vendor/me: saves the fields given; adding a valid GSTIN takes the shop live */
 export const updateVendorProfile = async (
-  changes: Partial<Omit<VendorRegistration, 'email'>>
+  changes: Partial<Omit<VendorRegistration, 'email'>> & VendorTermsChanges
 ): Promise<VendorResult<VendorProfile & { wentLive: boolean }>> => {
   try {
     const res = await apiClient.patch<any>('/api/vendor/me', changes);

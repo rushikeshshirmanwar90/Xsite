@@ -16,3 +16,6 @@ export const VENDOR_CATALOGUE = '/vendor/catalogue' as Href;
 export const VENDOR_PRODUCT_NEW = '/vendor/product-new' as Href;
 export const VENDOR_IMPORT = '/vendor/import' as Href;
 export const VENDOR_STOCK = '/vendor/stock' as Href;
+
+// Edit shop details (plan step 13)
+export const VENDOR_PROFILE_EDIT = '/vendor/profile-edit' as Href;

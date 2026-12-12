@@ -61,7 +61,7 @@ const FORM_STEPS: Step[] = ['shop', 'location', 'sell'];
 type Errors = Partial<Record<VendorField | 'otp' | 'password', string>>;
 
 // Which page each server-side field lives on, to jump back to it on an error
-const FIELD_STEP: Record<VendorField, Step> = {
+const FIELD_STEP: Partial<Record<VendorField, Step>> = {
     shopName: 'shop',
     ownerName: 'shop',
     phone: 'shop',
@@ -287,7 +287,7 @@ export default function VendorRegisterScreen() {
                 if (result.field) {
                     setErrors({ [result.field]: result.error });
                     signalError(result.error);
-                    const target = FIELD_STEP[result.field];
+                    const target = FIELD_STEP[result.field] ?? step;
                     if (target !== step) go(target, true);
                 } else {
                     toast.error(result.error);

@@ -1,13 +1,16 @@
 import { signalError, signalSuccess } from '@/components/auth/AuthUI'
 import CustomTextInput from '@/components/common/CustomTextInput'
+import GoLiveBanner from '@/components/vendor/GoLiveBanner'
 import { useTabBarSpace } from '@/components/tabBarMetrics'
 import { Colors, Radius, Spacing, Type, themed } from '@/constants/theme'
 import { GSTIN_FORMAT } from '@/constants/vendor'
 import { useAuth } from '@/contexts/AuthContext'
 import { updateVendorProfile } from '@/functions/vendor'
+import { formatRupees } from '@/functions/vendorStock'
+import { VENDOR_PROFILE_EDIT } from '@/constants/vendorRoutes'
 import { Ionicons } from '@expo/vector-icons'
 import Constants from 'expo-constants'
-import { useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -37,13 +40,18 @@ const Row = ({ icon, label, value }: { icon: IoniconName; label: string; value?:
   </View>
 )
 
-// Vendor Profile (Xsite-Vendor-Plan.md step 6): shop details, the GSTIN that takes
-// the shop live, and Log out. Editing the other details comes with step 13.
+// Vendor Profile (Xsite-Vendor-Plan.md steps 6 and 13): whether the shop is live
+// and what's left to do, the GSTIN that takes it live, what builders see, shop
+// details, payment and delivery terms, and Log out. Everything except the GSTIN
+// is edited on /vendor/profile-edit.
 export default function VendorProfile() {
+  const router = useRouter()
   const { user, logout, forceRefresh } = useAuth()
   const { focus } = useLocalSearchParams<{ focus?: string }>()
   const tabBarSpace = useTabBarSpace()
   const gstinRef = useRef<TextInput>(null)
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null)
+  const gstinY = useRef(0)
 
   const [refreshing, setRefreshing] = useState(false)
   const [editingGstin, setEditingGstin] = useState(!user?.gstin)
@@ -57,6 +65,23 @@ export default function VendorProfile() {
   const version = Constants.expoConfig?.version
   const address = user?.address
   const categories: string[] = Array.isArray(user?.categories) ? user.categories : []
+  const isLive = status === 'active'
+  const minOrder = Number(user?.minOrderValue ?? 0)
+  const deliveryCharge = Number(user?.deliveryCharge ?? 0)
+
+  const checklist: { label: string; done: boolean; icon: IoniconName }[] = [
+    { label: 'Shop details added', done: true, icon: 'storefront-outline' },
+    { label: 'Shop location set', done: !!user?.location, icon: 'location-outline' },
+    { label: 'Email verified', done: user?.emailVerified !== false, icon: 'mail-outline' },
+    { label: 'GSTIN added', done: !!user?.gstin, icon: 'document-text-outline' },
+  ]
+
+  // "Add your GSTIN to go live": open the GSTIN box on this screen
+  const startGstinEdit = () => {
+    setEditingGstin(true)
+    scrollRef.current?.scrollTo({ y: Math.max(0, gstinY.current - Spacing.sm), animated: true })
+    setTimeout(() => focusField(gstinRef), 250)
+  }
 
   // Opened from the Home banner: go straight to the GSTIN field
   useEffect(() => {
@@ -152,6 +177,7 @@ export default function VendorProfile() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[styles.content, { paddingBottom: tabBarSpace + Spacing.md }]}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} colors={[Colors.primary]} />}
@@ -173,8 +199,52 @@ export default function VendorProfile() {
           </View>
         </View>
 
+        {/* Live or not, and what's left (moved from Home) */}
+        <View style={styles.bannerWrap}>
+          <GoLiveBanner
+            status={status}
+            blocker={user?.goLiveBlocker}
+            deliveryRadiusKm={user?.deliveryRadiusKm}
+            onPress={() => {
+              if (!user?.gstin) startGstinEdit()
+            }}
+          />
+        </View>
+
+        {!isLive && (
+          <>
+            <Text style={styles.sectionHeading} accessibilityRole="header">Getting ready</Text>
+            <View style={styles.card}>
+              {checklist.map((item, i) => (
+                <View
+                  key={item.label}
+                  style={[styles.checkRow, i < checklist.length - 1 && styles.checkRowDivider]}
+                  accessible
+                  accessibilityLabel={`${item.label}: ${item.done ? 'done' : 'not done yet'}`}
+                >
+                  <Ionicons name={item.icon} size={20} color={Colors.textSecondary} />
+                  <Text style={[styles.checkLabel, !item.done && styles.checkLabelTodo]}>{item.label}</Text>
+                  <Ionicons
+                    name={item.done ? 'checkmark-circle' : 'ellipse-outline'}
+                    size={22}
+                    color={item.done ? Colors.successText : Colors.textTertiary}
+                  />
+                </View>
+              ))}
+            </View>
+          </>
+        )}
+
         {/* GSTIN: what takes the shop live (plan D3) */}
-        <Text style={styles.sectionHeading} accessibilityRole="header">GST registration</Text>
+        <Text
+          style={styles.sectionHeading}
+          accessibilityRole="header"
+          onLayout={(e) => {
+            gstinY.current = e.nativeEvent.layout.y
+          }}
+        >
+          GST registration
+        </Text>
         <View style={[styles.card, styles.padded]}>
           {editingGstin ? (
             <>
@@ -249,6 +319,48 @@ export default function VendorProfile() {
           )}
         </View>
 
+        {/* What builders see (moved from Home) */}
+        <View style={styles.headingRow}>
+          <Text style={[styles.sectionHeading, styles.headingInRow]} accessibilityRole="header">What builders see</Text>
+          <Pressable
+            onPress={() => router.push(VENDOR_PROFILE_EDIT)}
+            style={styles.headingLink}
+            accessibilityRole="button"
+            accessibilityLabel="Edit what builders see"
+          >
+            <Text style={styles.linkText}>Edit</Text>
+            <Ionicons name="chevron-forward" size={16} color={Colors.primaryText} />
+          </Pressable>
+        </View>
+        <View style={[styles.card, styles.builderCard]}>
+          <View style={styles.builderRow}>
+            <Ionicons name="navigate-outline" size={18} color={Colors.primaryText} />
+            <Text style={styles.builderText}>
+              Delivers within {user?.deliveryRadiusKm ?? 15} km
+              {user?.address?.city ? ` of ${user.address.city}` : ''}
+            </Text>
+          </View>
+          <View style={styles.builderRow}>
+            <Ionicons name="bag-check-outline" size={18} color={Colors.primaryText} />
+            <Text style={styles.builderText}>{minOrder > 0 ? `Minimum order ${formatRupees(minOrder)}` : 'No minimum order'}</Text>
+          </View>
+          <View style={styles.builderRow}>
+            <Ionicons name="car-outline" size={18} color={Colors.primaryText} />
+            <Text style={styles.builderText}>{deliveryCharge > 0 ? `Delivery ${formatRupees(deliveryCharge)}` : 'Free delivery'}</Text>
+          </View>
+          {categories.length > 0 ? (
+            <View style={styles.catChips}>
+              {categories.map((c) => (
+                <View key={c} style={styles.catChip}>
+                  <Text style={styles.catChipText}>{c}</Text>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.builderMuted}>No categories chosen yet.</Text>
+          )}
+        </View>
+
         {/* Shop details */}
         <Text style={styles.sectionHeading} accessibilityRole="header">Shop details</Text>
         <View style={[styles.card, styles.rows]}>
@@ -266,7 +378,39 @@ export default function VendorProfile() {
           <View style={styles.divider} />
           <Row icon="pricetags-outline" label="Sells" value={categories.join(', ')} />
         </View>
-        <Text style={styles.hint}>More shop settings are coming soon.</Text>
+
+        {/* Orders and payments (step 13) */}
+        <Text style={styles.sectionHeading} accessibilityRole="header">Orders and payments</Text>
+        <View style={[styles.card, styles.rows]}>
+          <Row
+            icon="bag-check-outline"
+            label="Minimum order"
+            value={Number(user?.minOrderValue ?? 0) > 0 ? formatRupees(Number(user.minOrderValue)) : 'No minimum'}
+          />
+          <View style={styles.divider} />
+          <Row
+            icon="car-outline"
+            label="Delivery charge"
+            value={Number(user?.deliveryCharge ?? 0) > 0 ? formatRupees(Number(user.deliveryCharge)) : 'Free delivery'}
+          />
+          <View style={styles.divider} />
+          <Row icon="qr-code-outline" label="UPI ID" value={user?.upiId || 'Not added'} />
+          <View style={styles.divider} />
+          <Row
+            icon="card-outline"
+            label="Bank account"
+            value={user?.bank ? `•••• ${user.bank.accountLast4}${user.bank.ifsc ? ` · ${user.bank.ifsc}` : ''}` : 'Not added'}
+          />
+        </View>
+
+        <Pressable
+          onPress={() => router.push(VENDOR_PROFILE_EDIT)}
+          style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
+          accessibilityRole="button"
+        >
+          <Ionicons name="create-outline" size={20} color={Colors.primaryText} />
+          <Text style={styles.editText}>Edit shop details</Text>
+        </Pressable>
 
         <Pressable
           style={({ pressed }) => [styles.logoutButton, pressed && styles.pressed]}
@@ -329,6 +473,21 @@ const styles = themed(() =>
     chip_warning: { backgroundColor: Colors.warningLight, borderColor: Colors.warningBorder },
     chip_error: { backgroundColor: Colors.errorLight, borderColor: Colors.errorBorder },
     statusText: { ...Type.caption1, fontWeight: '700' },
+    bannerWrap: { marginTop: Spacing.md },
+    checkRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 52, paddingHorizontal: Spacing.md },
+    checkRowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.separator },
+    checkLabel: { ...Type.callout, color: Colors.textPrimary, flex: 1 },
+    checkLabelTodo: { fontWeight: '600' },
+    headingRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+    headingInRow: { flex: 1 },
+    headingLink: { flexDirection: 'row', alignItems: 'center', minHeight: 44, paddingLeft: Spacing.sm },
+    builderCard: { padding: Spacing.md, gap: Spacing.sm },
+    builderRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs + 2 },
+    builderText: { ...Type.callout, color: Colors.textPrimary, flex: 1 },
+    builderMuted: { ...Type.subhead, color: Colors.textSecondary },
+    catChips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs },
+    catChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: Radius.full, backgroundColor: Colors.primaryLight },
+    catChipText: { ...Type.footnote, fontWeight: '600', color: Colors.primaryText },
     sectionHeading: {
       ...Type.footnote,
       fontWeight: '700',
@@ -381,6 +540,19 @@ const styles = themed(() =>
     divider: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.separator, marginLeft: 36 + Spacing.md },
     hint: { ...Type.footnote, color: Colors.textSecondary, marginTop: Spacing.sm, marginHorizontal: Spacing.xxs },
     pressed: { opacity: 0.8 },
+    editButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: Spacing.sm,
+      minHeight: 52,
+      marginTop: Spacing.md,
+      borderRadius: Radius.lg,
+      backgroundColor: Colors.primaryLight,
+      borderWidth: 1,
+      borderColor: Colors.primaryBorder,
+    },
+    editText: { ...Type.callout, fontWeight: '700', color: Colors.primaryText },
     logoutButton: {
       flexDirection: 'row',
       alignItems: 'center',
