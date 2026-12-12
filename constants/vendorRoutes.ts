@@ -9,3 +9,10 @@ export const VENDOR_HOME = '/vendor' as Href;
 
 export const vendorProfileHref = (focus?: 'gstin') =>
   (focus ? { pathname: '/vendor/profile', params: { focus } } : '/vendor/profile') as unknown as Href;
+
+// Stock screens (plan step 12)
+export const vendorProductHref = (id: string) => ({ pathname: '/vendor/product/[id]', params: { id } }) as unknown as Href;
+export const VENDOR_CATALOGUE = '/vendor/catalogue' as Href;
+export const VENDOR_PRODUCT_NEW = '/vendor/product-new' as Href;
+export const VENDOR_IMPORT = '/vendor/import' as Href;
+export const VENDOR_STOCK = '/vendor/stock' as Href;

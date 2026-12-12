@@ -88,3 +88,27 @@ export const DEFAULT_DELIVERY_RADIUS_KM = 15;
 
 /** Shape check only; the API also checks the last (check) character and the state code */
 export const GSTIN_FORMAT = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+
+/** Icon for each product category (Stock tab grid, catalogue) */
+export const CATEGORY_ICONS: Record<VendorCategory, string> = {
+  Cement: 'cube-outline',
+  Aggregates: 'layers-outline',
+  'Bricks & Blocks': 'grid-outline',
+  Steel: 'barbell-outline',
+  Chemicals: 'flask-outline',
+  'Wood & Plywood': 'leaf-outline',
+  Plumbing: 'water-outline',
+  Electrical: 'flash-outline',
+  'Tiles & Stone': 'apps-outline',
+  Paints: 'color-palette-outline',
+  Hardware: 'hammer-outline',
+  Roofing: 'home-outline',
+  'Glass & Aluminium': 'albums-outline',
+  'Tools & Safety': 'construct-outline',
+};
+
+/** GST rates a product can have (the API accepts only these) */
+export const GST_RATES = [0, 5, 12, 18, 40] as const;
+
+/** Units a product can be counted in (the app's material units) */
+export const MATERIAL_UNITS = ['bags', 'kg', 'pieces', 'brass', 'cubic feet', 'cubic meter', 'liters', 'boxes', 'sqft', 'meter', 'sheets', 'tons'] as const;
