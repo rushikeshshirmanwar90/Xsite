@@ -142,13 +142,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             }
 
             // Vendors (shops selling material) belong to no builder company, so no
-            // clientId and no license. Push registration needs a company today, so it
-            // waits for vendor notifications (Xsite-Vendor-Plan.md step 23).
+            // clientId and no license. Push: new orders, cancellations, low stock
+            // (Xsite-Vendor-Plan.md step 23).
             if (data.userType === 'vendor') {
               console.log('🏪 Vendor user detected');
               setIsAuthenticated(true);
               setUser(data);
               setClientId(null);
+              await initializePushTokens(data);
               return;
             }
 

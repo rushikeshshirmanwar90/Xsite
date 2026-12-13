@@ -45,6 +45,8 @@ const ALL_PERMISSIONS = [
     { key: 'addEquipmentCost', label: 'Add Equipment Costs', icon: 'hardware-chip-outline' },
     { key: 'contractor', label: 'Manage Contractors', icon: 'people-outline' },
     { key: 'generateReport', label: 'Generate Reports', icon: 'bar-chart-outline' },
+    // Without it, material orders go to an admin for approval (vendor plan step 24)
+    { key: 'placeOrders', label: 'Place Orders', icon: 'cart-outline' },
 ];
 
 interface Admin {

@@ -4,10 +4,12 @@ import { useTabBarSpace } from '@/components/tabBarMetrics'
 import { Colors, Radius, Spacing, Type, themed } from '@/constants/theme'
 import { GSTIN_FORMAT } from '@/constants/vendor'
 import { useAuth } from '@/contexts/AuthContext'
+import { VENDOR_EDIT_SHOP } from '@/constants/vendorRoutes'
 import { updateVendorProfile } from '@/functions/vendor'
+import { formatPrice } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import Constants from 'expo-constants'
-import { useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -40,6 +42,7 @@ const Row = ({ icon, label, value }: { icon: IoniconName; label: string; value?:
 // Vendor Profile (Xsite-Vendor-Plan.md step 6): shop details, the GSTIN that takes
 // the shop live, and Log out. Editing the other details comes with step 13.
 export default function VendorProfile() {
+  const router = useRouter()
   const { user, logout, forceRefresh } = useAuth()
   const { focus } = useLocalSearchParams<{ focus?: string }>()
   const tabBarSpace = useTabBarSpace()
@@ -266,7 +269,32 @@ export default function VendorProfile() {
           <View style={styles.divider} />
           <Row icon="pricetags-outline" label="Sells" value={categories.join(', ')} />
         </View>
-        <Text style={styles.hint}>More shop settings are coming soon.</Text>
+
+        {/* Orders and payments (step 13) */}
+        <Text style={styles.sectionHeading} accessibilityRole="header">Orders and payments</Text>
+        <View style={[styles.card, styles.rows]}>
+          <Row icon="cart-outline" label="Minimum order" value={user?.minOrderValue > 0 ? formatPrice(user.minOrderValue) : 'No minimum'} />
+          <View style={styles.divider} />
+          <Row icon="car-outline" label="Delivery charge" value={user?.deliveryCharge > 0 ? formatPrice(user.deliveryCharge) : 'Free delivery'} />
+          <View style={styles.divider} />
+          <Row icon="qr-code-outline" label="UPI ID" value={user?.upiId} />
+          <View style={styles.divider} />
+          <Row
+            icon="business-outline"
+            label="Bank account"
+            value={user?.bank ? `${user.bank.name} · ••••${user.bank.accountLast4} · ${user.bank.ifsc}` : null}
+          />
+        </View>
+
+        <Pressable
+          onPress={() => router.push(VENDOR_EDIT_SHOP)}
+          style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
+          accessibilityRole="button"
+          accessibilityLabel="Edit shop details"
+        >
+          <Ionicons name="create-outline" size={20} color={Colors.primaryText} />
+          <Text style={styles.editButtonText}>Edit shop details</Text>
+        </Pressable>
 
         <Pressable
           style={({ pressed }) => [styles.logoutButton, pressed && styles.pressed]}
@@ -381,6 +409,17 @@ const styles = themed(() =>
     divider: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.separator, marginLeft: 36 + Spacing.md },
     hint: { ...Type.footnote, color: Colors.textSecondary, marginTop: Spacing.sm, marginHorizontal: Spacing.xxs },
     pressed: { opacity: 0.8 },
+    editButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: Spacing.xs,
+      minHeight: 50,
+      marginTop: Spacing.md,
+      borderRadius: Radius.lg,
+      backgroundColor: Colors.primaryLight,
+    },
+    editButtonText: { ...Type.callout, fontWeight: '600', color: Colors.primaryText },
     logoutButton: {
       flexDirection: 'row',
       alignItems: 'center',

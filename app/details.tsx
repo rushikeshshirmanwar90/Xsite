@@ -3,6 +3,7 @@ import Header from '@/components/details/Header';
 import { fetchMaterialStockRows } from '@/utils/materialStockReport';
 import MaterialCardEnhanced from '@/components/details/MaterialCardEnhanced';
 import { MaterialListSkeleton } from '@/components/details/MaterialCardSkeleton';
+import { orderMaterialHref } from '@/constants/orderRoutes';
 import MaterialFormModal from '@/components/details/MaterialFormModel';
 import MaterialUsageForm from '@/components/details/MaterialUsageForm';
 import SectionManager from '@/components/details/SectionManager';
@@ -4730,6 +4731,19 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                     </Text>
                 </View>
 
+                {/* Order from a shop instead of entering a purchase by hand (vendor plan step 21) */}
+                {activeTab === 'imported' && !!projectId && (
+                    <TouchableOpacity
+                        style={pageBannerStyles.orderBtn}
+                        activeOpacity={0.75}
+                        onPress={() => router.push(orderMaterialHref({ projectId, projectName, ...(sectionId ? { sectionId, sectionName } : {}) }))}
+                        accessibilityRole="button"
+                        accessibilityLabel="Order material from a shop"
+                    >
+                        <Ionicons name="cart-outline" size={17} color={Colors.primaryText} />
+                        <Text style={pageBannerStyles.orderBtnText}>Order</Text>
+                    </TouchableOpacity>
+                )}
                 {activeTab === 'imported' ? (
                     <TouchableOpacity
                         style={pageBannerStyles.addMaterialBtn}
@@ -7287,6 +7301,23 @@ const pageBannerStyles = themed(() => (StyleSheet.create({
     },
     addMaterialBtnText: {
         color: Colors.onPrimary,
+        fontSize: 14,
+        fontWeight: '700',
+    },
+    orderBtn: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        backgroundColor: Colors.primaryLight,
+        borderWidth: 1,
+        borderColor: Colors.primaryBorder,
+        borderRadius: 20,
+        minHeight: 40,
+        paddingHorizontal: 12,
+        flexShrink: 0,
+    },
+    orderBtnText: {
+        color: Colors.primaryText,
         fontSize: 14,
         fontWeight: '700',
     },

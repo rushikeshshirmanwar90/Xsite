@@ -7,7 +7,8 @@ import { Toaster } from "sonner-native";
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { schemeScreenLayout, useScheme } from '@/components/ThemeRoot';
 import { CUSTOMER_HOME, CUSTOMER_UPDATES, customerPropertyHref } from '@/constants/customerRoutes';
-import { VENDOR_HOME } from '@/constants/vendorRoutes';
+import { VENDOR_CUSTOMERS, VENDOR_HOME, VENDOR_ORDERS, VENDOR_STOCK, vendorOrderHref } from '@/constants/vendorRoutes';
+import { orderHref } from '@/constants/orderRoutes';
 
 // ✅ Check if we're running in Expo Go (which doesn't support push notifications in SDK 53+)
 const isExpoGo = Constants.appOwnership === 'expo' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
@@ -74,9 +75,19 @@ const AppNavigator: React.FC = () => {
   // to the existing generic behavior.
   const navigateForNotification = React.useCallback((data: any) => {
     try {
-      // Vendors have only their own section; order notifications come in plan step 23
+      // Vendors have only their own section: order alerts open the order, low-stock
+      // the Stock tab, a new builder the Customers tab (vendor plan step 23)
       if (user?.userType === 'vendor') {
-        router.replace(VENDOR_HOME);
+        if (data?.category === 'material_order' && data.orderId) {
+          router.replace(VENDOR_ORDERS);
+          router.push(vendorOrderHref(String(data.orderId)));
+        } else if (data?.category === 'vendor_stock') {
+          router.replace(VENDOR_STOCK);
+        } else if (data?.category === 'vendor_customer') {
+          router.replace(VENDOR_CUSTOMERS);
+        } else {
+          router.replace(VENDOR_HOME);
+        }
         return;
       }
       // Customers have no admin/staff screens; open their own section instead
@@ -89,6 +100,11 @@ const AppNavigator: React.FC = () => {
           return;
         }
         router.replace(CUSTOMER_HOME);
+        return;
+      }
+      // Material orders: open the order (vendor plan step 23)
+      if (data?.category === 'material_order' && data.orderId) {
+        router.push(orderHref(String(data.orderId)));
         return;
       }
       if (data?.category === 'payment_commitment') {

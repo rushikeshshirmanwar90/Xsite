@@ -27,7 +27,7 @@ if (!isExpoGo) {
 
 export interface PushTokenData {
   userId: string;
-  userType: 'admin' | 'staff' | 'client';
+  userType: 'admin' | 'staff' | 'client' | 'vendor';
   token: string;
   platform: 'ios' | 'android' | 'web';
   deviceId?: string;
@@ -220,7 +220,10 @@ class PushTokenService {
   /**
    * Determine user type based on user data
    */
-  private determineUserType(userData: UserData): 'admin' | 'staff' | 'client' {
+  private determineUserType(userData: UserData): 'admin' | 'staff' | 'client' | 'vendor' {
+    // Shops: _id is the Vendor id that order alerts are sent to (vendor plan step 23)
+    if (userData.userType === 'vendor') return 'vendor';
+
     // Check if user has role field
     if (userData.role) {
       if (userData.role === 'admin' || userData.role === 'client-admin') {

@@ -9,3 +9,22 @@ export const VENDOR_HOME = '/vendor' as Href;
 
 export const vendorProfileHref = (focus?: 'gstin') =>
   (focus ? { pathname: '/vendor/profile', params: { focus } } : '/vendor/profile') as unknown as Href;
+
+// Product screens (Xsite-Vendor-Plan.md step 12), under /vendor so the vendor guard applies
+export const vendorProductHref = (id: string) =>
+  ({ pathname: '/vendor/product/[id]', params: { id } }) as unknown as Href;
+
+export const vendorAddProductHref = (category?: string) =>
+  (category ? { pathname: '/vendor/product/add', params: { category } } : '/vendor/product/add') as unknown as Href;
+
+// Edit shop details, address, delivery and payment settings (step 13)
+export const VENDOR_EDIT_SHOP = '/vendor/edit-shop' as Href;
+
+// Orders (steps 18 and 22)
+export const VENDOR_ORDERS = '/vendor/orders' as Href;
+
+export const vendorOrderHref = (id: string) =>
+  ({ pathname: '/vendor/order/[id]', params: { id } }) as unknown as Href;
+
+export const VENDOR_STOCK = '/vendor/stock' as Href;
+export const VENDOR_CUSTOMERS = '/vendor/customers' as Href;

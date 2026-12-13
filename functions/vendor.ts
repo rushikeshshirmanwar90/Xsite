@@ -2,6 +2,7 @@ import apiClient from '@/utils/axiosConfig';
 import { getCurrentLocationWithStatus, type LocationUnavailableReason } from '@/utils/locationPhoto';
 import { matchIndianState } from '@/constants/vendor';
 import * as Location from 'expo-location';
+import type { Product } from '@/functions/vendorStock';
 
 // API calls for vendor (shop) accounts. See Xsite-Vendor-Plan.md, Phase 1.
 
@@ -18,7 +19,13 @@ export type VendorField =
   | 'address.pincode'
   | 'location'
   | 'categories'
-  | 'deliveryRadiusKm';
+  | 'deliveryRadiusKm'
+  | 'minOrderValue'
+  | 'deliveryCharge'
+  | 'upiId'
+  | 'bank.name'
+  | 'bank.account'
+  | 'bank.ifsc';
 
 export interface VendorRegistration {
   shopName: string;
@@ -47,6 +54,13 @@ export interface VendorProfile {
   location: { latitude: number; longitude: number } | null;
   categories: string[];
   deliveryRadiusKm: number;
+  /** paise; 0 = no minimum */
+  minOrderValue: number;
+  /** paise; 0 = free delivery */
+  deliveryCharge: number;
+  upiId: string | null;
+  /** The full account number never leaves the server */
+  bank: { name: string; ifsc: string; accountLast4: string } | null;
   status: VendorStatus;
   /** What the "go live" banner asks for; null once live */
   goLiveBlocker: string | null;
@@ -89,14 +103,40 @@ export const getVendorProfile = async (): Promise<VendorResult<VendorProfile>> =
 };
 
 /** PATCH /api/vendor/me: saves the fields given; adding a valid GSTIN takes the shop live */
+/** Shop settings only the edit screen sends (step 13). Money in paise; '' or null removes UPI or bank. */
+export interface VendorSettingsChanges {
+  minOrderValue?: number;
+  deliveryCharge?: number;
+  upiId?: string | null;
+  bank?: { name: string; account: string; ifsc: string } | null;
+}
+
 export const updateVendorProfile = async (
-  changes: Partial<Omit<VendorRegistration, 'email'>>
+  changes: Partial<Omit<VendorRegistration, 'email'>> & VendorSettingsChanges
 ): Promise<VendorResult<VendorProfile & { wentLive: boolean }>> => {
   try {
     const res = await apiClient.patch<any>('/api/vendor/me', changes);
     return { success: true, data: res.data.data, message: res.data.message };
   } catch (error) {
     return failure(error, "Couldn't save your shop details.");
+  }
+};
+
+export interface VendorSummary {
+  stock: { products: number; available: number; low: number; out: number; unpriced: number };
+  lowStockItems: Product[];
+  orders: { new: number; toDispatch: number; monthSales: number; recent: import('@/functions/orders').VendorOrder[] };
+  /** false until builder ordering is switched on (plan steps 15-18) */
+  ordersEnabled: boolean;
+}
+
+/** GET /api/vendor/me/summary: the numbers on vendor Home */
+export const getVendorSummary = async (): Promise<VendorResult<VendorSummary>> => {
+  try {
+    const res = await apiClient.get<any>('/api/vendor/me/summary');
+    return { success: true, data: res.data.data };
+  } catch (error) {
+    return failure(error, "Couldn't load your shop summary.");
   }
 };
 

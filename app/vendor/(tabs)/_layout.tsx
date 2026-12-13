@@ -1,9 +1,11 @@
 import { FloatingTabBar } from '@/components/FloatingTabBar'
 import { Colors } from '@/constants/theme'
+import { listVendorOrders } from '@/functions/orders'
 import { iconSize } from '@/utils/responsive'
 import { Ionicons } from '@expo/vector-icons'
 import { Tabs } from 'expo-router'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+import { AppState } from 'react-native'
 
 // Tabs for vendors (shops): Home, Orders, Stock, Customers, Profile.
 // Same floating bar as the builder tabs; it has no Add button or Reports here.
@@ -18,7 +20,31 @@ const icon = (active: IoniconName, inactive: IoniconName) => {
   return TabIcon
 }
 
+/** New orders waiting for an answer, for the Orders tab badge (step 22). Refreshed every minute while the app is open. */
+function useNewOrderCount() {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    let alive = true
+    const check = () =>
+      listVendorOrders('new').then((res) => {
+        if (alive && res.success) setCount(res.data.counts.new)
+      })
+    check()
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') check()
+    }, 60_000)
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && check())
+    return () => {
+      alive = false
+      clearInterval(timer)
+      sub.remove()
+    }
+  }, [])
+  return count
+}
+
 export default function VendorTabLayout() {
+  const newOrders = useNewOrderCount()
   return (
     <Tabs
       tabBar={(props) => <FloatingTabBar {...props} />}
@@ -29,7 +55,14 @@ export default function VendorTabLayout() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('storefront', 'storefront-outline') }} />
-      <Tabs.Screen name="orders" options={{ title: 'Orders', tabBarIcon: icon('receipt', 'receipt-outline') }} />
+      <Tabs.Screen
+        name="orders"
+        options={{
+          title: 'Orders',
+          tabBarIcon: icon('receipt', 'receipt-outline'),
+          tabBarBadge: newOrders > 0 ? (newOrders > 99 ? '99+' : newOrders) : undefined,
+        }}
+      />
       <Tabs.Screen name="stock" options={{ title: 'Stock', tabBarIcon: icon('cube', 'cube-outline') }} />
       <Tabs.Screen
         name="customers"

@@ -62,6 +62,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
     onLongPress?: () => void;
     accessibilityLabel: string;
     role?: 'tab' | 'button';
+    badge?: string | number;
   }) => (
     <Pressable
       key={opts.key}
@@ -72,7 +73,14 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
       accessibilityLabel={opts.accessibilityLabel}
       style={({ pressed }) => [styles.item, pressed && !opts.focused && styles.itemPressed]}
     >
-      <View style={[styles.iconTile, opts.focused && styles.iconTileActive]}>{opts.icon}</View>
+      <View style={[styles.iconTile, opts.focused && styles.iconTileActive]}>
+        {opts.icon}
+        {opts.badge !== undefined && opts.badge !== '' && (
+          <View style={styles.badge} accessibilityElementsHidden importantForAccessibility="no">
+            <Text style={styles.badgeText}>{opts.badge}</Text>
+          </View>
+        )}
+      </View>
       <Text style={[styles.label, opts.focused && styles.labelActive]} numberOfLines={1}>
         {opts.label}
       </Text>
@@ -120,7 +128,8 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
               icon: options.tabBarIcon?.({ focused, color, size: 21 }),
               onPress: () => pressRoute(route.key, current?.key === route.key),
               onLongPress,
-              accessibilityLabel: options.tabBarAccessibilityLabel ?? label,
+              accessibilityLabel: (options.tabBarAccessibilityLabel ?? label) + (options.tabBarBadge !== undefined ? `, ${options.tabBarBadge} new` : ''),
+              badge: options.tabBarBadge,
             });
           })}
 
@@ -218,6 +227,21 @@ const styles = themed(() =>
       fontWeight: '500',
       color: Colors.textSecondary,
     },
+    badge: {
+      position: 'absolute',
+      top: -4,
+      right: -8,
+      minWidth: 18,
+      height: 18,
+      paddingHorizontal: 5,
+      borderRadius: 9,
+      backgroundColor: Colors.error,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 2,
+      borderColor: Colors.surface,
+    },
+    badgeText: { fontSize: 10, fontWeight: '700', color: Colors.onPrimary },
     labelActive: {
       fontWeight: '700',
       color: Colors.textPrimary,

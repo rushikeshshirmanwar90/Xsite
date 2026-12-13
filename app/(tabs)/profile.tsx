@@ -1,4 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
+import { ORDERS } from '@/constants/orderRoutes';
 import { InlineSkeleton } from '@/components/common/InlineSkeleton';
 import { getClientId } from '@/functions/clientId';
 import { fetchMyPartnerships } from '@/functions/partnership';
@@ -1523,6 +1524,50 @@ const CompanyProfile: React.FC = () => {
                                 <View style={styles.activityButtonContent}>
                                     <Text style={styles.activityButtonTitle}>All Customers</Text>
                                     <Text style={styles.activityButtonSubtitle}>Buyers and the flats or houses they own</Text>
+                                </View>
+                            </View>
+                            <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
+                        </TouchableOpacity>
+                    </View>
+                )}
+
+                {/* Suppliers — material orders (step 21) for everyone; favourite, block and
+                    invite shops (step 14) for admins */}
+                <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Suppliers</Text>
+                    <TouchableOpacity
+                        style={styles.activityButton}
+                        onPress={() => router.push(ORDERS)}
+                        activeOpacity={0.7}
+                        accessibilityRole="button"
+                    >
+                        <View style={styles.activityButtonLeft}>
+                            <View style={styles.activityButtonIcon}>
+                                <Ionicons name="receipt-outline" size={22} color={Colors.primaryText} />
+                            </View>
+                            <View style={styles.activityButtonContent}>
+                                <Text style={styles.activityButtonTitle}>Material Orders</Text>
+                                <Text style={styles.activityButtonSubtitle}>Orders to shops: approve, track and receive</Text>
+                            </View>
+                        </View>
+                        <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
+                    </TouchableOpacity>
+                </View>
+                {!isCurrentUserStaff && (
+                    <View style={[styles.section, { marginTop: -16 }]}>
+                        <TouchableOpacity
+                            style={styles.activityButton}
+                            onPress={() => router.push('/suppliers' as any)}
+                            activeOpacity={0.7}
+                            accessibilityRole="button"
+                        >
+                            <View style={styles.activityButtonLeft}>
+                                <View style={styles.activityButtonIcon}>
+                                    <Ionicons name="storefront-outline" size={22} color={Colors.primaryText} />
+                                </View>
+                                <View style={styles.activityButtonContent}>
+                                    <Text style={styles.activityButtonTitle}>My Suppliers</Text>
+                                    <Text style={styles.activityButtonSubtitle}>Favourite shops, and invite the ones you buy from</Text>
                                 </View>
                             </View>
                             <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />

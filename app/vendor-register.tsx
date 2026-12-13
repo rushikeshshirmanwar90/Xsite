@@ -17,12 +17,12 @@ import {
     DEFAULT_DELIVERY_RADIUS_KM,
     DELIVERY_RADIUS_OPTIONS,
     GSTIN_FORMAT,
-    INDIAN_STATES,
     VENDOR_CATEGORIES,
 } from '@/constants/vendor';
 import { Colors, Radius, themed } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
 import { addPassword, confirmMail, getUser, sendOtp, verifyOtp } from '@/functions/login';
+import StatePicker from '@/components/vendor/StatePicker';
 import { getShopLocation, mapsLink, registerVendor, type ShopLocation, type VendorField } from '@/functions/vendor';
 import { setAuthToken } from '@/utils/axiosConfig';
 import { enableDeviceLocationServices, openLocationSettings } from '@/utils/locationPhoto';
@@ -30,14 +30,12 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
     ActivityIndicator,
     BackHandler,
-    FlatList,
     KeyboardAvoidingView,
     Linking,
-    Modal,
     Platform,
     Pressable,
     ScrollView,
@@ -61,7 +59,8 @@ const FORM_STEPS: Step[] = ['shop', 'location', 'sell'];
 type Errors = Partial<Record<VendorField | 'otp' | 'password', string>>;
 
 // Which page each server-side field lives on, to jump back to it on an error
-const FIELD_STEP: Record<VendorField, Step> = {
+// Sign-up sends only these; the payment and order settings are edited later
+const FIELD_STEP: Partial<Record<VendorField, Step>> = {
     shopName: 'shop',
     ownerName: 'shop',
     phone: 'shop',
@@ -288,7 +287,7 @@ export default function VendorRegisterScreen() {
                     setErrors({ [result.field]: result.error });
                     signalError(result.error);
                     const target = FIELD_STEP[result.field];
-                    if (target !== step) go(target, true);
+                    if (target && target !== step) go(target, true);
                 } else {
                     toast.error(result.error);
                 }
@@ -840,70 +839,6 @@ export default function VendorRegisterScreen() {
 }
 
 // Full-screen list of states with search; the API only accepts these names
-function StatePicker({
-    visible,
-    selected,
-    onClose,
-    onSelect,
-}: {
-    visible: boolean;
-    selected: string;
-    onClose: () => void;
-    onSelect: (state: string) => void;
-}) {
-    const [query, setQuery] = useState('');
-    const states = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        return q ? INDIAN_STATES.filter((s) => s.toLowerCase().includes(q)) : [...INDIAN_STATES];
-    }, [query]);
-
-    return (
-        <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
-            <SafeAreaView style={styles.pickerScreen} edges={['top', 'bottom']}>
-                <View style={styles.pickerHeader}>
-                    <Text style={styles.pickerTitle} accessibilityRole="header">Choose State</Text>
-                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" style={styles.pickerClose}>
-                        <Text style={styles.pickerCloseText}>Cancel</Text>
-                    </Pressable>
-                </View>
-                <View style={styles.pickerSearch}>
-                    <Ionicons name="search" size={18} color={Colors.textSecondary} />
-                    <TextInput
-                        value={query}
-                        onChangeText={setQuery}
-                        placeholder="Search states"
-                        placeholderTextColor={Colors.textSecondary}
-                        style={styles.pickerSearchInput}
-                        autoCorrect={false}
-                        accessibilityLabel="Search states"
-                    />
-                </View>
-                <FlatList
-                    data={states}
-                    keyExtractor={(s) => s}
-                    keyboardShouldPersistTaps="handled"
-                    ItemSeparatorComponent={() => <View style={styles.pickerSeparator} />}
-                    renderItem={({ item }) => {
-                        const isSelected = item === selected;
-                        return (
-                            <Pressable
-                                onPress={() => onSelect(item)}
-                                style={({ pressed }) => [styles.pickerRow, pressed && styles.pickerRowPressed]}
-                                accessibilityRole="button"
-                                accessibilityState={{ selected: isSelected }}
-                            >
-                                <Text style={[styles.pickerRowText, isSelected && styles.pickerRowTextSelected]}>{item}</Text>
-                                {isSelected && <Ionicons name="checkmark" size={20} color={Colors.primaryText} />}
-                            </Pressable>
-                        );
-                    }}
-                    ListEmptyComponent={<Text style={styles.pickerEmpty}>No state matches “{query.trim()}”.</Text>}
-                />
-            </SafeAreaView>
-        </Modal>
-    );
-}
-
 const styles = themed(() =>
     StyleSheet.create({
         screen: { flex: 1, backgroundColor: Colors.background },
@@ -1021,40 +956,5 @@ const styles = themed(() =>
         },
         navigatingText: { fontSize: 17, fontWeight: '600', color: Colors.textPrimary },
 
-        pickerScreen: { flex: 1, backgroundColor: Colors.background },
-        pickerHeader: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-        },
-        pickerTitle: { fontSize: 20, fontWeight: '700', color: Colors.textPrimary },
-        pickerClose: { minHeight: 44, justifyContent: 'center' },
-        pickerCloseText: { fontSize: 17, color: Colors.primaryText, fontWeight: '600' },
-        pickerSearch: {
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 8,
-            marginHorizontal: 16,
-            marginBottom: 8,
-            paddingHorizontal: 12,
-            minHeight: 44,
-            borderRadius: Radius.md,
-            backgroundColor: Colors.fill,
-        },
-        pickerSearchInput: { flex: 1, fontSize: 16, color: Colors.textPrimary, paddingVertical: 8 },
-        pickerRow: {
-            minHeight: 52,
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingHorizontal: 16,
-        },
-        pickerRowPressed: { backgroundColor: Colors.fill },
-        pickerRowText: { fontSize: 17, color: Colors.textPrimary },
-        pickerRowTextSelected: { fontWeight: '600', color: Colors.primaryText },
-        pickerSeparator: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.separator, marginLeft: 16 },
-        pickerEmpty: { textAlign: 'center', color: Colors.textSecondary, padding: 24, fontSize: 15 },
     })
 );

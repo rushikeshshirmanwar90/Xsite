@@ -10,6 +10,7 @@ const PULL_ZONE = 233;
 import PhotoViewer from '@/components/PhotoViewer';
 import { useScheme } from '@/components/ThemeRoot';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
+import { orderMaterialHref, ordersHref } from '@/constants/orderRoutes';
 import { isAdmin, isStaff, StaffUser, useUser } from '@/hooks/useUser';
 import { customerUpdateNewHref } from '@/constants/customerRoutes';
 import LinkCustomerModal, { type LinkCustomerTarget } from '@/components/customer/LinkCustomerModal';
@@ -1297,6 +1298,31 @@ const ProjectSections = () => {
             </TouchableOpacity>
           )}
         </View>
+        {/* Order from shops that deliver to the site (vendor plan step 21). Staff
+            without "Place orders" send it to their admin for approval. */}
+        {!!projectIdStr && (
+          <View style={stockStyles.orderRow}>
+            <TouchableOpacity
+              style={stockStyles.orderBtn}
+              activeOpacity={0.85}
+              onPress={() => router.push(orderMaterialHref({ projectId: projectIdStr, projectName: name as string }))}
+              accessibilityRole="button"
+            >
+              <Ionicons name="cart-outline" size={18} color={Colors.primaryText} />
+              <Text style={stockStyles.orderBtnText}>Order material</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={stockStyles.orderBtn}
+              activeOpacity={0.85}
+              onPress={() => router.push(ordersHref(projectIdStr))}
+              accessibilityRole="button"
+              accessibilityLabel="Material orders for this project"
+            >
+              <Ionicons name="receipt-outline" size={18} color={Colors.primaryText} />
+              <Text style={stockStyles.orderBtnText}>Orders</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {sections && sections.length > 0 ? (
           sections.map((section, index) => {
@@ -2033,6 +2059,9 @@ const stockStyles = themed(() => (StyleSheet.create({
   listHeadingTitle: { fontSize: 22, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.5 },
   stockBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 20, backgroundColor: Colors.primary },
   stockBtnText: { fontSize: 14, fontWeight: '700', color: Colors.onPrimary },
+  orderRow: { flexDirection: 'row', gap: 8, marginTop: -8, marginBottom: 16 },
+  orderBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 20, backgroundColor: Colors.primaryLight, borderWidth: 1, borderColor: Colors.primaryBorder },
+  orderBtnText: { fontSize: 14, fontWeight: '700', color: Colors.primaryText },
 })));
 
 export default ProjectSections;
