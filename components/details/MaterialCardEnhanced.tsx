@@ -9,6 +9,7 @@ import PaidByPicker from '@/components/partnership/PaidByPicker';
 import { PaidBy, reportLedgerResult } from '@/functions/partnership';
 import { invalidateProjectPartnership, useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { BillImage, toBillPayload } from '@/utils/billUpload';
+import { hasStockLeft } from '@/utils/materialCost';
 
 /** A vendor bill photo attached to a purchase batch (see utils/billUpload). */
 interface BillImageRef {
@@ -163,6 +164,9 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
     const [materialPhotoViewerIndex, setMaterialPhotoViewerIndex] = useState<number | null>(null);
     const [showUsageModal, setShowUsageModal] = useState(false);
     const [selectedVariant, setSelectedVariant] = useState<MaterialVariant | null>(null);
+    // Batches with stock left. A used-up batch stays on the card while money is due on it,
+    // but it can't be used, moved or added to.
+    const stockedVariants = (material.variants || []).filter(v => hasStockLeft(v));
     const [usageQuantity, setUsageQuantity] = useState('');
     const [showVariantSelector, setShowVariantSelector] = useState(false);
     
@@ -310,9 +314,10 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
 
     const handleOpenTransferModal = () => {
         setShowDetailPopup(false);
+        if (stockedVariants.length === 0) return;
 
-        if (material.variants.length === 1) {
-            setSelectedTransferVariant(material.variants[0]);
+        if (stockedVariants.length === 1) {
+            setSelectedTransferVariant(stockedVariants[0]);
             setTransferQuantity('');
             fetchAvailableProjects();
             setShowProjectSelector(true);
@@ -398,8 +403,9 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
     };
 
     const handleOpenUsageModal = () => {
-        if (material.variants.length === 1) {
-            setSelectedVariant(material.variants[0]);
+        if (stockedVariants.length === 0) return;
+        if (stockedVariants.length === 1) {
+            setSelectedVariant(stockedVariants[0]);
             setUsageQuantity(getSuggestedQuantity(material.name, material.unit).toString());
             setShowUsageModal(true);
         } else {
@@ -683,11 +689,20 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
     const handleOpenAddStockModal = () => {
         setShowDetailPopup(false);
 
-        if (material.variants.length === 1) {
-            setSelectedStockVariant(material.variants[0]);
+        // The server refuses to add stock to a batch at 0 (rule D)
+        if (stockedVariants.length === 0) {
+            Alert.alert(
+                'No stock left to add to',
+                `All of this ${material.name} is used. Add the new purchase with Add Purchase at the top of the screen.`
+            );
+            return;
+        }
+
+        if (stockedVariants.length === 1) {
+            setSelectedStockVariant(stockedVariants[0]);
             setAddStockQuantity('');
             setAddStockCost('');
-            setAddStockVendor(material.variants[0].contractor_name || '');
+            setAddStockVendor(stockedVariants[0].contractor_name || '');
             resetAddStockPaymentState();
             setShowAddStockModal(true);
         } else {
@@ -1419,7 +1434,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                             <Text style={detailStyles.actionBtnText}>Edit Stock</Text>
                                         </TouchableOpacity>
                                     )}
-                                    {onTransferMaterial && (
+                                    {onTransferMaterial && stockedVariants.length > 0 && (
                                         <TouchableOpacity
                                             style={detailStyles.actionBtn}
                                             activeOpacity={0.75}
@@ -1488,7 +1503,8 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                         : `Choose the specification of ${material.name} you want to transfer:`
                             }
                         </Text>
-                        {material.variants.map((variant, index) => (
+                        {/* Batches at 0 can't be used, moved or added to; edit lists them all */}
+                        {(variantSelectionMode === 'edit' ? material.variants : stockedVariants).map((variant, index) => (
                             <TouchableOpacity
                                 key={variant._id}
                                 style={styles.variantOption}

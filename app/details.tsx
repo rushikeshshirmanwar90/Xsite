@@ -1,7 +1,7 @@
 import { Colors, themed } from '@/constants/theme';
 import Header from '@/components/details/Header';
 import { fetchMaterialStockRows } from '@/utils/materialStockReport';
-import { groupPayment } from '@/utils/materialCost';
+import { groupPayment, hasStockLeft } from '@/utils/materialCost';
 import MaterialCardEnhanced from '@/components/details/MaterialCardEnhanced';
 import { MaterialListSkeleton } from '@/components/details/MaterialCardSkeleton';
 import { orderMaterialHref } from '@/constants/orderRoutes';
@@ -4697,6 +4697,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 onClose={() => setShowUsageForm(false)}
                 onSubmit={handleAddMaterialUsage}
                 availableMaterials={(materials?.available || []).filter(m => {
+                    // Batches at 0 are loaded only to show their due; they can't be used
+                    if (!hasStockLeft(m)) return false;
                     // Show materials that have no sectionId (global) OR match current sectionId
                     return !m.sectionId || belongsToCurrentSection(m);
                 })}

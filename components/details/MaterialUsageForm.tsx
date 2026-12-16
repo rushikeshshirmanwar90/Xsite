@@ -18,6 +18,7 @@ import apiClient from '@/utils/axiosConfig';
 import { getClientId } from '@/functions/clientId';
 import { domain } from '@/lib/domain';
 import { Colors, themed } from '@/constants/theme';
+import { hasStockLeft } from '@/utils/materialCost';
 
 interface Material {
     _id?: string;
@@ -190,6 +191,8 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
 
                 // Filter materials for current section (same logic as parent component)
                 const filteredMaterials = transformedMaterials.filter((m: Material) => {
+                    // A batch at 0 can't be used (the server leaves them out of this list too)
+                    if (!hasStockLeft(m)) return false;
                     const isAvailable = !m.sectionId || m.sectionId === sectionId;
                     if (!isAvailable) {
                         console.log(`🚫 Filtering out material: ${m.name} (sectionId: ${m.sectionId}, current: ${sectionId})`);
@@ -233,7 +236,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
             
             // Fallback to provided materials if fetch fails
             console.log('🔄 Using fallback materials from props:', availableMaterials.length);
-            setAllAvailableMaterials(availableMaterials);
+            setAllAvailableMaterials(availableMaterials.filter(m => hasStockLeft(m)));
         } finally {
             setIsLoadingMaterials(false);
             console.log('========================================\n');
