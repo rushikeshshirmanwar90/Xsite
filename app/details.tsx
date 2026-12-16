@@ -1,6 +1,6 @@
 import { Colors, themed } from '@/constants/theme';
 import Header from '@/components/details/Header';
-import { fetchMaterialStockRows } from '@/utils/materialStockReport';
+import { fetchAllMaterialPages, fetchMaterialStockRows } from '@/utils/materialStockReport';
 import { groupPayment, hasStockLeft } from '@/utils/materialCost';
 import { isNoAnswer, purchaseOutcome } from '@/utils/serverMessage';
 import MaterialCardEnhanced from '@/components/details/MaterialCardEnhanced';
@@ -914,72 +914,16 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
             console.log('📦 Available params:', availableParams);
             console.log('🔧 Used params:', usedParams);
 
-            // Import domain for fetch API calls
-            const { domain } = await import('@/lib/domain');
-            const { getAuthHeaders } = await import('@/utils/axiosConfig');
-
-            // Build query strings manually for better control
-            const buildQueryString = (params: any) => {
-                return Object.entries(params)
-                    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
-                    .join('&');
-            };
-
-            const availableQueryString = buildQueryString(availableParams);
-            const usedQueryString = buildQueryString(usedParams);
-
-            console.log('🌐 Available URL:', `${domain}/api/material?${availableQueryString}`);
-            console.log('🌐 Used URL:', `${domain}/api/material-usage?${usedQueryString}`);
-
-            // Fetch both available and used materials in parallel using fetch API
-            const [availableResponse, usedResponse] = await Promise.all([
-                fetch(`${domain}/api/material?${availableQueryString}`, {
-                    method: 'GET',
-                    headers: {
-                        ...getAuthHeaders(),
-                    },
-                }),
-                fetch(`${domain}/api/material-usage?${usedQueryString}`, {
-                    method: 'GET',
-                    headers: {
-                        ...getAuthHeaders(),
-                    },
-                })
+            // Every page of both lists, before grouping: a material's batches can be on
+            // different pages, and grouping only page 1 would make a card's due too low.
+            // The shared loader throws instead of returning part of a list.
+            // (It sets page and limit itself.)
+            const [availableMaterialsArray, usedMaterialsArray] = await Promise.all([
+                fetchAllMaterialPages('/api/material', availableParams),
+                fetchAllMaterialPages('/api/material-usage', usedParams),
             ]);
-
-            console.log('✅ Available response status:', availableResponse.status);
-            console.log('✅ Used response status:', usedResponse.status);
-
-            // Check if responses are OK
-            if (!availableResponse.ok) {
-                throw new Error(`Available materials API failed: ${availableResponse.status}`);
-            }
-            if (!usedResponse.ok) {
-                throw new Error(`Used materials API failed: ${usedResponse.status}`);
-            }
-
-            // Parse JSON responses
-            const availableData = await availableResponse.json();
-            const usedData = await usedResponse.json();
-
-            console.log('📊 Available data structure:', {
-                keys: Object.keys(availableData),
-                materialsCount: availableData.MaterialAvailable?.length || availableData.materials?.length || 0,
-                firstMaterial: availableData.MaterialAvailable?.[0] || availableData.materials?.[0]
-            });
-            console.log('📊 Used data structure:', {
-                keys: Object.keys(usedData),
-                materialsCount: usedData.MaterialUsed?.length || usedData.materials?.length || 0,
-                firstMaterial: usedData.MaterialUsed?.[0] || usedData.materials?.[0]
-            });
-            console.log('📦 Available materials count:', availableData.MaterialAvailable?.length || 0);
-            console.log('🔧 Used materials count:', usedData.MaterialUsed?.length || 0);
-            console.log('✅ CONSISTENCY FIX: Both datasets fetched PROJECT-WIDE for consistent totals');
-
-            // Extract materials arrays from API response
-            const availableMaterialsArray = availableData.MaterialAvailable || availableData.materials || [];
-            const usedMaterialsArray = usedData.MaterialUsed || usedData.materials || [];
-
+            console.log('📦 Available materials count:', availableMaterialsArray.length);
+            console.log('🔧 Used materials count:', usedMaterialsArray.length);
 
             // ✅ LOG FIRST FEW MATERIALS TO VERIFY SORT ORDER
             if (availableMaterialsArray.length > 0) {
@@ -1171,8 +1115,10 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 return result;
             };
 
-            const availablePagination = extractPagination(availableData, page, transformedAvailable);
-            const usedPagination = extractPagination(usedData, page, transformedUsed);
+            // The whole list is loaded, so it is one page
+            const wholeList = (count: number) => ({ pagination: { currentPage: 1, totalPages: 1, totalItems: count, hasNextPage: false, hasPrevPage: false } });
+            const availablePagination = extractPagination(wholeList(transformedAvailable.length), 1, []);
+            const usedPagination = extractPagination(wholeList(transformedUsed.length), 1, []);
 
 
             // ✅ VERIFY SORT ORDER: Log first material to confirm newest is at top
@@ -1200,6 +1146,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
 
             setMaterials(prev => ({
                 ...prev,
+                available: [],
+                used: [],
                 loading: false,
                 error: errorMessage
             }));
@@ -5345,7 +5293,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 )}
 
                 <View style={styles.materialsSection}>
-                    {(activeTab === 'used' && selectedMiniSection) || (!materials.loading && totalItems > 0) ? (
+                    {!materials.error && ((activeTab === 'used' && selectedMiniSection) || (!materials.loading && totalItems > 0)) ? (
                         <View style={paginationStyles.headerContainer}>
                             {activeTab === 'used' && selectedMiniSection && (
                                 <Text style={paginationStyles.filteredText}>(Filtered)</Text>
@@ -5363,6 +5311,31 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                     ) : null}
                     {materials.loading ? (
                         <MaterialListSkeleton count={4} />
+                    ) : materials.error ? (
+                        // The lists couldn't be loaded in full: no cards and no totals, so
+                        // nothing partial is shown as if it were complete
+                        <View style={styles.noMaterialsContainer} accessibilityRole="alert">
+                            <Ionicons name="cloud-offline-outline" size={56} color={Colors.textTertiary} />
+                            <Text style={styles.noMaterialsTitle}>Materials Not Loaded</Text>
+                            <Text style={[styles.noMaterialsDescription, { marginBottom: 20 }]}>{materials.error}</Text>
+                            <TouchableOpacity
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    backgroundColor: Colors.primary,
+                                    paddingVertical: 12,
+                                    paddingHorizontal: 26,
+                                    borderRadius: 10,
+                                    gap: 8,
+                                }}
+                                onPress={() => reloadMaterials(1, true)}
+                                accessibilityRole="button"
+                            >
+                                <Ionicons name="refresh" size={20} color={Colors.onPrimary} />
+                                <Text style={{ fontSize: 15, fontWeight: '600', color: Colors.onPrimary }}>Try Again</Text>
+                            </TouchableOpacity>
+                        </View>
                     ) : activeTab === 'used' ? (
                         // Used Materials tab - display API data directly
                         (() => {

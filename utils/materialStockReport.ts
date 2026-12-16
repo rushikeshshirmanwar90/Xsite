@@ -1,5 +1,7 @@
 import { domain } from '@/lib/domain';
 import { getAuthHeaders } from '@/utils/axiosConfig';
+import { loadAllPages, readPage } from '@/utils/materialPaging';
+import { materialCost } from '@/utils/materialCost';
 
 export interface MaterialStockRow {
   name: string;
@@ -24,9 +26,32 @@ export const buildSpecsKey = (specs: any): string => {
     .join('|');
 };
 
-// API caps `limit` at 5000 server-side — large enough to cover a project's full
-// material list in a single request instead of paging through it.
+// API caps `limit` at 5000 server-side. One page covers most projects; larger ones
+// are loaded page by page (utils/materialPaging.ts), never cut off.
 const REPORT_LIMIT = 5000;
+
+type MaterialListPath = '/api/material' | '/api/material-usage';
+
+/**
+ * Every item of a material list, all pages, one copy each. Throws IncompleteListError
+ * (show it with a retry button) rather than returning part of the list.
+ * Shared by details.tsx and every report, so they all see the same list.
+ */
+export const fetchAllMaterialPages = async (
+  path: MaterialListPath,
+  params: Record<string, string | number>
+): Promise<any[]> => {
+  const listKey = path === '/api/material' ? 'MaterialAvailable' : 'MaterialUsed';
+  const label = path === '/api/material' ? 'Available materials' : 'Used materials';
+  return loadAllPages(async (page) => {
+    const query = Object.entries({ ...params, page, limit: REPORT_LIMIT })
+      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
+      .join('&');
+    const res = await fetch(`${domain}${path}?${query}`, { method: 'GET', headers: { ...getAuthHeaders() } });
+    if (!res.ok) throw new Error(`${label} API failed: ${res.status}`);
+    return readPage(await res.json(), listKey);
+  });
+};
 
 /**
  * Loads a project's material stock records: what is still available and what has
@@ -38,32 +63,16 @@ export const fetchMaterialRecords = async (
   clientId: string
 ): Promise<{ availableList: any[]; usedList: any[] }> => {
   if (!clientId || !projectId) throw new Error('Missing project or client information');
-
-  const buildQueryString = (extra: Record<string, any> = {}) => {
-    const queryParams = { projectId, clientId, page: 1, limit: REPORT_LIMIT, sortBy: 'createdAt', sortOrder: 'desc', ...extra };
-    return Object.entries(queryParams)
-      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
-      .join('&');
-  };
-
-  const [availableResponse, usedResponse] = await Promise.all([
-    fetch(`${domain}/api/material?${buildQueryString()}`, { method: 'GET', headers: { ...getAuthHeaders() } }),
-    fetch(`${domain}/api/material-usage?${buildQueryString()}`, { method: 'GET', headers: { ...getAuthHeaders() } }),
+  const params = { projectId, clientId, sortBy: 'createdAt', sortOrder: 'desc' };
+  const [availableList, usedList] = await Promise.all([
+    fetchAllMaterialPages('/api/material', params),
+    fetchAllMaterialPages('/api/material-usage', params),
   ]);
-  if (!availableResponse.ok) throw new Error(`Available materials API failed: ${availableResponse.status}`);
-  if (!usedResponse.ok) throw new Error(`Used materials API failed: ${usedResponse.status}`);
-
-  const availableData = await availableResponse.json();
-  const usedData = await usedResponse.json();
-  return {
-    availableList: availableData.MaterialAvailable || availableData.materials || [],
-    usedList: usedData.MaterialUsed || usedData.materials || [],
-  };
+  return { availableList, usedList };
 };
 
 // Cost of a material record: quantity × rate, totalCost only when there is no rate.
 // The logic lives in materialCost.ts (no imports, tested with Node's test runner).
-import { materialCost } from '@/utils/materialCost';
 export const resolveMaterialCost = materialCost;
 
 // Grouping key shared by every material report: name + unit + specs

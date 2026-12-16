@@ -681,9 +681,21 @@ const CostSummary = () => {
         {failedLabels.length > 0 && (
           <View style={styles.notice} accessibilityRole="alert">
             <Ionicons name="cloud-offline-outline" size={18} color={Colors.warningText} />
-            <Text style={styles.noticeText}>
-              {`Couldn't load ${joinList(failedLabels)}, so the total leaves ${failedLabels.length === 1 ? 'it' : 'them'} out. Pull down to try again.`}
-            </Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.noticeText}>
+                {`Couldn't load ${joinList(failedLabels)}, so the total leaves ${failedLabels.length === 1 ? 'it' : 'them'} out.`}
+              </Text>
+              <Pressable
+                onPress={onRefresh}
+                disabled={refreshing}
+                accessibilityRole="button"
+                hitSlop={8}
+                style={({ pressed }) => [styles.noticeRetry, (pressed || refreshing) && { opacity: 0.6 }]}
+              >
+                <Ionicons name="refresh" size={16} color={Colors.warningText} />
+                <Text style={styles.noticeRetryText}>{refreshing ? 'Loading…' : 'Try again'}</Text>
+              </Pressable>
+            </View>
           </View>
         )}
 
@@ -815,6 +827,8 @@ const styles = themed(() => (StyleSheet.create({
     borderColor: Colors.warningBorder,
   },
   noticeText: { flex: 1, fontSize: 15, lineHeight: 20, color: Colors.warningText },
+  noticeRetry: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', marginTop: 10, paddingVertical: 6 },
+  noticeRetryText: { fontSize: 15, fontWeight: '600', color: Colors.warningText },
 
   sectionHeading: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.3, marginTop: 8, marginBottom: 12 },
 
