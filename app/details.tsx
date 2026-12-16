@@ -1,6 +1,7 @@
 import { Colors, themed } from '@/constants/theme';
 import Header from '@/components/details/Header';
 import { fetchMaterialStockRows } from '@/utils/materialStockReport';
+import { groupPayment } from '@/utils/materialCost';
 import MaterialCardEnhanced from '@/components/details/MaterialCardEnhanced';
 import { MaterialListSkeleton } from '@/components/details/MaterialCardSkeleton';
 import { orderMaterialHref } from '@/constants/orderRoutes';
@@ -895,6 +896,9 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
             // For calculating consistent totals, we need project-wide data
             const availableParams = {
                 ...baseParams,
+                // Used-up batches that still have money due, so their card can still be paid.
+                // Only this screen asks for them (payments plan, D3 and rule E).
+                includeUsedUp: 1,
                 // ✅ FETCH PROJECT-WIDE available materials for consistent total calculations
                 // Remove section filtering to get complete picture
             };
@@ -1024,6 +1028,9 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                     // Keep undefined when never recorded, so the card shows no payment badge
                     paymentStatus: material.paymentStatus, // ✅ Vendor payment state (undefined if not recorded)
                     amountPaid: material.amountPaid !== undefined ? Number(material.amountPaid) : undefined,
+                    // Original bill, set by the server once stock moved to or from another site.
+                    // Missing on the old server; the due then falls back to totalCost.
+                    billAmount: material.billAmount ?? undefined,
                     // Vendor bill from the Add Material payment step. Both stay undefined
                     // for batches added without a bill, so the card shows no bill section.
                     billingDate: material.billingDate || undefined,
@@ -3101,6 +3108,9 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                     contractor_name: (material as any).contractor_name || undefined,
                     paymentStatus: (material as any).paymentStatus, // undefined if not recorded
                     amountPaid: (material as any).amountPaid,
+                    // For this batch's own due (utils/materialCost.ts)
+                    totalCost: material.totalCost,
+                    billAmount: (material as any).billAmount,
                     phaseId: (material as any).phaseId || undefined,
                     phaseName: (material as any).phaseName || undefined,
                     billingDate: (material as any).billingDate || undefined,
@@ -3144,16 +3154,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                     }
                 }
 
-                // ✅ Accumulate vendor payment across this group's batches. Every batch's
-                // cost counts toward the total (denominator uses the batch's stored
-                // totalCost — stable, since usage decrements qnt but not totalCost/amountPaid
-                // — so the paid-vs-purchased ratio stays correct as material is consumed).
-                // Batches with no recorded amountPaid contribute 0, so they read as unpaid.
-                grouped[key].amountPaid += Number((material as any).amountPaid) || 0;
-                grouped[key].paymentTotalCost += Number(material.totalCost) || 0;
-                if ((material as any).paymentStatus !== undefined || (material as any).amountPaid !== undefined) {
-                    grouped[key].hasPaymentRecord = true;
-                }
+                // The group's payment is worked out below from each batch's own due.
 
                 // Debug logging for grouping
                 if (__DEV__) {
@@ -3223,24 +3224,15 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                     console.warn(`   This should not happen with the new logic!`);
                 }
 
-                // ✅ Derive the group's overall vendor payment status from the aggregated
-                // amountPaid vs the batches' total purchase cost. Materials with no payment
-                // ever recorded stay undefined so the card renders no payment tag.
-                if (group.hasPaymentRecord) {
-                    const paidTotal = Number(group.amountPaid) || 0;
-                    const costTotal = Number(group.paymentTotalCost) || 0;
-                    if (costTotal > 0 && paidTotal >= costTotal - 0.01) {
-                        group.paymentStatus = 'full';
-                    } else if (paidTotal > 0) {
-                        group.paymentStatus = 'partial';
-                    } else {
-                        group.paymentStatus = 'unpaid';
-                    }
-                    group.amountRemaining = Math.max(0, costTotal - paidTotal);
-                } else {
-                    group.paymentStatus = undefined;
-                    group.amountRemaining = 0;
-                }
+                // Vendor payment: each batch's due is (billAmount ?? totalCost) − amountPaid,
+                // then the dues are added, so an overpaid batch can't hide another batch's due.
+                // Only batches with a payment status count; none means no payment tag.
+                const payment = groupPayment(group.variants);
+                group.hasPaymentRecord = payment.tracked;
+                group.paymentTotalCost = payment.bill;
+                group.amountPaid = payment.paid;
+                group.amountRemaining = payment.due;
+                group.paymentStatus = payment.status;
 
                 // ✅ Where this material was used (by mini-section), sourced from the
                 // project-wide used-materials list rather than group.variants — on the

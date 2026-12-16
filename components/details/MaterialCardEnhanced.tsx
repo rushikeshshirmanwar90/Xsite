@@ -893,6 +893,15 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
         ? material.amountPaid
         : (material.variants || []).reduce((sum, v) => sum + (Number(v.amountPaid) || 0), 0);
     const amountRemaining = material.amountRemaining ?? 0;
+
+    // Rate for the popup's cost row. From the stock left when there is some; a card whose
+    // stock is all used (kept because money is still due) uses its batches' own rates.
+    const groupPerUnitCost = (() => {
+        const stockQty = Number(material.totalQuantity) || 0;
+        if (stockQty > 0) return (Number(material.totalCost) || 0) / stockQty;
+        const rates = (material.variants || []).map(v => Number(v.cost) || 0).filter(r => r > 0);
+        return rates.length > 0 ? rates.reduce((a, b) => a + b, 0) / rates.length : 0;
+    })();
     const PAYMENT_CONFIG = {
         full:    { label: 'Fully Paid',     icon: 'checkmark-circle' as const, color: Colors.successText, bg: Colors.successLight, border: Colors.successBorder },
         partial: { label: 'Partially Paid', icon: 'time-outline' as const,     color: Colors.warningText, bg: Colors.warningLight, border: Colors.warning },
@@ -1213,12 +1222,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 <View style={detailStyles.costItem}>
                                     <Text style={detailStyles.costLabel}>Per Unit</Text>
                                     <Text style={detailStyles.costValue}>
-                                        ₹{(() => {
-                                            const totalCost = Number(material.totalCost) || 0;
-                                            const totalQty = Number(material.totalQuantity) || 1;
-                                            const perUnitCost = totalQty > 0 ? totalCost / totalQty : 0;
-                                            return perUnitCost.toLocaleString('en-IN', { maximumFractionDigits: 2 });
-                                        })()}/{material.unit}
+                                        ₹{groupPerUnitCost.toLocaleString('en-IN', { maximumFractionDigits: 2 })}/{material.unit}
                                     </Text>
                                 </View>
                                 <View style={detailStyles.costDivider} />
@@ -1226,11 +1230,8 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                     <Text style={detailStyles.costLabel}>Total</Text>
                                     <Text style={detailStyles.costValue}>
                                         ₹{(() => {
-                                            const totalCost = Number(material.totalCost) || 0;
-                                            const totalQty = Number(material.totalQuantity) || 1;
-                                            const perUnitCost = totalQty > 0 ? totalCost / totalQty : 0;
                                             const totalImported = Number(material.totalImported) || Number(material.totalQuantity) || 0;
-                                            return (perUnitCost * totalImported).toLocaleString('en-IN');
+                                            return (groupPerUnitCost * totalImported).toLocaleString('en-IN');
                                         })()}
                                     </Text>
                                 </View>
