@@ -61,11 +61,9 @@ export const fetchMaterialRecords = async (
   };
 };
 
-// Cost of a material record, falling back to rate × quantity for old records without totalCost
-export const resolveMaterialCost = (m: any, qty: number) => {
-  if (m.totalCost !== undefined && m.totalCost !== null) return Number(m.totalCost);
-  return Number(m.perUnitCost ?? m.cost ?? 0) * qty;
-};
+// Cost of a material record: quantity × rate, totalCost only when there is no rate.
+// The logic lives in materialCost.ts (no imports, tested with Node's test runner).
+export { materialCost as resolveMaterialCost } from '@/utils/materialCost';
 
 // Grouping key shared by every material report: name + unit + specs
 export const materialGroupKey = (name: string, unit: string, specs: any) =>

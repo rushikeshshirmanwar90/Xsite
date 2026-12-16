@@ -19,6 +19,7 @@ import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PDFReportGenerator } from '@/utils/pdfReportGenerator';
+import { fetchMaterialStockRows as fetchSharedMaterialStockRows } from '@/utils/materialStockReport';
 import { contractorDisplayName, shareContractorReport } from '@/utils/contractorReport';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
@@ -1045,50 +1046,11 @@ const ProjectSections = () => {
     setIsLoadingSectionCompletions(false);
   };
 
-  const buildSpecsKey = (specs: any) => {
-    if (!specs || typeof specs !== 'object' || Object.keys(specs).length === 0) return '';
-    return Object.keys(specs).sort().filter(k => specs[k] !== null && specs[k] !== undefined && specs[k] !== '').map(k => `${k}:${specs[k]}`).join('|');
-  };
-
+  // Same rows as Cost Summary and the details screen: one shared loader, cost = quantity × rate,
+  // vendors from the material records and the purchase log.
   const fetchMaterialStockRows = async () => {
     const clientId = await getClientId();
-    const projectId = id as string;
-    if (!clientId || !projectId) throw new Error('Missing project or client information');
-    const REPORT_LIMIT = 5000;
-    const qs = Object.entries({ projectId, clientId, page: 1, limit: REPORT_LIMIT, sortBy: 'createdAt', sortOrder: 'desc' })
-      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('&');
-    const [avRes, usedRes] = await Promise.all([apiClient.get(`/api/material?${qs}`), apiClient.get(`/api/material-usage?${qs}`)]);
-    const avData = avRes.data as any;
-    const usedData = usedRes.data as any;
-    const avList = avData.MaterialAvailable || avData.materials || [];
-    const usedList = usedData.MaterialUsed || usedData.materials || [];
-    const grouped: { [key: string]: { name: string; unit: string; specs: Record<string, any>; currentlyAvailable: number; totalUsed: number; importedCost: number; purchasers: Set<string> } } = {};
-    const getGroup = (n: string, u: string, s: any) => {
-      const key = `${n}-${u}-${buildSpecsKey(s)}`;
-      if (!grouped[key]) grouped[key] = { name: n, unit: u, specs: s || {}, currentlyAvailable: 0, totalUsed: 0, importedCost: 0, purchasers: new Set() };
-      return grouped[key];
-    };
-    const resolveCost = (m: any, qty: number) => m.totalCost !== undefined && m.totalCost !== null ? Number(m.totalCost) : Number(m.perUnitCost ?? m.cost ?? 0) * qty;
-    avList.forEach((m: any) => { const qty = Number(m.qnt || 0); const g = getGroup(m.name, m.unit, m.specs); g.currentlyAvailable += qty; g.importedCost += resolveCost(m, qty); });
-    usedList.forEach((m: any) => { const qty = Number(m.qnt || 0); const g = getGroup(m.name, m.unit, m.specs); g.totalUsed += qty; g.importedCost += resolveCost(m, qty); });
-    try {
-      const { domain } = await import('@/lib/domain');
-      const { getAuthHeaders } = await import('@/utils/axiosConfig');
-      const actRes = await fetch(`${domain}/api/materialActivity?projectId=${projectId}&activity=imported&clientId=${clientId}&limit=5000`, { method: 'GET', headers: { ...getAuthHeaders() } });
-      if (actRes.ok) {
-        const actData = await actRes.json();
-        const activities = actData.data?.activities || actData.activities || [];
-        activities.forEach((act: any) => {
-          const userName = act.user?.fullName;
-          if (!userName) return;
-          (act.materials || []).forEach((m: any) => { const key = `${m.name}-${m.unit}-${buildSpecsKey(m.specs)}`; if (grouped[key]) grouped[key].purchasers.add(userName); });
-        });
-      }
-    } catch { /* non-fatal */ }
-    return Object.values(grouped).map(g => {
-      const totalImported = g.currentlyAvailable + g.totalUsed;
-      return { name: g.name, specs: g.specs, unit: g.unit, totalImported, totalUsed: g.totalUsed, currentlyAvailable: g.currentlyAvailable, perUnitCost: totalImported > 0 ? g.importedCost / totalImported : 0, totalCost: g.importedCost, vendors: Array.from(g.purchasers) };
-    });
+    return fetchSharedMaterialStockRows(id as string, clientId || '');
   };
 
   const handleGenerateStockReport = async () => {
