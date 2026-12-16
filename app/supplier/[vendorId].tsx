@@ -17,7 +17,7 @@ import {
   type SupplierAccount,
 } from '@/functions/suppliers'
 import { formatPrice } from '@/functions/vendorStock'
-import { PAYMENT_UNKNOWN_MESSAGE } from '@/utils/serverMessage'
+import { answerWarnings, PAYMENT_UNKNOWN_MESSAGE } from '@/utils/serverMessage'
 import { isStaff } from '@/hooks/useUser'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
@@ -542,7 +542,7 @@ function PaymentSheet({
       return
     }
     signalSuccess(res.message ?? 'Payment recorded')
-    for (const w of res.data.warnings) toast.warning(w)
+    for (const w of answerWarnings(res)) toast.warning(w)
     onSaved()
   }
 
