@@ -17,6 +17,7 @@ import {
   type SupplierAccount,
 } from '@/functions/suppliers'
 import { formatPrice } from '@/functions/vendorStock'
+import { PAYMENT_UNKNOWN_MESSAGE } from '@/utils/serverMessage'
 import { isStaff } from '@/hooks/useUser'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
@@ -417,6 +418,7 @@ export default function SupplierAccountScreen() {
             setTab('payments')
             load()
           }}
+          onRefresh={load}
         />
       )}
     </SafeAreaView>
@@ -487,6 +489,7 @@ function PaymentSheet({
   initialMethod,
   onClose,
   onSaved,
+  onRefresh,
 }: {
   clientId: string
   shop: SupplierAccount['shop']
@@ -496,6 +499,8 @@ function PaymentSheet({
   initialMethod?: PaymentMethod
   onClose: () => void
   onSaved: () => void
+  /** reloads the amounts from the server after a refused or unanswered payment */
+  onRefresh: () => void
 }) {
   const insets = useSafeAreaInsets()
   const dueRupees = due / 100
@@ -504,6 +509,7 @@ function PaymentSheet({
   const [note, setNote] = useState('')
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null)
   const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
 
   const value = Number(amount.replace(/,/g, ''))
 
@@ -511,6 +517,9 @@ function PaymentSheet({
     if (!Number.isFinite(value) || value <= 0) return setFieldError({ field: 'amount', message: 'Enter the amount you paid' })
     if (Math.round(value * 100) > due) return setFieldError({ field: 'amount', message: `You owe ${formatPrice(due)}. Enter that or less.` })
     if (!method) return setFieldError({ field: 'method', message: 'Choose how you paid' })
+    // Set at once, so a double tap can't send two payments (no requestId until Steps 9 and 15)
+    if (savingRef.current) return
+    savingRef.current = true
     setFieldError(null)
     setSaving(true)
     const res = await recordSupplierPayment(clientId, shop.vendorId, {
@@ -519,10 +528,17 @@ function PaymentSheet({
       ...(note.trim() ? { note: note.trim() } : {}),
       ...(order ? { orderId: order._id } : {}),
     })
+    savingRef.current = false
     setSaving(false)
     if (!res.success) {
-      if (res.field) setFieldError({ field: res.field, message: res.error })
+      if (res.status === undefined) {
+        // No answer: it may have been saved. Never retry by itself.
+        signalError(PAYMENT_UNKNOWN_MESSAGE)
+        onClose()
+      } else if (res.field) setFieldError({ field: res.field, message: res.error })
       else signalError(res.error)
+      // The amounts may have changed (a busy order, a site payment copied first)
+      onRefresh()
       return
     }
     signalSuccess(res.message ?? 'Payment recorded')

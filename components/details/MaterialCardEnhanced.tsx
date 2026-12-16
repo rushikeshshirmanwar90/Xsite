@@ -1,6 +1,6 @@
 import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Animated, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
 import BillViewerModal from '@/components/common/BillViewerModal';
 import apiClient from '@/utils/axiosConfig';
@@ -10,6 +10,7 @@ import { PaidBy, reportLedgerResult } from '@/functions/partnership';
 import { invalidateProjectPartnership, useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { BillImage, toBillPayload } from '@/utils/billUpload';
 import { hasStockLeft } from '@/utils/materialCost';
+import { answerWarnings, isNoAnswer, PAYMENT_UNKNOWN_MESSAGE, serverMessage } from '@/utils/serverMessage';
 
 /** A vendor bill photo attached to a purchase batch (see utils/billUpload). */
 interface BillImageRef {
@@ -200,6 +201,9 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [paymentInput, setPaymentInput] = useState('');
     const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
+    // Set at once, before React re-renders, so a double tap can't send two payments.
+    // The server can't spot a repeated payment until Steps 9 and 15 (requestId).
+    const paymentInFlight = useRef(false);
 
     // Who paid — asked on both payment flows when the project has a partnership.
     // The state holds an explicit choice; until one is made, the recorder is assumed.
@@ -529,15 +533,16 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                 throw new Error(response.data?.message || response.data?.error || 'Failed to update stock');
             }
         } catch (error: any) {
+            // The server says why: stock used or moved, a shop-order batch, or a total
+            // below what is already paid
             const status = error?.response?.status;
-            const serverMessage = error?.response?.data?.message;
-            if (status === 409) {
-                Alert.alert(
-                    'Cannot Edit',
-                    serverMessage || 'This stock has already been used and can no longer be edited.'
-                );
+            if (status === 409 || status === 400) {
+                Alert.alert('Cannot Edit', serverMessage(error, 'This stock has already been used and can no longer be edited.'));
+            } else if (isNoAnswer(error)) {
+                Alert.alert('No Answer From the Server', 'The change may already be saved. Check the stock before trying again.');
+                onRefresh?.();
             } else {
-                Alert.alert('Error', serverMessage || error?.message || 'Failed to update stock');
+                Alert.alert('Error', serverMessage(error, error?.message || 'Failed to update stock'));
             }
         } finally {
             setSavingEdit(false);
@@ -615,7 +620,8 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
             Alert.alert('Who Paid?', 'Choose who paid this so it counts toward the right partner.');
             return;
         }
-        if (isSubmittingPayment) return;
+        if (isSubmittingPayment || paymentInFlight.current) return;
+        paymentInFlight.current = true;
 
         try {
             setIsSubmittingPayment(true);
@@ -643,17 +649,32 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                 if (partnershipInfo.activePartnership) invalidateProjectPartnership(currentProjectId);
                 setShowPaymentModal(false);
                 setPaymentInput('');
-                Alert.alert('Payment Recorded', res.data?.message || 'Payment recorded successfully.');
-                onRefresh?.();
+                // The message also says when a shop-account payment was added first.
+                // Warnings (an order that no longer matches this site, a shop order not
+                // updated yet) are shown with it. The old server sends none.
+                const warnings = answerWarnings(res.data);
+                const text = [res.data?.message || 'Payment recorded successfully.', ...warnings].join('\n\n');
+                Alert.alert(warnings.length > 0 ? 'Payment Recorded, Please Check' : 'Payment Recorded', text);
             } else {
-                Alert.alert('Error', res.data?.error || 'Failed to record payment.');
+                Alert.alert('Payment Not Recorded', serverMessage({ data: res.data }, 'Failed to record payment.'));
             }
         } catch (error: any) {
             console.error('❌ Error recording payment:', error);
-            const msg = error?.response?.data?.error || error?.message || 'Failed to record payment.';
-            Alert.alert('Error', msg);
+            if (isNoAnswer(error)) {
+                // No answer: it may have been saved. Never retry by itself.
+                setShowPaymentModal(false);
+                setPaymentInput('');
+                Alert.alert('No Answer From the Server', PAYMENT_UNKNOWN_MESSAGE);
+            } else {
+                // A busy order (409), more than the order's due (400), or another refusal
+                Alert.alert('Payment Not Recorded', serverMessage(error, 'Failed to record payment.'));
+            }
         } finally {
+            paymentInFlight.current = false;
             setIsSubmittingPayment(false);
+            // Always reload: the server may have added shop-account payments even when
+            // it refused this one, and after no answer the payment may be saved.
+            onRefresh?.();
         }
     };
 
@@ -866,7 +887,15 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             }
                         } catch (error: any) {
                             console.error('Error adding stock:', error);
-                            Alert.alert('Error', error.message || 'Failed to add stock');
+                            if (error?.response) {
+                                // Refused: stock from a shop order, stock moved between sites, or a batch at 0
+                                Alert.alert('Stock Not Added', serverMessage(error, 'Failed to add stock'));
+                            } else if (isNoAnswer(error)) {
+                                Alert.alert('No Answer From the Server', 'The stock may already be added. Check the quantity before trying again.');
+                                onRefresh?.();
+                            } else {
+                                Alert.alert('Error', error?.message || 'Failed to add stock');
+                            }
                         } finally {
                             setIsAddingStock(false);
                         }

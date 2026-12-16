@@ -2,6 +2,7 @@ import { Colors, themed } from '@/constants/theme';
 import Header from '@/components/details/Header';
 import { fetchMaterialStockRows } from '@/utils/materialStockReport';
 import { groupPayment, hasStockLeft } from '@/utils/materialCost';
+import { isNoAnswer, purchaseOutcome } from '@/utils/serverMessage';
 import MaterialCardEnhanced from '@/components/details/MaterialCardEnhanced';
 import { MaterialListSkeleton } from '@/components/details/MaterialCardSkeleton';
 import { orderMaterialHref } from '@/constants/orderRoutes';
@@ -4464,15 +4465,16 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
             // Check response
             if (responseData.success && responseData.results && Array.isArray(responseData.results)) {
 
-                // Count successful additions
-                const successCount = responseData.results.filter((r: any) => r.success).length || 0;
-                const failCount = responseData.results.filter((r: any) => !r.success).length || 0;
+                // Count what was saved: results[i].saved, or success on the old server
+                const outcome = purchaseOutcome(responseData);
+                const successCount = outcome.savedCount;
+                const failCount = outcome.failedCount;
 
                 responseData.results.forEach((result: any, index: number) => {
                 });
 
                 if (successCount > 0) {
-                    const successfulResults = responseData.results.filter((r: any) => r.success) || [];
+                    const successfulResults = responseData.results.filter((_: any, i: number) => outcome.saved[i]);
 
                     const successfulMaterials = successfulResults.map((result: any) => {
                         const inputQnt = result.input?.qnt || 0;
@@ -4549,12 +4551,16 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 if (successCount > 0 && failCount === 0) {
                     // All materials added successfully
                     toast.success(`🎉 Successfully added ${successCount} material${successCount === 1 ? '' : 's'} to your project!`);
-                } else if (successCount > 0 && failCount > 0) {
-                    // Some succeeded, some failed
-                    toast.success(`✅ Added ${successCount} material${successCount === 1 ? '' : 's'}`);
-                    toast.error(`❌ Failed to add ${failCount} material${failCount === 1 ? '' : 's'}`);
                 } else if (failCount > 0) {
-                    toast.error(`❌ Failed to add ${failCount} material${failCount > 1 ? 's' : ''}`);
+                    // Partly saved, or nothing saved. An alert stays until it is read, so the
+                    // user adds again only what the server names, not the whole list.
+                    Alert.alert(
+                        successCount > 0 ? 'Some Materials Were Not Saved' : 'No Material Was Saved',
+                        outcome.message
+                            || (successCount > 0
+                                ? `${successCount} of ${successCount + failCount} materials were saved. Add only the missing ${failCount} again.`
+                                : 'No material was saved. Please try again.')
+                    );
                 }
             } else if (responseData.success) {
                 console.warn('⚠️ API returned success but no results array');
@@ -4586,6 +4592,14 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
             // Stop loading animation and show error
             stopMaterialLoadingAnimation();
             toast.dismiss(); // Dismiss loading toast
+
+            // No answer: the materials may be saved. Reload and say so, never add twice by itself.
+            if (isNoAnswer(error)) {
+                const unknownMsg = 'The materials may already be saved. Check the list before adding them again.';
+                Alert.alert('No Answer From the Server', unknownMsg);
+                reloadMaterials(1);
+                throw new Error(unknownMsg);
+            }
 
             // Enhanced error logging for debugging
             if (hasResponse) {
