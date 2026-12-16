@@ -63,7 +63,8 @@ export const fetchMaterialRecords = async (
 
 // Cost of a material record: quantity × rate, totalCost only when there is no rate.
 // The logic lives in materialCost.ts (no imports, tested with Node's test runner).
-export { materialCost as resolveMaterialCost } from '@/utils/materialCost';
+import { materialCost } from '@/utils/materialCost';
+export const resolveMaterialCost = materialCost;
 
 // Grouping key shared by every material report: name + unit + specs
 export const materialGroupKey = (name: string, unit: string, specs: any) =>
