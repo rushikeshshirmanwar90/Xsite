@@ -1,5 +1,6 @@
 // Level 2: Project Sections Analytics
 import AnalyticsDashboardSkeleton from '@/components/common/AnalyticsDashboardSkeleton';
+import { materialCost as costOf } from '@/utils/materialCost';
 import PieChart, { PieChartColors20 } from '@/components/PieChart';
 import PieChartLegend, { LegendItem } from '@/components/PieChartLegend';
 import { formatCurrency } from '@/utils/analytics';
@@ -167,11 +168,11 @@ const ProjectSectionsAnalytics: React.FC = () => {
       // FIXED: MaterialAvailable contains current stock, not total imported
       // Total Imported = Current Stock (MaterialAvailable) + Already Used (MaterialUsed)
       const currentStockValue = parsedMaterialAvailable.reduce(
-        (sum: number, material: any) => sum + (material.totalCost || material.cost || 0),
+        (sum: number, material: any) => sum + costOf(material),
         0
       );
       const usedTotal = parsedMaterialUsed.reduce(
-        (sum: number, material: any) => sum + (material.totalCost || material.cost || 0),
+        (sum: number, material: any) => sum + costOf(material),
         0
       );
       // Total imported = what's in stock now + what's already been used
@@ -277,10 +278,10 @@ const ProjectSectionsAnalytics: React.FC = () => {
 
           const rhMaterial = parsedMaterialUsed
             .filter((m: any) => inRowHouse(m.sectionId))
-            .reduce((sum: number, m: any) => sum + (m.totalCost || m.cost || 0), 0);
+            .reduce((sum: number, m: any) => sum + costOf(m), 0);
           const rhMaterialAvailable = parsedMaterialAvailable
             .filter((m: any) => inRowHouse(m.sectionId))
-            .reduce((sum: number, m: any) => sum + (m.totalCost || m.cost || 0), 0);
+            .reduce((sum: number, m: any) => sum + costOf(m), 0);
           const rhLabor = parsedLabors
             .filter((l: any) => inRowHouse(l.sectionId))
             .reduce((sum: number, l: any) => sum + (l.totalCost || 0), 0);
@@ -302,7 +303,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
         );
 
         const materialExpense = sectionMaterials.reduce(
-          (sum: number, material: any) => sum + (material.totalCost || material.cost || 0),
+          (sum: number, material: any) => sum + costOf(material),
           0
         );
 
@@ -314,7 +315,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
         );
 
         const availableMaterialExpense = sectionAvailableMaterials.reduce(
-          (sum: number, material: any) => sum + (material.totalCost || material.cost || 0),
+          (sum: number, material: any) => sum + costOf(material),
           0
         );
 
@@ -378,10 +379,10 @@ const ProjectSectionsAnalytics: React.FC = () => {
         const sid = section.sectionId || section._id;
         const sAvailable = parsedMaterialAvailable
           .filter((m: any) => m.sectionId === sid)
-          .reduce((acc: number, m: any) => acc + (m.totalCost || m.cost || 0), 0);
+          .reduce((acc: number, m: any) => acc + costOf(m), 0);
         return sum + sAvailable;
       }, 0);
-      const totalAvailableCost = parsedMaterialAvailable.reduce((sum: number, m: any) => sum + (m.totalCost || m.cost || 0), 0);
+      const totalAvailableCost = parsedMaterialAvailable.reduce((sum: number, m: any) => sum + costOf(m), 0);
       const unallocatedStock = Math.max(0, totalAvailableCost - allocatedAvailableCost);
       if (unallocatedStock > 0) {
         sectionExpenses.push({
@@ -410,7 +411,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
           }
         );
         
-        const materialCost = sectionMaterials.reduce((sum: number, m: any) => sum + (m.totalCost || m.cost || 0), 0);
+        const materialCost = sectionMaterials.reduce((sum: number, m: any) => sum + costOf(m), 0);
         const laborCost = sectionLabors.reduce((sum: number, l: any) => sum + (l.totalCost || 0), 0);
         const equipmentCost = sectionEquipments.reduce((sum: number, e: any) => sum + (e.totalCost || e.cost || 0), 0);
         

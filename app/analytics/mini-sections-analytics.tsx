@@ -1,5 +1,6 @@
 // Level 3: Mini-Sections Analytics
 import AnalyticsDashboardSkeleton from '@/components/common/AnalyticsDashboardSkeleton';
+import { materialCost as costOf } from '@/utils/materialCost';
 import PieChart, { PieChartColors20 } from '@/components/PieChart';
 import PieChartLegend, { LegendItem } from '@/components/PieChartLegend';
 import { getSection } from '@/functions/details';
@@ -289,8 +290,8 @@ const MiniSectionsAnalytics: React.FC = () => {
       }
       
       // Calculate RAW totals (no filtering) for debugging
-      const rawUsedTotal = parsedMaterialUsed.reduce((sum: number, m: any) => sum + (m.totalCost || m.cost || 0), 0);
-      const rawAvailableTotal = parsedMaterialAvailable.reduce((sum: number, m: any) => sum + (m.totalCost || m.cost || 0), 0);
+      const rawUsedTotal = parsedMaterialUsed.reduce((sum: number, m: any) => sum + costOf(m), 0);
+      const rawAvailableTotal = parsedMaterialAvailable.reduce((sum: number, m: any) => sum + costOf(m), 0);
       const rawLaborTotal = parsedLabors.reduce((sum: number, l: any) => sum + (l.totalCost || 0), 0);
       
       console.log('\n💰 RAW TOTALS (before filtering):');
@@ -629,7 +630,7 @@ const MiniSectionsAnalytics: React.FC = () => {
         );
 
         const usedMaterialsCost = miniSectionUsedMaterials.reduce(
-          (sum: number, material: any) => sum + (material.totalCost || material.cost || 0),
+          (sum: number, material: any) => sum + costOf(material),
           0
         );
 
@@ -659,7 +660,7 @@ const MiniSectionsAnalytics: React.FC = () => {
         // Calculate available materials cost (materials not yet used)
         // CRITICAL: Available should be the REMAINING after subtracting used
         let totalImportedMaterialsCost = miniSectionAvailableMaterials.reduce(
-          (sum: number, material: any) => sum + (material.totalCost || material.cost || 0),
+          (sum: number, material: any) => sum + costOf(material),
           0
         );
         
@@ -738,7 +739,7 @@ const MiniSectionsAnalytics: React.FC = () => {
       // include them as general project/section material stock so available inventory is never lost.
       if (allMiniSections.length > 0) {
         const allocatedAvailableCost = miniSectionExpenses.reduce((sum, ms) => sum + ms.availableMaterialsCost, 0);
-        const totalAvailableCost = parsedMaterialAvailable.reduce((sum: number, m: any) => sum + (m.totalCost || m.cost || 0), 0);
+        const totalAvailableCost = parsedMaterialAvailable.reduce((sum: number, m: any) => sum + costOf(m), 0);
         const unallocatedCost = Math.max(0, totalAvailableCost - allocatedAvailableCost);
 
         if (unallocatedCost > 0) {

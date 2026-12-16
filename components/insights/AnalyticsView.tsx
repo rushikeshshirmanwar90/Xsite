@@ -1,4 +1,5 @@
 import { ChartCardSkeleton } from '@/components/common/AnalyticsDashboardSkeleton';
+import { materialCost as costOf } from '@/utils/materialCost';
 import PieChart, { PieChartColors20 } from '@/components/PieChart';
 import PieChartLegend, { LegendItem } from '@/components/PieChartLegend';
 import { getClientId } from '@/functions/clientId';
@@ -108,8 +109,8 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
       return 0;
     }
     return project.MaterialAvailable.reduce((total, material) => {
-      // Use totalCost field if available, otherwise fall back to cost
-      return total + (material.totalCost || material.cost || 0);
+      // Quantity × rate, the same rule as Cost Summary (utils/materialCost.ts)
+      return total + costOf(material);
     }, 0);
   };
 
@@ -119,8 +120,8 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
       return 0;
     }
     return project.MaterialUsed.reduce((total, material) => {
-      // Use totalCost field if available, otherwise fall back to cost
-      return total + (material.totalCost || material.cost || 0);
+      // Quantity × rate, the same rule as Cost Summary (utils/materialCost.ts)
+      return total + costOf(material);
     }, 0);
   };
 
