@@ -60,6 +60,9 @@ interface OrderBase {
   closedReason: string | null;
   timeline: { status: OrderStatus; at: string; byType: string; note: string | null }[];
   payment: { status: 'unpaid' | 'partial' | 'paid'; amountPaid: number };
+  /** paise owed for what arrived (from the server; 0 before receipt) */
+  billed?: number;
+  due?: number;
   createdAt: string | null;
 }
 

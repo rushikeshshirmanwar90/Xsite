@@ -1,5 +1,4 @@
 import { Colors, themed } from '@/constants/theme';
-import { useReportsContext } from '@/components/reports/reportsStore';
 import {
   TAB_BAR_FAB_RISE,
   TAB_BAR_FAB_SIZE,
@@ -18,30 +17,22 @@ export { TAB_BAR_FAB_SIZE, TAB_BAR_HEIGHT, TAB_BAR_SIDE, tabBarBottom, useTabBar
 
 // Floating tab bar: every tab shows its icon and label; the active one sits in a
 // filled tile with an underline. The Add tab is a round button raised above the
-// middle of the bar. Reports (admins and active partners) opens the Reports tab,
-// which sits last in the bar and only appears once Home says the user has reports.
+// middle of the bar. Tabs with `href: null` or `display: 'none'` are left out.
 
 const ADD_ROUTE = 'add-project';
-const REPORTS_ROUTE = 'reports';
 
 const haptic = () => {
   if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
 };
 
 export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
-  const reports = useReportsContext();
   // Where the Add slot sits in the bar, so the raised button lines up over it
   const [addSlot, setAddSlot] = useState<{ x: number; width: number } | null>(null);
   // `href: null` screens aren't listed, so nothing may be focused
   const current = state.routes[state.index] as (typeof state.routes)[number] | undefined;
-  const reportsRoute = reports ? state.routes.find((r) => r.name === REPORTS_ROUTE) : undefined;
-  const reportsFocused = !!reportsRoute && current?.key === reportsRoute.key;
 
-  // Reports is drawn separately at the end of the bar
   const visibleRoutes = state.routes.filter(
-    (route) =>
-      route.name !== REPORTS_ROUTE &&
-      StyleSheet.flatten(descriptors[route.key].options.tabBarItemStyle)?.display !== 'none'
+    (route) => StyleSheet.flatten(descriptors[route.key].options.tabBarItemStyle)?.display !== 'none'
   );
   const addRoute = visibleRoutes.find((r) => r.name === ADD_ROUTE);
 
@@ -133,21 +124,6 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
             });
           })}
 
-          {reportsRoute &&
-            renderItem({
-              key: reportsRoute.key,
-              label: 'Reports',
-              focused: reportsFocused,
-              icon: (
-                <Ionicons
-                  name={reportsFocused ? 'stats-chart' : 'stats-chart-outline'}
-                  size={20}
-                  color={String(reportsFocused ? Colors.textInverse : Colors.textSecondary)}
-                />
-              ),
-              onPress: () => pressRoute(reportsRoute.key, reportsFocused),
-              accessibilityLabel: 'Reports',
-            })}
         </View>
 
         {/* Raised Add button, centred over its slot. Inside `wrap` so Android delivers its touches. */}

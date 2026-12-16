@@ -1,10 +1,12 @@
 import CustomTextInput from '@/components/common/CustomTextInput'
+import PriceTotals from '@/components/vendor/PriceTotals'
 import { Colors, Radius, Spacing, Type, themed } from '@/constants/theme'
 import { VENDOR_CATEGORIES } from '@/constants/vendor'
 import {
   GST_RATES,
   PRODUCT_UNITS,
   fromPaise,
+  oneUnit,
   parseQtyInput,
   toPaise,
   type MasterItem,
@@ -27,8 +29,10 @@ export interface ProductFormValues {
   size: string
   brand: string
   grade: string
-  /** rupees, as typed */
+  /** rupees, as typed: what builders pay */
   price: string
+  /** rupees, as typed: what the shop pays (only the shop sees it) */
+  purchasePrice: string
   gstRate: number
   inclGst: boolean
   reorderLevel: string
@@ -38,7 +42,7 @@ export interface ProductFormValues {
   openingStock: string
 }
 
-export type ProductFormErrors = Partial<Record<'name' | 'category' | 'unit' | 'price' | 'reorderLevel' | 'openingStock', string>>
+export type ProductFormErrors = Partial<Record<'name' | 'category' | 'unit' | 'price' | 'purchasePrice' | 'reorderLevel' | 'openingStock', string>>
 
 export const emptyForm = (category = ''): ProductFormValues => ({
   name: '',
@@ -48,6 +52,7 @@ export const emptyForm = (category = ''): ProductFormValues => ({
   brand: '',
   grade: '',
   price: '',
+  purchasePrice: '',
   gstRate: 18,
   inclGst: false,
   reorderLevel: '',
@@ -77,6 +82,7 @@ export const formFromProduct = (p: Product): ProductFormValues => ({
   brand: p.brand ?? '',
   grade: p.grade ?? '',
   price: fromPaise(p.price.amount),
+  purchasePrice: fromPaise(p.purchasePrice?.amount ?? null),
   gstRate: p.price.gstRate,
   inclGst: p.price.inclGst,
   reorderLevel: p.reorderLevel ? String(p.reorderLevel) : '',
@@ -96,6 +102,8 @@ export const formToInput = (
 
   const paise = toPaise(v.price)
   if (Number.isNaN(paise)) errors.price = 'Enter the price in rupees, like 380 or 380.50.'
+  const cost = toPaise(v.purchasePrice)
+  if (Number.isNaN(cost)) errors.purchasePrice = 'Enter the price in rupees, like 350 or 350.50.'
 
   const reorder = v.reorderLevel.trim() ? parseQtyInput(v.reorderLevel) : 0
   if (!Number.isFinite(reorder) || reorder < 0) errors.reorderLevel = 'Enter a number, 0 or more.'
@@ -114,6 +122,8 @@ export const formToInput = (
     grade: v.grade.trim(),
     price: { amount: paise, gstRate: v.gstRate, inclGst: v.inclGst },
     reorderLevel: reorder,
+    // Editing: an emptied field removes it. Adding: left out when empty
+    ...(cost !== null ? { purchasePrice: cost } : opts.adding ? {} : { purchasePrice: null }),
     searchTokens: v.searchWords.split(/[\s,]+/).map((w) => w.trim().toLowerCase()).filter(Boolean),
   }
   if (opts.adding) {
@@ -126,9 +136,16 @@ export const formToInput = (
 /** Maps a server error field to the form field it belongs under */
 export const serverFieldToForm = (field?: string): keyof ProductFormErrors | null => {
   if (!field) return null
+  if (field === 'purchasePrice') return 'purchasePrice'
   if (field.startsWith('price')) return 'price'
   if (field === 'qtyOnHand') return 'openingStock'
   return (['name', 'category', 'unit', 'reorderLevel'] as const).find((f) => f === field) ?? null
+}
+
+/** Rupees as typed → paise, or null when empty or not a price */
+const paiseOrNull = (rupees: string): number | null => {
+  const p = toPaise(rupees)
+  return p === null || Number.isNaN(p) ? null : p
 }
 
 const Chips = <T extends string | number>({
@@ -203,10 +220,23 @@ export default function ProductForm({
         {!!errors.unit && <Text style={styles.error}>{errors.unit}</Text>}
       </View>
 
+      {/* Two prices: what the shop pays, and what builders pay */}
       <View style={styles.row}>
         <View style={styles.half}>
           <CustomTextInput
-            label={`Price per ${values.unit || 'unit'} (₹)`}
+            label={`Cost per ${values.unit ? oneUnit(values.unit) : 'unit'} (₹)`}
+            hint="What you pay · only you see it"
+            value={values.purchasePrice}
+            onChangeText={(purchasePrice) => onChange({ purchasePrice: purchasePrice.replace(/[^0-9.]/g, '') })}
+            error={errors.purchasePrice}
+            keyboardType="decimal-pad"
+            placeholder="Optional"
+          />
+        </View>
+        <View style={styles.half}>
+          <CustomTextInput
+            label={`Selling per ${values.unit ? oneUnit(values.unit) : 'unit'} (₹)`}
+            hint="What builders pay"
             value={values.price}
             onChangeText={(price) => onChange({ price: price.replace(/[^0-9.]/g, '') })}
             error={errors.price}
@@ -214,32 +244,40 @@ export default function ProductForm({
             placeholder="Not set"
           />
         </View>
-        <View style={styles.half}>
-          <CustomTextInput
-            label="Alert me at"
-            hint={values.unit ? `Low stock below this many ${values.unit}` : 'Low stock level'}
-            value={values.reorderLevel}
-            onChangeText={(reorderLevel) => onChange({ reorderLevel: reorderLevel.replace(/[^0-9.]/g, '') })}
-            error={errors.reorderLevel}
-            keyboardType="decimal-pad"
-            placeholder="0"
-          />
-        </View>
       </View>
-
+      {/* GST % right under the prices it applies to, before the totals that use it */}
       <View>
-        <Text style={styles.label}>GST</Text>
+        <Text style={styles.label}>GST %</Text>
         <Chips label="GST rate" options={GST_RATES} value={values.gstRate} onChange={(gstRate) => onChange({ gstRate })} format={(r) => `${r}%`} />
         <View style={styles.switchRow}>
-          <Text style={styles.switchLabel}>Price already includes GST</Text>
+          <Text style={styles.switchLabel}>Selling price already includes GST</Text>
           <Switch
             value={values.inclGst}
             onValueChange={(inclGst) => onChange({ inclGst })}
             trackColor={{ true: Colors.primary, false: Colors.fillStrong }}
-            accessibilityLabel="Price already includes GST"
+            accessibilityLabel="Selling price already includes GST"
           />
         </View>
       </View>
+      {/* Totals worked out from the per-unit prices (and the opening stock, when adding) */}
+      <PriceTotals
+        qty={adding ? parseQtyInput(values.openingStock) || 0 : 0}
+        unit={values.unit}
+        buy={paiseOrNull(values.purchasePrice)}
+        sell={paiseOrNull(values.price)}
+        gstRate={values.gstRate}
+        inclGst={values.inclGst}
+      />
+
+      <CustomTextInput
+        label="Alert me at"
+        hint={values.unit ? `Low stock below this many ${values.unit}` : 'Low stock level'}
+        value={values.reorderLevel}
+        onChangeText={(reorderLevel) => onChange({ reorderLevel: reorderLevel.replace(/[^0-9.]/g, '') })}
+        error={errors.reorderLevel}
+        keyboardType="decimal-pad"
+        placeholder="0"
+      />
 
       {adding && (
         <CustomTextInput

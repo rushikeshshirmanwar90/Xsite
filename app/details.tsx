@@ -4721,32 +4721,16 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 />
             )}
 
-            {/* Page heading row — fixed above the scroll area so it never scrolls
-                away; heading is plain text, Add Material / Add Usage is its own
-                themed button that swaps with the active tab. */}
-            <View style={pageBannerStyles.headingRow}>
-                <View style={{ flex: 1 }}>
-                    <Text style={pageBannerStyles.headingTitle}>
-                        {activeTab === 'used' ? 'Material Used' : 'Material Available'}
-                    </Text>
-                </View>
-
-                {/* Order from a shop instead of entering a purchase by hand (vendor plan step 21) */}
-                {activeTab === 'imported' && !!projectId && (
+            {/* Page heading — fixed above the scroll area so it never scrolls away.
+                The title always keeps its own full line. Material Used has one
+                action, so it sits beside the title; Material Available has two
+                (order from a shop, or enter a purchase by hand), so they get an
+                even row of their own underneath instead of squeezing the title. */}
+            {(() => {
+                const canOrder = activeTab === 'imported' && !!projectId;
+                const addPurchase = (
                     <TouchableOpacity
-                        style={pageBannerStyles.orderBtn}
-                        activeOpacity={0.75}
-                        onPress={() => router.push(orderMaterialHref({ projectId, projectName, ...(sectionId ? { sectionId, sectionName } : {}) }))}
-                        accessibilityRole="button"
-                        accessibilityLabel="Order material from a shop"
-                    >
-                        <Ionicons name="cart-outline" size={17} color={Colors.primaryText} />
-                        <Text style={pageBannerStyles.orderBtnText}>Order</Text>
-                    </TouchableOpacity>
-                )}
-                {activeTab === 'imported' ? (
-                    <TouchableOpacity
-                        style={pageBannerStyles.addMaterialBtn}
+                        style={[pageBannerStyles.addMaterialBtn, canOrder && pageBannerStyles.actionHalf]}
                         activeOpacity={0.75}
                         disabled={isAddingMaterial || sectionCompleted}
                         onPress={() => {
@@ -4756,13 +4740,18 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             }
                             setShowMaterialForm(true);
                         }}
+                        accessibilityRole="button"
+                        accessibilityLabel="Add purchase material by hand"
                     >
                         {isAddingMaterial
                             ? <Ionicons name="sync" size={16} color={Colors.onPrimary} />
-                            : <Ionicons name="add" size={17} color={Colors.onPrimary} />}
-                        <Text style={pageBannerStyles.addMaterialBtnText}>Add Purchase Material</Text>
+                            : <Ionicons name="add" size={18} color={Colors.onPrimary} />}
+                        <Text style={pageBannerStyles.addMaterialBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                            {canOrder ? 'Add Purchase' : 'Add Purchase Material'}
+                        </Text>
                     </TouchableOpacity>
-                ) : (
+                );
+                const addUsage = (
                     <TouchableOpacity
                         style={pageBannerStyles.addMaterialBtn}
                         activeOpacity={0.75}
@@ -4774,12 +4763,43 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             }
                             setShowUsageForm(true);
                         }}
+                        accessibilityRole="button"
+                        accessibilityLabel="Add material usage"
                     >
-                        <Ionicons name="add" size={17} color={Colors.onPrimary} />
+                        <Ionicons name="add" size={18} color={Colors.onPrimary} />
                         <Text style={pageBannerStyles.addMaterialBtnText}>Add Usage</Text>
                     </TouchableOpacity>
-                )}
-            </View>
+                );
+                return (
+                    <View style={pageBannerStyles.heading}>
+                        <View style={pageBannerStyles.headingRow}>
+                            <Text style={pageBannerStyles.headingTitle} numberOfLines={1} accessibilityRole="header">
+                                {activeTab === 'used' ? 'Material Used' : 'Material Available'}
+                            </Text>
+                            {activeTab === 'used' ? addUsage : !canOrder && addPurchase}
+                        </View>
+
+                        {canOrder && (
+                            <View style={pageBannerStyles.actionsRow}>
+                                {/* Order from a shop instead of entering a purchase by hand (vendor plan step 21) */}
+                                <TouchableOpacity
+                                    style={[pageBannerStyles.orderBtn, pageBannerStyles.actionHalf]}
+                                    activeOpacity={0.75}
+                                    onPress={() => router.push(orderMaterialHref({ projectId, projectName, ...(sectionId ? { sectionId, sectionName } : {}) }))}
+                                    accessibilityRole="button"
+                                    accessibilityLabel="Order material from a shop"
+                                >
+                                    <Ionicons name="cart-outline" size={18} color={Colors.primaryText} />
+                                    <Text style={pageBannerStyles.orderBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                                        Order from Shop
+                                    </Text>
+                                </TouchableOpacity>
+                                {addPurchase}
+                            </View>
+                        )}
+                    </View>
+                );
+            })()}
 
             <ScrollView
                 ref={scrollViewRef}
@@ -7275,51 +7295,73 @@ const confirmModalStyles = themed(() => (StyleSheet.create({
 })));
 
 const pageBannerStyles = themed(() => (StyleSheet.create({
-    headingRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
+    // Title line, then (Material Available only) an even row of two actions
+    heading: {
         marginHorizontal: 16,
         marginTop: 16,
         marginBottom: 4,
+        gap: 12,
+    },
+    headingRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12,
+        minHeight: 44,
     },
     headingTitle: {
+        flex: 1,
         fontSize: 22,
+        lineHeight: 28,
         fontWeight: '700',
         color: Colors.textPrimary,
         letterSpacing: -0.5,
     },
+    actionsRow: {
+        flexDirection: 'row',
+        alignItems: 'stretch',
+        gap: 10,
+    },
+    // Two buttons share the row equally, so they line up whatever their labels
+    actionHalf: {
+        flex: 1,
+        flexShrink: 1,
+        justifyContent: 'center',
+    },
     addMaterialBtn: {
         flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
         gap: 6,
         backgroundColor: Colors.primary,
-        borderRadius: 20,
-        minHeight: 40,
+        borderRadius: 22,
+        minHeight: 44,
         paddingHorizontal: 16,
         flexShrink: 0,
     },
     addMaterialBtnText: {
         color: Colors.onPrimary,
-        fontSize: 14,
+        fontSize: 15,
         fontWeight: '700',
+        flexShrink: 1,
     },
     orderBtn: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 4,
+        justifyContent: 'center',
+        gap: 6,
         backgroundColor: Colors.primaryLight,
         borderWidth: 1,
         borderColor: Colors.primaryBorder,
-        borderRadius: 20,
-        minHeight: 40,
-        paddingHorizontal: 12,
-        flexShrink: 0,
+        borderRadius: 22,
+        minHeight: 44,
+        paddingHorizontal: 14,
     },
     orderBtnText: {
         color: Colors.primaryText,
-        fontSize: 14,
+        fontSize: 15,
         fontWeight: '700',
+        flexShrink: 1,
     },
 })));
 

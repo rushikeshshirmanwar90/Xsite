@@ -1,10 +1,12 @@
 import { signalError, signalSuccess } from '@/components/auth/AuthUI'
 import CommitmentDateModal from '@/components/common/CommitmentDateModal'
+import AddToCartSheet, { qtyWithUnit } from '@/components/orders/AddToCartSheet'
 import { Button, orderStyles, ReasonSheet } from '@/components/orders/OrderParts'
 import PinSiteLocationSheet from '@/components/orders/PinSiteLocationSheet'
+import { ConnectionPill, ConnectSheet, useConnect } from '@/components/suppliers/Connection'
 import StockStatusChip from '@/components/vendor/StockStatusChip'
 import VendorScreenHeader from '@/components/vendor/VendorScreenHeader'
-import { orderHref, ordersHref } from '@/constants/orderRoutes'
+import { FIND_SHOPS, orderHref, ordersHref } from '@/constants/orderRoutes'
 import { VENDOR_CATEGORIES } from '@/constants/vendor'
 import { Colors, Radius, Spacing, Type, themed } from '@/constants/theme'
 import {
@@ -17,13 +19,15 @@ import {
   type NearbyVendor,
 } from '@/functions/marketplace'
 import { placeOrder, reportShop } from '@/functions/orders'
+import { useAuth } from '@/contexts/AuthContext'
+import { getClientId } from '@/functions/clientId'
+import { isStaff } from '@/hooks/useUser'
 import { formatPrice } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   KeyboardAvoidingView,
   Modal,
@@ -40,7 +44,9 @@ import { toast } from 'sonner-native'
 
 // Order material for a project (Xsite-Vendor-Plan.md step 21): find products
 // from shops that deliver to the site, compare one item across shops, fill a
-// cart from one shop, then review and place the order. Staff without the
+// cart from one shop, then review and place the order. Add opens a sheet with
+// the product's details that asks how much; tapping a product in the cart
+// opens it again to change the quantity. Staff without the
 // "Place orders" permission send it to their admin for approval instead (step 24).
 
 type CartLine = { product: MarketplaceProduct; qty: string }
@@ -55,14 +61,14 @@ const distanceLabel = (km: number | null) => (km === null ? null : km < 1 ? 'und
 
 export default function OrderMaterialScreen() {
   const router = useRouter()
-  const params = useLocalSearchParams<{ projectId: string; projectName?: string; sectionId?: string; sectionName?: string; miniSectionId?: string; vendorId?: string; q?: string }>()
+  const params = useLocalSearchParams<{ projectId: string; projectName?: string; sectionId?: string; sectionName?: string; miniSectionId?: string; vendorId?: string; shopName?: string; q?: string }>()
   const projectId = params.projectId
   const [tab, setTab] = useState<'products' | 'shops'>('products')
   const [query, setQuery] = useState(params.q ?? '')
   const [debounced, setDebounced] = useState(params.q ?? '')
   // Starts filtered to one shop when opened for a supplier
   const [shopFilter, setShopFilter] = useState<{ vendorId: string; shopName: string } | null>(
-    params.vendorId ? { vendorId: params.vendorId, shopName: 'This shop' } : null
+    params.vendorId ? { vendorId: params.vendorId, shopName: params.shopName || 'This shop' } : null
   )
   const [site, setSite] = useState<MarketplaceSite | null>(null)
   const [products, setProducts] = useState<MarketplaceProduct[] | null>(null)
@@ -74,8 +80,19 @@ export default function OrderMaterialScreen() {
   const [cart, setCart] = useState<Cart | null>(null)
   const [reviewing, setReviewing] = useState(false)
   const [comparing, setComparing] = useState<MarketplaceProduct | null>(null)
+  // The product whose details and quantity sheet is open
+  const [picking, setPicking] = useState<MarketplaceProduct | null>(null)
   const [category, setCategory] = useState<string | null>(null)
   const [reporting, setReporting] = useState<NearbyVendor | null>(null)
+  // Orders go only to connected shops; owners and admins can ask the others to connect
+  const { user } = useAuth()
+  const canConnect = !isStaff(user as never)
+  const [clientId, setClientId] = useState<string | null>(null)
+  useEffect(() => {
+    getClientId().then((id) => setClientId(id ?? null))
+  }, [])
+  const connect = useConnect(clientId)
+  const [asking, setAsking] = useState<NearbyVendor | null>(null)
   const requestId = useRef(0)
 
   useEffect(() => {
@@ -148,25 +165,21 @@ export default function OrderMaterialScreen() {
 
   const qtyIn = (productId: string) => cart?.lines.find((l) => l.product.productId === productId)?.qty
 
-  const addToCart = (p: MarketplaceProduct, qty = '1') => {
-    const put = (base: Cart | null): Cart => {
-      const fresh: Cart = base ?? { vendorId: p.vendorId, shopName: p.shopName, minOrderValue: p.minOrderValue, deliveryCharge: p.deliveryCharge, lines: [] }
-      if (fresh.lines.some((l) => l.product.productId === p.productId)) return fresh
-      return { ...fresh, lines: [...fresh.lines, { product: p, qty }] }
-    }
-    if (cart && cart.vendorId !== p.vendorId) {
-      Alert.alert(
-        'One shop per order',
-        `Your cart has items from ${cart.shopName}. Start a new cart from ${p.shopName}?`,
-        [
-          { text: 'Keep cart', style: 'cancel' },
-          { text: 'Start new cart', style: 'destructive', onPress: () => setCart(put(null)) },
-        ]
-      )
-      return
-    }
-    setCart((c) => put(c))
-    signalSuccess(`${p.name} added`)
+  /** Puts the quantity chosen in the sheet in the cart; a product from another shop starts a new cart (the sheet says so first) */
+  const addToCart = (p: MarketplaceProduct, qty: string) => {
+    const already = !!qtyIn(p.productId)
+    setCart((c) => {
+      const base: Cart =
+        c && c.vendorId === p.vendorId
+          ? c
+          : { vendorId: p.vendorId, shopName: p.shopName, minOrderValue: p.minOrderValue, deliveryCharge: p.deliveryCharge, lines: [] }
+      return base.lines.some((l) => l.product.productId === p.productId)
+        ? { ...base, lines: base.lines.map((l) => (l.product.productId === p.productId ? { product: p, qty } : l)) }
+        : { ...base, lines: [...base.lines, { product: p, qty }] }
+    })
+    setPicking(null)
+    const amount = qtyWithUnit(qtyNumber(qty), p.unit)
+    signalSuccess(already ? `${p.name}: now ${amount}` : `${amount} of ${p.name} added`)
   }
 
   const setQty = (productId: string, qty: string) =>
@@ -182,8 +195,27 @@ export default function OrderMaterialScreen() {
   const goods = useMemo(() => (cart ? cart.lines.reduce((sum, l) => sum + Math.round(l.product.price.withGst * qtyNumber(l.qty)), 0) : 0), [cart])
 
   const pickShop = (v: NearbyVendor) => {
+    if (v.connection !== 'connected') {
+      if (v.connection === 'requested') {
+        toast.info(`Connection pending: waiting for ${v.shopName} to accept`)
+      } else if (canConnect) {
+        setAsking(v)
+      } else {
+        toast.info('Ask your owner or an admin to connect with this shop first')
+      }
+      return
+    }
     setShopFilter({ vendorId: v.vendorId, shopName: v.shopName })
     setTab('products')
+  }
+
+  const sendRequest = async (note: string) => {
+    if (!asking) return
+    const next = await connect.request(asking.vendorId, note || undefined)
+    if (next) {
+      setVendors((list) => list?.map((v) => (v.vendorId === asking.vendorId ? { ...v, connection: next } : v)) ?? list)
+      setAsking(null)
+    }
   }
 
   if (!projectId) {
@@ -293,18 +325,22 @@ export default function OrderMaterialScreen() {
             ListEmptyComponent={
               <View style={styles.empty}>
                 <Ionicons name="storefront-outline" size={40} color={Colors.textTertiary} />
+                <Text style={styles.emptyTitle}>{debounced ? `Nothing found for “${debounced}”` : 'No products to order yet'}</Text>
                 <Text style={styles.emptyText}>
-                  {debounced
-                    ? `No shop near the site has “${debounced}”. Try another name, or invite your supplier from Profile › My suppliers.`
-                    : 'No shops deliver to this site yet. Invite your supplier from Profile › My suppliers.'}
+                  You can order from shops you’re connected with. See the shops near this site, or find yours by name, and send
+                  them a request.
                 </Text>
+                <View style={styles.emptyActions}>
+                  <Button label="Shops near the site" icon="storefront-outline" onPress={() => setTab('shops')} />
+                  <Button label="Find a shop by name" kind="secondary" icon="search" onPress={() => router.push(FIND_SHOPS)} />
+                </View>
               </View>
             }
             renderItem={({ item }) => (
               <ProductCard
                 product={item}
                 inCart={qtyIn(item.productId)}
-                onAdd={() => addToCart(item)}
+                onOpen={() => setPicking(item)}
                 onCompare={item.masterSku ? () => setComparing(item) : undefined}
               />
             )}
@@ -320,12 +356,24 @@ export default function OrderMaterialScreen() {
           ListEmptyComponent={
             <View style={styles.empty}>
               <Ionicons name="storefront-outline" size={40} color={Colors.textTertiary} />
-              <Text style={styles.emptyText}>No shops deliver to this site yet. Invite your supplier from Profile › My suppliers.</Text>
+              <Text style={styles.emptyText}>No shops deliver to this site yet. Find yours by name, or invite them from the Vendors tab.</Text>
+              <View style={styles.emptyActions}>
+                <Button label="Find a shop by name" kind="secondary" icon="search" onPress={() => router.push(FIND_SHOPS)} />
+              </View>
             </View>
           }
           renderItem={({ item }) => <ShopCard vendor={item} onPress={() => pickShop(item)} onReport={() => setReporting(item)} />}
         />
       )}
+
+      <ConnectSheet
+        visible={!!asking}
+        shopName={asking?.shopName ?? ''}
+        address={asking?.city ?? undefined}
+        busy={!!connect.busy}
+        onClose={() => setAsking(null)}
+        onSend={sendRequest}
+      />
 
       {cart && (
         <CartBar
@@ -354,10 +402,23 @@ export default function OrderMaterialScreen() {
           onClose={() => setComparing(null)}
           onAdd={(p) => {
             setComparing(null)
-            addToCart(p)
+            setPicking(p)
           }}
         />
       )}
+
+      <AddToCartSheet
+        product={picking}
+        inCart={picking ? qtyIn(picking.productId) : undefined}
+        otherShopInCart={picking && cart && cart.vendorId !== picking.vendorId ? cart.shopName : null}
+        onClose={() => setPicking(null)}
+        onConfirm={addToCart}
+        onRemove={(p) => {
+          removeLine(p.productId)
+          setPicking(null)
+          toast.info(`${p.name} removed from the cart`)
+        }}
+      />
 
       <ReasonSheet
         visible={!!reporting}
@@ -420,18 +481,26 @@ export default function OrderMaterialScreen() {
 function ProductCard({
   product: p,
   inCart,
-  onAdd,
+  onOpen,
   onCompare,
 }: {
   product: MarketplaceProduct
   inCart?: string
-  onAdd: () => void
+  /** Opens the details and quantity sheet */
+  onOpen: () => void
   onCompare?: () => void
 }) {
   const detail = [p.brand, p.grade, p.size].filter(Boolean).join(' · ')
   const distance = distanceLabel(p.distanceKm)
+  const out = p.availability === 'out'
+  const inCartLabel = inCart ? qtyWithUnit(qtyNumber(inCart), p.unit) : null
   return (
-    <View style={styles.card}>
+    <Pressable
+      onPress={onOpen}
+      style={({ pressed }) => [styles.card, !!inCart && styles.cardInCart, pressed && styles.pressed]}
+      accessibilityRole="button"
+      accessibilityLabel={`${p.name}, ${formatPrice(p.price.withGst)} per ${p.unit}, from ${p.shopName}. ${inCartLabel ? `${inCartLabel} in the cart. Change quantity` : 'See details'}`}
+    >
       <View style={styles.cardTop}>
         <View style={styles.flex}>
           <Text style={styles.name}>{p.name}</Text>
@@ -458,20 +527,26 @@ function ProductCard({
             <Text style={styles.ghostText}>Compare</Text>
           </Pressable>
         )}
-        <Pressable
-          onPress={onAdd}
-          disabled={p.availability === 'out' || !!inCart}
-          style={[styles.add, (p.availability === 'out' || !!inCart) && styles.addDone]}
-          accessibilityRole="button"
-          accessibilityLabel={inCart ? `${p.name} is in the cart` : `Add ${p.name}`}
-        >
-          <Ionicons name={inCart ? 'checkmark' : 'add'} size={16} color={inCart || p.availability === 'out' ? Colors.textSecondary : Colors.onPrimary} />
-          <Text style={[styles.addText, (inCart || p.availability === 'out') && styles.addTextDone]}>
-            {inCart ? 'In cart' : p.availability === 'out' ? 'Out of stock' : 'Add'}
-          </Text>
-        </Pressable>
+        {inCartLabel ? (
+          <Pressable onPress={onOpen} style={styles.inCart} accessibilityRole="button" accessibilityLabel={`${inCartLabel} in the cart. Change quantity`}>
+            <Ionicons name="checkmark-circle" size={16} color={Colors.successText} />
+            <Text style={styles.inCartText}>{inCartLabel}</Text>
+            <Ionicons name="pencil" size={13} color={Colors.successText} />
+          </Pressable>
+        ) : (
+          <Pressable
+            onPress={onOpen}
+            disabled={out}
+            style={[styles.add, out && styles.addDone]}
+            accessibilityRole="button"
+            accessibilityLabel={out ? `${p.name} is out of stock` : `Add ${p.name}. Choose quantity`}
+          >
+            <Ionicons name={out ? 'close-circle-outline' : 'add'} size={16} color={out ? Colors.textSecondary : Colors.onPrimary} />
+            <Text style={[styles.addText, out && styles.addTextDone]}>{out ? 'Out of stock' : 'Add'}</Text>
+          </Pressable>
+        )}
       </View>
-    </View>
+    </Pressable>
   )
 }
 
@@ -484,9 +559,15 @@ function ShopCard({ vendor: v, onPress, onReport }: { vendor: NearbyVendor; onPr
     .filter(Boolean)
     .join(' · ')
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={`${v.shopName}. Show its products`}>
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, v.connection !== 'connected' && styles.cardMuted, pressed && styles.pressed]}
+      accessibilityRole="button"
+      accessibilityLabel={`${v.shopName}. ${v.connection === 'connected' ? 'Show its products' : v.connection === 'requested' ? 'Connection pending, waiting for the shop' : 'Not connected. Send a request to order'}`}
+    >
       <View style={styles.cardTop}>
         <Text style={[styles.name, styles.flex]}>{v.shopName}</Text>
+        <ConnectionPill connection={v.connection} />
         {v.isFavourite && <Ionicons name="star" size={16} color={Colors.warning} accessibilityLabel="Favourite" />}
         <Pressable onPress={onReport} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Report ${v.shopName}`}>
           <Ionicons name="flag-outline" size={18} color={Colors.textTertiary} />
@@ -506,6 +587,18 @@ function ShopCard({ vendor: v, onPress, onReport }: { vendor: NearbyVendor; onPr
         </Text>
       )}
       <Text style={styles.terms}>{terms}</Text>
+      {v.connection !== 'connected' && (
+        <View style={styles.connectHint}>
+          <Ionicons name={v.connection === 'requested' ? 'time-outline' : 'paper-plane-outline'} size={14} color={Colors.primaryText} />
+          <Text style={styles.connectHintText}>
+            {v.connection === 'requested'
+              ? 'Connection pending · you can order once they accept'
+              : v.connection === 'declined'
+                ? 'Not accepted · tap to ask again'
+                : 'Tap to send a request, then order once they accept'}
+          </Text>
+        </View>
+      )}
     </Pressable>
   )
 }
@@ -669,7 +762,10 @@ function ReviewSheet({
                 <Text style={orderStyles.muted}>
                   {formatPrice(l.product.price.withGst)} / {l.product.unit} incl. GST
                 </Text>
-                <Text style={styles.lineTotal}>{formatPrice(Math.round(l.product.price.withGst * qtyNumber(l.qty)))}</Text>
+                <Text style={styles.lineTotal}>
+                  {qtyNumber(l.qty) > 0 ? `${qtyWithUnit(qtyNumber(l.qty), l.product.unit)} · ` : ''}
+                  {formatPrice(Math.round(l.product.price.withGst * qtyNumber(l.qty)))}
+                </Text>
               </View>
               <View style={styles.qtyBox}>
                 <TextInput
@@ -819,6 +915,11 @@ const styles = themed(() =>
     listWithCart: { paddingBottom: 120 },
     empty: { alignItems: 'center', gap: Spacing.sm, paddingTop: Spacing.xxl, paddingHorizontal: Spacing.lg },
     emptyText: { ...Type.callout, color: Colors.textSecondary, textAlign: 'center' },
+    emptyTitle: { ...Type.headline, color: Colors.textPrimary, textAlign: 'center' },
+    emptyActions: { alignSelf: 'stretch', gap: Spacing.xs, marginTop: Spacing.xs },
+    cardMuted: { backgroundColor: Colors.background },
+    connectHint: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xxs, marginTop: 2 },
+    connectHintText: { ...Type.footnote, fontWeight: '600', color: Colors.primaryText },
 
     card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border, padding: Spacing.md, gap: 4 },
     cardTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
@@ -833,6 +934,9 @@ const styles = themed(() =>
     addDone: { backgroundColor: Colors.fill },
     addText: { ...Type.footnote, fontWeight: '700', color: Colors.onPrimary },
     addTextDone: { color: Colors.textSecondary },
+    cardInCart: { borderColor: Colors.success, borderWidth: 1.5 },
+    inCart: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, minHeight: 38, borderRadius: Radius.full, backgroundColor: Colors.successLight },
+    inCartText: { ...Type.footnote, fontWeight: '700', color: Colors.successText },
     badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 2 },
     badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: Radius.full, backgroundColor: Colors.successLight },
     badgeText: { ...Type.caption1, fontWeight: '700', color: Colors.successText },

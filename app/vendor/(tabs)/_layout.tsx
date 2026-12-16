@@ -1,6 +1,7 @@
 import { FloatingTabBar } from '@/components/FloatingTabBar'
 import { Colors } from '@/constants/theme'
 import { listVendorOrders } from '@/functions/orders'
+import { listCustomers } from '@/functions/suppliers'
 import { iconSize } from '@/utils/responsive'
 import { Ionicons } from '@expo/vector-icons'
 import { Tabs } from 'expo-router'
@@ -43,8 +44,32 @@ function useNewOrderCount() {
   return count
 }
 
+/** Builders waiting for the shop to accept them, for the Customers tab badge. Same refresh as orders. */
+function useRequestCount() {
+  const [count, setCount] = useState(0)
+  useEffect(() => {
+    let alive = true
+    const check = () =>
+      listCustomers().then((res) => {
+        if (alive && res.success) setCount(res.data.requests?.length ?? 0)
+      })
+    check()
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') check()
+    }, 60_000)
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && check())
+    return () => {
+      alive = false
+      clearInterval(timer)
+      sub.remove()
+    }
+  }, [])
+  return count
+}
+
 export default function VendorTabLayout() {
   const newOrders = useNewOrderCount()
+  const requests = useRequestCount()
   return (
     <Tabs
       tabBar={(props) => <FloatingTabBar {...props} />}
@@ -66,7 +91,13 @@ export default function VendorTabLayout() {
       <Tabs.Screen name="stock" options={{ title: 'Stock', tabBarIcon: icon('cube', 'cube-outline') }} />
       <Tabs.Screen
         name="customers"
-        options={{ title: 'Customers', tabBarAccessibilityLabel: 'Builder customers', tabBarIcon: icon('people', 'people-outline') }}
+        options={{
+          title: 'Customers',
+          tabBarAccessibilityLabel: requests > 0 ? `Builder customers, ${requests} waiting to connect` : 'Builder customers',
+          tabBarIcon: icon('people', 'people-outline'),
+          // Builders waiting for the shop to accept them
+          tabBarBadge: requests > 0 ? (requests > 99 ? '99+' : requests) : undefined,
+        }}
       />
       <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('person-circle', 'person-circle-outline') }} />
     </Tabs>

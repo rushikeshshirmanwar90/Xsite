@@ -5,6 +5,7 @@ import React from 'react'
 import { FloatingTabBar } from '@/components/FloatingTabBar'
 import { useAuth } from '@/contexts/AuthContext'
 import { LicenseGuard } from '@/components/LicenseGuard'
+import { useReportsContext } from '@/components/reports/reportsStore'
 import { Colors } from '@/constants/theme';
 import { CUSTOMER_HOME } from '@/constants/customerRoutes';
 import { VENDOR_HOME } from '@/constants/vendorRoutes';
@@ -28,6 +29,8 @@ const TabIcon = ({
 
 const TabLayout = () => {
   const { user } = useAuth()
+  // Set by Home: non-null when this user may open reports (owners, admins, active partners)
+  const reports = useReportsContext()
   // Every tab runs to the bottom of the screen, behind the floating bar. Each screen's
   // scroll content adds useTabBarSpace() bottom padding so its last item scrolls clear
   // of the bar, instead of the screen stopping above it and leaving an empty band.
@@ -35,6 +38,9 @@ const TabLayout = () => {
 
   // Check if user is staff - use multiple methods
   const isStaff = user?.userType === 'staff' || ('role' in (user || {}))
+  // Bar for owners and admins: Home · Insights · [Add] · Team · Vendors.
+  // Staff see Home, plus Insights (reports only) when they are a project partner.
+  const showInsights = !isStaff || !!reports
 
   // Customers have their own read-only section and are never license-checked (plan D5)
   if (user?.userType === 'customer') {
@@ -60,7 +66,7 @@ const TabLayout = () => {
           options={{
             title: 'Home',
             sceneStyle: { backgroundColor: Colors.background },
-            // Always mounted: Home supplies the analytics button shown in the bar on every tab
+            // Always mounted: Home loads the projects and tells Insights who may see reports
             lazy: false,
             tabBarIcon: ({ focused, color }) => (
               <TabIcon focused={focused} color={color} activeIcon="home" inactiveIcon="home-outline" size={iconSize(22)} />
@@ -68,14 +74,15 @@ const TabLayout = () => {
           }}
         />
 
+        {/* Analytics and Reports in one tab (app/(tabs)/insights.tsx) */}
         <Tabs.Screen
-          name="dashboard"
+          name="insights"
           options={{
-            title: 'Activity',
-            tabBarAccessibilityLabel: 'Activity dashboard',
-            href: isStaff ? null : '/dashboard', // Hide for staff
+            title: 'Insights',
+            tabBarAccessibilityLabel: 'Insights: analytics and reports',
+            href: showInsights ? '/insights' : null,
             tabBarIcon: ({ focused, color }) => (
-              <TabIcon focused={focused} color={color} activeIcon="pulse" inactiveIcon="pulse-outline" size={iconSize(22)} />
+              <TabIcon focused={focused} color={color} activeIcon="stats-chart" inactiveIcon="stats-chart-outline" size={iconSize(21)} />
             ),
           }}
         />
@@ -105,6 +112,19 @@ const TabLayout = () => {
           }}
         />
 
+        {/* Shops you buy from, what you owe, orders and payments (owners and admins) */}
+        <Tabs.Screen
+          name="vendors"
+          options={{
+            title: 'Vendors',
+            tabBarAccessibilityLabel: 'Vendors and payments',
+            href: isStaff ? null : '/vendors',
+            tabBarIcon: ({ focused, color }) => (
+              <TabIcon focused={focused} color={color} activeIcon="storefront" inactiveIcon="storefront-outline" size={iconSize(22)} />
+            ),
+          }}
+        />
+
         <Tabs.Screen
           name="profile"
           options={{
@@ -118,15 +138,6 @@ const TabLayout = () => {
           }}
         />
 
-        <Tabs.Screen
-          name="reports"
-          options={{
-            title: 'Reports',
-            // FloatingTabBar draws this button itself (last in the bar), and only for
-            // users Home marks as having reports. Hidden the same way as Profile.
-            tabBarItemStyle: { display: 'none' },
-          }}
-        />
       </Tabs>
     </LicenseGuard>
   )

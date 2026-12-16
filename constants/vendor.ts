@@ -88,3 +88,16 @@ export const DEFAULT_DELIVERY_RADIUS_KM = 15;
 
 /** Shape check only; the API also checks the last (check) character and the state code */
 export const GSTIN_FORMAT = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+
+/** Rough box around India. Keep in step with INDIA_BOUNDS in real-estate-apis/lib/services/vendorInput.ts */
+const INDIA_BOUNDS = { minLat: 6, maxLat: 38, minLng: 68, maxLng: 98 };
+
+export const isInIndia = (latitude: number, longitude: number) =>
+  latitude >= INDIA_BOUNDS.minLat &&
+  latitude <= INDIA_BOUNDS.maxLat &&
+  longitude >= INDIA_BOUNDS.minLng &&
+  longitude <= INDIA_BOUNDS.maxLng;
+
+export const outsideIndiaMessage = (latitude: number, longitude: number) =>
+  `Your phone reported a location outside India (${latitude.toFixed(4)}, ${longitude.toFixed(4)}). ` +
+  'Turn off any mock-location or VPN app, stand inside your shop and tap the button again.';

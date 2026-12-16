@@ -128,6 +128,8 @@ export interface VendorSummary {
   orders: { new: number; toDispatch: number; monthSales: number; recent: import('@/functions/orders').VendorOrder[] };
   /** false until builder ordering is switched on (plan steps 15-18) */
   ordersEnabled: boolean;
+  /** Builders waiting for the shop to accept their request to connect */
+  requests?: number;
 }
 
 /** GET /api/vendor/me/summary: the numbers on vendor Home */

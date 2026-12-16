@@ -28,3 +28,7 @@ export const vendorOrderHref = (id: string) =>
 
 export const VENDOR_STOCK = '/vendor/stock' as Href;
 export const VENDOR_CUSTOMERS = '/vendor/customers' as Href;
+
+// One builder: their orders with dates, what they owe, payments, credit terms
+export const vendorCustomerHref = (clientId: string) =>
+  ({ pathname: '/vendor/customer/[clientId]', params: { clientId } }) as unknown as Href;

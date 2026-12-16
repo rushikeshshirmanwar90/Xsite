@@ -29,6 +29,7 @@ import {
   Modal,
   Pressable,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -42,12 +43,21 @@ type IoniconName = keyof typeof Ionicons.glyphMap
 // Vendor Stock tab (Xsite-Vendor-Plan.md steps 11-12): the screen a shop owner
 // uses every day. Search or pick a category, see what's in stock, and change it
 // with + / − in two taps. The last full list is cached for a weak network.
+//
+// A product whose free stock reaches 0 leaves the main (In stock) list and is
+// hidden from builders; it waits under "Out of stock", price and details kept,
+// and comes back the moment stock is added.
 
-const STATUS_FILTERS: { key: StockStatus | null; label: string }[] = [
-  { key: null, label: 'All' },
+type StockView = 'in_stock' | 'low' | 'out'
+
+const STATUS_FILTERS: { key: StockView; label: string }[] = [
+  { key: 'in_stock', label: 'In stock' },
   { key: 'low', label: 'Low' },
-  { key: 'out', label: 'Out' },
+  { key: 'out', label: 'Out of stock' },
 ]
+
+/** Does a product belong in this list? null: every product (a search) */
+const belongsIn = (view: StockView | null, s: StockStatus) => (view === null ? true : view === 'in_stock' ? s !== 'out' : s === view)
 
 const PAGE_SIZE = 40
 
@@ -60,7 +70,7 @@ export default function VendorStock() {
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [category, setCategory] = useState<string | null>(null)
-  const [status, setStatus] = useState<StockStatus | null>(null)
+  const [status, setStatus] = useState<StockView>('in_stock')
 
   const [products, setProducts] = useState<Product[]>([])
   const [counts, setCounts] = useState<CategoryCounts>({})
@@ -77,7 +87,8 @@ export default function VendorStock() {
   const [addMenu, setAddMenu] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
 
-  const unfiltered = !debounced && !category && !status
+  // A search on the In stock list looks through every product, so one at 0 stock can still be found
+  const sentStatus: StockView | null = debounced && status === 'in_stock' ? null : status
   const requestId = useRef(0)
 
   useEffect(() => {
@@ -91,7 +102,7 @@ export default function VendorStock() {
       const result = await listProducts({
         q: debounced || undefined,
         category: category ?? undefined,
-        status: status ?? undefined,
+        status: sentStatus ?? undefined,
         page: nextPage,
         limit: PAGE_SIZE,
       })
@@ -109,11 +120,11 @@ export default function VendorStock() {
       setHasMore(result.data.hasMore)
       setPage(nextPage)
       setProducts((prev) => (nextPage === 1 ? result.data.products : [...prev, ...result.data.products]))
-      if (nextPage === 1 && !debounced && !category && !status && vendorId) {
+      if (nextPage === 1 && !debounced && !category && status === 'in_stock' && vendorId) {
         writeCachedStock(vendorId, result.data)
       }
     },
-    [debounced, category, status, vendorId]
+    [debounced, category, status, sentStatus, vendorId]
   )
 
   // Show the cached list at once, then the fresh one
@@ -156,10 +167,21 @@ export default function VendorStock() {
   }
 
   // Swap in the saved product and move it between the category counts, without
-  // reloading, so a long list keeps its place
+  // reloading, so a long list keeps its place. One that no longer fits this list
+  // (hit 0 on In stock, got stock on Out of stock) leaves it, with a note.
   const replaceProduct = (p: Product) => {
     const before = products.find((x) => x._id === p._id)
-    setProducts((prev) => prev.map((x) => (x._id === p._id ? p : x)))
+    if (belongsIn(sentStatus, p.status)) {
+      setProducts((prev) => prev.map((x) => (x._id === p._id ? p : x)))
+    } else {
+      setProducts((prev) => prev.filter((x) => x._id !== p._id))
+      setTotal((t) => Math.max(0, t - 1))
+    }
+    if (before && before.status !== 'out' && p.status === 'out') {
+      toast.info(`${p.name} is at 0 stock`, { description: 'Moved to Out of stock and hidden from builders until you add stock.' })
+    } else if (before && before.status === 'out' && p.status !== 'out') {
+      toast.success(`${p.name} is back in stock`, { description: 'Builders can see and order it again.' })
+    }
     if (before && before.status !== p.status) {
       setCounts((prev) => {
         const c = prev[p.category]
@@ -186,9 +208,12 @@ export default function VendorStock() {
           toast.error(result.error)
           return
         }
-        toast.success(result.message || `Added ${result.data.added} items`)
+        toast.success(result.message || `Added ${result.data.added} items`, {
+          description: 'They start at 0 stock, so they wait under Out of stock. Add stock to the ones you sell.',
+        })
         setCategory(null)
-        setStatus(null)
+        // New items have 0 stock: show them where they are
+        setStatus('out')
         setQuery('')
         load(1)
       })
@@ -252,10 +277,25 @@ export default function VendorStock() {
   )
   const lowTotal = categoryTiles.reduce((n, c) => n + c.low, 0)
   const outTotal = categoryTiles.reduce((n, c) => n + c.out, 0)
-  const isEmptyShop = !loading && unfiltered && total === 0 && !error
+  const allTotal = categoryTiles.reduce((n, c) => n + c.total, 0)
+  const inStockTotal = allTotal - outTotal
+  /** How many of a category's products are in the list being shown */
+  const inView = (c: { available: number; low: number; out: number }) =>
+    status === 'in_stock' ? c.available + c.low : status === 'low' ? c.low : c.out
+  // Empty means no products at all, not just none in stock
+  const isEmptyShop = !loading && !debounced && !category && allTotal === 0 && total === 0 && !error
 
+  const clearFilters = () => {
+    setCategory(null)
+    setStatus('in_stock')
+    setQuery('')
+  }
+
+  // Header, top to bottom: title and Add · saved-list notice · search ·
+  // All / Low / Out (same control as the Orders tab) · one scrolling row of
+  // categories · product count. Keeps the list itself on the first screen.
   const header = (
-    <View>
+    <View style={styles.header}>
       <View style={styles.titleRow}>
         <Text style={styles.screenTitle} accessibilityRole="header">
           Stock
@@ -267,10 +307,17 @@ export default function VendorStock() {
           accessibilityLabel="Add products"
           hitSlop={6}
         >
-          <Ionicons name="add" size={22} color={Colors.onPrimary} />
+          <Ionicons name="add" size={20} color={Colors.onPrimary} />
           <Text style={styles.addButtonText}>Add</Text>
         </Pressable>
       </View>
+
+      {(fromCache || !!error) && !isEmptyShop && (
+        <View style={styles.notice}>
+          <Ionicons name={error ? 'cloud-offline-outline' : 'time-outline'} size={16} color={Colors.textSecondary} />
+          <Text style={styles.noticeText}>{error ? `${error} Showing what was saved.` : 'Showing saved list…'}</Text>
+        </View>
+      )}
 
       {!isEmptyShop && (
         <>
@@ -293,83 +340,107 @@ export default function VendorStock() {
             )}
           </View>
 
-          <View style={styles.filters}>
+          <View style={styles.segment} accessibilityRole="tablist">
             {STATUS_FILTERS.map((f) => {
               const active = f.key === status
-              const n = f.key === 'low' ? lowTotal : f.key === 'out' ? outTotal : null
+              const n = f.key === 'low' ? lowTotal : f.key === 'out' ? outTotal : inStockTotal
+              const tone = f.key === 'low' ? toneColors('warning') : f.key === 'out' ? toneColors('error') : null
               return (
                 <Pressable
                   key={f.label}
                   onPress={() => setStatus(f.key)}
-                  style={[styles.filter, active && styles.filterActive]}
-                  accessibilityRole="button"
+                  style={[styles.segmentItem, active && styles.segmentActive]}
+                  accessibilityRole="tab"
                   accessibilityState={{ selected: active }}
+                  accessibilityLabel={`${f.label}, ${n} ${n === 1 ? 'product' : 'products'}`}
                 >
-                  <Text style={[styles.filterText, active && styles.filterTextActive]}>
-                    {f.label}
-                    {n ? ` · ${n}` : ''}
-                  </Text>
+                  <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{f.label}</Text>
+                  {n > 0 && (
+                    <View style={[styles.count, tone && { backgroundColor: tone.bg }]}>
+                      <Text style={[styles.countText, tone && { color: tone.text }]}>{n}</Text>
+                    </View>
+                  )}
                 </Pressable>
               )
             })}
-            {!!category && (
-              <Pressable
-                onPress={() => setCategory(null)}
-                style={[styles.filter, styles.filterActive, styles.categoryFilter]}
-                accessibilityRole="button"
-                accessibilityLabel={`Category ${category}. Tap to show all categories`}
-              >
-                <Text style={[styles.filterText, styles.filterTextActive]}>{category}</Text>
-                <Ionicons name="close" size={14} color={Colors.onPrimary} />
+          </View>
+
+          {categoryTiles.length > 1 && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.chipScroller}
+              contentContainerStyle={styles.chipRow}
+              keyboardShouldPersistTaps="handled"
+            >
+              {[{ name: null as string | null, available: lowTotal, low: 0, out: outTotal, total: allTotal }, ...categoryTiles].map((c) => {
+                const n = c.name ? inView(c) : status === 'in_stock' ? inStockTotal : status === 'low' ? lowTotal : outTotal
+                const active = c.name === category
+                const alert = c.name && (c.out > 0 ? toneColors('error') : c.low > 0 ? toneColors('warning') : null)
+                return (
+                  <Pressable
+                    key={c.name ?? '__all'}
+                    onPress={() => setCategory(c.name)}
+                    style={({ pressed }) => [styles.chip, active && styles.chipActive, pressed && !active && styles.chipPressed]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                    accessibilityLabel={
+                      c.name ? `${c.name}: ${c.available} in stock, ${c.low} low, ${c.out} out of stock` : `All categories, ${n} products`
+                    }
+                  >
+                    {!!alert && <View style={[styles.dot, { backgroundColor: alert.solid }]} />}
+                    <Text style={[styles.chipText, active && styles.chipTextActive]} numberOfLines={1}>
+                      {c.name ?? 'All categories'}
+                    </Text>
+                    <Text style={[styles.chipCount, active && styles.chipCountActive]}>{n}</Text>
+                  </Pressable>
+                )
+              })}
+            </ScrollView>
+          )}
+
+          <View style={styles.listHeadingRow}>
+            <Text style={styles.listHeading} numberOfLines={1}>
+              {total} {total === 1 ? 'product' : 'products'}
+              {category ? ` in ${category}` : ''}
+            </Text>
+            {(!!category || status !== 'in_stock' || !!query) && (
+              <Pressable onPress={clearFilters} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear search and filters">
+                <Text style={styles.clearText}>Clear filters</Text>
               </Pressable>
             )}
           </View>
 
-          {!category && !debounced && categoryTiles.length > 1 && (
-            <View style={styles.grid}>
-              {categoryTiles.map((c) => (
-                <Pressable
-                  key={c.name}
-                  onPress={() => setCategory(c.name)}
-                  style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${c.name}: ${c.available} in stock, ${c.low} low, ${c.out} out`}
-                >
-                  <Text style={styles.tileName} numberOfLines={1}>
-                    {c.name}
-                  </Text>
-                  <View style={styles.tileCounts}>
-                    {(['available', 'low', 'out'] as const).map((s) => {
-                      const tone = toneColors(s === 'available' ? 'success' : s === 'low' ? 'warning' : 'error')
-                      return (
-                        <View key={s} style={styles.tileCount}>
-                          <View style={[styles.dot, { backgroundColor: tone.solid }]} />
-                          <Text style={styles.tileCountText}>{c[s]}</Text>
-                        </View>
-                      )
-                    })}
-                  </View>
-                </Pressable>
-              ))}
+          {/* 0-stock products are out of this list: say so, one tap to see them */}
+          {status === 'in_stock' && !debounced && outTotal > 0 && (
+            <Pressable
+              onPress={() => setStatus('out')}
+              style={({ pressed }) => [styles.hiddenNote, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel={`${outTotal} products at 0 stock are hidden from this list and from builders. Show them`}
+            >
+              <Ionicons name="eye-off-outline" size={16} color={Colors.textSecondary} />
+              <Text style={styles.hiddenNoteText}>
+                {outTotal} at 0 stock {outTotal === 1 ? 'is' : 'are'} hidden from this list and from builders
+              </Text>
+              <Text style={styles.hiddenNoteLink}>View</Text>
+            </Pressable>
+          )}
+          {status === 'out' && outTotal > 0 && (
+            <View style={[styles.hiddenNote, styles.outNote]}>
+              <Ionicons name="information-circle-outline" size={16} color={Colors.errorText} />
+              <Text style={[styles.hiddenNoteText, { color: Colors.errorText }]}>
+                Builders can&apos;t see these. Tap + to add stock and it goes back on sale.
+              </Text>
             </View>
           )}
-
-          {(fromCache || !!error) && (
-            <View style={styles.notice}>
-              <Ionicons name={error ? 'cloud-offline-outline' : 'time-outline'} size={16} color={Colors.textSecondary} />
-              <Text style={styles.noticeText}>{error ? `${error} Showing what was saved.` : 'Showing saved list…'}</Text>
-            </View>
-          )}
-
-          <Text style={styles.listHeading}>
-            {total} {total === 1 ? 'product' : 'products'}
-            {category ? ` in ${category}` : ''}
-          </Text>
         </>
       )}
     </View>
   )
 
+  // Product row: name and quantity on top; status, price and − / + share one line
+  // at the bottom so the buttons always sit in the same place.
   const renderItem = ({ item }: { item: Product }) => {
     const sub = productSubtitle(item)
     return (
@@ -379,28 +450,34 @@ export default function VendorStock() {
         accessibilityRole="button"
         accessibilityLabel={`${item.name}. ${formatQty(item.qtyFree)} ${item.unit} available. Opens details`}
       >
-        <View style={styles.rowMain}>
-          <Text style={styles.rowName} numberOfLines={2}>
-            {item.name}
-          </Text>
-          {!!sub && (
-            <Text style={styles.rowSub} numberOfLines={1}>
-              {sub}
+        <View style={styles.rowTop}>
+          <View style={styles.rowMain}>
+            <Text style={styles.rowName} numberOfLines={2}>
+              {item.name}
             </Text>
-          )}
-          <View style={styles.rowMeta}>
-            <StockStatusChip status={item.status} compact />
-            <Text style={[styles.rowPrice, item.price.amount === null && styles.rowPriceMissing]}>
-              {item.price.amount === null ? 'Set price' : `${formatPrice(item.price.amount)}/${item.unit}`}
+            {!!sub && (
+              <Text style={styles.rowSub} numberOfLines={1}>
+                {sub}
+              </Text>
+            )}
+          </View>
+          <View style={styles.rowQty}>
+            <Text style={styles.qty} numberOfLines={1} adjustsFontSizeToFit>
+              {formatQty(item.qtyFree)}
+            </Text>
+            <Text style={styles.qtyUnit} numberOfLines={1}>
+              {item.unit}
             </Text>
           </View>
         </View>
 
-        <View style={styles.rowQty}>
-          <Text style={styles.qty} numberOfLines={1} adjustsFontSizeToFit>
-            {formatQty(item.qtyFree)}
-          </Text>
-          <Text style={styles.qtyUnit}>{item.unit}</Text>
+        <View style={styles.rowBottom}>
+          <View style={styles.rowMeta}>
+            <StockStatusChip status={item.status} compact />
+            <Text style={[styles.rowPrice, item.price.amount === null && styles.rowPriceMissing]} numberOfLines={1}>
+              {item.price.amount === null ? 'Set price' : `${formatPrice(item.price.amount)}/${item.unit}`}
+            </Text>
+          </View>
           <View style={styles.steppers}>
             <Pressable
               onPress={() => setSheet({ product: item, mode: 'remove' })}
@@ -459,7 +536,20 @@ export default function VendorStock() {
     </View>
   ) : (
     <View style={styles.center}>
-      <Text style={styles.emptyText}>{debounced ? `Nothing matches "${debounced}".` : 'Nothing here.'}</Text>
+      <Text style={styles.emptyText}>
+        {debounced
+          ? `Nothing matches "${debounced}".`
+          : status === 'out'
+            ? 'Nothing is at 0 stock. Everything you list can be ordered.'
+            : status === 'in_stock' && outTotal > 0
+              ? `All ${outTotal} of your products are at 0 stock, so builders can't see any.`
+              : 'Nothing here.'}
+      </Text>
+      {!debounced && status === 'in_stock' && outTotal > 0 && (
+        <Pressable onPress={() => setStatus('out')} style={styles.retry} accessibilityRole="button">
+          <Text style={styles.retryText}>Add stock</Text>
+        </Pressable>
+      )}
       {!!debounced && (
         <Pressable onPress={() => router.push(vendorAddProductHref(category ?? undefined))} style={styles.retry} accessibilityRole="button">
           <Text style={styles.retryText}>Add a product</Text>
@@ -581,20 +671,33 @@ const styles = themed(() =>
     safe: { flex: 1, backgroundColor: Colors.background },
     flex: { flex: 1 },
     content: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm },
-    titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Spacing.sm },
-    screenTitle: { ...Type.largeTitle, color: Colors.textPrimary },
+    // One gap between every header block, so the spacing is even top to bottom
+    header: { gap: Spacing.sm, marginBottom: Spacing.xs },
+    titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
+    screenTitle: { ...Type.largeTitle, color: Colors.textPrimary, flexShrink: 1 },
     addButton: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 2,
+      gap: Spacing.xxs,
       backgroundColor: Colors.primary,
-      paddingLeft: 10,
-      paddingRight: 14,
-      minHeight: 40,
+      paddingLeft: Spacing.sm,
+      paddingRight: Spacing.md - Spacing.xxs,
+      minHeight: 44,
       borderRadius: Radius.full,
     },
     addButtonText: { ...Type.subhead, fontWeight: '700', color: Colors.onPrimary },
     pressed: { opacity: 0.75 },
+
+    notice: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+      backgroundColor: Colors.fill,
+      borderRadius: Radius.md,
+      paddingHorizontal: Spacing.sm,
+      paddingVertical: Spacing.xs,
+    },
+    noticeText: { ...Type.footnote, color: Colors.textSecondary, flex: 1 },
 
     search: {
       flexDirection: 'row',
@@ -604,77 +707,118 @@ const styles = themed(() =>
       borderRadius: Radius.lg,
       borderWidth: 1,
       borderColor: Colors.border,
-      paddingHorizontal: Spacing.sm + 2,
+      paddingHorizontal: Spacing.sm,
       minHeight: 46,
     },
     searchInput: { flex: 1, ...Type.callout, color: Colors.textPrimary, paddingVertical: Spacing.xs },
 
-    filters: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs, marginTop: Spacing.sm },
-    filter: {
-      paddingHorizontal: 14,
-      minHeight: 34,
+    // Same segmented control as the vendor Orders tab
+    segment: { flexDirection: 'row', backgroundColor: Colors.fill, borderRadius: Radius.md, padding: 3 },
+    segmentItem: {
+      flex: 1,
+      minHeight: 38,
+      flexDirection: 'row',
+      alignItems: 'center',
       justifyContent: 'center',
+      gap: Spacing.xs,
+      borderRadius: Radius.sm,
+    },
+    segmentActive: { backgroundColor: Colors.surface, ...Shadow.sm },
+    hiddenNote: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+      minHeight: 40,
+      paddingHorizontal: Spacing.sm,
+      borderRadius: Radius.md,
+      backgroundColor: Colors.fill,
+    },
+    outNote: { backgroundColor: Colors.errorLight },
+    hiddenNoteText: { ...Type.footnote, color: Colors.textSecondary, flex: 1 },
+    hiddenNoteLink: { ...Type.footnote, fontWeight: '700', color: Colors.primaryText },
+    segmentText: { ...Type.subhead, fontWeight: '600', color: Colors.textSecondary },
+    segmentTextActive: { color: Colors.textPrimary },
+    count: {
+      minWidth: 20,
+      height: 20,
+      paddingHorizontal: Spacing.xs,
+      borderRadius: Radius.full,
+      backgroundColor: Colors.fillStrong,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    countText: { ...Type.caption2, fontWeight: '700', color: Colors.textSecondary },
+
+    // Category strip runs edge to edge, with its first chip lined up with the content
+    chipScroller: { marginHorizontal: -Spacing.md, flexGrow: 0 },
+    chipRow: { paddingHorizontal: Spacing.md, gap: Spacing.xs },
+    chip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+      minHeight: 36,
+      paddingHorizontal: Spacing.sm + Spacing.xxs,
       borderRadius: Radius.full,
       backgroundColor: Colors.surface,
       borderWidth: 1,
       borderColor: Colors.border,
     },
-    filterActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
-    categoryFilter: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    filterText: { ...Type.footnote, fontWeight: '600', color: Colors.textSecondary },
-    filterTextActive: { color: Colors.onPrimary },
-
-    grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs, marginTop: Spacing.md },
-    tile: {
-      width: '48.8%',
-      backgroundColor: Colors.surface,
-      borderRadius: Radius.lg,
-      borderWidth: 1,
-      borderColor: Colors.border,
-      padding: Spacing.sm,
-      gap: Spacing.xs,
-    },
-    tileName: { ...Type.subhead, fontWeight: '700', color: Colors.textPrimary },
-    tileCounts: { flexDirection: 'row', gap: Spacing.sm },
-    tileCount: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    chipActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+    chipPressed: { backgroundColor: Colors.fill },
+    chipText: { ...Type.footnote, fontWeight: '600', color: Colors.textPrimary, maxWidth: 160 },
+    chipTextActive: { color: Colors.onPrimary },
+    chipCount: { ...Type.caption1, fontWeight: '600', color: Colors.textTertiary },
+    chipCountActive: { color: Colors.onPrimary, opacity: 0.85 },
     dot: { width: 8, height: 8, borderRadius: 4 },
-    tileCountText: { ...Type.footnote, fontWeight: '600', color: Colors.textSecondary },
 
-    notice: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: Spacing.sm },
-    noticeText: { ...Type.footnote, color: Colors.textSecondary, flex: 1 },
-
+    listHeadingRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: Spacing.sm,
+      marginTop: Spacing.xxs,
+      paddingHorizontal: Spacing.xxs,
+    },
     listHeading: {
       ...Type.footnote,
       fontWeight: '700',
       color: Colors.textSecondary,
       textTransform: 'uppercase',
       letterSpacing: 0.5,
-      marginTop: Spacing.md,
-      marginBottom: Spacing.xs,
-      marginLeft: Spacing.xxs,
+      flexShrink: 1,
     },
+    clearText: { ...Type.footnote, fontWeight: '600', color: Colors.primaryText },
 
     row: {
-      flexDirection: 'row',
-      gap: Spacing.sm,
       backgroundColor: Colors.surface,
       borderRadius: Radius.lg,
       borderWidth: 1,
       borderColor: Colors.border,
-      padding: Spacing.sm + 2,
+      padding: Spacing.sm + Spacing.xxs,
+      gap: Spacing.sm,
     },
     rowPressed: { backgroundColor: Colors.fill },
     separator: { height: Spacing.xs },
-    rowMain: { flex: 1, gap: 3 },
+    rowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
+    rowMain: { flex: 1, gap: 2 },
     rowName: { ...Type.callout, fontWeight: '600', color: Colors.textPrimary },
     rowSub: { ...Type.footnote, color: Colors.textSecondary },
-    rowMeta: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, marginTop: 3, flexWrap: 'wrap' },
-    rowPrice: { ...Type.footnote, fontWeight: '600', color: Colors.textSecondary },
+    rowQty: { alignItems: 'flex-end', maxWidth: 120 },
+    qty: { ...Type.title2, color: Colors.textPrimary },
+    qtyUnit: { ...Type.caption1, color: Colors.textSecondary },
+    rowBottom: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: Spacing.sm,
+      paddingTop: Spacing.sm,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: Colors.separator,
+    },
+    rowMeta: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+    rowPrice: { ...Type.footnote, fontWeight: '600', color: Colors.textSecondary, flexShrink: 1 },
     rowPriceMissing: { color: Colors.warningText },
-    rowQty: { alignItems: 'flex-end', minWidth: 96 },
-    qty: { ...Type.title2, color: Colors.textPrimary, maxWidth: 110 },
-    qtyUnit: { ...Type.caption1, color: Colors.textSecondary, marginTop: -2 },
-    steppers: { flexDirection: 'row', gap: Spacing.xs, marginTop: Spacing.xs },
+    steppers: { flexDirection: 'row', gap: Spacing.xs },
     stepper: {
       width: 40,
       height: 40,

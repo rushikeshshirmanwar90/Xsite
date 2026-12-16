@@ -29,6 +29,8 @@ export interface Product {
   unit: ProductUnit;
   specs: Record<string, string>;
   price: { amount: number | null; gstRate: number; inclGst: boolean; asOf: string | null };
+  /** What the shop paid per unit (paise), from its last stock-in. Only the shop sees it. */
+  purchasePrice?: { amount: number | null; asOf: string | null };
   qtyOnHand: number;
   qtyReserved: number;
   /** What builders can still order: on hand minus reserved */
@@ -59,6 +61,8 @@ export interface Movement {
   balanceAfter: number;
   reservedAfter: number;
   refOrderId: string | null;
+  /** inward: what the shop paid per unit for this lot (paise) */
+  unitCost?: number | null;
   note: string | null;
   at: string;
 }
@@ -100,6 +104,8 @@ export interface ProductInput {
   size?: string;
   unit?: ProductUnit;
   price?: { amount?: number | null; gstRate?: number; inclGst?: boolean };
+  /** paise per unit, what the shop pays; null removes it */
+  purchasePrice?: number | null;
   reorderLevel?: number;
   searchTokens?: string[];
   qtyOnHand?: number;
@@ -120,6 +126,18 @@ export const failure = (error: any, fallback: string): { success: false; error: 
 // ─── Money and quantities ───────────────────────────────────────────────────
 
 /** "380.50" → 38050. null for empty; NaN for text that isn't a price. */
+/** One of a unit, for "per bag", "per brass": bags → bag, boxes → box */
+const ONE_UNIT: Record<string, string> = {
+  bags: 'bag',
+  pieces: 'piece',
+  boxes: 'box',
+  sheets: 'sheet',
+  tons: 'ton',
+  liters: 'liter',
+  'cubic feet': 'cubic foot',
+};
+export const oneUnit = (unit: string): string => ONE_UNIT[unit] ?? unit;
+
 export const toPaise = (rupees: string): number | null => {
   const clean = rupees.replace(/[₹,\s]/g, '');
   if (!clean) return null;
@@ -159,7 +177,8 @@ export const productSubtitle = (p: Pick<Product, 'size' | 'brand' | 'grade'>): s
 export const listProducts = async (params: {
   category?: string;
   q?: string;
-  status?: StockStatus;
+  /** in_stock: available + low (leaves out products at 0 stock) */
+  status?: StockStatus | 'in_stock';
   page?: number;
   limit?: number;
 }): Promise<StockResult<ProductPage>> => {
@@ -234,6 +253,10 @@ export const adjustStock = async (input: {
   type: 'inward' | 'adjust';
   qty: number;
   note?: string;
+  /** inward only, paise per unit: what the shop paid for this lot */
+  purchasePrice?: number;
+  /** inward only, paise per unit: the price builders pay (puts the product on sale) */
+  sellingPrice?: number;
 }): Promise<StockResult<{ product: Product; movementId: string }>> => {
   try {
     const res = await apiClient.post<any>('/api/vendor/stock/adjust', input);
@@ -261,9 +284,12 @@ export const searchMasterItems = async (params: {
   q?: string;
   category?: string;
   page?: number;
+  /** leave out items the shop already has */
+  hideAdded?: boolean;
 }): Promise<StockResult<{ items: MasterItem[]; hasMore: boolean; total: number }>> => {
   try {
-    const res = await apiClient.get<any>('/api/vendor/master-items', { params });
+    const { hideAdded, ...rest } = params;
+    const res = await apiClient.get<any>('/api/vendor/master-items', { params: { ...rest, ...(hideAdded ? { hideAdded: 1 } : {}) } });
     return { success: true, data: res.data.data };
   } catch (error) {
     return failure(error, "Couldn't search the item list.");

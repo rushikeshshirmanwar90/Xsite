@@ -58,7 +58,10 @@ const houseNumber = (name?: string) => {
 const sortHousesAsc = <T extends { name?: string }>(list: T[]): T[] =>
   [...list].sort((a, b) => houseNumber(a.name) - houseNumber(b.name));
 
-const AnalyticsDashboard: React.FC = () => {
+// Analytics: cost analysis and project phases. Shown in the Insights tab
+// (app/(tabs)/insights.tsx) next to Reports; embedded drops this view's own
+// title row and top safe area, since Insights draws them.
+const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
     // Bottom padding so the last item scrolls clear of the floating tab bar
     const tabBarSpace = useTabBarSpace();
   const router = useRouter();
@@ -1135,11 +1138,13 @@ const AnalyticsDashboard: React.FC = () => {
     }
   }, [loading, projects]);
 
+  const Root = embedded ? View : SafeAreaView;
   return (
-    <SafeAreaView style={styles.container}>
+    <Root style={styles.container}>
       {/* Sticky top: Main Header + Segmented Tab Selector (stay pinned across all views) */}
       <View style={styles.stickyHeader}>
-        {/* Main Header */}
+        {/* Main Header (Insights draws its own when embedded; pull down to refresh) */}
+        {!embedded && (
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <View style={styles.projectInfo}>
@@ -1163,6 +1168,7 @@ const AnalyticsDashboard: React.FC = () => {
             />
           </TouchableOpacity>
         </View>
+        )}
 
         {/* Segmented Tab Selector */}
         <View style={styles.tabHeader}>
@@ -1291,7 +1297,7 @@ const AnalyticsDashboard: React.FC = () => {
           </>
         )}
       </ScrollView>
-    </SafeAreaView>
+    </Root>
   );
 };
 

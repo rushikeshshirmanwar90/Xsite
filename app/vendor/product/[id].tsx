@@ -13,6 +13,7 @@ import { Colors, Radius, Spacing, Type, themed } from '@/constants/theme'
 import {
   deleteProduct,
   formatPrice,
+  oneUnit,
   formatQty,
   getMovements,
   getProduct,
@@ -385,6 +386,7 @@ export default function ProductDetail() {
                     <Text style={styles.moveTitle}>{meta.label}</Text>
                     <Text style={styles.moveSub} numberOfLines={2}>
                       {formatWhen(m.at)}
+                      {typeof m.unitCost === 'number' ? ` · bought at ${formatPrice(m.unitCost)}/${oneUnit(product.unit)}` : ''}
                       {m.note ? ` · ${m.note}` : ''}
                     </Text>
                   </View>

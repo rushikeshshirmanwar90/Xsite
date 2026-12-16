@@ -893,10 +893,9 @@ const CompanyProfile: React.FC = () => {
                         {!isCurrentUserStaff && (
                             <TouchableOpacity 
                                 style={[styles.statCard, styles.statCardDanger]}
-                                onPress={() => {
-                                    console.log('📊 Navigating to dashboard from total spent card');
-                                    router.push('/dashboard');
-                                }}
+                                onPress={() => router.push({ pathname: '/insights', params: { view: 'analytics' } })}
+                                accessibilityRole="button"
+                                accessibilityHint="Opens cost analysis in Insights"
                                 activeOpacity={0.7}
                             >
                                 <View style={styles.statIconContainer}>
@@ -1553,27 +1552,7 @@ const CompanyProfile: React.FC = () => {
                         <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
                     </TouchableOpacity>
                 </View>
-                {!isCurrentUserStaff && (
-                    <View style={[styles.section, { marginTop: -16 }]}>
-                        <TouchableOpacity
-                            style={styles.activityButton}
-                            onPress={() => router.push('/suppliers' as any)}
-                            activeOpacity={0.7}
-                            accessibilityRole="button"
-                        >
-                            <View style={styles.activityButtonLeft}>
-                                <View style={styles.activityButtonIcon}>
-                                    <Ionicons name="storefront-outline" size={22} color={Colors.primaryText} />
-                                </View>
-                                <View style={styles.activityButtonContent}>
-                                    <Text style={styles.activityButtonTitle}>My Suppliers</Text>
-                                    <Text style={styles.activityButtonSubtitle}>Favourite shops, and invite the ones you buy from</Text>
-                                </View>
-                            </View>
-                            <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
-                        </TouchableOpacity>
-                    </View>
-                )}
+                {/* Vendors & payments is its own tab now (app/(tabs)/vendors.tsx) */}
 
                 {/* Partnerships — partners and money pools per project */}
                 {showPartnerships && (

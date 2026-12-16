@@ -4,8 +4,9 @@ import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
 // Vendor Home: whether builders can see the shop (Xsite-Vendor-Plan.md step 6).
-// "setup" shows what's missing (usually "Add your GSTIN to go live") and opens
-// Profile; "active" confirms the shop is visible.
+// A shop goes live the moment its owner logs in; the GSTIN is optional. "setup"
+// is rare now (a saved GSTIN that doesn't check out) and opens Profile; "active"
+// confirms builders can find the shop and send it requests.
 export default function GoLiveBanner({
   status,
   blocker,
@@ -26,14 +27,15 @@ export default function GoLiveBanner({
         <View style={styles.text}>
           <Text style={styles.title}>Your shop is live</Text>
           <Text style={styles.body}>
-            Builders with sites within {deliveryRadiusKm ?? 15} km can find your shop.
+            Builders can find your shop by name or area, and see it for sites within {deliveryRadiusKm ?? 15} km. Accept
+            their requests in Customers to take orders.
           </Text>
         </View>
       </View>
     )
   }
 
-  const title = blocker || 'Add your GSTIN to go live'
+  const title = blocker || 'Finishing your shop set-up'
   const aboutGstin = /gstin|state/i.test(title)
 
   return (
@@ -49,7 +51,7 @@ export default function GoLiveBanner({
       </View>
       <View style={styles.text}>
         <Text style={styles.title}>{title}</Text>
-        <Text style={styles.body}>Builders can&apos;t see your shop until it&apos;s live. It takes a minute.</Text>
+        <Text style={styles.body}>Builders can&apos;t see your shop until this is fixed. Pull down to check again.</Text>
         <View style={styles.action}>
           <Text style={styles.actionText}>{aboutGstin ? 'Add GSTIN' : 'Open profile'}</Text>
           <Ionicons name="chevron-forward" size={16} color={Colors.warningText} />

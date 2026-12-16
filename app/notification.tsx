@@ -1,4 +1,5 @@
 import { ActivityListSkeleton } from '@/components/notification/ActivityCardSkeleton';
+import { orderHref } from '@/constants/orderRoutes';
 import { useAuth } from '@/contexts/AuthContext';
 import { getClientId } from '@/functions/clientId';
 import { fetchActivePartnerProjectIds, useMyPartnerProjectIds } from '@/hooks/useProjectPartnership';
@@ -50,6 +51,10 @@ interface Activity {
             oldValue: any;
             newValue: any;
         }>;
+        // Material order events (vendor plan step 23): the card opens the order
+        kind?: string;
+        orderId?: string;
+        orderNo?: string;
     };
 }
 
@@ -1295,9 +1300,18 @@ const NotificationPage: React.FC = () => {
             );
         }
 
-        // Regular activity card for other types
+        // Regular activity card for other types. A material order event opens its order.
+        const orderId = activity.metadata?.kind === 'material_order' ? activity.metadata.orderId : undefined;
+        const orderNo = orderId ? activity.metadata?.orderNo : undefined;
         return (
-            <View key={activity._id} style={styles.activityItemNew}>
+            <Pressable
+                key={activity._id}
+                disabled={!orderId}
+                onPress={orderId ? () => router.push(orderHref(String(orderId))) : undefined}
+                style={({ pressed }) => [styles.activityItemNew, pressed && styles.activityItemPressedNew]}
+                accessibilityRole={orderId ? 'button' : undefined}
+                accessibilityLabel={orderId ? `${activity.description}. Opens order ${orderNo ?? ''}` : undefined}
+            >
                 <View style={[styles.iconContainerNew, { backgroundColor: `${icon.color}1A` }]}>
                     <Ionicons name={icon.name as any} size={22} color={icon.color} />
                 </View>
@@ -1316,6 +1330,16 @@ const NotificationPage: React.FC = () => {
                         <Text style={styles.activityMessageNew}>{enhancedMessage}</Text>
                     )}
 
+                    {!!orderId && (
+                        <View style={styles.orderLinkNew}>
+                            <Ionicons name="receipt-outline" size={16} color={Colors.primaryText} />
+                            <Text style={styles.orderLinkTextNew} numberOfLines={1}>
+                                View order{orderNo ? ` ${orderNo}` : ''}
+                            </Text>
+                            <Ionicons name="chevron-forward" size={16} color={Colors.primaryText} />
+                        </View>
+                    )}
+
                     <View style={styles.activityFooterNew}>
                         <View style={styles.userInfoNew}>
                             <View style={[styles.userAvatarNew, { backgroundColor: `${icon.color}1A` }]}>
@@ -1328,7 +1352,7 @@ const NotificationPage: React.FC = () => {
                         <Text style={styles.activityTimeNew}>{formatTimeAgo(activity.createdAt)}</Text>
                     </View>
                 </View>
-            </View>
+            </Pressable>
         );
     };
 
@@ -4074,6 +4098,25 @@ const styles = themed(() => (StyleSheet.create({
         shadowOpacity: 0.05,
         shadowRadius: 12,
         elevation: 2,
+    },
+    activityItemPressedNew: {
+        backgroundColor: Colors.fill,
+    },
+    orderLinkNew: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        gap: 6,
+        backgroundColor: Colors.primaryLight,
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: 999,
+        marginBottom: 12,
+    },
+    orderLinkTextNew: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: Colors.primaryText,
     },
     iconContainerNew: {
         width: 44,

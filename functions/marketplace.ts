@@ -31,6 +31,8 @@ export interface NearbyVendor {
   isNew: boolean;
   gstRegistered: boolean;
   completedOrders: number;
+  /** Only connected shops (they accepted your request) take your orders */
+  connection: import('./suppliers').Connection;
 }
 
 export interface MarketplaceProduct {

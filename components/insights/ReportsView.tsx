@@ -63,10 +63,10 @@ const haptic = () => {
 const SEARCH_THRESHOLD = 6;
 const STATUS_ORDER: Record<ProjectStatus, number> = { ongoing: 0, upcoming: 1, completed: 2 };
 
-// Reports tab, in two steps: it opens on the list of projects; picking one shows
-// that project's reports (back, or Reports in the tab bar, returns to the list).
-// Opened from Reports in the tab bar (owners, admins and active project partners).
-const ReportsScreen: React.FC = () => {
+// Reports, in two steps: it opens on the list of projects; picking one shows
+// that project's reports (back, or Insights in the tab bar, returns to the list).
+// Shown in the Insights tab next to Analytics (owners, admins and active project partners).
+const ReportsScreen: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
     const ctx = useReportsContext();
     const { user } = useUser();
     const tabBarSpace = useTabBarSpace();
@@ -90,7 +90,7 @@ const ReportsScreen: React.FC = () => {
         setQuery('');
     };
 
-    // Tapping Reports in the tab bar always starts again from the project list
+    // Tapping Insights in the tab bar always starts again from the project list
     useEffect(() => {
         const unsubscribe = (navigation as any).addListener('tabPress', backToProjects);
         return unsubscribe;
@@ -525,9 +525,11 @@ const ReportsScreen: React.FC = () => {
         return project ? renderReports(project) : renderProjectList();
     };
 
+    // Embedded in the Insights tab, which draws the title and the top safe area
+    const Root = embedded ? View : SafeAreaView;
     return (
-        <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-            <View style={styles.header}>
+        <Root style={styles.safe} {...(embedded ? {} : { edges: ['top', 'left', 'right'] as const })}>
+            <View style={[styles.header, embedded && styles.headerEmbedded]}>
                 {project ? (
                     <Pressable
                         onPress={backToProjects}
@@ -541,10 +543,13 @@ const ReportsScreen: React.FC = () => {
                         <Text style={styles.backText}>Projects</Text>
                     </Pressable>
                 ) : null}
-                <Text style={styles.title} accessibilityRole="header">Reports</Text>
-                <Text style={styles.subtitle}>
-                    {project ? 'Open or download any report below' : 'Choose a project to see its reports'}
-                </Text>
+                {!embedded && <Text style={styles.title} accessibilityRole="header">Reports</Text>}
+                {/* Embedded, Insights' own subtitle already says this until a project is open */}
+                {(!embedded || project) && (
+                    <Text style={styles.subtitle}>
+                        {project ? 'Open or download any report below' : 'Choose a project to see its reports'}
+                    </Text>
+                )}
             </View>
 
             <ScrollView
@@ -572,7 +577,7 @@ const ReportsScreen: React.FC = () => {
                     userData={{ name: userName, firstName: user?.firstName, lastName: user?.lastName, company: companyName }}
                 />
             )}
-        </SafeAreaView>
+        </Root>
     );
 };
 
@@ -593,6 +598,7 @@ const styles = themed(() =>
             paddingTop: Spacing.sm,
             paddingBottom: Spacing.sm,
         },
+        headerEmbedded: { paddingTop: 0 },
         backButton: {
             flexDirection: 'row',
             alignItems: 'center',

@@ -109,7 +109,8 @@ export default function BuilderOrderScreen() {
   const s = order.status
   const cancellable = ['requested', 'placed', 'accepted', 'packed'].includes(s)
   const receivable = (s === 'dispatched' || s === 'delivered') && canReceive
-  const owed = order.totals.grand - order.payment.amountPaid
+  // What's owed for what arrived (the server's figure; older servers: the order total less payments)
+  const owed = order.due ?? order.totals.grand - order.payment.amountPaid
   const upi = order.vendor?.upiId && owed > 0 && ['delivered', 'partially_received', 'received'].includes(s)
     ? upiUrl(order.vendor.upiId, order.vendor.shopName, owed, order.orderNo)
     : null

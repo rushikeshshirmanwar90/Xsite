@@ -39,8 +39,9 @@ const Row = ({ icon, label, value }: { icon: IoniconName; label: string; value?:
   </View>
 )
 
-// Vendor Profile (Xsite-Vendor-Plan.md step 6): shop details, the GSTIN that takes
-// the shop live, and Log out. Editing the other details comes with step 13.
+// Vendor Profile (Xsite-Vendor-Plan.md step 6): shop details, live status (a shop
+// goes live when its owner logs in), the optional GSTIN (builders see a "GST
+// registered" badge), and Log out. Editing the other details comes with step 13.
 export default function VendorProfile() {
   const router = useRouter()
   const { user, logout, forceRefresh } = useAuth()
@@ -176,7 +177,7 @@ export default function VendorProfile() {
           </View>
         </View>
 
-        {/* GSTIN: what takes the shop live (plan D3) */}
+        {/* GSTIN: optional; shows builders a "GST registered" badge */}
         <Text style={styles.sectionHeading} accessibilityRole="header">GST registration</Text>
         <View style={[styles.card, styles.padded]}>
           {editingGstin ? (
@@ -188,7 +189,7 @@ export default function VendorProfile() {
                 hint={
                   user?.gstin
                     ? 'Enter the new GSTIN. It must be registered in your shop\'s state.'
-                    : 'Builders can see your shop once a valid GSTIN is saved.'
+                    : 'Optional. Builders see a “GST registered” badge on your shop once it’s saved.'
                 }
                 value={gstin}
                 onChangeText={(t) => {

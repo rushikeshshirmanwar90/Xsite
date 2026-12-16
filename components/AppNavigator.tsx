@@ -8,7 +8,7 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { schemeScreenLayout, useScheme } from '@/components/ThemeRoot';
 import { CUSTOMER_HOME, CUSTOMER_UPDATES, customerPropertyHref } from '@/constants/customerRoutes';
 import { VENDOR_CUSTOMERS, VENDOR_HOME, VENDOR_ORDERS, VENDOR_STOCK, vendorOrderHref } from '@/constants/vendorRoutes';
-import { orderHref } from '@/constants/orderRoutes';
+import { orderHref, supplierHref } from '@/constants/orderRoutes';
 
 // ✅ Check if we're running in Expo Go (which doesn't support push notifications in SDK 53+)
 const isExpoGo = Constants.appOwnership === 'expo' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
@@ -105,6 +105,11 @@ const AppNavigator: React.FC = () => {
       // Material orders: open the order (vendor plan step 23)
       if (data?.category === 'material_order' && data.orderId) {
         router.push(orderHref(String(data.orderId)));
+        return;
+      }
+      // A shop accepted or declined the company's request: open that shop
+      if (data?.category === 'vendor_link' && data.vendorId) {
+        router.push(supplierHref(String(data.vendorId)));
         return;
       }
       if (data?.category === 'payment_commitment') {

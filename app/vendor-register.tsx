@@ -18,6 +18,8 @@ import {
     DELIVERY_RADIUS_OPTIONS,
     GSTIN_FORMAT,
     VENDOR_CATEGORIES,
+    isInIndia,
+    outsideIndiaMessage,
 } from '@/constants/vendor';
 import { Colors, Radius, themed } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
@@ -205,6 +207,12 @@ export default function VendorRegisterScreen() {
                 return;
             }
             const found = result.location;
+            // The API only accepts shops in India; say so now rather than after the last page
+            if (!isInIndia(found.latitude, found.longitude)) {
+                setLocation(null);
+                setFieldError('location', outsideIndiaMessage(found.latitude, found.longitude));
+                return;
+            }
             setLocation(found);
             // Fill in only what the owner hasn't typed
             if (!addressLine.trim() && found.line) setAddressLine(found.line);
@@ -233,6 +241,7 @@ export default function VendorRegisterScreen() {
     const submitLocation = () => {
         const next: Errors = {};
         if (!location) next.location = "Set your shop's location. Builders find shops by distance from their site.";
+        else if (!isInIndia(location.latitude, location.longitude)) next.location = outsideIndiaMessage(location.latitude, location.longitude);
         if (!addressLine.trim()) next['address.line'] = 'Enter the shop address.';
         if (!city.trim()) next['address.city'] = 'Enter the city.';
         if (!stateName) next['address.state'] = 'Choose the state.';
