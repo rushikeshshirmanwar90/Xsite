@@ -4,6 +4,7 @@ import { getClientId } from '@/functions/clientId';
 import { ProjectSection } from '@/types/project';
 import ProjectHero, { HERO_OVERLAP, PULL_TO_VIEW, ProjectTopBar, TOP_BAR_HEIGHT, heroHeight, type HeroStatus } from '@/components/ProjectHero';
 import * as Haptics from 'expo-haptics';
+import { fetchMaterialStockRows as fetchSharedMaterialStockRows } from '@/utils/materialStockReport';
 
 /** Hidden space above the header that pulling down scrolls into (Fibonacci 233). */
 const PULL_ZONE = 233;
@@ -19,7 +20,6 @@ import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PDFReportGenerator } from '@/utils/pdfReportGenerator';
-import { fetchMaterialStockRows as fetchSharedMaterialStockRows } from '@/utils/materialStockReport';
 import { contractorDisplayName, shareContractorReport } from '@/utils/contractorReport';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
