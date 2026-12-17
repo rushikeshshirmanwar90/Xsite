@@ -11,8 +11,6 @@ import {
   Text,
   TouchableOpacity,
   View,
-  TextInput,
-  KeyboardAvoidingView,
   Platform,
 } from 'react-native';
 import { printPdfToFile } from '@/utils/printPdf';
@@ -23,10 +21,11 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import apiClient from '@/utils/axiosConfig';
 import { ContractorFormModal } from '@/components/details/ContractorFormModal';
-import CommitmentDateModal from '@/components/common/CommitmentDateModal';
+import RecordPaymentSheet, { type SheetResult } from '@/components/payments/RecordPaymentSheet';
+import { contractorPaymentBody, type SheetInput } from '@/utils/recordPayment';
+import { isNoAnswer, PAYMENT_UNKNOWN_MESSAGE, serverMessage } from '@/utils/serverMessage';
 import ContractorReportGenerator from './_components/contractor/ContractorReportGenerator';
 import Header from '@/components/details/Header';
-import PaidByPicker from '@/components/partnership/PaidByPicker';
 import { PaidBy, reportLedgerResult } from '@/functions/partnership';
 import { invalidateProjectPartnership, useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { Colors, themed } from '@/constants/theme';
@@ -66,11 +65,9 @@ export default function ContractorScreen() {
   const [showRecordPaymentModal, setShowRecordPaymentModal] = useState(false);
   // Shown before a payment that would leave a balance still owed — a
   // commitment date is required whenever the contractor stays partial/unpaid.
-  const [showCommitmentPrompt, setShowCommitmentPrompt] = useState(false);
   const [paymentAmount, setPaymentAmount] = useState('');
   const [paymentType, setPaymentType] = useState('weekly');
   const [paymentNotes, setPaymentNotes] = useState('');
-  const [recordingPayment, setRecordingPayment] = useState(false);
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
   const [currentContractorForPayment, setCurrentContractorForPayment] = useState<any | null>(null);
   // Who paid — asked when the project has a partnership. The state holds an
@@ -506,142 +503,43 @@ export default function ContractorScreen() {
     }, 100);
   };
 
-  const handleRecordPaymentSubmit = async () => {
-    if (!paymentAmount || isNaN(Number(paymentAmount)) || Number(paymentAmount) <= 0) {
-      Alert.alert('Required', 'Please enter a valid payment amount.');
-      return;
-    }
-    
-    if (!currentContractorForPayment) {
-      Alert.alert('Error', 'Unable to identify contractor. Please try again.');
-      return;
-    }
-
-    if (partnershipInfo.activePartnership && !paidBy) {
-      setPaidByError('Choose who paid this.');
-      Alert.alert('Who Paid?', 'Choose who paid this so it counts toward the right partner.');
-      return;
-    }
-
-    // ✅ NEW: Validate payment amount against outstanding work value
-    const enteredAmount = Number(paymentAmount);
-    const outstandingWorkValue = calculateOutstandingWorkValue(currentContractorForPayment);
-    const totalBudget = currentContractorForPayment.totalAmount || 0;
-    const totalPaid = currentContractorForPayment.totalPaid || 0;
+  // Warnings the sheet asks to confirm before it sends the payment
+  const confirmContractorPayment = (input: SheetInput): string | null => {
+    const c = currentContractorForPayment;
+    if (!c) return null;
+    const entered = input.amountPaise / 100;
+    const outstandingWorkValue = calculateOutstandingWorkValue(c);
+    const totalBudget = c.totalAmount || 0;
+    const totalPaid = c.totalPaid || 0;
     const remainingBudget = totalBudget - totalPaid;
-
-    // Check if payment exceeds outstanding work value
-    if (enteredAmount > outstandingWorkValue && outstandingWorkValue > 0) {
-      Alert.alert(
-        'Payment Amount Exceeds Outstanding Work',
-        `The payment amount ${formatCurrency(enteredAmount)} exceeds the outstanding work value of ${formatCurrency(outstandingWorkValue)}.\n\nOutstanding work value is calculated as: Work Done (${formatCurrency(currentContractorForPayment.usedAmount || 0)}) - Already Paid (${formatCurrency(totalPaid)}) = ${formatCurrency(outstandingWorkValue)}\n\nWould you like to proceed anyway?`,
-        [
-          {
-            text: 'Cancel',
-            style: 'cancel',
-          },
-          {
-            text: 'Proceed Anyway',
-            style: 'destructive',
-            onPress: () => maybePromptCommitmentThenPay(),
-          },
-        ]
-      );
-      return;
+    if (entered > outstandingWorkValue && outstandingWorkValue > 0) {
+      return `The payment amount ${formatCurrency(entered)} exceeds the outstanding work value of ${formatCurrency(outstandingWorkValue)}.\n\nOutstanding work value is calculated as: Work Done (${formatCurrency(c.usedAmount || 0)}) - Already Paid (${formatCurrency(totalPaid)}) = ${formatCurrency(outstandingWorkValue)}`;
     }
-
-    // Check if payment exceeds remaining budget
-    if (enteredAmount > remainingBudget && remainingBudget > 0) {
-      Alert.alert(
-        'Payment Exceeds Remaining Budget',
-        `The payment amount ${formatCurrency(enteredAmount)} exceeds the remaining contract budget of ${formatCurrency(remainingBudget)}.\n\nTotal Budget: ${formatCurrency(totalBudget)}\nAlready Paid: ${formatCurrency(totalPaid)}\nRemaining: ${formatCurrency(remainingBudget)}\n\nWould you like to proceed anyway?`,
-        [
-          {
-            text: 'Cancel',
-            style: 'cancel',
-          },
-          {
-            text: 'Proceed Anyway',
-            style: 'destructive',
-            onPress: () => maybePromptCommitmentThenPay(),
-          },
-        ]
-      );
-      return;
+    if (entered > remainingBudget && remainingBudget > 0) {
+      return `The payment amount ${formatCurrency(entered)} exceeds the remaining contract budget of ${formatCurrency(remainingBudget)}.\n\nTotal Budget: ${formatCurrency(totalBudget)}\nAlready Paid: ${formatCurrency(totalPaid)}`;
     }
-
-    // If validations pass, proceed with payment
-    maybePromptCommitmentThenPay();
+    return null;
   };
 
-  // A balance will still be owed after this payment — require a commitment
-  // date before it's actually recorded. Otherwise there's nothing to ask, so
-  // record the payment immediately.
-  const maybePromptCommitmentThenPay = () => {
-    if (!currentContractorForPayment) return;
-    const totalBudget = currentContractorForPayment.totalAmount || 0;
-    const totalPaid = currentContractorForPayment.totalPaid || 0;
-    const entered = Number(paymentAmount) || 0;
-    const remainingAfterPayment = totalBudget - (totalPaid + entered);
-
-    if (remainingAfterPayment > 0) {
-      setShowCommitmentPrompt(true);
-    } else {
-      proceedWithPayment();
-    }
-  };
-
-  // ✅ NEW: Separate function to handle the actual payment processing
-  const proceedWithPayment = async (commitmentDate?: string) => {
-    if (!currentContractorForPayment) {
-      Alert.alert('Error', 'Unable to identify contractor. Please try again.');
-      return;
-    }
-
+  // Sends the payment through the same route as before; the shared sheet asks the questions,
+  // makes the request id and guards a double tap.
+  const submitContractorPayment = async (input: SheetInput): Promise<SheetResult> => {
+    if (!currentContractorForPayment) return { ok: false, message: 'Unable to identify contractor. Please try again.', status: 400 };
     try {
-      setRecordingPayment(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-
       const res = await apiClient.patch('/api/contractor', {
-        contractorId: currentContractorForPayment._id,
-        action: 'add_payment',
-        amount: Number(paymentAmount),
-        paymentType: paymentType,
-        notes: paymentNotes,
-        ...(commitmentDate ? { commitmentDate } : {}),
-        ...(partnershipInfo.activePartnership && paidBy ? { paidBy } : {}),
+        ...contractorPaymentBody(currentContractorForPayment._id, input, paymentType),
+        ...(partnershipInfo.activePartnership && input.paidBy ? { paidBy: input.paidBy } : {}),
       });
-
       if ((res.data as any).success) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         reportLedgerResult((res.data as any).data?.partnershipLedger);
-        if (partnershipInfo.activePartnership) invalidateProjectPartnership(projectId);
-        
-        // Show detailed success message
-        const paidAmount = Number(paymentAmount);
-        
-        Alert.alert(
-          'Payment Recorded Successfully!', 
-          `Payment of ${formatCurrency(paidAmount)} has been recorded.\n\nThe outstanding work value will be updated in the display.`
-        );
-        
-        // Reset form and state
-        setPaymentAmount('');
-        setPaymentNotes('');
-        setPaymentType('weekly');
-        setCurrentContractorForPayment(null);
-        setShowRecordPaymentModal(false);
-        
-        // Refresh list
-        await fetchContractors();
-      } else {
-        throw new Error((res.data as any).message || 'Failed to record payment');
+        return { ok: true, message: `Payment of ${formatCurrency(input.amountPaise / 100)} has been recorded.` };
       }
+      return { ok: false, message: (res.data as any).message || 'Failed to record payment', status: 400 };
     } catch (err: any) {
-      console.error('Failed to record payment:', err);
-      Alert.alert('Error', err?.response?.data?.message || err.message || 'Failed to record payment');
-    } finally {
-      setRecordingPayment(false);
+      if (isNoAnswer(err)) return { ok: false, message: PAYMENT_UNKNOWN_MESSAGE };
+      return { ok: false, message: serverMessage(err, 'Failed to record payment'), status: err?.response?.status ?? 500 };
     }
   };
 
@@ -1058,190 +956,49 @@ export default function ContractorScreen() {
         </View>
       </Modal>
 
-      {/* Record Payment Form Modal */}
-      <Modal
+      {/* Record payment: the one shared sheet */}
+      <RecordPaymentSheet
         visible={showRecordPaymentModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
-          setShowRecordPaymentModal(false);
-          setCurrentContractorForPayment(null);
+        payeeName={[currentContractorForPayment?.staffId?.firstName, currentContractorForPayment?.staffId?.lastName].filter(Boolean).join(' ') || 'Contractor'}
+        subtitle={currentContractorForPayment?.contractType}
+        duePaise={Math.max(0, Math.round(((currentContractorForPayment?.totalAmount || 0) - (currentContractorForPayment?.totalPaid || 0)) * 100))}
+        initialAmountPaise={Math.round((Number(paymentAmount) || 0) * 100)}
+        projectId={projectId}
+        allowAboveDue={paymentType === 'advance'}
+        askNextDate
+        confirmFirst={confirmContractorPayment}
+        extra={
+          <>
+            <Text style={pStyles.fieldLabel}>Payment type</Text>
+            <View style={pStyles.typePills}>
+              {['daily', 'weekly', 'monthly', 'advance', 'final'].map(type => (
+                <TouchableOpacity
+                  key={type}
+                  style={[pStyles.typePill, paymentType === type && pStyles.typePillActive]}
+                  activeOpacity={0.75}
+                  onPress={() => { setPaymentType(type); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
+                >
+                  <Text style={[pStyles.typePillText, paymentType === type && pStyles.typePillTextActive]}>
+                    {type.charAt(0).toUpperCase() + type.slice(1)}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
+        }
+        submit={submitContractorPayment}
+        onClose={() => { setShowRecordPaymentModal(false); setCurrentContractorForPayment(null); setPaymentAmount(''); setPaymentNotes(''); setPaymentType('weekly'); }}
+        onSaved={({ message }) => {
+          if (partnershipInfo.activePartnership) invalidateProjectPartnership(projectId);
+          Alert.alert('Payment Recorded Successfully!', `${message ?? 'Payment recorded.'}\n\nThe outstanding work value will be updated in the display.`);
           setPaymentAmount('');
           setPaymentNotes('');
           setPaymentType('weekly');
+          setCurrentContractorForPayment(null);
+          setShowRecordPaymentModal(false);
+          fetchContractors();
         }}
-      >
-        <View style={pStyles.overlay}>
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={pStyles.sheet}
-          >
-            <View style={pStyles.handle} />
-
-            {/* Header */}
-            <View style={pStyles.header}>
-              <View style={{ flex: 1 }}>
-                <Text style={pStyles.title}>Record Payment</Text>
-                {currentContractorForPayment && (
-                  <Text style={pStyles.subtitle}>
-                    {currentContractorForPayment.contractType}
-                    {currentContractorForPayment.staffId
-                      ? `  ·  ${currentContractorForPayment.staffId.firstName} ${currentContractorForPayment.staffId.lastName}`
-                      : ''}
-                  </Text>
-                )}
-              </View>
-              <TouchableOpacity
-                style={pStyles.closeBtn}
-                onPress={() => {
-                  setShowRecordPaymentModal(false);
-                  setCurrentContractorForPayment(null);
-                  setPaymentAmount('');
-                  setPaymentNotes('');
-                  setPaymentType('weekly');
-                }}
-              >
-                <Ionicons name="close" size={18} color={Colors.textSecondary} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView
-              style={pStyles.body}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-            >
-              {/* Large amount input */}
-              <View style={pStyles.amountBox}>
-                <Text style={pStyles.currencySign}>₹</Text>
-                <TextInput
-                  style={pStyles.amountInput}
-                  placeholder="0"
-                  placeholderTextColor={Colors.textTertiary}
-                  keyboardType="numeric"
-                  value={paymentAmount}
-                  onChangeText={setPaymentAmount}
-                />
-              </View>
-
-              {/* Quick-fill chips */}
-              {currentContractorForPayment && (
-                <View style={pStyles.chipsRow}>
-                  <TouchableOpacity
-                    style={pStyles.chip}
-                    activeOpacity={0.75}
-                    onPress={() => {
-                      const v = calculateOutstandingWorkValue(currentContractorForPayment);
-                      setPaymentAmount(v.toString());
-                      setPaymentNotes(`Payment for outstanding work — ${formatCurrency(v)}`);
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    }}
-                  >
-                    <Text style={pStyles.chipLabel}>Outstanding</Text>
-                    <Text style={pStyles.chipValue}>{formatCurrency(calculateOutstandingWorkValue(currentContractorForPayment))}</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={pStyles.chip}
-                    activeOpacity={0.75}
-                    onPress={() => {
-                      const v = currentContractorForPayment.totalAmount - (currentContractorForPayment.totalPaid || 0);
-                      setPaymentAmount(v.toString());
-                      setPaymentNotes(`Final payment — ${formatCurrency(v)}`);
-                      setPaymentType('final');
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                    }}
-                  >
-                    <Text style={pStyles.chipLabel}>Remaining</Text>
-                    <Text style={pStyles.chipValue}>{formatCurrency(currentContractorForPayment.totalAmount - (currentContractorForPayment.totalPaid || 0))}</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-
-              {/* Payment type pills */}
-              <Text style={pStyles.fieldLabel}>Payment type</Text>
-              <View style={pStyles.typePills}>
-                {['daily', 'weekly', 'monthly', 'advance', 'final'].map(type => (
-                  <TouchableOpacity
-                    key={type}
-                    style={[pStyles.typePill, paymentType === type && pStyles.typePillActive]}
-                    activeOpacity={0.75}
-                    onPress={() => { setPaymentType(type); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
-                  >
-                    <Text style={[pStyles.typePillText, paymentType === type && pStyles.typePillTextActive]}>
-                      {type.charAt(0).toUpperCase() + type.slice(1)}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-
-              {/* Who paid — partnership projects only */}
-              <PaidByPicker
-                partnership={partnershipInfo.activePartnership}
-                value={paidBy}
-                onChange={(value) => {
-                  setPaidBy(value);
-                  setPaidByError('');
-                }}
-                myPartnerId={partnershipInfo.myPartnerId}
-                poolBalance={partnershipInfo.summary?.pool.balance}
-                error={paidByError}
-                style={{ marginTop: 20 }}
-              />
-
-              {/* Notes */}
-              <Text style={pStyles.fieldLabel}>Note  <Text style={{ color: Colors.textTertiary, fontWeight: '400' }}>(optional)</Text></Text>
-              <TextInput
-                style={pStyles.notesInput}
-                placeholder="Add a note about this payment…"
-                placeholderTextColor={Colors.textTertiary}
-                multiline
-                numberOfLines={3}
-                value={paymentNotes}
-                onChangeText={setPaymentNotes}
-                textAlignVertical="top"
-              />
-
-              <View style={{ height: 24 }} />
-            </ScrollView>
-
-            {/* Footer */}
-            <View style={pStyles.footer}>
-              <TouchableOpacity
-                style={pStyles.cancelBtn}
-                onPress={() => {
-                  setShowRecordPaymentModal(false);
-                  setCurrentContractorForPayment(null);
-                  setPaymentAmount('');
-                  setPaymentNotes('');
-                  setPaymentType('weekly');
-                }}
-                disabled={recordingPayment}
-              >
-                <Text style={pStyles.cancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[pStyles.submitBtn, recordingPayment && { opacity: 0.6 }]}
-                onPress={handleRecordPaymentSubmit}
-                disabled={recordingPayment}
-                activeOpacity={0.85}
-              >
-                {recordingPayment
-                  ? <ActivityIndicator size="small" color={Colors.onPrimary} />
-                  : <Text style={pStyles.submitText}>Record Payment</Text>}
-              </TouchableOpacity>
-            </View>
-          </KeyboardAvoidingView>
-        </View>
-      </Modal>
-
-      {/* Commitment date — required whenever this payment leaves a balance owed */}
-      <CommitmentDateModal
-        visible={showCommitmentPrompt}
-        value=""
-        onConfirm={(isoDate) => {
-          setShowCommitmentPrompt(false);
-          proceedWithPayment(isoDate);
-        }}
-        onClose={() => setShowCommitmentPrompt(false)}
+        onRefresh={fetchContractors}
       />
 
       {/* Contractor Picker Modal — checkbox multi-select */}

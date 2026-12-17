@@ -234,7 +234,7 @@ export const getSupplierAccount = async (clientId: string, vendorId: string): Pr
 export const recordSupplierPayment = async (
   clientId: string,
   vendorId: string,
-  input: { amount: number; method: PaymentMethod; note?: string; orderId?: string }
+  input: { amount: number; method: string; note?: string; orderId?: string; requestId?: string }
 ): Promise<Result<PaymentOutcome>> => {
   try {
     const res = await apiClient.post<any>(`/api/suppliers/${vendorId}/payments`, { clientId, ...input });

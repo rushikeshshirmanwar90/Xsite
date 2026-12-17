@@ -1,16 +1,17 @@
 import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Animated, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
 import BillViewerModal from '@/components/common/BillViewerModal';
 import apiClient from '@/utils/axiosConfig';
 import PaymentStep, { PaymentStatus } from '@/components/details/materialform/PaymentStep';
-import PaidByPicker from '@/components/partnership/PaidByPicker';
 import { PaidBy, reportLedgerResult } from '@/functions/partnership';
 import { invalidateProjectPartnership, useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { BillImage, toBillPayload } from '@/utils/billUpload';
 import MaterialVendors from '@/components/payments/MaterialVendors';
+import RecordPaymentSheet, { type SheetResult } from '@/components/payments/RecordPaymentSheet';
+import { materialPaymentBody, type SheetInput } from '@/utils/recordPayment';
 import { hasStockLeft } from '@/utils/materialCost';
 import type { PayTarget } from '@/utils/materialPurchases';
 import { answerWarnings, isNoAnswer, PAYMENT_UNKNOWN_MESSAGE, serverMessage } from '@/utils/serverMessage';
@@ -205,20 +206,14 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
     // Set when one vendor is paid from "Bought from"; null pays every vendor's batches (the Pay on the card)
     const [payTarget, setPayTarget] = useState<PayTarget | null>(null);
     const router = useRouter();
-    const [paymentInput, setPaymentInput] = useState('');
-    const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
     // Set at once, before React re-renders, so a double tap can't send two payments.
     // The server can't spot a repeated payment until Steps 9 and 15 (requestId).
-    const paymentInFlight = useRef(false);
 
     // Who paid — asked on both payment flows when the project has a partnership.
     // The state holds an explicit choice; until one is made, the recorder is assumed.
     const partnershipInfo = useProjectPartnership(currentProjectId);
-    const [paymentPaidByChoice, setPaymentPaidBy] = useState<PaidBy | null>(null);
-    const [paymentPaidByError, setPaymentPaidByError] = useState('');
     const [addStockPaidByChoice, setAddStockPaidBy] = useState<PaidBy | null>(null);
     const [addStockPaidByError, setAddStockPaidByError] = useState('');
-    const paymentPaidBy = paymentPaidByChoice ?? partnershipInfo.defaultPaidBy;
     const addStockPaidBy = addStockPaidByChoice ?? partnershipInfo.defaultPaidBy;
 
     // Edit Stock functionality states (admin-only, unused materials)
@@ -602,90 +597,33 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
     // outstanding balance across all of its batches (variants).
     const handleOpenPaymentModal = (target: PayTarget | null = null) => {
         setPayTarget(target);
-        const due = target ? target.dueRupees : amountRemaining;
-        // Default the input to the full outstanding amount for a quick "pay in full".
-        setPaymentInput(due > 0 ? String(Math.round(due)) : '');
-        setPaymentPaidBy(null);
-        setPaymentPaidByError('');
         setShowPaymentModal(true);
     };
 
-    const handleRecordPayment = async () => {
-        const amount = parseFloat(paymentInput);
-        if (!amount || Number.isNaN(amount) || amount <= 0) {
-            Alert.alert('Invalid Amount', 'Please enter a valid payment amount greater than 0.');
-            return;
-        }
-        if (amount > payDue + 0.01) {
-            Alert.alert(
-                'Amount Too High',
-                `Payment cannot exceed the outstanding amount of ₹${payDue.toLocaleString('en-IN')}.`
-            );
-            return;
-        }
-        if (partnershipInfo.activePartnership && !paymentPaidBy) {
-            setPaymentPaidByError('Choose who paid this.');
-            Alert.alert('Who Paid?', 'Choose who paid this so it counts toward the right partner.');
-            return;
-        }
-        if (isSubmittingPayment || paymentInFlight.current) return;
-        paymentInFlight.current = true;
-
+    // Sends the payment through the same route as before (it also keeps the old paid amounts);
+    // the shared sheet asks the questions, makes the request id and guards a double tap.
+    const submitPayment = async (input: SheetInput): Promise<SheetResult> => {
         try {
-            setIsSubmittingPayment(true);
             const { getClientId } = await import('@/functions/clientId');
             const clientId = await getClientId();
-            if (!clientId || !currentProjectId) {
-                Alert.alert('Error', 'Missing project or client information.');
-                return;
-            }
-
-            // All batches in this group; the backend applies the payment only to the
-            // ones that still have an outstanding balance.
-            // Paying one vendor: only that vendor's batches.
+            if (!clientId || !currentProjectId) return { ok: false, message: 'Missing project or client information.', status: 400 };
+            // All batches in this group; the backend applies the payment only to the ones that
+            // still have an outstanding balance. Paying one vendor: only that vendor's batches.
             const materialIds = payTarget
                 ? payTarget.batchIds
                 : (material.variants || []).map(v => v._id).filter(Boolean);
-
-            const res = await apiClient.post('/api/material/payment', {
-                projectId: currentProjectId,
-                clientId,
-                materialIds,
-                amountPaid: amount,
-                paidBy: partnershipInfo.activePartnership ? paymentPaidBy : undefined,
-            });
-
+            const res = await apiClient.post(
+                '/api/material/payment',
+                materialPaymentBody(clientId, currentProjectId, materialIds, input, !!partnershipInfo.activePartnership)
+            );
             if (res.data?.success) {
                 reportLedgerResult(res.data?.data?.partnershipLedger);
-                if (partnershipInfo.activePartnership) invalidateProjectPartnership(currentProjectId);
-                setShowPaymentModal(false);
-                setPaymentInput('');
-                // The message also says when a shop-account payment was added first.
-                // Warnings (an order that no longer matches this site, a shop order not
-                // updated yet) are shown with it. The old server sends none.
-                const warnings = answerWarnings(res.data);
-                const text = [res.data?.message || 'Payment recorded successfully.', ...warnings].join('\n\n');
-                Alert.alert(warnings.length > 0 ? 'Payment Recorded, Please Check' : 'Payment Recorded', text);
-            } else {
-                Alert.alert('Payment Not Recorded', serverMessage({ data: res.data }, 'Failed to record payment.'));
+                return { ok: true, message: res.data?.message || 'Payment recorded successfully.', warnings: answerWarnings(res.data) };
             }
+            return { ok: false, message: serverMessage({ data: res.data }, 'Failed to record payment.'), status: 400 };
         } catch (error: any) {
-            console.error('❌ Error recording payment:', error);
-            if (isNoAnswer(error)) {
-                // No answer: it may have been saved. Never retry by itself.
-                setShowPaymentModal(false);
-                setPaymentInput('');
-                Alert.alert('No Answer From the Server', PAYMENT_UNKNOWN_MESSAGE);
-            } else {
-                // A busy order (409), more than the order's due (400), or another refusal
-                Alert.alert('Payment Not Recorded', serverMessage(error, 'Failed to record payment.'));
-            }
-        } finally {
-            paymentInFlight.current = false;
-            setIsSubmittingPayment(false);
-            // Always reload: the server may have added shop-account payments even when
-            // it refused this one, and after no answer the payment may be saved.
-            onRefresh?.();
+            if (isNoAnswer(error)) return { ok: false, message: PAYMENT_UNKNOWN_MESSAGE };
+            return { ok: false, message: serverMessage(error, 'Failed to record payment.'), status: error?.response?.status ?? 500 };
         }
     };
 
@@ -1824,126 +1762,26 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                 </View>
             </Modal>
 
-            {/* Do Payment Modal */}
-            <Modal
+            {/* Record payment: the one shared sheet */}
+            <RecordPaymentSheet
                 visible={showPaymentModal}
-                animationType="slide"
-                presentationStyle="pageSheet"
-                onRequestClose={() => setShowPaymentModal(false)}
-            >
-                <View style={styles.modalContainer}>
-                    <View style={styles.modalHeader}>
-                        <TouchableOpacity onPress={() => setShowPaymentModal(false)}>
-                            <Ionicons name="close" size={24} color={Colors.textPrimary} />
-                        </TouchableOpacity>
-                        <Text style={styles.modalTitle}>Record Payment</Text>
-                        <View style={{ width: 24 }} />
-                    </View>
-
-                    <ScrollView style={styles.modalContent} keyboardShouldPersistTaps="handled">
-                        {/* Material Info */}
-                        <View style={styles.usageMaterialInfo}>
-                            <View style={[styles.iconContainerLarge, { backgroundColor: material.color + '20' }]}>
-                                <Ionicons name={material.icon} size={24} color={material.color} />
-                            </View>
-                            <View style={{ flex: 1 }}>
-                                <Text style={styles.usageMaterialName}>{material.name}</Text>
-                                <Text style={styles.usageMaterialSpecs}>{payTarget ? `Payment to ${payTarget.name}` : 'Vendor payment'}</Text>
-                            </View>
-                        </View>
-
-                        {/* Payment summary */}
-                        <View style={styles.paymentSummaryCard}>
-                            {!payTarget && (<>
-                            <View style={styles.paymentSummaryRow}>
-                                <Text style={styles.paymentSummaryLabel}>Total Cost</Text>
-                                <Text style={styles.paymentSummaryValue}>
-                                    ₹{Number(material.paymentTotalCost ?? 0).toLocaleString('en-IN')}
-                                </Text>
-                            </View>
-                            <View style={styles.paymentSummaryRow}>
-                                <Text style={styles.paymentSummaryLabel}>Already Paid</Text>
-                                <Text style={[styles.paymentSummaryValue, { color: Colors.successText }]}>
-                                    ₹{Number(amountPaid).toLocaleString('en-IN')}
-                                </Text>
-                            </View>
-                            <View style={styles.paymentSummaryDivider} />
-                            </>)}
-                            <View style={styles.paymentSummaryRow}>
-                                <Text style={[styles.paymentSummaryLabel, { fontWeight: '700', color: Colors.textPrimary }]}>Outstanding</Text>
-                                <Text style={[styles.paymentSummaryValue, { color: Colors.errorText, fontSize: 16 }]}>
-                                    ₹{Number(payDue).toLocaleString('en-IN')}
-                                </Text>
-                            </View>
-                        </View>
-
-                        {/* Amount input */}
-                        <View style={styles.inputSection}>
-                            <Text style={styles.inputLabel}>Payment Amount (₹) *</Text>
-                            <TextInput
-                                style={styles.quantityInput}
-                                value={paymentInput}
-                                onChangeText={setPaymentInput}
-                                keyboardType="decimal-pad"
-                                placeholder="Enter amount"
-                                placeholderTextColor={Colors.textTertiary}
-                            />
-                        </View>
-
-                        {/* Quick pay-full chip */}
-                        {payDue > 0 && (
-                            <TouchableOpacity
-                                style={styles.payFullChip}
-                                onPress={() => setPaymentInput(String(Math.round(payDue)))}
-                                activeOpacity={0.7}
-                            >
-                                <Ionicons name="cash-outline" size={14} color={Colors.primaryText} />
-                                <Text style={styles.payFullChipText}>
-                                    Pay full · ₹{Number(payDue).toLocaleString('en-IN')}
-                                </Text>
-                            </TouchableOpacity>
-                        )}
-
-                        {/* Who paid — partnership projects only */}
-                        <PaidByPicker
-                            partnership={partnershipInfo.activePartnership}
-                            value={paymentPaidBy}
-                            onChange={(value) => {
-                                setPaymentPaidBy(value);
-                                setPaymentPaidByError('');
-                            }}
-                            myPartnerId={partnershipInfo.myPartnerId}
-                            poolBalance={partnershipInfo.summary?.pool.balance}
-                            error={paymentPaidByError}
-                            style={{ marginTop: 20 }}
-                        />
-
-                        {/* Confirm button */}
-                        <TouchableOpacity
-                            style={[
-                                styles.confirmButton,
-                                (!paymentInput || parseFloat(paymentInput) <= 0 || isSubmittingPayment) && styles.confirmButtonDisabled,
-                                { marginTop: 20 },
-                            ]}
-                            onPress={handleRecordPayment}
-                            disabled={!paymentInput || parseFloat(paymentInput) <= 0 || isSubmittingPayment}
-                            activeOpacity={0.8}
-                        >
-                            <Ionicons
-                                name="checkmark-circle"
-                                size={18}
-                                color={paymentInput && parseFloat(paymentInput) > 0 && !isSubmittingPayment ? '#FFFFFF' : Colors.textTertiary}
-                            />
-                            <Text style={[
-                                styles.confirmButtonText,
-                                (!paymentInput || parseFloat(paymentInput) <= 0 || isSubmittingPayment) && styles.confirmButtonTextDisabled,
-                            ]}>
-                                {isSubmittingPayment ? 'Recording...' : 'Record Payment'}
-                            </Text>
-                        </TouchableOpacity>
-                    </ScrollView>
-                </View>
-            </Modal>
+                payeeName={payTarget?.name ?? 'Vendor'}
+                subtitle={material.name}
+                duePaise={Math.round(payDue * 100)}
+                projectId={currentProjectId}
+                submit={submitPayment}
+                onClose={() => setShowPaymentModal(false)}
+                onSaved={({ message, warnings }) => {
+                    setShowPaymentModal(false);
+                    // The message also says when a shop-account payment was added first. Warnings
+                    // (an order that no longer matches this site, a shop order not updated yet) come with it.
+                    Alert.alert(warnings.length > 0 ? 'Payment Recorded, Please Check' : 'Payment Recorded', [message || 'Payment recorded successfully.', ...warnings].join('\n\n'));
+                    onRefresh?.();
+                }}
+                // Always reload: the server may have added shop-account payments even when it
+                // refused this one, and after no answer the payment may be saved.
+                onRefresh={onRefresh}
+            />
 
             {/* Add Stock Modal */}
             <Modal

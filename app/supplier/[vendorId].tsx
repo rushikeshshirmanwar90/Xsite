@@ -1,5 +1,7 @@
 import { signalError, signalSuccess } from '@/components/auth/AuthUI'
 import { Button, StatusPill, orderStyles } from '@/components/orders/OrderParts'
+import RecordPaymentSheet from '@/components/payments/RecordPaymentSheet'
+import { shopPaymentBody } from '@/utils/recordPayment'
 import { ConnectionPanel, ConnectSheet, useConnect, useOrderFromShop } from '@/components/suppliers/Connection'
 import VendorScreenHeader from '@/components/vendor/VendorScreenHeader'
 import { orderHref, SUPPLIERS } from '@/constants/orderRoutes'
@@ -17,7 +19,7 @@ import {
   type SupplierAccount,
 } from '@/functions/suppliers'
 import { formatPrice } from '@/functions/vendorStock'
-import { answerWarnings, PAYMENT_UNKNOWN_MESSAGE } from '@/utils/serverMessage'
+import { answerWarnings } from '@/utils/serverMessage'
 import { isStaff } from '@/hooks/useUser'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
@@ -26,19 +28,15 @@ import {
   ActivityIndicator,
   Alert,
   AppState,
-  KeyboardAvoidingView,
   Linking,
-  Modal,
-  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native'
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { toast } from 'sonner-native'
 
 // Builder: one shop's account (Vendors & payments). Contact the shop, see what
@@ -55,7 +53,7 @@ export default function SupplierAccountScreen() {
   const { vendorId } = useLocalSearchParams<{ vendorId: string }>()
   const router = useRouter()
   const { user } = useAuth()
-  const isManager = !isStaff(user as never)
+  const isManager = !isStaff(user )
 
   const [clientId, setClientId] = useState<string | null>(null)
   const [account, setAccount] = useState<SupplierAccount | null>(null)
@@ -406,14 +404,24 @@ export default function SupplierAccountScreen() {
       {orderFromShop.picker}
 
       {paying && !!clientId && (
-        <PaymentSheet
-          clientId={clientId}
-          shop={shop}
-          due={paying.order ? paying.order.due : balance.due}
-          order={paying.order}
+        <RecordPaymentSheet
+          visible
+          payeeName={shop.shopName}
+          subtitle={paying.order ? `Order ${paying.order.orderNo}` : 'Goes to the oldest unpaid orders first'}
+          duePaise={paying.order ? paying.order.due : balance.due}
+          bills={(paying.order ? [paying.order] : orders)
+            .filter((o) => o.due > 0)
+            .map((o) => ({ id: o._id, label: `Order ${o.orderNo}`, due: o.due, date: o.createdAt }))}
           initialMethod={paying.method}
+          submit={async (input) => {
+            const res = await recordSupplierPayment(clientId, shop.vendorId, shopPaymentBody(input, paying.order?._id))
+            if (res.success) return { ok: true, message: res.message, warnings: answerWarnings(res) }
+            return { ok: false, message: res.error, status: res.status }
+          }}
           onClose={() => setPaying(null)}
-          onSaved={() => {
+          onSaved={({ message, warnings }) => {
+            signalSuccess(message ?? 'Payment recorded')
+            for (const w of warnings) toast.warning(w)
             setPaying(null)
             setTab('payments')
             load()
@@ -481,164 +489,6 @@ function OrderRow({ order: o, last, onOpen, onPay }: { order: Order; last: boole
   )
 }
 
-function PaymentSheet({
-  clientId,
-  shop,
-  due,
-  order,
-  initialMethod,
-  onClose,
-  onSaved,
-  onRefresh,
-}: {
-  clientId: string
-  shop: SupplierAccount['shop']
-  /** paise owed on what this payment covers */
-  due: number
-  order?: Order
-  initialMethod?: PaymentMethod
-  onClose: () => void
-  onSaved: () => void
-  /** reloads the amounts from the server after a refused or unanswered payment */
-  onRefresh: () => void
-}) {
-  const insets = useSafeAreaInsets()
-  const dueRupees = due / 100
-  const [amount, setAmount] = useState(String(Number.isInteger(dueRupees) ? dueRupees : dueRupees.toFixed(2)))
-  const [method, setMethod] = useState<PaymentMethod | null>(initialMethod ?? null)
-  const [note, setNote] = useState('')
-  const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null)
-  const [saving, setSaving] = useState(false)
-  const savingRef = useRef(false)
-
-  const value = Number(amount.replace(/,/g, ''))
-
-  const save = async () => {
-    if (!Number.isFinite(value) || value <= 0) return setFieldError({ field: 'amount', message: 'Enter the amount you paid' })
-    if (Math.round(value * 100) > due) return setFieldError({ field: 'amount', message: `You owe ${formatPrice(due)}. Enter that or less.` })
-    if (!method) return setFieldError({ field: 'method', message: 'Choose how you paid' })
-    // Set at once, so a double tap can't send two payments (no requestId until Steps 9 and 15)
-    if (savingRef.current) return
-    savingRef.current = true
-    setFieldError(null)
-    setSaving(true)
-    const res = await recordSupplierPayment(clientId, shop.vendorId, {
-      amount: value,
-      method,
-      ...(note.trim() ? { note: note.trim() } : {}),
-      ...(order ? { orderId: order._id } : {}),
-    })
-    savingRef.current = false
-    setSaving(false)
-    if (!res.success) {
-      if (res.status === undefined) {
-        // No answer: it may have been saved. Never retry by itself.
-        signalError(PAYMENT_UNKNOWN_MESSAGE)
-        onClose()
-      } else if (res.field) setFieldError({ field: res.field, message: res.error })
-      else signalError(res.error)
-      // The amounts may have changed (a busy order, a site payment copied first)
-      onRefresh()
-      return
-    }
-    signalSuccess(res.message ?? 'Payment recorded')
-    for (const w of answerWarnings(res)) toast.warning(w)
-    onSaved()
-  }
-
-  return (
-    <Modal visible animationType="slide" onRequestClose={onClose} presentationStyle="pageSheet">
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={[styles.safe, { paddingTop: Platform.OS === 'android' ? insets.top : 0 }]}
-      >
-        <View style={styles.sheetHead}>
-          <Text style={styles.sheetTitle}>Record a payment</Text>
-          <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close">
-            <Ionicons name="close" size={26} color={Colors.textSecondary} />
-          </Pressable>
-        </View>
-        <ScrollView contentContainerStyle={styles.sheetBody} keyboardShouldPersistTaps="handled">
-          <View style={styles.sheetSummary}>
-            <Text style={orderStyles.muted}>To {shop.shopName}</Text>
-            <Text style={styles.sheetDue}>{formatPrice(due)} owed</Text>
-            <Text style={orderStyles.muted}>{order ? `For order ${order.orderNo}` : 'Goes to the oldest unpaid orders first'}</Text>
-          </View>
-
-          <Text style={orderStyles.label}>Amount paid (₹)</Text>
-          <TextInput
-            value={amount}
-            onChangeText={(t) => {
-              setAmount(t.replace(/[^0-9.]/g, ''))
-              if (fieldError?.field === 'amount') setFieldError(null)
-            }}
-            keyboardType="decimal-pad"
-            style={[orderStyles.input, styles.amountInput, fieldError?.field === 'amount' && styles.inputError]}
-            accessibilityLabel="Amount paid in rupees"
-            selectTextOnFocus
-          />
-          <View style={styles.quickRow}>
-            <QuickChip label={`Full ${formatPrice(due)}`} active={Math.round(value * 100) === due} onPress={() => setAmount(String(dueRupees))} />
-            {due >= 200 && <QuickChip label="Half" active={false} onPress={() => setAmount(String(Math.round(dueRupees / 2)))} />}
-          </View>
-          {fieldError?.field === 'amount' && <Text style={orderStyles.error}>{fieldError.message}</Text>}
-
-          <Text style={orderStyles.label}>Paid by</Text>
-          <View style={styles.methods} accessibilityRole="radiogroup">
-            {PAYMENT_METHODS.map((m) => {
-              const active = method === m.key
-              return (
-                <Pressable
-                  key={m.key}
-                  onPress={() => {
-                    setMethod(m.key)
-                    if (fieldError?.field === 'method') setFieldError(null)
-                  }}
-                  style={[styles.method, active && styles.methodActive]}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: active }}
-                >
-                  <Ionicons name={m.icon} size={18} color={active ? Colors.onPrimary : Colors.primaryText} />
-                  <Text style={[styles.methodText, active && styles.methodTextActive]}>{m.label}</Text>
-                </Pressable>
-              )
-            })}
-          </View>
-          {fieldError?.field === 'method' && <Text style={orderStyles.error}>{fieldError.message}</Text>}
-
-          <Text style={orderStyles.label}>Note (optional)</Text>
-          <TextInput
-            value={note}
-            onChangeText={setNote}
-            placeholder="UPI reference, cheque no., who took the cash…"
-            placeholderTextColor={Colors.textTertiary}
-            style={orderStyles.input}
-            maxLength={300}
-            accessibilityLabel="Note"
-          />
-
-          <View style={styles.infoBox}>
-            <Ionicons name="information-circle-outline" size={18} color={Colors.textSecondary} />
-            <Text style={styles.infoText}>
-              Xsite only records the payment; no money is sent. The shop is told, and your project&apos;s material costs and payment reminders are updated.
-            </Text>
-          </View>
-        </ScrollView>
-        <View style={[styles.sheetFooter, { paddingBottom: insets.bottom + Spacing.sm }]}>
-          <Button label={value > 0 ? `Record ${formatPrice(Math.round(value * 100))} paid` : 'Record payment'} busy={saving} onPress={save} />
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
-  )
-}
-
-function QuickChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={[styles.quick, active && styles.quickActive]} accessibilityRole="button" accessibilityState={{ selected: active }}>
-      <Text style={[styles.quickText, active && styles.quickTextActive]}>{label}</Text>
-    </Pressable>
-  )
-}
 
 const styles = themed(() =>
   StyleSheet.create({
