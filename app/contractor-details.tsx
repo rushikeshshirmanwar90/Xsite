@@ -2,6 +2,7 @@ import { Colors, themed } from '@/constants/theme';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, useUser } from '@/hooks/useUser';
 import apiClient from '@/utils/axiosConfig';
+import ContractorAccount from '@/components/contractor/ContractorAccount';
 import { contractAmountsHidden } from '@/utils/contractAccess';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
 import { Ionicons } from '@expo/vector-icons';
@@ -39,6 +40,7 @@ interface ContractorRecord {
   paymentSchedule?: string;
   totalAmount?: number;   // agreed contract amount
   usedAmount?: number;    // value of work done so far
+  workItems?: Array<{ isActive?: boolean }>;  // works with their own rates (Step 16)
   totalPaid?: number;     // paid to the contractor so far
   payments?: ContractorPayment[];
   status?: 'active' | 'completed';
@@ -281,6 +283,20 @@ const ContractorDetails = () => {
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} tintColor={Colors.primaryText} />}
       >
+        {/* ── Works, rates, work bills and why an amount is due (Step 17) ─── */}
+        {!amountsHidden && (contractor.workItems ?? []).length > 0 && (
+          <ContractorAccount
+            contractId={String(contractor._id)}
+            contractorName={contractorName(contractor, nameFromList)}
+            siteName={projectName}
+            projectId={projectId}
+            mode="owner"
+            status={contractor.status}
+            payments={contractor.payments}
+            onChanged={onRefresh}
+          />
+        )}
+
         {/* ── Contract statement: amount − paid = remaining ───────────────── */}
         <View style={styles.card}>
           <View style={styles.statusRow}>

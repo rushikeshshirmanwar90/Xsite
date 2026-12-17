@@ -18,6 +18,10 @@ import {
 import * as Haptics from 'expo-haptics';
 import apiClient from '@/utils/axiosConfig';
 import { Colors, themed } from '@/constants/theme';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import WorkItemsEditor from '@/components/contractor/WorkItemsEditor';
+import { editorBody, rememberRate, validateEditor, parseRupeesToPaise, type EditorRow } from '@/utils/contractWork';
+import { newRequestId } from '@/utils/payments';
 
 interface ContractorFormModalProps {
   visible: boolean;
@@ -65,6 +69,14 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
   const [selectedStaffId, setSelectedStaffId] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [amount, setAmount] = useState('');
+  // Step 17: a new contract lists its works, each with its own rate; the last rate used for a work is remembered
+  const [rows, setRows] = useState<EditorRow[]>([]);
+  const [rowsError, setRowsError] = useState<string | null>(null);
+  const [wholeProject, setWholeProject] = useState(!sectionId);
+  const [remembered, setRemembered] = useState<Record<string, number>>({});
+  const requestId = useRef(newRequestId('contract'));
+  // A contract that already has rates is changed in its Rates tab, not here
+  const hasRates = !!contractorToEdit && ((contractorToEdit.workItems ?? []).filter((w: any) => w.isActive !== false).length > 1 || (contractorToEdit.workItems ?? []).some((w: any) => w.unit !== 'fixed'));
   const [paymentSchedule, setPaymentSchedule] = useState('weekly');
   const [submitting, setSubmitting] = useState(false);
 
@@ -86,13 +98,18 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
         setSelectedStaffId(sId || '');
         setSelectedCategory(contractorToEdit.contractType || '');
         setAmount(contractorToEdit.totalAmount ? contractorToEdit.totalAmount.toString() : '');
+        setRows([]);
         setPaymentSchedule(contractorToEdit.paymentSchedule || 'weekly');
       } else {
         setSelectedStaffId('');
         setSelectedCategory('');
         setAmount('');
+        setRows([{ name: '', unit: 'sqft', qtyText: '', rateText: '' }]);
+        setRowsError(null);
+        setWholeProject(!sectionId);
         setPaymentSchedule('weekly');
       }
+      AsyncStorage.getItem('contractor_last_rates').then((v) => v && setRemembered(JSON.parse(v))).catch(() => undefined);
 
       // Slide up and fade in
       Animated.parallel([
@@ -165,7 +182,11 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
       return;
     }
     
-    if (!amount || isNaN(Number(amount)) || Number(amount) <= 0) {
+    if (!contractorToEdit) {
+      const problem = validateEditor(rows);
+      setRowsError(problem);
+      if (problem) return;
+    } else if (!hasRates && (!amount || isNaN(Number(amount)) || Number(amount) <= 0)) {
       Alert.alert('Invalid Amount', 'Please enter a valid contract amount.');
       return;
     }
@@ -180,25 +201,34 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
           contractorId: contractorToEdit._id,
           action: 'edit_contractor',
           contractType: selectedCategory.trim(),
-          totalAmount: Number(amount),
+          ...(hasRates ? {} : { totalAmount: Number(amount) }),
           paymentSchedule,
         };
-        console.log('Sending Edit Contractor payload:', payload);
         res = await apiClient.patch('/api/contractor', payload);
       } else {
         const payload = {
           projectId,
-          sectionId: sectionId || undefined,
+          sectionId: !wholeProject && sectionId ? sectionId : undefined,
+          sectionIds: !wholeProject && sectionId ? [sectionId] : [],
           staffId: selectedStaffId,
           contractType: selectedCategory.trim(),
-          totalAmount: Number(amount),
+          workItems: editorBody(rows),
           paymentSchedule,
+          requestId: requestId.current,
         };
-        console.log('Sending Assign Contractor payload:', payload);
         res = await apiClient.post('/api/contractor', payload);
       }
 
       if ((res.data as any)?.success) {
+        if (!contractorToEdit) {
+          let memory = remembered;
+          for (const r of rows) {
+            const rupees = (parseRupeesToPaise(r.rateText) ?? 0) / 100;
+            if (r.unit !== 'fixed' && rupees > 0) memory = rememberRate(memory, r.name, r.unit, rupees);
+          }
+          AsyncStorage.setItem('contractor_last_rates', JSON.stringify(memory)).catch(() => undefined);
+          requestId.current = newRequestId('contract');
+        }
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         Alert.alert('Success', contractorToEdit ? 'Contractor updated successfully!' : 'Contractor assigned successfully!');
         if (onSuccess) {
@@ -388,6 +418,32 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
               </View>
             )}
 
+            {!contractorToEdit ? (
+              <>
+                <WorkItemsEditor rows={rows} onChange={(r) => { setRows(r); setRowsError(null); }} remembered={remembered} error={rowsError} />
+                {!!sectionId && (
+                  <>
+                    <Text style={styles.inputLabel}>WHERE</Text>
+                    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
+                      {[{ whole: false, label: 'This section' }, { whole: true, label: 'Whole project' }].map((o) => (
+                        <TouchableOpacity
+                          key={o.label}
+                          onPress={() => setWholeProject(o.whole)}
+                          style={{ borderWidth: 1, borderColor: wholeProject === o.whole ? Colors.primaryText : Colors.border, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6 }}
+                          accessibilityRole="radio"
+                          accessibilityState={{ checked: wholeProject === o.whole }}
+                        >
+                          <Text style={{ color: wholeProject === o.whole ? Colors.primaryText : Colors.textSecondary, fontWeight: '600', fontSize: 13 }}>{o.label}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </>
+                )}
+              </>
+            ) : hasRates ? (
+              <Text style={styles.inputLabel}>THIS CONTRACT HAS A RATE FOR EACH WORK. CHANGE THEM IN ITS RATES TAB.</Text>
+            ) : (
+              <>
             {/* Amount input */}
             <Text style={styles.inputLabel}>CONTRACT AMOUNT (₹)</Text>
             <View style={styles.amountInputContainer}>
@@ -401,6 +457,9 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
                 onChangeText={setAmount}
               />
             </View>
+
+              </>
+            )}
 
             {/* Payment Schedule selection */}
             <Text style={styles.inputLabel}>PAYMENT SCHEDULE</Text>

@@ -21,6 +21,7 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import apiClient from '@/utils/axiosConfig';
 import { ContractorFormModal } from '@/components/details/ContractorFormModal';
+import { worksTableHTML } from '@/utils/contractorReport';
 import RecordPaymentSheet, { type SheetResult } from '@/components/payments/RecordPaymentSheet';
 import { contractorPaymentBody, type SheetInput } from '@/utils/recordPayment';
 import { isNoAnswer, PAYMENT_UNKNOWN_MESSAGE, serverMessage } from '@/utils/serverMessage';
@@ -367,7 +368,9 @@ export default function ContractorScreen() {
     const percentPaid = item.totalAmount > 0 ? Math.min(100, Math.max(0, (totalPaid / item.totalAmount) * 100)) : 0;
     const isActive = (item.status || 'active') === 'active';
     const name = getStaffDisplayName(item);
-    const outstanding = calculateOutstandingWorkValue(item);
+    // A contract with works: the server's numbers (due now, paid, left to bill) replace the old estimates (Step 17)
+    const sm = item.summary as { contract: number; paid: number; dueNow: number; toBeBilled: number } | undefined;
+    const outstanding = sm ? sm.dueNow / 100 : calculateOutstandingWorkValue(item);
     const accentColor = isActive ? Colors.successText : Colors.textTertiary;
 
     return (
@@ -415,8 +418,8 @@ export default function ContractorScreen() {
         {/* Stats row */}
         <View style={cStyles.statsRow}>
           <View style={cStyles.statCol}>
-            <Text style={cStyles.statLabel}>Budget</Text>
-            <Text style={cStyles.statValue}>{formatCurrency(item.totalAmount)}</Text>
+            <Text style={cStyles.statLabel}>{sm ? 'Left to bill' : 'Budget'}</Text>
+            <Text style={cStyles.statValue}>{formatCurrency(sm ? sm.toBeBilled / 100 : item.totalAmount)}</Text>
           </View>
           <View style={cStyles.statDivider} />
           <View style={cStyles.statCol}>
@@ -425,9 +428,9 @@ export default function ContractorScreen() {
           </View>
           <View style={cStyles.statDivider} />
           <View style={cStyles.statCol}>
-            <Text style={cStyles.statLabel}>Remaining</Text>
-            <Text style={[cStyles.statValue, { color: remaining <= 0 ? Colors.successText : Colors.errorText }]}>
-              {formatCurrency(Math.max(0, remaining))}
+            <Text style={cStyles.statLabel}>{sm ? 'Due now' : 'Remaining'}</Text>
+            <Text style={[cStyles.statValue, { color: (sm ? sm.dueNow : remaining) <= 0 ? Colors.successText : Colors.errorText }]}>
+              {formatCurrency(sm ? sm.dueNow / 100 : Math.max(0, remaining))}
             </Text>
           </View>
         </View>
@@ -631,6 +634,7 @@ export default function ContractorScreen() {
               <div class="summary-card"><h3>Paid</h3><p style="color:#059669;">${formatCurrency(c.totalPaid||0)}</p></div>
               <div class="summary-card"><h3>Outstanding</h3><p style="color:${outstanding>0?Colors.errorText:Colors.successText};">${formatCurrency(outstanding)}</p></div>
             </div>
+            ${worksTableHTML(c)}
             <div class="section-title">Work Logs (Day-wise)</div>
             ${entries.length ? `<table><thead><tr><th>Worker Type</th><th style="text-align:center;">Count</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Total</th></tr></thead><tbody>${laborRowsHTML(entries)}</tbody></table>` : '<div class="no-data">No work logs recorded.</div>'}
             <div class="section-title">Payment History</div>

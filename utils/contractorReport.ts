@@ -18,6 +18,21 @@ const fmtDateRpt = (d: string) => {
   try { return new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'long', year: 'numeric' }); } catch { return d; }
 };
 
+const paise = (v: number) => `₹${(v / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+const num = (v: number) => v.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+/** The works of a contract (Step 17): each with its quantity done, the rate and the amount. Amounts on the record are paise. */
+export const worksTableHTML = (c: any) => {
+  const works = (c.workItems || []).filter((w: any) => w.isActive !== false);
+  if (!works.length) return '';
+  const rows = works.map((w: any) => {
+    const fixed = w.unit === 'fixed';
+    const done = fixed ? `${paise(w.billedQty || 0)} of ${paise(w.amount)}` : `${num(w.billedQty || 0)} of ${num(w.qty)} ${w.unit}`;
+    return `<tr><td style="padding:8px;border:1px solid #e2e8f0;font-size:12px;">${w.name}</td><td style="padding:8px;border:1px solid #e2e8f0;font-size:12px;">${done}</td><td style="padding:8px;border:1px solid #e2e8f0;font-size:12px;text-align:right;">${fixed ? 'Fixed' : `${paise(w.rate)} / ${w.unit}`}</td><td style="padding:8px;border:1px solid #e2e8f0;font-size:12px;text-align:right;font-weight:600;">${paise(w.amount)}</td></tr>`;
+  }).join('');
+  return `<div class="section-title">Works and Rates</div><table><thead><tr><th>Work</th><th>Billed</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table>`;
+};
+
 const paymentRowsHTML = (payments: any[]) => {
   if (!payments?.length) return '';
   const byDate: Record<string, any[]> = {};
@@ -44,6 +59,7 @@ export const buildContractorReportHTML = (selected: any[], projectName: string) 
       </div>
       <div style="padding:16px 20px;">
         <div class="summary-grid"><div class="summary-card"><h3>Total Amount</h3><p>${fmtCurrency(c.totalAmount || 0)}</p></div><div class="summary-card"><h3>Paid Amount</h3><p style="color:#059669;">${fmtCurrency(c.totalPaid || 0)}</p></div></div>
+        ${worksTableHTML(c)}
         <div class="section-title">Transaction Details</div>
         ${(c.payments || []).length ? `<table><thead><tr><th>Type</th><th>Notes</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${paymentRowsHTML(c.payments)}</tbody></table>` : '<div class="no-data">No transactions recorded.</div>'}
       </div></div>`;

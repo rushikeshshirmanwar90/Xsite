@@ -14,6 +14,7 @@ import { Labor, LaborEntry } from '@/types/labor';
 import { Ionicons } from '@expo/vector-icons';
 
 import { useLocalSearchParams, useFocusEffect } from 'expo-router';
+import ContractorAccount from '@/components/contractor/ContractorAccount';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { Animated, ScrollView, StyleSheet, Text, TouchableOpacity, View, Modal, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -1116,6 +1117,22 @@ const LaborPage = () => {
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
             >
+                {/* Step 18: his works and rates, sqft done and left, approved work, paid, security held and due; he sends work bills here */}
+                {contractorId && (contractorContracts ?? []).filter((c: any) => (c.workItems ?? []).length > 0).map((c: any) => (
+                    <View key={String(c._id)} style={{ marginBottom: 16 }}>
+                        <ContractorAccount
+                            contractId={String(c._id)}
+                            contractorName={getStaffDisplayName(c)}
+                            siteName={projectName}
+                            projectId={projectId}
+                            mode="own"
+                            status={c.status}
+                            payments={c.payments}
+                            onChanged={fetchContractorDetails}
+                        />
+                    </View>
+                ))}
+
                 {/* Contractor Progress Cards - only shown when user is a contractor */}
                 {contractorId && contractorContracts && contractorContracts.length > 0 && (() => {
                     const formatCurrencyLocal = (amount: number) =>

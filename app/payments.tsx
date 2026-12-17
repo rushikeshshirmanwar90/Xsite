@@ -406,7 +406,7 @@ export default function PaymentsScreen() {
                             </View>
                         );
                     }
-                    if (item.kind === 'payee') return <PayeeListRow payee={item.payee} onPress={item.payee.type === 'vendor' ? () => router.push(payeeHref(item.payee) as never) : undefined} />;
+                    if (item.kind === 'payee') return <PayeeListRow payee={item.payee} onPress={() => router.push(payeeHref(item.payee) as never)} />;
                     if (item.kind === 'payment') return <PaymentListRow payment={item.payment} onPress={() => router.push({ pathname: '/payment/[id]', params: { id: item.payment.id } } as never)} />;
                     if (item.kind === 'costHead') {
                         return (

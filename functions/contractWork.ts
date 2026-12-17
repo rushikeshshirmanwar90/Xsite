@@ -1,0 +1,74 @@
+import apiClient from '@/utils/axiosConfig';
+
+// Contract works and work bills (payments plan, Steps 16 to 18). Amounts are whole paise.
+// Every function throws when the request fails; the screens show the server's words.
+
+export interface ContractSummary {
+    contract: number;
+    approved: number;
+    discount: number;
+    held: number;
+    paid: number;
+    dueNow: number;
+    advance: number;
+    toBeBilled: number;
+    waitingApproval: number;
+    works: Array<{
+        id: string; name: string; unit: string; rate: number; qty: number; amount: number;
+        billedQty: number; billedAmount: number; percent: number; isActive: boolean; closedQty: number;
+    }>;
+}
+
+export interface WorkBillItem {
+    name: string; unit?: string; qty?: number; rate?: number; amount: number; workItemId?: string; sentQty?: number; sentAmount?: number;
+}
+export interface WorkBill {
+    _id: string;
+    status: 'submitted' | 'rejected' | 'open' | 'paid' | 'void';
+    items: WorkBillItem[];
+    total: number;
+    sentTotal?: number;
+    held: number;
+    paid: number;
+    discount: number;
+    billDate: string;
+    note?: string;
+    photos?: string[];
+    rejectReason?: string;
+}
+
+const unwrap = <T>(res: { data?: unknown }): T => {
+    const data = (res.data as { data?: T } | undefined)?.data;
+    if (!data) throw new Error('Unexpected answer from the server');
+    return data;
+};
+
+export const fetchWorkBills = async (contractId: string): Promise<{ bills: WorkBill[]; summary: ContractSummary }> =>
+    unwrap(await apiClient.get(`/api/contractor/${contractId}/bills`));
+
+export const sendWorkBill = async (contractId: string, body: Record<string, unknown>): Promise<WorkBill> =>
+    unwrap(await apiClient.post(`/api/contractor/${contractId}/bills`, body));
+
+export const approveWorkBill = async (
+    contractId: string,
+    billId: string,
+    body: { corrections?: Array<{ workItemId: string; qty?: number; amount?: number }>; confirmOverPlan?: boolean; overPlanReason?: string; requestId: string }
+): Promise<{ bill: WorkBill; advanceUsed: number }> =>
+    unwrap(await apiClient.patch(`/api/contractor/${contractId}/bills/${billId}`, { action: 'approve', ...body }));
+
+export const rejectWorkBill = async (contractId: string, billId: string, reason: string, requestId: string): Promise<void> => {
+    await apiClient.patch(`/api/contractor/${contractId}/bills/${billId}`, { action: 'reject', reason, requestId });
+};
+
+export const settleContract = async (
+    contractId: string,
+    body: { action: 'release' } | { action: 'complete'; closeReason?: string }
+): Promise<{ released?: number; due?: number }> => unwrap(await apiClient.post(`/api/contractor/${contractId}/settle`, body));
+
+/** Owner, admin, partner on the site, or staff allowed to manage contractors: add works, change a rate or a quantity */
+export const changeWorks = async (
+    contractId: string,
+    body: { add?: Array<Record<string, unknown>>; change?: Array<{ workItemId: string; rate?: number; qty?: number; amount?: number }>; reason?: string }
+): Promise<void> => {
+    await apiClient.patch(`/api/contractor/${contractId}/work-items`, body);
+};
