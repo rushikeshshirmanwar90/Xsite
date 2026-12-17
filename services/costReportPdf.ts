@@ -4,6 +4,7 @@ import * as IntentLauncher from 'expo-intent-launcher';
 import * as Sharing from 'expo-sharing';
 import { API_BASE_URL } from '@/lib/domain';
 import { getAuthHeaders } from '@/utils/axiosConfig';
+import { contractorFigures, contractorWorks } from '@/utils/costNumbers';
 
 // Cost Summary reports are made on the server (POST /api/cost-report-pdf, with
 // headless Chrome) and saved on the phone. Phones used to print them with
@@ -29,6 +30,8 @@ export interface CostReportRequest {
   clientId?: string | null;
   /** The records shown on the Cost Summary screen for this category. */
   rows: any[];
+  /** Material used for each work, for the material report (same numbers as the screen) */
+  workUsage?: unknown[];
   /** Called as each stage starts. */
   onStage?: (stage: ReportStage) => void;
   /** Aborting it cancels the request; createCostReport then throws ReportCancelledError. */
@@ -40,6 +43,12 @@ export interface SavedReport {
   fileName: string;
   sizeBytes: number;
 }
+
+/** What a contractor row adds to the report: cost, due and the works. An old contract (no summary) adds none of cost/due. */
+const contractorReportFigures = (c: any) => {
+  const f = contractorFigures(c);
+  return { cost: f.cost, due: f.due, works: contractorWorks(c) };
+};
 
 // The server prints a report in a few seconds; this covers a cold start and a slow network.
 const REQUEST_TIMEOUT_MS = 90_000;
@@ -56,6 +65,8 @@ const slimRow: Record<CostReportType, (row: any) => object> = {
     perUnitCost: m.perUnitCost,
     totalCost: m.totalCost,
     vendors: m.vendors,
+    paid: m.paid,
+    due: m.due,
   }),
   equipment: (e) => ({
     type: e.type,
@@ -86,6 +97,8 @@ const slimRow: Record<CostReportType, (row: any) => object> = {
       contractType: c.contractType,
       totalAmount: c.totalAmount,
       totalPaid: c.totalPaid,
+      // Same numbers as the Cost Summary: approved work, what is due on it, and the works (Step 20)
+      ...contractorReportFigures(c),
       payments: (c.payments || []).map((p: any) => ({
         amount: p.amount,
         paymentDate: p.paymentDate,
@@ -206,6 +219,7 @@ export async function createCostReport(request: CostReportRequest): Promise<Save
       generatedBy: request.generatedBy,
       clientId: request.clientId || undefined,
       rows: request.rows.map(slimRow[request.type]),
+      ...(request.type === 'material' && request.workUsage?.length ? { workUsage: request.workUsage } : {}),
     },
     `${request.type}_report.pdf`,
     request,

@@ -6,6 +6,7 @@ import { getClientId } from '@/functions/clientId';
 import { domain } from '@/lib/domain';
 import { getAuthHeaders } from '@/utils/axiosConfig';
 import { fetchMaterialRecords, materialGroupKey, resolveMaterialCost } from '@/utils/materialStockReport';
+import { workUsage, type WorkUsageLine } from '@/utils/costNumbers';
 
 /**
  * Minimal, dependency-free .xlsx writer.
@@ -509,6 +510,7 @@ interface ProjectMaterials {
     rows: MaterialRow[];
     materialCount: number; // distinct materials — the count the Cost Summary shows
     totalAmount: number; // matches the Cost Summary's material total
+    workUsage: WorkUsageLine[]; // material used for each work: the PDF's table, same numbers
 }
 
 // The project's purchase log. Uses fetch rather than apiClient: the log comes back
@@ -681,6 +683,7 @@ const loadProjectMaterials = async (project: Project, fallbackClientId?: string 
         rows,
         materialCount: groups.size,
         totalAmount: rows.reduce((sum, r) => sum + r.amount, 0),
+        workUsage: workUsage(usedList.map((m: any) => ({ name: m.name, unit: m.unit, qnt: Number(m.qnt || 0), cost: resolveMaterialCost(m, Number(m.qnt || 0)), work: m.work }))),
     };
 };
 
@@ -820,20 +823,35 @@ const buildMaterialsSheet = (
     return { name, columns, rows, totals };
 };
 
+/** "Used for Work": the material used for each work, "Not selected" last (Step 20) */
+const buildWorkUsageSheet = (name: string, lines: WorkUsageLine[]): ExcelSheet => ({
+    name,
+    columns: [
+        { header: 'Work', width: 26 },
+        { header: 'Material', width: 24 },
+        { header: 'Quantity', width: 12, format: 'number' },
+        { header: 'Unit', width: 10 },
+        { header: 'Cost', width: 15, format: 'money' },
+    ],
+    rows: lines.map(l => [l.work, l.material, l.qty, l.unit, l.cost]),
+    totals: ['Total', '', '', '', lines.reduce((sum, l) => sum + l.cost, 0)],
+});
+
 /**
  * Builds and shares an Excel file of every material in one project.
  * Returns the number of rows exported (0 means nothing was shared).
  */
 export const exportProjectMaterialsToExcel = async (project: Project) => {
-    const { rows } = await loadProjectMaterials(project);
+    const { rows, workUsage: usage } = await loadProjectMaterials(project);
     if (rows.length === 0) return 0;
 
-    const [materialsName, billPhotosName] = toSheetNames(['Materials', 'Bill Photos']);
+    const [materialsName, billPhotosName, usageName] = toSheetNames(['Materials', 'Bill Photos', 'Used for Work']);
     const billPhotos = createBillPhotoTab(billPhotosName, false);
     const materials = buildMaterialsSheet(materialsName, rows, billPhotos);
 
-    // The Bill Photos tab only appears when some purchase has more than one photo
-    const bytes = buildXlsx(billPhotos.rows.length > 0 ? [materials, buildBillPhotoSheet(billPhotos)] : [materials]);
+    // The Bill Photos tab only appears when some purchase has more than one photo; Used for Work when something was used
+    const sheets = [materials, ...(billPhotos.rows.length > 0 ? [buildBillPhotoSheet(billPhotos)] : []), ...(usage.length > 0 ? [buildWorkUsageSheet(usageName, usage)] : [])];
+    const bytes = buildXlsx(sheets);
     await shareXlsx(`${fileSafe(project.name) || 'Project'}_Materials_${todayStamp()}.xlsx`, bytes);
     return rows.length;
 };
@@ -855,7 +873,7 @@ export const exportAllProjectsToExcel = async (projects: Project[], companyName?
             return { project, materials: await loadProjectMaterials(project, clientId), failed: false };
         } catch (err) {
             console.warn(`Could not load materials for ${project.name}:`, err);
-            const empty: ProjectMaterials = { rows: [], materialCount: 0, totalAmount: 0 };
+            const empty: ProjectMaterials = { rows: [], materialCount: 0, totalAmount: 0, workUsage: [] };
             return { project, materials: empty, failed: true };
         }
     });

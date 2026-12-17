@@ -1,7 +1,8 @@
 import { domain } from '@/lib/domain';
 import { getAuthHeaders } from '@/utils/axiosConfig';
 import { loadAllPages, readPage } from '@/utils/materialPaging';
-import { materialCost } from '@/utils/materialCost';
+import { groupPayment, materialCost } from '@/utils/materialCost';
+import { workUsage, type WorkUsageLine } from '@/utils/costNumbers';
 
 export interface MaterialStockRow {
   name: string;
@@ -13,6 +14,9 @@ export interface MaterialStockRow {
   perUnitCost: number;
   totalCost: number;
   vendors: string[];
+  /** Paid to the vendors and still due, from the purchase batches (same rule as the material card); null when no batch tracks payment */
+  paid: number | null;
+  due: number | null;
 }
 
 // Specs are part of a material's identity (grade/size/brand), so they're folded
@@ -87,14 +91,18 @@ export const materialGroupKey = (name: string, unit: string, specs: any) =>
  * Uses fetch rather than apiClient: the activity endpoint returns the project's
  * whole log unpaginated, which can outlast apiClient's 15s timeout.
  */
-export const fetchMaterialStockRows = async (projectId: string, clientId: string): Promise<MaterialStockRow[]> => {
+export const fetchMaterialStockRows = async (projectId: string, clientId: string): Promise<MaterialStockRow[]> =>
+  (await fetchMaterialStockReport(projectId, clientId)).rows;
+
+/** The stock rows, and the material used for each work ("Not selected" when no work was chosen). Same numbers as the rows. */
+export const fetchMaterialStockReport = async (projectId: string, clientId: string): Promise<{ rows: MaterialStockRow[]; workUsage: WorkUsageLine[] }> => {
   const { availableList, usedList } = await fetchMaterialRecords(projectId, clientId);
 
-  const grouped: { [key: string]: { name: string; unit: string; specs: Record<string, any>; currentlyAvailable: number; totalUsed: number; importedCost: number; vendors: Set<string> } } = {};
+  const grouped: { [key: string]: { name: string; unit: string; specs: Record<string, any>; currentlyAvailable: number; totalUsed: number; importedCost: number; vendors: Set<string>; batches: any[] } } = {};
   const getGroup = (entryName: string, entryUnit: string, entrySpecs: any) => {
     const key = materialGroupKey(entryName, entryUnit, entrySpecs);
     if (!grouped[key]) {
-      grouped[key] = { name: entryName, unit: entryUnit, specs: entrySpecs || {}, currentlyAvailable: 0, totalUsed: 0, importedCost: 0, vendors: new Set() };
+      grouped[key] = { name: entryName, unit: entryUnit, specs: entrySpecs || {}, currentlyAvailable: 0, totalUsed: 0, importedCost: 0, vendors: new Set(), batches: [] };
     }
     return grouped[key];
   };
@@ -110,6 +118,7 @@ export const fetchMaterialStockRows = async (projectId: string, clientId: string
     const qty = Number(m.qnt || 0);
     const group = getGroup(m.name, m.unit, m.specs);
     group.currentlyAvailable += qty;
+    group.batches.push(m);
     group.importedCost += resolveCost(m, qty);
     addVendor(group, m.contractor_name);
   });
@@ -145,8 +154,9 @@ export const fetchMaterialStockRows = async (projectId: string, clientId: string
     // non-fatal — vendors from the material records are still shown
   }
 
-  return Object.values(grouped).map(group => {
+  const rows = Object.values(grouped).map(group => {
     const totalImported = group.currentlyAvailable + group.totalUsed;
+    const pay = groupPayment(group.batches);
     return {
       name: group.name,
       unit: group.unit,
@@ -157,6 +167,11 @@ export const fetchMaterialStockRows = async (projectId: string, clientId: string
       perUnitCost: totalImported > 0 ? group.importedCost / totalImported : 0,
       totalCost: group.importedCost,
       vendors: Array.from(group.vendors),
+      paid: pay.tracked ? pay.paid : null,
+      due: pay.tracked ? pay.due : null,
     };
   });
+
+  const usage = workUsage(usedList.map((m) => ({ name: m.name, unit: m.unit, qnt: Number(m.qnt || 0), cost: resolveCost(m, Number(m.qnt || 0)), work: m.work })));
+  return { rows, workUsage: usage };
 };

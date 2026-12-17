@@ -15,7 +15,8 @@ import {
   SavedReport,
   shareReport,
 } from '@/services/costReportPdf';
-import { fetchMaterialStockRows, MaterialStockRow } from '@/utils/materialStockReport';
+import { fetchMaterialStockReport, MaterialStockRow } from '@/utils/materialStockReport';
+import { contractorFigures, equipmentFigures, sumFigures, type Figures, type WorkUsageLine } from '@/utils/costNumbers';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -60,6 +61,8 @@ interface BreakdownRow {
   name: string;
   sub?: string;
   amount: number;
+  paid?: number;
+  due?: number;
 }
 
 interface CategorySummary {
@@ -68,6 +71,9 @@ interface CategorySummary {
   total: number;
   count: number;
   rows: BreakdownRow[];
+  // Cost is `total`; paid and due come from the same rows (Step 20)
+  paid: number;
+  due: number;
   // The request failed, so the total is unknown. Never show it as ₹0.
   failed?: boolean;
 }
@@ -206,6 +212,9 @@ const CategoryCard: React.FC<{
         <View style={cardStyles.headerText}>
           <Text style={cardStyles.label}>{meta.label}</Text>
           <Text style={cardStyles.countText}>{countText}</Text>
+          {!category.failed && category.total > 0 && (
+            <Text style={cardStyles.countText}>{`Paid ${fmtCurrency(category.paid)} · Due ${fmtCurrency(category.due)}`}</Text>
+          )}
           {largeText && <Text style={[cardStyles.amount, cardStyles.amountStacked]}>{amount}</Text>}
         </View>
         {!largeText && <Text style={cardStyles.amount}>{amount}</Text>}
@@ -347,14 +356,22 @@ const CostSummary = () => {
   // Raw records kept alongside the display summaries. The PDF reports need
   // the original shapes, not the flattened breakdown rows shown on screen.
   const [materialStockRows, setMaterialStockRows] = useState<MaterialStockRow[]>([]);
+  const [workUsageRows, setWorkUsageRows] = useState<WorkUsageLine[]>([]);
   const [equipmentList, setEquipmentList] = useState<any[]>([]);
   const [otherCostEntries, setOtherCostEntries] = useState<any[]>([]);
   const [contractorList, setContractorList] = useState<any[]>([]);
 
   // ── Fetchers (each isolated so one failure doesn't blank the whole page) ────
   const baseSummary = (key: CategoryKey): CategorySummary => ({
-    key, label: CATEGORY_META[key].label, total: 0, count: 0, rows: [],
+    key, label: CATEGORY_META[key].label, total: 0, count: 0, rows: [], paid: 0, due: 0,
   });
+
+  // A category's total, paid and due, all from its rows
+  const withFigures = (base: CategorySummary, rows: BreakdownRow[], count = rows.length): CategorySummary => {
+    const f = sumFigures(rows.map((r): Figures => ({ cost: r.amount, paid: r.paid ?? 0, due: r.due ?? 0 })));
+    return { ...base, total: f.cost, paid: f.paid, due: f.due, count, rows };
+  };
+  const figuresText = (r: { paid?: number; due?: number }) => (r.paid === undefined ? '' : ` · Paid ${fmtCurrency(r.paid)} · Due ${fmtCurrency(r.due ?? 0)}`);
 
   const fetchMaterialsSummary = async (): Promise<CategorySummary> => {
     const base = baseSummary('material');
@@ -363,15 +380,21 @@ const CostSummary = () => {
       if (!clientId) return { ...base, failed: true };
       // Same loader as the material screen's stock report, so the PDF (incl.
       // vendors) matches it exactly.
-      const stockRows = await fetchMaterialStockRows(projectId, clientId);
+      const report = await fetchMaterialStockReport(projectId, clientId);
+      const stockRows = report.rows;
       setMaterialStockRows(stockRows);
+      setWorkUsageRows(report.workUsage);
 
       const rows: BreakdownRow[] = stockRows
         .slice()
         .sort((a, b) => b.totalCost - a.totalCost)
-        .map(g => ({ name: g.name, sub: `${g.totalImported} ${g.unit} bought · ${g.totalUsed} ${g.unit} used`, amount: g.totalCost }));
+        .map(g => {
+          const row: BreakdownRow = { name: g.name, amount: g.totalCost, ...(g.paid !== null ? { paid: g.paid, due: g.due ?? 0 } : {}) };
+          row.sub = `${g.totalImported} ${g.unit} bought · ${g.totalUsed} ${g.unit} used${figuresText(row)}`;
+          return row;
+        });
 
-      return { ...base, total: rows.reduce((s, r) => s + r.amount, 0), count: rows.length, rows };
+      return withFigures(base, rows);
     } catch {
       return { ...base, failed: true };
     }
@@ -392,15 +415,19 @@ const CostSummary = () => {
           const staffName = s && typeof s === 'object'
             ? [s.firstName, s.lastName].filter(Boolean).join(' ') || 'Contractor'
             : 'Contractor';
+          // Cost is the approved work bills (P3); an old contract with no bills keeps its logged work
+          const f = contractorFigures(c);
           return {
             id: c._id ? String(c._id) : undefined,
             name: staffName,
-            sub: `${c.contractType || 'Contract'} · Paid ${fmtCurrency(c.totalPaid || 0)}`,
-            amount: c.usedAmount || 0,
+            sub: `${c.contractType || 'Contract'} · Paid ${fmtCurrency(f.paid)} · Due ${fmtCurrency(f.due)}`,
+            amount: f.cost,
+            paid: f.paid,
+            due: f.due,
           };
         })
         .sort((a, b) => b.amount - a.amount);
-      return { ...base, total: rows.reduce((s, r) => s + r.amount, 0), count: rows.length, rows };
+      return withFigures(base, rows);
     } catch {
       return { ...base, failed: true };
     }
@@ -421,9 +448,9 @@ const CostSummary = () => {
         grouped[e.type].cost += Number(e.totalCost || 0);
       });
       const rows: BreakdownRow[] = Object.entries(grouped)
-        .map(([type, g]) => ({ name: type, sub: g.category || undefined, amount: g.cost }))
+        .map(([type, g]): BreakdownRow => ({ name: type, sub: g.category || undefined, amount: g.cost, paid: equipmentFigures(g.cost).paid, due: equipmentFigures(g.cost).due }))
         .sort((a, b) => b.amount - a.amount);
-      return { ...base, total: rows.reduce((s, r) => s + r.amount, 0), count: list.length, rows };
+      return withFigures(base, rows, list.length);
     } catch {
       return { ...base, failed: true };
     }
@@ -443,9 +470,11 @@ const CostSummary = () => {
           name: e.title || e.name || 'Expense',
           sub: e.description && e.description !== (e.title || e.name) ? e.description : undefined,
           amount: Number(e.amount || 0),
+          paid: Number(e.amount || 0),
+          due: 0,
         }))
         .sort((a, b) => b.amount - a.amount);
-      return { ...base, total: rows.reduce((s, r) => s + r.amount, 0), count: rows.length, rows };
+      return withFigures(base, rows);
     } catch {
       return { ...base, failed: true };
     }
@@ -566,6 +595,7 @@ const CostSummary = () => {
       const [generatedBy, clientId] = await Promise.all([getUserName(), getClientId().catch(() => null)]);
       const report = await createCostReport({
         type: key, projectName, generatedBy, clientId, rows,
+        ...(key === 'material' ? { workUsage: workUsageRows } : {}),
         signal: controller.signal,
         onStage: (stage) => setReportJob((job) => (job?.phase === 'working' && job.key === key ? { ...job, stage } : job)),
       });

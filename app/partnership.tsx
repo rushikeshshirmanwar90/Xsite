@@ -2,6 +2,7 @@ import { AuthButton } from '@/components/auth/AuthUI';
 import AddMoneySheet from '@/components/partnership/AddMoneySheet';
 import AddPartnerSheet from '@/components/partnership/AddPartnerSheet';
 import ChangePayerSheet from '@/components/partnership/ChangePayerSheet';
+import { paymentsWithoutPayer } from '@/utils/partnershipPayer';
 import { partnerColor, partnerInitials } from '@/components/partnership/partnerStyle';
 import ShareBar from '@/components/partnership/ShareBar';
 import StartPartnershipSheet from '@/components/partnership/StartPartnershipSheet';
@@ -414,6 +415,11 @@ export default function PartnershipScreen() {
                 <View style={styles.sectionHeader}>
                     <Text style={styles.sectionTitle} accessibilityRole="header">History</Text>
                 </View>
+                {paymentsWithoutPayer(transactions).length > 0 && (
+                    <Text style={styles.emptyHistory} accessibilityRole="alert">
+                        {`${paymentsWithoutPayer(transactions).length} payment${paymentsWithoutPayer(transactions).length > 1 ? 's have' : ' has'} no payer. ${canManage ? 'Tap one and choose Change Who Paid.' : 'Ask the owner to set who paid.'}`}
+                    </Text>
+                )}
                 {transactions.length === 0 && !historyLoading && !historyError ? (
                     <Text style={styles.emptyHistory}>
                         Nothing recorded yet. Money the partners put in, and payments made on this project, will show up here.
