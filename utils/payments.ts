@@ -38,6 +38,8 @@ export interface PayeeRow {
   name: string;
   phone?: string;
   upiId?: string;
+  /** Set when this vendor is a shop on Xsite */
+  vendorId?: string;
   balance: Balance;
   overdue: number;
   nextDue?: string;
@@ -269,3 +271,32 @@ export const exportRowsOf = (tab: PaymentsTab, items: (PaymentRow | PayeeRow)[])
     totalLabel: 'Total due',
   };
 };
+
+// ─── One vendor's account (Step 14): GET /api/payees/[id] ───────────────────
+
+export interface AccountBill {
+  id: string;
+  projectId: string;
+  projectName?: string;
+  kind: string;
+  billNo?: string;
+  billDate: string;
+  total: number;
+  discount: number;
+  held: number;
+  paid: number;
+  due: number;
+  status: string;
+  itemCount: number;
+}
+
+export interface PayeeAccount {
+  payee: { id: string; type: string; name: string; phone?: string; upiId?: string; vendorId?: string };
+  balance: Balance;
+  dueBySite: { projectId: string; projectName?: string; billed: number; paid: number; due: number }[];
+  materials: { name: string; unit?: string; qty: number; amount: number }[];
+  /** What can be paid today: one entry per site, with the stock batches the open bills cover */
+  payTargets: { projectId: string; projectName?: string; due: number; batchIds: string[] }[];
+  bills: PageOf<AccountBill>;
+  payments: PageOf<PaymentRow> & { sum: number };
+}

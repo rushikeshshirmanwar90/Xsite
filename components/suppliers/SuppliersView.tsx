@@ -15,7 +15,9 @@ import {
   type SupplierInvite,
   type SupplierTotals,
 } from '@/functions/suppliers'
+import { fetchPayeesPage } from '@/functions/payments'
 import { formatPrice } from '@/functions/vendorStock'
+import { moneyText, type PayeeRow } from '@/utils/payments'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useMemo, useState } from 'react'
@@ -56,6 +58,8 @@ export default function SuppliersView() {
   const [suppliers, setSuppliers] = useState<Supplier[] | null>(null)
   const [invites, setInvites] = useState<SupplierInvite[]>([])
   const [totals, setTotals] = useState<SupplierTotals | null>(null)
+  // Vendors that are not shops on Xsite (a dealer, a local supplier): they have an account too
+  const [others, setOthers] = useState<PayeeRow[]>([])
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -82,6 +86,10 @@ export default function SuppliersView() {
     )
       .then(([approval, open, onTheWay]) => setOrderCounts({ approval, open, onTheWay }))
       .catch(() => setOrderCounts(null))
+    // Failures just hide this section: the shops above still work
+    fetchPayeesPage({ clientId: id, type: 'vendor', sort: 'due', limit: 100 })
+      .then((page) => setOthers(page.items.filter((p) => !p.vendorId)))
+      .catch(() => setOthers([]))
     const res = await listSuppliers(id)
     if (res.success) {
       setSuppliers(res.data.suppliers)
@@ -175,7 +183,7 @@ export default function SuppliersView() {
     ])
   }
 
-  const empty = suppliers !== null && suppliers.length === 0 && invites.length === 0
+  const empty = suppliers !== null && suppliers.length === 0 && invites.length === 0 && others.length === 0
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
@@ -314,7 +322,7 @@ export default function SuppliersView() {
         {empty && !error && (
           <View style={styles.empty}>
             <Ionicons name="storefront-outline" size={44} color={Colors.textTertiary} />
-            <Text style={styles.emptyTitle}>No shops yet</Text>
+            <Text style={styles.emptyTitle}>No vendors yet</Text>
             <Text style={styles.emptyText}>
               Find the shops you buy from and send them a request. Once a shop accepts, you can order material from it.
               Not on Xsite yet? Invite them.
@@ -349,6 +357,38 @@ export default function SuppliersView() {
         />
         <Group title="Favourites" items={groups.favourites} onStar={change} onMenu={openMenu} onOpen={(s) => router.push(supplierHref(s.vendorId))} />
         <Group title="Your shops" items={groups.past} onStar={change} onMenu={openMenu} onOpen={(s) => router.push(supplierHref(s.vendorId))} />
+
+        {others.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.heading} accessibilityRole="header">Other vendors</Text>
+            <Text style={styles.groupHint}>Not on Xsite. Their bills and payments are kept here.</Text>
+            <View style={styles.card}>
+              {others.map((p, index) => (
+                <Pressable
+                  key={p.id}
+                  onPress={() => router.push(`/payee/${p.id}` as never)}
+                  style={({ pressed }) => [styles.row, index < others.length - 1 && styles.rowDivider, pressed && styles.pressed]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${p.name}${p.balance.due > 0 ? `, ${moneyText(p.balance.due)} to pay` : ''}`}
+                  accessibilityHint="Opens the account"
+                >
+                  <View style={styles.avatar}>
+                    <Ionicons name="person-outline" size={18} color={Colors.primaryText} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.name} numberOfLines={1}>{p.name}</Text>
+                    {!!p.phone && <Text style={styles.meta} numberOfLines={1}>{p.phone}</Text>}
+                  </View>
+                  {p.balance.due > 0 && (
+                    <View style={styles.duePill}>
+                      <Text style={styles.duePillText}>{moneyText(p.balance.due)}</Text>
+                    </View>
+                  )}
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
 
         {invites.length > 0 && (
           <View style={styles.section}>
@@ -455,7 +495,10 @@ function SupplierRow({
         <Ionicons name="storefront" size={18} color={s.available ? Colors.primaryText : Colors.textTertiary} />
       </View>
       <View style={{ flex: 1 }}>
-        <Text style={styles.name} numberOfLines={1}>{s.shopName}</Text>
+        <View style={styles.nameRow}>
+          <Text style={[styles.name, { flexShrink: 1 }]} numberOfLines={1}>{s.shopName}</Text>
+          <View style={styles.badge}><Text style={styles.badgeText}>On Xsite</Text></View>
+        </View>
         {!!details.length && <Text style={styles.meta} numberOfLines={1}>{details.join(' · ')}</Text>}
         {!s.blocked && s.connection !== 'connected' && (
           <View style={styles.rowPill}>
@@ -753,6 +796,9 @@ const styles = themed(() =>
     owedIconClear: { backgroundColor: Colors.successLight },
     owedLabel: { ...Type.footnote, fontWeight: '700', color: Colors.textSecondary, textTransform: 'uppercase', letterSpacing: 0.5 },
     owedAmount: { ...Type.title1, color: Colors.errorText },
+    nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    badge: { borderRadius: 6, borderWidth: 1, borderColor: Colors.border, paddingHorizontal: 6, paddingVertical: 1 },
+    badgeText: { fontSize: 10, fontWeight: '700', color: Colors.textSecondary },
     empty: { alignItems: 'center', paddingHorizontal: Spacing.lg, marginTop: Spacing.xl, gap: Spacing.sm },
     emptyTitle: { ...Type.headline, color: Colors.textPrimary, textAlign: 'center' },
     emptyText: { ...Type.subhead, color: Colors.textSecondary, textAlign: 'center' },

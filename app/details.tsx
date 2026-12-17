@@ -3,6 +3,8 @@ import Header from '@/components/details/Header';
 import { fetchAllMaterialPages, fetchMaterialStockRows } from '@/utils/materialStockReport';
 import { groupPayment, hasStockLeft } from '@/utils/materialCost';
 import { isNoAnswer, purchaseOutcome } from '@/utils/serverMessage';
+import { newRequestId } from '@/utils/payments';
+import { keepRequestId } from '@/utils/recordPayment';
 import MaterialCardEnhanced from '@/components/details/MaterialCardEnhanced';
 import { MaterialListSkeleton } from '@/components/details/MaterialCardSkeleton';
 import { orderMaterialHref } from '@/constants/orderRoutes';
@@ -4329,6 +4331,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
         return section ? section.name : 'Unassigned';
     };
 
+    // The request id of the submit being tried (kept on a retry)
+    const materialRequest = useRef<{ key: string; id: string } | null>(null);
     const addMaterialRequest = async (materialsToAdd: MaterialEntry[], message: string) => {
 
         // Prevent duplicate submissions
@@ -4401,11 +4405,17 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
             }
 
             // Make API call with user details in headers
+            // One request id for one submit, kept when it is tried again after no answer or a server
+            // error: the server then saves the materials once. A new list gets a new id.
+            const submitKey = JSON.stringify(formattedMaterials);
+            if (materialRequest.current?.key !== submitKey) materialRequest.current = { key: submitKey, id: newRequestId('material') };
             const res = await apiClient.post(`/api/material`, formattedMaterials, {
                 headers: {
-                    ...(userDetails && { 'x-user-details': JSON.stringify(userDetails) })
+                    ...(userDetails && { 'x-user-details': JSON.stringify(userDetails) }),
+                    'x-request-id': materialRequest.current.id,
                 }
             });
+            materialRequest.current = null;
 
             const responseData = res.data as any;
             reportLedgerResult(responseData?.partnershipLedger);
@@ -4533,6 +4543,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
 
         } catch (error) {
             console.error("Material request error:", error);
+            // The server refused it and saved nothing: the next try is a new request
+            if (!keepRequestId((error as { response?: { status?: number } })?.response?.status)) materialRequest.current = null;
 
             // ✅ FIXED: More defensive check for error object
             const hasResponse = error && typeof error === 'object' && 'response' in error;

@@ -5,6 +5,7 @@ import { UNIT_OPTIONS } from './constants';
 import { sharedStyles } from './styles';
 import { MaterialFormData } from './types';
 import { Colors, themed } from '@/constants/theme';
+import { vendorChoices } from '@/utils/payeeAccount';
 
 interface MaterialDetailsFormProps {
   formData: MaterialFormData;
@@ -35,6 +36,11 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
       return lower.includes(currentVendor) && lower !== currentVendor;
     })
     .slice(0, 6);
+
+  // A typed name that no known vendor has: it will become a new vendor
+  const newVendorName = vendorChoices(vendorSuggestions.map((name) => ({ id: name, name })), formData.contractor_name || '').canAdd
+    ? (formData.contractor_name || '').trim()
+    : '';
 
   // Check if current unit is a custom value (not in predefined options)
   React.useEffect(() => {
@@ -236,6 +242,16 @@ const MaterialDetailsForm: React.FC<MaterialDetailsFormProps> = ({
           returnKeyType="done"
           autoCapitalize="words"
         />
+
+        {/* A name that is not in the list is added as a new vendor when the purchase is saved */}
+        {newVendorName && (
+          <View style={styles.vendorOptionContent}>
+            <Ionicons name="add-circle-outline" size={16} color={Colors.textSecondary} />
+            <Text style={[sharedStyles.dropdownItemText, { color: Colors.textSecondary }]}>
+              {`"${newVendorName}" will be added as a new vendor`}
+            </Text>
+          </View>
+        )}
 
         {/* Existing-vendor suggestions */}
         {showVendorSuggestions && filteredVendors.length > 0 && (

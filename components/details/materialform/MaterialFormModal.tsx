@@ -28,6 +28,7 @@ import PaymentStep, { PaymentStatus } from './PaymentStep';
 import ProgressIndicator from './ProgressIndicator';
 import ReviewPurposeStep from './ReviewPurposeStep';
 import { CustomSpec, InternalMaterial, MaterialFormData } from './types';
+import { fetchPayeesPage } from '@/functions/payments';
 import { getClientId } from '@/functions/clientId';
 import { PaidBy } from '@/functions/partnership';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
@@ -153,9 +154,20 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
       try {
         const clientId = await getClientId();
         if (!clientId) return;
-        const res = await apiClient.get(`/api/materialActivity/contractors?clientId=${clientId}`);
-        if (!cancelled && res.data && res.data.success !== false) {
-          setVendorSuggestions(res.data.data || []);
+        // The vendor list of the payments plan (every vendor, shops and others), plus the names
+        // the old list knows; either one failing leaves the other.
+        const [vendors, names] = await Promise.all([
+          fetchPayeesPage({ clientId, type: 'vendor', limit: 100 }).then((p) => p.items.map((v) => v.name)).catch(() => [] as string[]),
+          apiClient.get(`/api/materialActivity/contractors?clientId=${clientId}`).then((r) => (r.data && r.data.success !== false ? (r.data.data as string[]) || [] : [])).catch(() => [] as string[]),
+        ]);
+        if (!cancelled) {
+          const seen = new Set<string>();
+          setVendorSuggestions([...vendors, ...names].filter((n) => {
+            const key = String(n).trim().toLowerCase();
+            if (!key || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          }));
         }
       } catch (err: any) {
         // 404 / no contractors yet → leave suggestions empty (graceful, like notification.tsx)

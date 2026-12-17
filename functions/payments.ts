@@ -1,6 +1,10 @@
 import apiClient from '@/utils/axiosConfig';
+import type { SheetResult } from '@/components/payments/RecordPaymentSheet';
+import { reportLedgerResult } from '@/functions/partnership';
+import { materialPaymentBody, type SheetInput } from '@/utils/recordPayment';
+import { answerWarnings, isNoAnswer, PAYMENT_UNKNOWN_MESSAGE, serverMessage } from '@/utils/serverMessage';
 import type { MaterialPurchasesAnswer } from '@/utils/materialPurchases';
-import type { OtherCostRow, OverviewAnswer, PageOf, PayeeRow, PaymentRow } from '@/utils/payments';
+import type { OtherCostRow, OverviewAnswer, PageOf, PayeeAccount, PayeeRow, PaymentRow } from '@/utils/payments';
 
 // Payments screens. API: GET /api/material/purchases (payments plan, Step 6).
 
@@ -73,4 +77,37 @@ export const loadAllPages = async <T>(fetchPage: (page: number) => Promise<PageO
         if (!result.hasMore) break;
     }
     return items;
+};
+
+/** One vendor's account: balance, dues by site, materials, bills and payments (pages start at 1) */
+export const fetchPayeeAccount = async (id: string, params: { billPage?: number; paymentPage?: number; limit?: number } = {}): Promise<PayeeAccount> =>
+    unwrap<PayeeAccount>(await apiClient.get(`/api/payees/${id}`, { params }));
+
+/** Owner or admin: join this vendor into another; its bills and payments move over */
+export const mergePayee = async (id: string, mergeInto: string): Promise<void> => {
+    await apiClient.patch(`/api/payees/${id}`, { mergeInto });
+};
+
+/** Owner or admin: fix the name, phone or UPI id */
+export const editPayee = async (id: string, body: { name?: string; phone?: string; upiId?: string }): Promise<void> => {
+    await apiClient.patch(`/api/payees/${id}`, body);
+};
+
+/**
+ * Pays a vendor's stock batches of one site through the material payment route (it also keeps the
+ * old paid amounts that older apps read). Answers the way the Record payment sheet wants it.
+ */
+export const payBatches = async (clientId: string, projectId: string, batchIds: string[], input: SheetInput): Promise<SheetResult> => {
+    try {
+        const res = await apiClient.post('/api/material/payment', materialPaymentBody(clientId, projectId, batchIds, input, !!input.paidBy));
+        const data = res.data as { success?: boolean; message?: string; data?: { partnershipLedger?: unknown } };
+        if (data?.success) {
+            reportLedgerResult(data.data?.partnershipLedger as never);
+            return { ok: true, message: data.message || 'Payment recorded.', warnings: answerWarnings(data) };
+        }
+        return { ok: false, message: serverMessage({ data }, 'Failed to record payment.'), status: 400 };
+    } catch (e) {
+        if (isNoAnswer(e)) return { ok: false, message: PAYMENT_UNKNOWN_MESSAGE };
+        return { ok: false, message: serverMessage(e, 'Failed to record payment.'), status: (e as { response?: { status?: number } })?.response?.status ?? 500 };
+    }
 };
