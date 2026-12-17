@@ -43,7 +43,11 @@ const ALL_PERMISSIONS = [
     { key: 'addMaterialUsage', label: 'Record Material Use', icon: 'construct-outline' },
     { key: 'addOtherCost', label: 'Add Other Costs', icon: 'cash-outline' },
     { key: 'addEquipmentCost', label: 'Add Equipment Costs', icon: 'hardware-chip-outline' },
-    { key: 'contractor', label: 'Manage Contractors', icon: 'people-outline' },
+    // Opens the contractor's own Labors screen; contractors get it automatically
+    { key: 'contractor', label: 'Contractor Labor Screen', icon: 'people-outline' },
+    // Add, change and pay contracts (payments plan D4). Off until the owner or an admin turns it on;
+    // never covers the staff member's own contract
+    { key: 'manageContractors', label: 'Manage Contractors', icon: 'briefcase-outline' },
     { key: 'generateReport', label: 'Generate Reports', icon: 'bar-chart-outline' },
     // Without it, material orders go to an admin for approval (vendor plan step 24)
     { key: 'placeOrders', label: 'Place Orders', icon: 'cart-outline' },

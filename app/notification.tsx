@@ -7,6 +7,7 @@ import { domain } from '@/lib/domain';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import apiClient from '@/utils/axiosConfig';
+import { contractAmountsHidden } from '@/utils/contractAccess';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -1807,6 +1808,8 @@ const NotificationPage: React.FC = () => {
         if (Array.isArray(contractorsList)) {
             contractorsList.forEach((contractor) => {
                 if (!isAllowedProject(contractor.projectId)) return;
+                // No amounts for this user: no balance to warn about
+                if (contractAmountsHidden(contractor)) return;
                 const totalAmt = contractor.totalAmount || contractor.usedAmount || 0;
                 const paidAmt = contractor.totalPaid || 0;
                 const pendingBal = totalAmt - paidAmt;

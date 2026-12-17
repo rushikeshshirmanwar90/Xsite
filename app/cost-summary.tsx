@@ -4,6 +4,7 @@ import { getClientId } from '@/functions/clientId';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, useUser } from '@/hooks/useUser';
 import apiClient from '@/utils/axiosConfig';
+import { contractAmountsHidden } from '@/utils/contractAccess';
 import ReportSheet from '@/components/ReportSheet';
 import {
   createCostReport,
@@ -383,7 +384,9 @@ const CostSummary = () => {
       const list: any[] = (res.data as any)?.data || [];
       setContractorList(list);
 
+      // Contracts whose amounts this user may not see add nothing and show nothing
       const rows: BreakdownRow[] = list
+        .filter((c) => !contractAmountsHidden(c))
         .map((c) => {
           const s = c.staffId;
           const staffName = s && typeof s === 'object'

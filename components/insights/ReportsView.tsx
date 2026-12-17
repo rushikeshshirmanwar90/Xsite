@@ -6,6 +6,7 @@ import { getClientId } from '@/functions/clientId';
 import { useUser } from '@/hooks/useUser';
 import type { Project } from '@/types/project';
 import apiClient from '@/utils/axiosConfig';
+import { contractAmountsHidden } from '@/utils/contractAccess';
 import { shareContractorReport } from '@/utils/contractorReport';
 import { exportAllProjectsToExcel, exportProjectMaterialsToExcel } from '@/utils/excelExport';
 import { fetchMaterialStockRows } from '@/utils/materialStockReport';
@@ -205,7 +206,10 @@ const ReportsScreen: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =
                     const res = await apiClient.get('/api/contractor', {
                         params: { projectId, includeCompleted: true },
                     });
-                    const contractors = (res.data as any)?.data || [];
+                    // A report needs amounts: contracts whose amounts this user may not see are left out
+                    const all = (res.data as any)?.data || [];
+                    const contractors = all.filter((c: any) => !contractAmountsHidden(c));
+                    if (all.length > 0 && contractors.length === 0) return 'Contractor amounts are shown to the owner, admins and partners.';
                     if (contractors.length === 0) return `No contractors have been added to ${projectName} yet.`;
                     const savedTo = await shareContractorReport(contractors, projectName);
                     if (savedTo) Alert.alert('Report ready', `PDF saved to: ${savedTo}`);

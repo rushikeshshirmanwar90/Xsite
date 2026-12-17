@@ -2,6 +2,7 @@ import { Colors, themed } from '@/constants/theme';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { isAdmin, useUser } from '@/hooks/useUser';
 import apiClient from '@/utils/axiosConfig';
+import { contractAmountsHidden } from '@/utils/contractAccess';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -245,6 +246,8 @@ const ContractorDetails = () => {
     }
 
     // ── Figures ────────────────────────────────────────────────────────────────
+    // Staff who may not see amounts get none at all: no ₹0, no ₹NaN (payments plan, D4)
+    const amountsHidden = contractAmountsHidden(contractor);
     const contractAmount = Number(contractor.totalAmount || 0);
     const paid = Number(contractor.totalPaid || 0);
     const workDone = Number(contractor.usedAmount || 0);
@@ -296,6 +299,9 @@ const ContractorDetails = () => {
             ) : null}
           </View>
 
+          {amountsHidden ? (
+            <Text style={styles.cardFootnote}>Amounts are shown to the owner, admins and partners.</Text>
+          ) : (<>
           <View
             style={styles.progressTrack}
             accessible
@@ -330,6 +336,7 @@ const ContractorDetails = () => {
               </View>
             </View>
           </View>
+          </>)}
         </View>
 
         {/* ── Payment promised for a later date ─────────────────────────────── */}
@@ -353,6 +360,7 @@ const ContractorDetails = () => {
         )}
 
         {/* ── Work done against payments ─────────────────────────────────────── */}
+        {!amountsHidden && (<>
         <SectionHeading title="Work" />
         <View style={styles.card}>
           <InfoRow first label="Work Done" value={fmtCurrency(workDone)} largeText={largeText} />
@@ -364,6 +372,7 @@ const ContractorDetails = () => {
           />
           <Text style={styles.cardFootnote}>Unpaid work is work done that hasn&apos;t been paid for yet.</Text>
         </View>
+        </>)}
 
         {/* ── Contract terms ─────────────────────────────────────────────────── */}
         <SectionHeading title="Contract" />
@@ -416,6 +425,7 @@ const ContractorDetails = () => {
         )}
 
         {/* ── Payment history, newest first ──────────────────────────────────── */}
+        {!amountsHidden && (<>
         <SectionHeading
           title="Payments"
           trailing={payments.length > 0 ? `${payments.length} · ${fmtCurrency(paid)}` : undefined}
@@ -445,6 +455,7 @@ const ContractorDetails = () => {
             })
           )}
         </View>
+        </>)}
       </ScrollView>
     );
   };

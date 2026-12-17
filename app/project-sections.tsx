@@ -18,6 +18,7 @@ import LinkCustomerModal, { type LinkCustomerTarget } from '@/components/custome
 import { linkErrorMessage, unlinkCustomer } from '@/services/customerLinkService';
 import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
+import { contractAmountsHidden } from '@/utils/contractAccess';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PDFReportGenerator } from '@/utils/pdfReportGenerator';
 import { contractorDisplayName, shareContractorReport } from '@/utils/contractorReport';
@@ -676,7 +677,8 @@ const ProjectSections = () => {
           const res = await apiClient.get('/api/contractor', {
             params: { projectId: id as string, includeCompleted: true },
           });
-          setContractorList((res.data as any).data || []);
+          // A report needs amounts: contracts whose amounts this user may not see are left out
+          setContractorList(((res.data as any).data || []).filter((c: any) => !contractAmountsHidden(c)));
         } catch {
           setContractorList([]);
         } finally {

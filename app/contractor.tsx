@@ -30,6 +30,8 @@ import PaidByPicker from '@/components/partnership/PaidByPicker';
 import { PaidBy, reportLedgerResult } from '@/functions/partnership';
 import { invalidateProjectPartnership, useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { Colors, themed } from '@/constants/theme';
+import { isAdmin, useUser } from '@/hooks/useUser';
+import { canManageContract, contractAmountsHidden, mayManageContracts } from '@/utils/contractAccess';
 
 interface LaborEntry {
   _id: string;
@@ -77,6 +79,17 @@ export default function ContractorScreen() {
   const [paidByChoice, setPaidBy] = useState<PaidBy | null>(null);
   const [paidByError, setPaidByError] = useState('');
   const paidBy = paidByChoice ?? partnershipInfo.defaultPaidBy;
+
+  // Who may add, change, pay or delete contracts here (payments plan, D4).
+  // The server checks it too; this only hides what can't be used.
+  const { user } = useUser();
+  const contractUser = {
+    isAdmin: isAdmin(user),
+    isPartnerOnProject: !!partnershipInfo.myPartner,
+    permissions: (user as { permissions?: string[] } | null)?.permissions,
+    staffId: user && 'role' in user ? user._id : null,
+  };
+  const canAddContracts = mayManageContracts(contractUser);
   
 
   // Report generator state
@@ -350,6 +363,8 @@ export default function ContractorScreen() {
   };
 
   const renderContractCard = (item: any) => {
+    const amountsHidden = contractAmountsHidden(item);
+    const canManage = canManageContract(item, contractUser);
     const totalPaid = item.totalPaid || 0;
     const remaining = item.totalAmount - totalPaid;
     const percentPaid = item.totalAmount > 0 ? Math.min(100, Math.max(0, (totalPaid / item.totalAmount) * 100)) : 0;
@@ -378,16 +393,20 @@ export default function ContractorScreen() {
               </Text>
             </View>
           </View>
-          <View style={cStyles.actionIcons}>
-            <TouchableOpacity onPress={() => handleEditContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="pencil-outline" size={17} color={Colors.textTertiary} />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => handleDeleteContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-              <Ionicons name="trash-outline" size={17} color={Colors.textTertiary} />
-            </TouchableOpacity>
-          </View>
+          {canManage && (
+            <View style={cStyles.actionIcons}>
+              <TouchableOpacity onPress={() => handleEditContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Edit contract">
+                <Ionicons name="pencil-outline" size={17} color={Colors.textTertiary} />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => handleDeleteContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Delete contract">
+                <Ionicons name="trash-outline" size={17} color={Colors.textTertiary} />
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
 
+        {/* Amounts are shown only to those allowed to see them: then no amount at all, never ₹0 */}
+        {amountsHidden ? null : (<>
         {/* Progress bar */}
         <View style={cStyles.progressWrap}>
           <View style={cStyles.progressTrack}>
@@ -415,6 +434,7 @@ export default function ContractorScreen() {
             </Text>
           </View>
         </View>
+        </>)}
 
         {/* Payment commitment — overdue is red; pending/reminded is a quieter amber note */}
         {item.commitment?.status === 'overdue' && (
@@ -434,7 +454,8 @@ export default function ContractorScreen() {
           </View>
         )}
 
-        {/* Action button */}
+        {/* Action button: payments and work logs (no payments to show when amounts are hidden) */}
+        {!amountsHidden && (
         <TouchableOpacity
           style={[cStyles.actionBtn, { backgroundColor: isActive ? Colors.primary : Colors.fill }]}
           onPress={() => handleManagePress(item)}
@@ -445,14 +466,17 @@ export default function ContractorScreen() {
           </Text>
           <Ionicons name="arrow-forward" size={15} color={isActive ? Colors.onPrimary : Colors.textTertiary} />
         </TouchableOpacity>
+        )}
 
         {/* Outstanding amount */}
+        {!amountsHidden && (
         <View style={cStyles.outstandingRow}>
           <Text style={cStyles.outstandingLabel}>Outstanding</Text>
           <Text style={[cStyles.outstandingAmount, { color: outstanding > 0 ? Colors.warningText : Colors.successText }]}>
             {formatCurrency(outstanding)}
           </Text>
         </View>
+        )}
       </View>
     );
   };
@@ -781,7 +805,7 @@ export default function ContractorScreen() {
         sectionId={sectionId}
         onShowSectionPrompt={() => { }}
         hideSection={true}
-        onReportPress={contractors.length > 0 ? () => setShowContractorPicker(true) : undefined}
+        onReportPress={contractors.length > 0 && !contractors.some(contractAmountsHidden) ? () => setShowContractorPicker(true) : undefined}
       />
 
       {/* Page heading row — fixed above the list so it never scrolls away */}
@@ -789,17 +813,19 @@ export default function ContractorScreen() {
         <View style={{ flex: 1 }}>
           <Text style={pageBannerStyles.headingTitle}>Contractor Management</Text>
         </View>
-        <TouchableOpacity
-          style={pageBannerStyles.addBtn}
-          activeOpacity={0.75}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            setShowAddModal(true);
-          }}
-        >
-          <Ionicons name="add" size={17} color={Colors.onPrimary} />
-          <Text style={pageBannerStyles.addBtnText}>Add Contractor</Text>
-        </TouchableOpacity>
+        {canAddContracts && (
+          <TouchableOpacity
+            style={pageBannerStyles.addBtn}
+            activeOpacity={0.75}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              setShowAddModal(true);
+            }}
+          >
+            <Ionicons name="add" size={17} color={Colors.onPrimary} />
+            <Text style={pageBannerStyles.addBtnText}>Add Contractor</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Main List */}
@@ -901,15 +927,17 @@ export default function ContractorScreen() {
                       <Ionicons name="download-outline" size={14} color={Colors.textSecondary} />
                       <Text style={mStyles.ghostBtnText}>Report</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity style={mStyles.ghostBtn} onPress={() => handleReactivateContract(selectedContractorForManage)} activeOpacity={0.7}>
-                      <Text style={mStyles.ghostBtnText}>Reactivate</Text>
-                    </TouchableOpacity>
+                    {canManageContract(selectedContractorForManage, contractUser) && (
+                      <TouchableOpacity style={mStyles.ghostBtn} onPress={() => handleReactivateContract(selectedContractorForManage)} activeOpacity={0.7}>
+                        <Text style={mStyles.ghostBtnText}>Reactivate</Text>
+                      </TouchableOpacity>
+                    )}
                   </>
-                ) : (
+                ) : canManageContract(selectedContractorForManage, contractUser) ? (
                   <TouchableOpacity style={mStyles.solidBtn} onPress={() => handleCompleteContract(selectedContractorForManage)} activeOpacity={0.7}>
                     <Text style={mStyles.solidBtnText}>Mark Complete</Text>
                   </TouchableOpacity>
-                )}
+                ) : null}
               </View>
             )}
 
@@ -957,7 +985,7 @@ export default function ContractorScreen() {
                   );
                 })()}
 
-                {selectedContractorForManage?.status !== 'completed' && (
+                {selectedContractorForManage?.status !== 'completed' && canManageContract(selectedContractorForManage, contractUser) && (
                   <TouchableOpacity
                     style={mStyles.recordBtn}
                     onPress={() => handleOpenPaymentForm(selectedContractorForManage)}

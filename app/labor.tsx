@@ -6,6 +6,7 @@ import { getSection } from '@/functions/details';
 import { PaidBy, reportLedgerResult } from '@/functions/partnership';
 import { invalidateProjectPartnership } from '@/hooks/useProjectPartnership';
 import apiClient from '@/utils/axiosConfig';
+import { contractAmountsHidden } from '@/utils/contractAccess';
 
 import { styles } from '@/style/details';
 import { Section } from '@/types/details';
@@ -505,7 +506,8 @@ const LaborPage = () => {
                     });
                 });
                 
-                setContractorContracts(arr);
+                // The amounts summary shows only contracts whose amounts this user may see
+                setContractorContracts(arr.filter((c: any) => !contractAmountsHidden(c)));
                 if (arr.length > 0) {
                     setContractorDetails(arr[0]);
                 }
