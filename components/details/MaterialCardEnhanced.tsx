@@ -1,5 +1,6 @@
 import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import { Animated, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
 import BillViewerModal from '@/components/common/BillViewerModal';
@@ -9,7 +10,9 @@ import PaidByPicker from '@/components/partnership/PaidByPicker';
 import { PaidBy, reportLedgerResult } from '@/functions/partnership';
 import { invalidateProjectPartnership, useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { BillImage, toBillPayload } from '@/utils/billUpload';
+import MaterialVendors from '@/components/payments/MaterialVendors';
 import { hasStockLeft } from '@/utils/materialCost';
+import type { PayTarget } from '@/utils/materialPurchases';
 import { answerWarnings, isNoAnswer, PAYMENT_UNKNOWN_MESSAGE, serverMessage } from '@/utils/serverMessage';
 
 /** A vendor bill photo attached to a purchase batch (see utils/billUpload). */
@@ -199,6 +202,9 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
 
     // Do Payment functionality states
     const [showPaymentModal, setShowPaymentModal] = useState(false);
+    // Set when one vendor is paid from "Bought from"; null pays every vendor's batches (the Pay on the card)
+    const [payTarget, setPayTarget] = useState<PayTarget | null>(null);
+    const router = useRouter();
     const [paymentInput, setPaymentInput] = useState('');
     const [isSubmittingPayment, setIsSubmittingPayment] = useState(false);
     // Set at once, before React re-renders, so a double tap can't send two payments.
@@ -594,9 +600,11 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
 
     // Do Payment functionality — records a vendor payment against this material's
     // outstanding balance across all of its batches (variants).
-    const handleOpenPaymentModal = () => {
+    const handleOpenPaymentModal = (target: PayTarget | null = null) => {
+        setPayTarget(target);
+        const due = target ? target.dueRupees : amountRemaining;
         // Default the input to the full outstanding amount for a quick "pay in full".
-        setPaymentInput(amountRemaining > 0 ? String(Math.round(amountRemaining)) : '');
+        setPaymentInput(due > 0 ? String(Math.round(due)) : '');
         setPaymentPaidBy(null);
         setPaymentPaidByError('');
         setShowPaymentModal(true);
@@ -608,10 +616,10 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
             Alert.alert('Invalid Amount', 'Please enter a valid payment amount greater than 0.');
             return;
         }
-        if (amount > amountRemaining + 0.01) {
+        if (amount > payDue + 0.01) {
             Alert.alert(
                 'Amount Too High',
-                `Payment cannot exceed the outstanding amount of ₹${amountRemaining.toLocaleString('en-IN')}.`
+                `Payment cannot exceed the outstanding amount of ₹${payDue.toLocaleString('en-IN')}.`
             );
             return;
         }
@@ -634,7 +642,10 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
 
             // All batches in this group; the backend applies the payment only to the
             // ones that still have an outstanding balance.
-            const materialIds = (material.variants || []).map(v => v._id).filter(Boolean);
+            // Paying one vendor: only that vendor's batches.
+            const materialIds = payTarget
+                ? payTarget.batchIds
+                : (material.variants || []).map(v => v._id).filter(Boolean);
 
             const res = await apiClient.post('/api/material/payment', {
                 projectId: currentProjectId,
@@ -937,6 +948,8 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
         ? material.amountPaid
         : (material.variants || []).reduce((sum, v) => sum + (Number(v.amountPaid) || 0), 0);
     const amountRemaining = material.amountRemaining ?? 0;
+    // What the payment modal may pay: one vendor's due, or the whole material's
+    const payDue = payTarget ? payTarget.dueRupees : amountRemaining;
 
     // Rate for the popup's cost row. From the stock left when there is some; a card whose
     // stock is all used (kept because money is still due) uses its batches' own rates.
@@ -989,15 +1002,6 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
             });
             return Object.entries(sectionTotals).map(([phaseName, qty]) => ({ phaseName, qty }));
         })();
-
-    // Which vendor(s) this available material was purchased from (e.g. "ABC Traders: 40 bags").
-    const vendorTotals: Record<string, number> = {};
-    (material.variants || []).forEach(v => {
-        if (v.contractor_name) {
-            vendorTotals[v.contractor_name] = (vendorTotals[v.contractor_name] || 0) + (Number(v.quantity) || 0);
-        }
-    });
-    const purchasedFromList = Object.entries(vendorTotals).map(([vendorName, qty]) => ({ vendorName, qty }));
 
     // Vendor bill photos for this material. Prefer the group-level list built during
     // grouping; fall back to collecting them off the variants so materials fetched
@@ -1144,7 +1148,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 {(paymentStatus === 'partial' || paymentStatus === 'unpaid') && (
                                     <TouchableOpacity
                                         style={[styles.doPaymentButton, { borderColor: paymentCfg.color }]}
-                                        onPress={handleOpenPaymentModal}
+                                        onPress={() => handleOpenPaymentModal()}
                                         activeOpacity={0.7}
                                         hitSlop={{ top: 6, bottom: 6 }}
                                         accessibilityRole="button"
@@ -1361,28 +1365,29 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 </View>
                             )}
 
-                            {/* Purchased From — which vendor(s) this available material came from.
-                                Mirrors the "Used At" section on the used tab. */}
-                            {activeTab === 'imported' && (
-                                <View style={detailStyles.usedForSection}>
-                                    <Text style={detailStyles.usedForTitle}>Purchased From</Text>
-                                    {purchasedFromList.length > 0 ? (
-                                        purchasedFromList.map(entry => (
-                                            <View key={entry.vendorName} style={detailStyles.usedForRow}>
-                                                <Ionicons name="person-outline" size={14} color={Colors.textSecondary} />
-                                                <Text style={detailStyles.usedForLabel}>{entry.vendorName}</Text>
-                                                <Text style={detailStyles.usedForValue}>{entry.qty} {material.unit}</Text>
-                                            </View>
-                                        ))
-                                    ) : (
-                                        <View style={detailStyles.usedForRow}>
-                                            <Ionicons name="information-circle-outline" size={14} color={Colors.textTertiary} />
-                                            <Text style={[detailStyles.usedForLabel, { color: Colors.textTertiary, fontStyle: 'italic' }]}>
-                                                No vendor recorded for this material
-                                            </Text>
-                                        </View>
-                                    )}
-                                </View>
+                            {/* Bought from — each vendor of this material with quantity, amount,
+                                paid and due (GET /api/material/purchases). Loads when the popup opens. */}
+                            {activeTab === 'imported' && showDetailPopup && (
+                                <MaterialVendors
+                                    projectId={currentProjectId}
+                                    material={{ name: material.name, unit: material.unit, specs: material.specs }}
+                                    hideAmounts={hidePaymentStatus}
+                                    onPay={(target) => { setShowDetailPopup(false); handleOpenPaymentModal(target); }}
+                                    onOpenAll={(vendor) => {
+                                        setShowDetailPopup(false);
+                                        router.push({
+                                            pathname: '/material-details/[id]',
+                                            params: {
+                                                id: 'purchases',
+                                                projectId: currentProjectId ?? '',
+                                                name: material.name,
+                                                unit: material.unit,
+                                                specs: JSON.stringify(material.specs ?? {}),
+                                                ...(vendor ? { vendor } : {}),
+                                            },
+                                        });
+                                    }}
+                                />
                             )}
 
                             {/* Bill / Receipt — vendor bill photos attached on the payment
@@ -1843,12 +1848,13 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             </View>
                             <View style={{ flex: 1 }}>
                                 <Text style={styles.usageMaterialName}>{material.name}</Text>
-                                <Text style={styles.usageMaterialSpecs}>Vendor payment</Text>
+                                <Text style={styles.usageMaterialSpecs}>{payTarget ? `Payment to ${payTarget.name}` : 'Vendor payment'}</Text>
                             </View>
                         </View>
 
                         {/* Payment summary */}
                         <View style={styles.paymentSummaryCard}>
+                            {!payTarget && (<>
                             <View style={styles.paymentSummaryRow}>
                                 <Text style={styles.paymentSummaryLabel}>Total Cost</Text>
                                 <Text style={styles.paymentSummaryValue}>
@@ -1862,10 +1868,11 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 </Text>
                             </View>
                             <View style={styles.paymentSummaryDivider} />
+                            </>)}
                             <View style={styles.paymentSummaryRow}>
                                 <Text style={[styles.paymentSummaryLabel, { fontWeight: '700', color: Colors.textPrimary }]}>Outstanding</Text>
                                 <Text style={[styles.paymentSummaryValue, { color: Colors.errorText, fontSize: 16 }]}>
-                                    ₹{Number(amountRemaining).toLocaleString('en-IN')}
+                                    ₹{Number(payDue).toLocaleString('en-IN')}
                                 </Text>
                             </View>
                         </View>
@@ -1884,15 +1891,15 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                         </View>
 
                         {/* Quick pay-full chip */}
-                        {amountRemaining > 0 && (
+                        {payDue > 0 && (
                             <TouchableOpacity
                                 style={styles.payFullChip}
-                                onPress={() => setPaymentInput(String(Math.round(amountRemaining)))}
+                                onPress={() => setPaymentInput(String(Math.round(payDue)))}
                                 activeOpacity={0.7}
                             >
                                 <Ionicons name="cash-outline" size={14} color={Colors.primaryText} />
                                 <Text style={styles.payFullChipText}>
-                                    Pay full · ₹{Number(amountRemaining).toLocaleString('en-IN')}
+                                    Pay full · ₹{Number(payDue).toLocaleString('en-IN')}
                                 </Text>
                             </TouchableOpacity>
                         )}
