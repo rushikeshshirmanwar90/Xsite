@@ -1,17 +1,25 @@
 import { Colors, themed } from '@/constants/theme';
 import { moneyText, shortDate, type PayeeRow } from '@/utils/payments';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface Props {
     payee: PayeeRow;
+    /** Opens the vendor's account; left out for a contractor (their screen is the contractor page) */
+    onPress?: () => void;
 }
 
-/** One vendor or contractor: what is due, what is overdue, what was paid. Read only here; accounts and Pay come in group G. */
-const PayeeListRow: React.FC<Props> = ({ payee }) => {
+/** One vendor or contractor: what is due, what is overdue, what was paid. A vendor opens its account. */
+const PayeeListRow: React.FC<Props> = ({ payee, onPress }) => {
     const { due, paid, advance, awaitingApproval } = payee.balance;
     return (
-        <View style={styles.row} accessible accessibilityLabel={`${payee.name}, due ${moneyText(due)}`}>
+        <Pressable
+            style={styles.row}
+            onPress={onPress}
+            disabled={!onPress}
+            accessibilityRole={onPress ? 'button' : undefined}
+            accessibilityLabel={`${payee.name}, due ${moneyText(due)}${onPress ? ', open account' : ''}`}
+        >
             <View style={styles.top}>
                 <Text style={styles.name} numberOfLines={1}>{payee.name}</Text>
                 <Text style={[styles.due, due === 0 && { color: Colors.successText }]}>{due > 0 ? moneyText(due) : 'Settled'}</Text>
@@ -28,7 +36,7 @@ const PayeeListRow: React.FC<Props> = ({ payee }) => {
                     {payee.nextDue ? `Pay by ${shortDate(payee.nextDue)}` : ''}
                 </Text>
             )}
-        </View>
+        </Pressable>
     );
 };
 
