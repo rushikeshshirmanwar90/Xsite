@@ -14,6 +14,7 @@ import RecordPaymentSheet, { type SheetResult } from '@/components/payments/Reco
 import { materialPaymentBody, type SheetInput } from '@/utils/recordPayment';
 import { hasStockLeft } from '@/utils/materialCost';
 import type { PayTarget } from '@/utils/materialPurchases';
+import UsedForWork from '@/components/details/UsedForWork';
 import { answerWarnings, isNoAnswer, PAYMENT_UNKNOWN_MESSAGE, serverMessage } from '@/utils/serverMessage';
 
 /** A vendor bill photo attached to a purchase batch (see utils/billUpload). */
@@ -34,6 +35,8 @@ interface MaterialVariant {
     amountPaid?: number;
     phaseId?: string;
     phaseName?: string;
+    /** What work this usage was for (Step 19): a label only */
+    work?: { type?: string; name?: string; contractorName?: string } | null;
     billingDate?: string;
     billImages?: BillImageRef[];
     materialImages?: any[];
@@ -1299,6 +1302,16 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                                 Work not recorded for this usage
                                             </Text>
                                         </View>
+                                    )}
+                                    {/* Used for: how much went to each work, and how much has no work chosen (Step 19) */}
+                                    {activeTab === 'used' && (
+                                        <UsedForWork
+                                            projectId={currentProjectId}
+                                            unit={material.unit}
+                                            variants={(material.variants || []).map(v => ({ _id: v._id, quantity: v.quantity, work: v.work }))}
+                                            pastWorks={(material.variants || []).map(v => v.work).filter(w => w?.type === 'other' && w?.name).map(w => String(w?.name))}
+                                            onChanged={onRefresh}
+                                        />
                                     )}
                                 </View>
                             )}

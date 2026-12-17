@@ -163,11 +163,20 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
                                 {w.unit === 'fixed' ? `${moneyText(w.billedQty) || '₹0'} of ${moneyText(w.amount)} billed` : `${qty(w.billedQty)} of ${qty(w.qty)} ${w.unit} billed`}  {percentLabel(w.billedQty, w.unit === 'fixed' ? w.amount : w.qty)}
                             </Text>
                             <View style={styles.track}><View style={[styles.fill, { width: `${w.percent}%` }]} /></View>
+                            {owner && w.unit !== 'fixed' && w.billedQty > 0 && (w.materialCost ?? 0) > 0 && (
+                                // Real cost of the work: the contractor's bills and the material used for it, per unit (Step 19)
+                                <Text style={styles.muted}>
+                                    Contractor {moneyText(w.billedAmount)} ({moneyText(Math.round(w.billedAmount / w.billedQty))}/{w.unit}) + material {moneyText(w.materialCost ?? 0)} ({moneyText(Math.round((w.materialCost ?? 0) / w.billedQty))}/{w.unit}) = {moneyText(w.billedAmount + (w.materialCost ?? 0))} ({moneyText(Math.round((w.billedAmount + (w.materialCost ?? 0)) / w.billedQty))}/{w.unit})
+                                </Text>
+                            )}
                             {owner && !completed && (
                                 <TouchableOpacity onPress={() => setChanging(w)} accessibilityRole="button" accessibilityLabel={`Change ${w.name}`}><Text style={styles.link}>Change rate or quantity</Text></TouchableOpacity>
                             )}
                         </View>
                     ))}
+                    {owner && (s.materialNoWork ?? 0) > 0 && (
+                        <Text style={styles.muted}>{moneyText(s.materialNoWork ?? 0)} of material used here has no work selected, so the material cost above may be low.</Text>
+                    )}
                     {owner && !completed && (
                         <TouchableOpacity onPress={() => setChanging('new')} accessibilityRole="button"><Text style={styles.link}>+ Add work</Text></TouchableOpacity>
                     )}

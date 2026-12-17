@@ -1,4 +1,5 @@
 import apiClient from '@/utils/axiosConfig';
+import type { WorkChoice, WorkInput } from '@/utils/usageWork';
 
 // Contract works and work bills (payments plan, Steps 16 to 18). Amounts are whole paise.
 // Every function throws when the request fails; the screens show the server's words.
@@ -13,9 +14,13 @@ export interface ContractSummary {
     advance: number;
     toBeBilled: number;
     waitingApproval: number;
+    /** paise of material used in these sections with no work chosen (owner only) */
+    materialNoWork?: number;
     works: Array<{
         id: string; name: string; unit: string; rate: number; qty: number; amount: number;
         billedQty: number; billedAmount: number; percent: number; isActive: boolean; closedQty: number;
+        /** paise of material used for this work (owner only; 0 for the contractor) */
+        materialCost?: number;
     }>;
 }
 
@@ -71,4 +76,18 @@ export const changeWorks = async (
     body: { add?: Array<Record<string, unknown>>; change?: Array<{ workItemId: string; rate?: number; qty?: number; amount?: number }>; reason?: string }
 ): Promise<void> => {
     await apiClient.patch(`/api/contractor/${contractId}/work-items`, body);
+};
+
+// ─── Material usage: "What work is this for?" (Step 19) ─────────────────────
+
+
+/** The works a usage can be for in these sections: names only (the server never sends a rate or an amount here) */
+export const fetchWorkChoices = async (projectId: string, sectionIds: string[]): Promise<WorkChoice[]> => {
+    const res = await apiClient.get('/api/contractor/works', { params: { projectId, sectionId: sectionIds.filter(Boolean).join(',') } });
+    return ((res.data as { data?: WorkChoice[] }).data ?? []) as WorkChoice[];
+};
+
+/** Add, change or clear (null) the work of a usage afterwards; the quantity and the cost never change */
+export const setUsageWork = async (usageId: string, projectId: string, work: WorkInput | null): Promise<void> => {
+    await apiClient.patch(`/api/material-usage/${usageId}/work`, { projectId, work });
 };

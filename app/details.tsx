@@ -1036,6 +1036,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                     // usage recorded before phase-tagging existed, or if untaggable)
                     phaseId: material.phaseId || undefined,
                     phaseName: material.phaseName || undefined,
+                    // What work this usage was for (Step 19): a label only
+                    work: (material as any).work || undefined,
                     createdAt: material.createdAt,
                     addedAt: material.addedAt
                 };
@@ -3064,6 +3066,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                     billAmount: (material as any).billAmount,
                     phaseId: (material as any).phaseId || undefined,
                     phaseName: (material as any).phaseName || undefined,
+                    work: (material as any).work || undefined,
                     billingDate: (material as any).billingDate || undefined,
                     billImages: (material as any).billImages || undefined,
                     commitment: (material as any).commitment || undefined,
@@ -3278,7 +3281,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
     // Handle adding material usage from the form (batch version)
     const handleAddMaterialUsage = async (
         miniSectionId: string,
-        materialUsages: { materialId: string; quantity: number }[]
+        materialUsages: { materialId: string; quantity: number; work?: unknown }[]
     ) => {
         // Prevent duplicate submissions
         if (isLoadingRef.current || isAddingMaterialUsage) {
@@ -3416,6 +3419,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
 
 
             if (responseData.success) {
+                // The work chosen was removed in the meantime: the usage is saved without it (Step 19)
+                if (responseData.workDropped) toast.info('Saved. The work you chose is no longer available, so no work is set.');
                 // Update loading message
                 toast.loading('Refreshing materials...');
 
@@ -4679,6 +4684,8 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 miniSections={miniSections}
                 projectId={projectId}
                 sectionId={sectionId}
+                sectionName={sectionName}
+                pastWorks={((materials?.used || []) as any[]).map((m) => m?.work).filter((w) => w?.type === 'other' && w?.name).map((w) => String(w.name))}
                 miniSectionCompletions={miniSectionCompletions}
             />
 
