@@ -2697,6 +2697,16 @@ const NotificationPage: React.FC = () => {
                     </>
                 ) : canViewPaymentsTab && activeTab === 'warnings' ? (
                     <View style={styles.warningsContentContainer}>
+                        <TouchableOpacity
+                            style={styles.openPaymentsLink}
+                            onPress={() => router.push('/payments' as any)}
+                            accessibilityRole="button"
+                            accessibilityLabel="Open Payments"
+                        >
+                            <Ionicons name="wallet-outline" size={16} color={Colors.primaryText} />
+                            <Text style={styles.openPaymentsLinkText}>Open Payments: what you owe, what was paid</Text>
+                            <Ionicons name="chevron-forward" size={16} color={Colors.primaryText} />
+                        </TouchableOpacity>
                         {/* Total due, with one tile per category. The tiles are the only
                             filter for this list — tap one to narrow, tap it again for all. */}
                         <View style={styles.warningSummaryCard}>
@@ -4565,6 +4575,23 @@ const styles = themed(() => (StyleSheet.create({
     },
     warningsContentContainer: {
         padding: 16,
+    },
+    openPaymentsLink: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        borderWidth: 1,
+        borderColor: Colors.primaryText,
+        borderRadius: 12,
+        paddingVertical: 10,
+        paddingHorizontal: 12,
+        marginBottom: 12,
+    },
+    openPaymentsLinkText: {
+        flex: 1,
+        fontSize: 13,
+        fontWeight: '700',
+        color: Colors.primaryText,
     },
     warningSummaryCard: {
         backgroundColor: Colors.surface,

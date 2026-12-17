@@ -738,6 +738,17 @@ const CostSummary = () => {
           <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">Cost Summary</Text>
           <Text style={styles.headerSubtitle} numberOfLines={1}>{projectName}</Text>
         </View>
+        {!!projectId && (
+          <Pressable
+            onPress={() => router.push({ pathname: '/payments', params: { projectId, projectName } } as any)}
+            style={({ pressed }) => [styles.backBtn, pressed && styles.backBtnPressed]}
+            hitSlop={4}
+            accessibilityRole="button"
+            accessibilityLabel={`Payments of ${projectName}`}
+          >
+            <Ionicons name="wallet-outline" size={22} color={Colors.textSecondary} />
+          </Pressable>
+        )}
       </View>
 
       {renderContent()}

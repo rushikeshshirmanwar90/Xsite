@@ -1039,6 +1039,17 @@ const Index: React.FC = () => {
                                 </View>
                             </Pressable>
                         )}
+                        {!bannerCollapsed && (
+                            <Pressable
+                                style={({ pressed }) => [homeStyles.urgentLink, pressed && { opacity: 0.7 }]}
+                                onPress={() => router.push('/payments' as any)}
+                                accessibilityRole="button"
+                                accessibilityLabel="Open Payments"
+                            >
+                                <Ionicons name="wallet-outline" size={15} color={Colors.warningText} />
+                                <Text style={homeStyles.urgentLinkText}>Open Payments: what you owe, what was paid</Text>
+                            </Pressable>
+                        )}
                     </View>
                 )}
 
@@ -1667,6 +1678,18 @@ const homeStyles = themed(() => (StyleSheet.create({
         color: Colors.warningText,
         fontWeight: '500',
         marginTop: 2,
+    },
+    urgentLink: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        paddingHorizontal: 14,
+        paddingBottom: 12,
+    },
+    urgentLinkText: {
+        fontSize: 13,
+        fontWeight: '700',
+        color: Colors.warningText,
     },
     urgentAction: {
         flexDirection: 'row',
