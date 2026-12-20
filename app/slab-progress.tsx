@@ -14,7 +14,7 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useRef, useState } from 'react'
 import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { toast } from 'sonner-native'
 
 type Data = { slab: Section; tracker: ConstructionTracker | null; locked: boolean }
@@ -30,6 +30,7 @@ export default function SlabProgress() {
   const sectionName = String(params.sectionName ?? '')
   const slabId = String(params.slabId ?? '')
   const { allowed, checking } = useCanTrackProgress(projectId)
+  const insets = useSafeAreaInsets()
 
   const [data, setData] = useState<Data | null>(null)
   const [failed, setFailed] = useState(false)
@@ -313,7 +314,10 @@ export default function SlabProgress() {
               </View>
             )}
           </View>
+        </ScrollView>
 
+        {/* Outside the list, so it stays at the bottom while the phases scroll */}
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, Spacing.md) }]}>
           <Pressable
             style={[styles.complete, disabled && styles.dim]}
             disabled={disabled}
@@ -323,7 +327,7 @@ export default function SlabProgress() {
             <Ionicons name={slab.isCompleted ? 'refresh' : 'checkmark-circle-outline'} size={20} color={Colors.successText} />
             <Text style={styles.completeText}>{slab.isCompleted ? 'Reopen slab' : 'Mark slab complete'}</Text>
           </Pressable>
-        </ScrollView>
+        </View>
 
         <Modal visible={!!targetStage} transparent animationType="fade" onRequestClose={() => setTarget(null)}>
           <GestureHandlerRootView style={styles.flex}>
@@ -370,7 +374,8 @@ const styles = themed(() =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: Colors.background },
     flex: { flex: 1 },
-    content: { padding: Spacing.md, paddingBottom: Spacing.xxl, gap: Spacing.md },
+    content: { padding: Spacing.md, gap: Spacing.md },
+    footer: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, borderTopWidth: 1, borderTopColor: Colors.border, backgroundColor: Colors.surface },
     banner: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs, padding: Spacing.sm, borderRadius: Radius.md, backgroundColor: Colors.successLight },
     bannerText: { ...Type.footnote, color: Colors.successText, flex: 1 },
     card: { backgroundColor: Colors.surface, borderRadius: Radius.lg, padding: Spacing.md, gap: Spacing.sm },
