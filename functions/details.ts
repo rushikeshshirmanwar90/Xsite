@@ -1,6 +1,8 @@
 import { domain } from "@/lib/domain";
 import { Section } from "@/types/details";
 import apiClient from "@/utils/axiosConfig";
+import { getClientId } from "@/functions/clientId";
+import { sortSlabs } from "@/utils/workProgress";
 // Remove direct service import - we'll use callback pattern
 // import SimpleNotificationService from '@/services/SimpleNotificationService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -22,6 +24,47 @@ export const getSection = async (sectionId: string): Promise<Section[]> => {
     } catch (error) {
         console.error('❌ Error fetching mini-sections:', error);
         return [];
+    }
+}
+
+// A section can be stored under more than one id (the project's section `_id` vs the
+// `sectionId` its slabs point at), so slabs are looked up under every one of them.
+// Throws when slabs can't be loaded, so an error is never shown as "no slabs".
+export const getSlabs = async (projectId: string, sectionId: string): Promise<Section[]> => {
+    let aliases = [sectionId];
+    try {
+        const clientId = await getClientId();
+        if (clientId && clientId.length === 24) {
+            const res = await apiClient.get<any>(`/api/project/${projectId}?clientId=${clientId}`);
+            const project = res.data?.project || res.data?.data?.project || res.data?.data || res.data;
+            const section = project?.section?.find((s: any) =>
+                String(s._id) === sectionId || String(s.sectionId) === sectionId
+            );
+            aliases = [...new Set([sectionId, section?._id, section?.sectionId]
+                .filter(Boolean).map(String))].filter(id => id.length === 24);
+        }
+    } catch (error) {
+        console.warn('⚠️ Failed to resolve section aliases:', error);
+    }
+
+    const lists = await Promise.all(
+        aliases.map(async (alias) => (await apiClient.get<SectionResponse>(`/api/mini-section?sectionId=${alias}`)).data.data || [])
+    );
+    const byId = new Map<string, Section>();
+    for (const slab of lists.flat()) {
+        if (slab?._id && !byId.has(slab._id)) byId.set(slab._id, slab);
+    }
+    return sortSlabs([...byId.values()]);
+}
+
+// Whether the whole section is marked complete. Row-house houses aren't project
+// sections, so a failed lookup means "not completed".
+export const isSectionCompleted = async (projectId: string, sectionId: string): Promise<boolean> => {
+    try {
+        const res = await apiClient.get<any>(`/api/completion?updateType=project-section&id=${sectionId}&projectId=${projectId}`);
+        return Boolean(res.data?.success && res.data?.data?.isCompleted);
+    } catch {
+        return false;
     }
 }
 

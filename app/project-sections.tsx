@@ -54,6 +54,7 @@ if (Platform.OS === 'android' && !(global as any).nativeFabricUIManager && UIMan
 }
 
 const OPTION_CONFIG: Record<string, { icon: string; color: string; bg: string; label: string }> = themed(() => ({
+  workProgress: { icon: 'trending-up', color: Colors.purpleText, bg: Colors.purpleLight, label: 'Work Progress' },
   material: { icon: 'construct', color: Colors.warningText, bg: Colors.warningLight, label: 'Material Used' },
   contractor: { icon: 'people', color: Colors.successText, bg: Colors.successLight, label: 'Contractor' },
   equipmentCost: { icon: 'hardware-chip', color: Colors.primaryText, bg: Colors.primaryLight, label: 'Equipment' },
@@ -549,6 +550,15 @@ const ProjectSections = () => {
     });
   };
 
+  const goToWorkProgress = (section: ProjectSection) =>
+    router.push({
+      pathname: '/work-progress',
+      params: {
+        projectId: id as string, projectName: name as string,
+        sectionId: section.sectionId || section._id, sectionName: section.name,
+      },
+    });
+
   const goToContractor = (section: ProjectSection) => {
     if (contractorId && contractorType && userId) {
       router.push({
@@ -780,8 +790,11 @@ const ProjectSections = () => {
     // Every login (owner, site engineer, supervisor, manager) can send buyers an update
     if (isRowHouseMode || isBuildingType(section.type))
       options.push({ key: 'customerUpdate', label: 'Update to Customer', icon: 'paper-plane-outline', onPress: () => goToCustomerUpdate(section) });
-    if (canSeeSectionMaterial())
+    // Same people for both: progress used to live inside Material Used
+    if (canSeeSectionMaterial()) {
+      options.push({ key: 'workProgress', label: 'Work Progress', icon: 'trending-up-outline', onPress: () => goToWorkProgress(section) });
       options.push({ key: 'material', label: 'Material Used', icon: 'construct-outline', onPress: () => openSectionMaterial(section) });
+    }
     if (hasPermission('contractor'))
       options.push({ key: 'contractor', label: contractorLabel, icon: 'people-outline', onPress: () => goToContractor(section) });
     if (hasPermission('addEquipmentCost'))
@@ -859,6 +872,7 @@ const ProjectSections = () => {
   // A row house shows the same options as a building, but each activity first
   // asks which building inside the row house it applies to.
   const ROW_HOUSE_OPTION_LABEL: Record<string, string> = {
+    workProgress: 'Work Progress',
     material: 'Material',
     contractor: contractorLabel,
     equipmentCost: 'Equipment',
@@ -871,8 +885,10 @@ const ProjectSections = () => {
     const options: SectionOption[] = [];
     // Updates go to one house's buyer, so ask which house first
     options.push({ key: 'customerUpdate', label: 'Update to Customer', icon: 'paper-plane-outline', onPress: () => openBuildingPicker(section, 'customerUpdate') });
-    if (canSeeSectionMaterial())
+    if (canSeeSectionMaterial()) {
+      options.push({ key: 'workProgress', label: 'Work Progress', icon: 'trending-up-outline', onPress: () => openBuildingPicker(section, 'workProgress') });
       options.push({ key: 'material', label: 'Material Used', icon: 'construct-outline', onPress: () => openSectionMaterial(section) });
+    }
     if (hasPermission('contractor'))
       options.push({ key: 'contractor', label: contractorLabel, icon: 'people-outline', onPress: () => openBuildingPicker(section, 'contractor') });
     if (hasPermission('addEquipmentCost'))
@@ -906,6 +922,7 @@ const ProjectSections = () => {
     if (!optionKey) return;
     switch (optionKey) {
       case 'material': handleMaterialSubOption(materialKey || 'used', building); break;
+      case 'workProgress': goToWorkProgress(building); break;
       case 'contractor': goToContractor(building); break;
       case 'equipmentCost': goToEquipment(building); break;
       case 'report': setOptionPopup({ type: 'report', section: building }); break;

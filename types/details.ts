@@ -54,6 +54,7 @@ export interface Section {
   updatedAt: string;
   __v: number;
   activePhaseId?: string;
+  isCompleted?: boolean;
 }
 
 export interface MaterialTemplate {

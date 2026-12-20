@@ -18,10 +18,12 @@ async function handleResponse<T>(res: Response): Promise<T> {
 
 export const constructionTrackerService = {
     // Each mini-section has its own tracker — fetched/created by miniSectionId, never shared.
-    async getTracker(miniSectionId: string): Promise<ConstructionTracker> {
+    // null means nothing was started yet; any other failure throws, so it isn't shown as 0%.
+    async getTracker(miniSectionId: string): Promise<ConstructionTracker | null> {
         const res = await fetch(`${BASE}?miniSectionId=${encodeURIComponent(miniSectionId)}`, {
             headers: getAuthHeaders(),
         });
+        if (res.status === 404) return null;
         return handleResponse<ConstructionTracker>(res);
     },
 

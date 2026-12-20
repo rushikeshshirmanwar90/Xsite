@@ -1,3 +1,4 @@
+import { phaseTemplate } from '@/utils/workProgress'
 import { ChartCardSkeleton } from '@/components/common/AnalyticsDashboardSkeleton';
 import { materialCost as costOf } from '@/utils/materialCost';
 import PieChart, { PieChartColors20 } from '@/components/PieChart';
@@ -372,32 +373,6 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
       isLoadingRef.current = false;
       setLoading(false);
     }
-  };
-
-  // Construction Phase Constants
-  const SLAB_WORK_SUB_PHASES = [
-    "Shuttering", "Reinforcement", "Electrical Conduits", "Plumbing Sleeves",
-    "Inspection", "Concreting", "Curing", "De-shuttering", "Completed"
-  ];
-  const FLOOR_PHASES = [
-    "Column Work", "Slab Work", "Brickwork", "Electrical Concealed", "Plumbing Concealed",
-    "Plastering", "Waterproofing", "Flooring", "Putty", "Painting",
-    "Doors & Windows", "Electrical Fixtures", "Plumbing Fixtures", "Finishing", "Completed"
-  ];
-  const FOUNDATION_PHASES = [
-    "Excavation", "PCC", "Footing Reinforcement", "Footing Concrete", "Column Starter",
-    "Plinth Beam", "Backfilling", "Compaction", "Foundation Complete"
-  ];
-  const TERRACE_PHASES = [
-    "Slab Work", "Waterproofing", "Parapet Wall", "Water Tank Work", "Solar Installation",
-    "Terrace Finishing", "Completed"
-  ];
-
-  const getPhaseNamesForSection = (sectionName: string): string[] => {
-    const lower = (sectionName || '').toLowerCase();
-    if (lower.includes("foundation")) return FOUNDATION_PHASES;
-    if (lower.includes("terrace")) return TERRACE_PHASES;
-    return FLOOR_PHASES;
   };
 
   // Enter a row house: load its buildings ("houses") and show the houses list.
@@ -938,7 +913,7 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
     const sectionAverageProgress = miniSections.length > 0
       ? Math.round(miniSections.reduce((sum, ms) => {
           const t = trackers.find(track => track.miniSectionId === ms._id);
-          return sum + (t?.overallProgress || 0);
+          return sum + (ms.isCompleted ? 100 : t?.overallProgress || 0);
         }, 0) / miniSections.length)
       : 0;
 
@@ -985,7 +960,7 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
         {miniSections.map((miniSec) => {
           const tracker = trackers.find(t => t.miniSectionId === miniSec._id);
           const isExpanded = expandedMiniSectionId === miniSec._id;
-          const progress = tracker?.overallProgress ?? 0;
+          const progress = miniSec.isCompleted ? 100 : tracker?.overallProgress ?? 0;
           
           // Get the active phase
           let activePhaseName = 'Column Work';
@@ -1010,7 +985,7 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
           const statusInfo = STATUS_META[activePhaseStatus] || STATUS_META.NOT_STARTED;
 
           // Default phases for display if tracker is not initialized in DB yet
-          const phaseNames = tracker?.phases ? tracker.phases.map((p: any) => p.name) : getPhaseNamesForSection(sectionName);
+          const phaseNames = tracker?.phases ? tracker.phases.map((p: any) => p.name) : phaseTemplate(miniSec.name);
           const phasesList = tracker?.phases || phaseNames.map((name: string, index: number) => ({
             _id: `default-${index}`,
             name,
