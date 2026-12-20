@@ -1,3 +1,4 @@
+import { costTotal, type WorkBillCost } from '@/utils/workBillCosts';
 import * as Sharing from 'expo-sharing';
 import * as IntentLauncher from 'expo-intent-launcher';
 import * as FileSystemLegacy from 'expo-file-system/legacy';
@@ -104,6 +105,7 @@ export interface ReportOptions {
     includeContractor?: boolean; // Contractor / labor report
     includeEquipment?: boolean;  // Equipment report
     includeOther?: boolean;      // Other cost report
+    workBills?: WorkBillCost[];  // Approved contractor work bills, already filtered by section and date
 }
 
 export class PDFReportGenerator {
@@ -674,7 +676,22 @@ export class PDFReportGenerator {
     }
 
     // NEW: Generate comprehensive summary page with aggregated costs
-    private generateSummaryPage(activities: MaterialActivity[], laborData: any[], equipmentData: any[], otherCostData?: any[]): string {
+    private generateWorkBillsHTML(bills: WorkBillCost[]): string {
+        const text = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        return `
+            <div style="margin-bottom: 24px;">
+                <h3 class="xr-cat"><span class="xr-dot" style="background:#6FA3D6"></span>Approved work bills (${bills.length})</h3>
+                <table class="xr-table">
+                    <thead><tr><th>Contractor</th><th>Works</th><th class="xr-r">Amount</th></tr></thead>
+                    <tbody>${bills.map((b) => `
+                        <tr><td>${text(b.type)}</td><td>${text(b.works)}</td><td class="xr-r xr-num xr-amount">${this.formatCurrency(b.totalCost)}</td></tr>`).join('')}
+                        <tr class="xr-total"><td>Total</td><td></td><td class="xr-r xr-num">${this.formatCurrency(costTotal(bills))}</td></tr>
+                    </tbody>
+                </table>
+            </div>`;
+    }
+
+    private generateSummaryPage(activities: MaterialActivity[], laborData: any[], equipmentData: any[], otherCostData?: any[], workBills: WorkBillCost[] = []): string {
         console.log('📊 ========================================');
         console.log('📊 GENERATING COMPREHENSIVE SUMMARY PAGE');
         console.log('📊 ========================================');
@@ -836,7 +853,7 @@ export class PDFReportGenerator {
         const totalLaborCost = Array.from(laborMap.values()).reduce((sum, l) => sum + l.totalCost, 0);
         const totalEquipmentCost = Array.from(equipmentMap.values()).reduce((sum, e) => sum + e.totalCost, 0);
         const totalOtherCost = Array.from(otherCostMap.values()).reduce((sum, o) => sum + o.totalCost, 0);
-        const grandTotal = totalMaterialCost + totalLaborCost + totalEquipmentCost + totalOtherCost;
+        const grandTotal = totalMaterialCost + totalLaborCost + totalEquipmentCost + totalOtherCost + costTotal(workBills);
         
         console.log('📊 ========================================');
         console.log('📊 SUMMARY TOTALS:');
@@ -854,6 +871,8 @@ export class PDFReportGenerator {
         return `
             <div style="margin-top: 20px;">
                 <div class="xr-section"><h2>Totals by item</h2><span>Everything in the period, grouped</span></div>
+
+                ${workBills.length > 0 ? this.generateWorkBillsHTML(workBills) : ''}
 
                 <!-- Material Costs Summary -->
                 ${sortedMaterials.length > 0 ? `
@@ -1112,6 +1131,13 @@ export class PDFReportGenerator {
         laborData = includeContractor ? (laborData || []) : [];
         equipmentData = includeEquipment ? (equipmentData || []) : [];
         otherCostData = includeOther ? (otherCostData || []) : [];
+        const workBills = includeContractor ? (options?.workBills ?? []) : [];
+        const totalWorkBillCost = costTotal(workBills);
+        const groupedWorkBills: Record<string, WorkBillCost[]> = {};
+        workBills.forEach((bill) => {
+            const day = this.getLocalDateString(new Date(bill.date));
+            (groupedWorkBills[day] = groupedWorkBills[day] || []).push(bill);
+        });
 
         console.log('🔍 PDF Generator - generateHTML called with:');
         console.log('  - Report mode:', reportMode);
@@ -1131,7 +1157,8 @@ export class PDFReportGenerator {
             ...Object.keys(groupedActivities),
             ...Object.keys(groupedLabor),
             ...Object.keys(groupedEquipment),
-            ...Object.keys(groupedOtherCosts)
+            ...Object.keys(groupedOtherCosts),
+            ...Object.keys(groupedWorkBills)
         ]);
         const sortedDates = Array.from(allDates).sort((a, b) => b.localeCompare(a)); // Latest first
 
@@ -1175,7 +1202,7 @@ export class PDFReportGenerator {
             return sum + (Number(oc.amount ?? oc.totalCost) || 0);
         }, 0);
 
-        const totalCost = totalMaterialCost + totalLaborCost + totalEquipmentCost + totalOtherCost;
+        const totalCost = totalMaterialCost + totalLaborCost + totalEquipmentCost + totalOtherCost + totalWorkBillCost;
 
         let periodStart = sortedDates.length > 0 ? sortedDates[sortedDates.length - 1] : '';
         let periodEnd = sortedDates.length > 0 ? sortedDates[0] : '';
@@ -1187,7 +1214,7 @@ export class PDFReportGenerator {
 
         // Key figures and "where the money went", in the same category shades
         // as the app's Cost Summary spending bar.
-        const entryCount = totalActivities + (laborData || []).length + (equipmentData || []).length + (otherCostData || []).length;
+        const entryCount = totalActivities + (laborData || []).length + (equipmentData || []).length + (otherCostData || []).length + workBills.length;
         const shortDay = (value: string) => new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
         const periodLabel = periodStart && periodEnd ? `${shortDay(periodStart)} – ${shortDay(periodEnd)}` : '';
         const periodDays = periodStart && periodEnd
@@ -1196,6 +1223,7 @@ export class PDFReportGenerator {
         const categories = [
             { label: 'Materials', note: `${importedCount} imported · ${usedCount} used${transferredCount ? ` · ${transferredCount} moved` : ''}`, amount: totalMaterialCost, shade: '#173F69', show: includeMaterial },
             { label: 'Labor', note: `${(laborData || []).length} entries`, amount: totalLaborCost, shade: '#2B5F95', show: includeContractor },
+            { label: 'Work bills', note: `${workBills.length} approved`, amount: totalWorkBillCost, shade: '#6FA3D6', show: includeContractor && workBills.length > 0 },
             { label: 'Equipment', note: `${(equipmentData || []).length} entries`, amount: totalEquipmentCost, shade: '#3A78B5', show: includeEquipment },
             { label: 'Other costs', note: `${(otherCostData || []).length} entries`, amount: totalOtherCost, shade: '#4F8BC7', show: includeOther },
         ].filter((c) => c.show);
@@ -1207,7 +1235,7 @@ export class PDFReportGenerator {
                 <div class="xr-figure xr-lead"><div class="xr-label">Total cost</div><div class="xr-value xr-num">${this.formatCurrency(totalCost)}</div>
                     ${periodLabel ? `<div class="xr-note">${periodLabel}</div>` : ''}</div>
                 <div class="xr-figure"><div class="xr-label">Entries</div><div class="xr-value xr-num">${entryCount}</div>
-                    <div class="xr-note">materials, labor, equipment, other</div></div>
+                    <div class="xr-note">materials, labor, work bills, equipment, other</div></div>
                 <div class="xr-figure"><div class="xr-label">Period</div><div class="xr-value xr-num">${periodDays ? `${periodDays} day${periodDays === 1 ? '' : 's'}` : '—'}</div>
                     <div class="xr-note">${sortedDates.length} with activity</div></div>
             </div>
@@ -1259,14 +1287,16 @@ export class PDFReportGenerator {
             const dayLaborTotal = dayLabor.reduce((sum, labor) => sum + (Number(labor.totalCost) || 0), 0);
             const dayEquipmentTotal = dayEquipment.reduce((sum, equipment) => sum + (Number(equipment.totalCost) || 0), 0);
             const dayOtherCostTotal = dayOtherCosts.reduce((sum, oc) => sum + (Number(oc.amount ?? oc.totalCost) || 0), 0);
-            const dayTotal = dayMaterialTotal + dayLaborTotal + dayEquipmentTotal + dayOtherCostTotal;
+            const dayWorkBills = groupedWorkBills[date] || [];
+            const dayTotal = dayMaterialTotal + dayLaborTotal + dayEquipmentTotal + dayOtherCostTotal + costTotal(dayWorkBills);
 
-            const totalEntries = dayActivities.length + dayLabor.length + dayEquipment.length + dayOtherCosts.length;
+            const totalEntries = dayActivities.length + dayLabor.length + dayEquipment.length + dayOtherCosts.length + dayWorkBills.length;
 
             // Build entries summary string
             const entryParts = [];
             if (dayActivities.length > 0) entryParts.push(`${dayActivities.length} material`);
             if (dayLabor.length > 0) entryParts.push(`${dayLabor.length} labor`);
+            if (dayWorkBills.length > 0) entryParts.push(`${dayWorkBills.length} work bill`);
             if (dayEquipment.length > 0) entryParts.push(`${dayEquipment.length} equipment`);
             if (dayOtherCosts.length > 0) entryParts.push(`${dayOtherCosts.length} other cost`);
             const entrySummary = entryParts.length > 0 ? `(${entryParts.join(', ')})` : '';
@@ -1289,6 +1319,8 @@ export class PDFReportGenerator {
                             </div>
                         ` : ''}
                         
+                        ${dayWorkBills.length > 0 ? this.generateWorkBillsHTML(dayWorkBills) : ''}
+
                         ${dayLabor.length > 0 ? `
                             <div style="margin-bottom: ${dayEquipment.length > 0 || dayOtherCosts.length > 0 ? '24px' : '0'};">
                                 <h3 class="xr-cat"><span class="xr-dot" style="background:#2B5F95"></span>Labor (${dayLabor.length})
@@ -1365,9 +1397,9 @@ export class PDFReportGenerator {
                 ${summaryHTML}
 
                 <!-- Comprehensive Project Cost Summary - Start on new page only if there's content -->
-                ${activities.length > 0 || (laborData && laborData.length > 0) || (equipmentData && equipmentData.length > 0) || (otherCostData && otherCostData.length > 0) ? `
+                ${activities.length > 0 || (laborData && laborData.length > 0) || (equipmentData && equipmentData.length > 0) || (otherCostData && otherCostData.length > 0) || workBills.length > 0 ? `
                     <div class="page-break"></div>
-                    ${this.generateSummaryPage(activities, laborData || [], equipmentData || [], otherCostData || [])}
+                    ${this.generateSummaryPage(activities, laborData || [], equipmentData || [], otherCostData || [], workBills)}
                 ` : ''}
 
                 ${reportMode === 'detailed' && sortedDates.length > 0 ? `

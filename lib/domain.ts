@@ -1,5 +1,5 @@
 // const rawDomain = "https://xsite.tech";
-const rawDomain = "http://10.232.157.254:8080";
+const rawDomain = "http://192.168.31.131:8080";
 
 // No trailing slash, so `${domain}/api/...` works
 export const domain = rawDomain.replace(/\/+$/, "");

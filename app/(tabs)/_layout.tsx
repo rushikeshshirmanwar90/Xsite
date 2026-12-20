@@ -39,7 +39,7 @@ const TabLayout = () => {
   // Check if user is staff - use multiple methods
   const isStaff = user?.userType === 'staff' || ('role' in (user || {}))
   // Bar for owners and admins: Home · Insights · [Add] · Team · Vendors.
-  // Staff see Home, plus Insights (reports only) when they are a project partner.
+  // Staff see Home and Profile, plus Insights (reports only) when they are a project partner.
   const showInsights = !isStaff || !!reports
 
   // Customers have their own read-only section and are never license-checked (plan D5)
@@ -129,9 +129,9 @@ const TabLayout = () => {
           name="profile"
           options={{
             title: 'Profile',
-            // Opened from the avatar on Home. Not `href: null`: expo-router sends hidden
-            // tabs back to Home, so the route stays and only its bar button is hidden.
-            tabBarItemStyle: { display: 'none' },
+            // In the bar for staff. Owners and admins open it from the avatar on Home. Not
+            // `href: null`: expo-router sends hidden tabs back to Home, so only the button is hidden.
+            tabBarItemStyle: isStaff ? undefined : { display: 'none' },
             tabBarIcon: ({ focused, color }) => (
               <TabIcon focused={focused} color={color} activeIcon="person-circle" inactiveIcon="person-circle-outline" size={iconSize(22)} />
             ),

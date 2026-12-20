@@ -20,7 +20,7 @@ import { domain } from '@/lib/domain';
 import { Colors, themed } from '@/constants/theme';
 import { hasStockLeft } from '@/utils/materialCost';
 import UsageWorkPicker, { useWorkChoices } from '@/components/details/UsageWorkPicker';
-import { usagesWithWork, type WorkInput, type WorkPick } from '@/utils/usageWork';
+import { sectionAliases, usagesWithWork, workInput, type WorkInput, type WorkPick } from '@/utils/usageWork';
 
 interface Material {
     _id?: string;
@@ -48,7 +48,7 @@ interface MaterialUsageFormProps {
     onClose: () => void;
     onSubmit: (miniSectionId: string, materialUsages: MaterialUsage[]) => void;
     availableMaterials: Material[]; // This will be used as fallback only
-    miniSections: { _id: string; name: string }[];
+    miniSections: { _id: string; name: string; sectionId?: string; mainSectionDetails?: { sectionId?: string } }[];
     projectId: string; // Add projectId to fetch all materials
     sectionId: string; // Add sectionId for filtering
     miniSectionCompletions?: { [key: string]: boolean }; // Add completion status tracking
@@ -73,12 +73,12 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
     const [selectedMiniSectionId, setSelectedMiniSectionId] = useState<string>('');
     const [selectedMaterials, setSelectedMaterials] = useState<{ [materialId: string]: string }>({});
     const [searchQuery, setSearchQuery] = useState<string>('');
-    const [currentStep, setCurrentStep] = useState<'workArea' | 'materialSelection' | 'quantity' | 'work'>('workArea');
-    // Step 4 (optional): what work the materials are for
+    const [currentStep, setCurrentStep] = useState<'workArea' | 'work' | 'materialSelection' | 'quantity'>('workArea');
+    // Step 2 (optional): what work the materials are for
     const [workAll, setWorkAll] = useState<WorkPick>(null);
     const [workEach, setWorkEach] = useState<Record<string, WorkPick>>({});
     const [workMode, setWorkMode] = useState<'all' | 'each'>('all');
-    const workChoices = useWorkChoices(projectId, [sectionId], visible && currentStep === 'work');
+    const workChoices = useWorkChoices(projectId, sectionAliases(sectionId, miniSections), visible && currentStep !== 'workArea');
     
     // State for fetching all materials
     const [allAvailableMaterials, setAllAvailableMaterials] = useState<Material[]>([]);
@@ -724,9 +724,9 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
     };
 
     const handleNextStep = () => {
-        if (currentStep === 'quantity' && canSubmitForm()) {
+        if (currentStep === 'workArea' && selectedMiniSectionId) {
             setCurrentStep('work');
-        } else if (currentStep === 'workArea' && selectedMiniSectionId) {
+        } else if (currentStep === 'work') {
             setCurrentStep('materialSelection');
         } else if (currentStep === 'materialSelection' && getSelectedMaterialsCount() > 0) {
             setCurrentStep('quantity');
@@ -741,11 +741,11 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
     };
 
     const handlePreviousStep = () => {
-        if (currentStep === 'work') {
-            setCurrentStep('quantity');
-        } else if (currentStep === 'quantity') {
+        if (currentStep === 'quantity') {
             setCurrentStep('materialSelection');
         } else if (currentStep === 'materialSelection') {
+            setCurrentStep('work');
+        } else if (currentStep === 'work') {
             setCurrentStep('workArea');
         }
     };
@@ -768,13 +768,13 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                             <View>
                                 <Text style={styles.title}>Record Material Usage</Text>
                                 <Text style={styles.subtitle}>
-                                    {currentStep === 'workArea' 
-                                        ? 'Step 1: Select work area' 
+                                    {currentStep === 'workArea'
+                                        ? 'Step 1: Select work area'
+                                        : currentStep === 'work'
+                                        ? 'Step 2: Select work (optional)'
                                         : currentStep === 'materialSelection'
-                                        ? 'Step 2: Select materials'
-                                        : currentStep === 'quantity'
-                                        ? 'Step 3: Enter quantities'
-                                        : 'Step 4: What work is this for? (optional)'
+                                        ? 'Step 3: Select materials'
+                                        : 'Step 4: Enter quantities'
                                     }
                                 </Text>
                             </View>
@@ -786,114 +786,33 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
 
                     {/* Step Indicator */}
                     <View style={styles.stepIndicator}>
-                        <TouchableOpacity 
-                            style={styles.stepContainer}
-                            onPress={() => setCurrentStep('workArea')}
-                            activeOpacity={0.7}
-                        >
-                            <View style={[
-                                styles.stepCircle, 
-                                currentStep === 'workArea' ? styles.stepCircleActive : styles.stepCircleCompleted
-                            ]}>
-                                <Text style={[
-                                    styles.stepNumber,
-                                    currentStep === 'workArea' ? styles.stepNumberActive : styles.stepNumberCompleted
-                                ]}>1</Text>
-                            </View>
-                            <Text style={[
-                                styles.stepLabel,
-                                currentStep === 'workArea' ? styles.stepLabelActive : styles.stepLabelCompleted
-                            ]}>Work Area</Text>
-                        </TouchableOpacity>
-                        
-                        <View style={[
-                            styles.stepConnector,
-                            (currentStep === 'materialSelection' || currentStep === 'quantity') ? styles.stepConnectorActive : styles.stepConnectorInactive
-                        ]} />
-                        
-                        <TouchableOpacity 
-                            style={styles.stepContainer}
-                            onPress={() => {
-                                if (selectedMiniSectionId) {
-                                    setCurrentStep('materialSelection');
-                                }
-                            }}
-                            disabled={!selectedMiniSectionId}
-                            activeOpacity={0.7}
-                        >
-                            <View style={[
-                                styles.stepCircle,
-                                currentStep === 'materialSelection' ? styles.stepCircleActive : 
-                                currentStep === 'quantity' ? styles.stepCircleCompleted : styles.stepCircleInactive
-                            ]}>
-                                <Text style={[
-                                    styles.stepNumber,
-                                    currentStep === 'materialSelection' ? styles.stepNumberActive : 
-                                    currentStep === 'quantity' ? styles.stepNumberCompleted : styles.stepNumberInactive
-                                ]}>2</Text>
-                            </View>
-                            <Text style={[
-                                styles.stepLabel,
-                                currentStep === 'materialSelection' ? styles.stepLabelActive : 
-                                currentStep === 'quantity' ? styles.stepLabelCompleted : styles.stepLabelInactive
-                            ]}>Materials</Text>
-                        </TouchableOpacity>
-
-                        <View style={[
-                            styles.stepConnector,
-                            currentStep === 'quantity' ? styles.stepConnectorActive : styles.stepConnectorInactive
-                        ]} />
-                        
-                        <TouchableOpacity 
-                            style={styles.stepContainer}
-                            onPress={() => {
-                                if (selectedMiniSectionId && getSelectedMaterialsCount() > 0) {
-                                    setCurrentStep('quantity');
-                                }
-                            }}
-                            disabled={!selectedMiniSectionId || getSelectedMaterialsCount() === 0}
-                            activeOpacity={0.7}
-                        >
-                            <View style={[
-                                styles.stepCircle,
-                                currentStep === 'quantity' ? styles.stepCircleActive : styles.stepCircleInactive
-                            ]}>
-                                <Text style={[
-                                    styles.stepNumber,
-                                    currentStep === 'quantity' ? styles.stepNumberActive : styles.stepNumberInactive
-                                ]}>3</Text>
-                            </View>
-                            <Text style={[
-                                styles.stepLabel,
-                                currentStep === 'quantity' ? styles.stepLabelActive : styles.stepLabelInactive
-                            ]}>Quantities</Text>
-                        </TouchableOpacity>
-
-                        <View style={[
-                            styles.stepConnector,
-                            currentStep === 'work' ? styles.stepConnectorActive : styles.stepConnectorInactive
-                        ]} />
-
-                        <TouchableOpacity
-                            style={styles.stepContainer}
-                            onPress={() => { if (canSubmitForm()) setCurrentStep('work'); }}
-                            disabled={!canSubmitForm()}
-                            activeOpacity={0.7}
-                        >
-                            <View style={[
-                                styles.stepCircle,
-                                currentStep === 'work' ? styles.stepCircleActive : styles.stepCircleInactive
-                            ]}>
-                                <Text style={[
-                                    styles.stepNumber,
-                                    currentStep === 'work' ? styles.stepNumberActive : styles.stepNumberInactive
-                                ]}>4</Text>
-                            </View>
-                            <Text style={[
-                                styles.stepLabel,
-                                currentStep === 'work' ? styles.stepLabelActive : styles.stepLabelInactive
-                            ]}>Work</Text>
-                        </TouchableOpacity>
+                        {([
+                            { key: 'workArea', label: 'Work Area', enabled: true },
+                            { key: 'work', label: 'Work', enabled: !!selectedMiniSectionId },
+                            { key: 'materialSelection', label: 'Materials', enabled: !!selectedMiniSectionId },
+                            { key: 'quantity', label: 'Quantities', enabled: !!selectedMiniSectionId && getSelectedMaterialsCount() > 0 },
+                        ] as const).map((step, index, steps) => {
+                            const current = steps.findIndex((x) => x.key === currentStep);
+                            const tone = index === current ? 'Active' : index < current ? 'Completed' : 'Inactive';
+                            return (
+                                <React.Fragment key={step.key}>
+                                    {index > 0 && (
+                                        <View style={[styles.stepConnector, index <= current ? styles.stepConnectorActive : styles.stepConnectorInactive]} />
+                                    )}
+                                    <TouchableOpacity
+                                        style={styles.stepContainer}
+                                        onPress={() => setCurrentStep(step.key)}
+                                        disabled={!step.enabled}
+                                        activeOpacity={0.7}
+                                    >
+                                        <View style={[styles.stepCircle, styles[`stepCircle${tone}`]]}>
+                                            <Text style={[styles.stepNumber, styles[`stepNumber${tone}`]]}>{index + 1}</Text>
+                                        </View>
+                                        <Text style={[styles.stepLabel, styles[`stepLabel${tone}`]]}>{step.label}</Text>
+                                    </TouchableOpacity>
+                                </React.Fragment>
+                            );
+                        })}
                     </View>
 
                     <ScrollView style={styles.formContainer} showsVerticalScrollIndicator={false}>
@@ -974,8 +893,24 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                     )}
                                 </View>
                             </>
+                        ) : currentStep === 'work' ? (
+                            // STEP 2: WHAT WORK IS THIS FOR? (optional)
+                            <View style={{ gap: 8, paddingBottom: 24 }}>
+                                <Text style={styles.label}>What work is this for? <Text style={styles.labelHelper}>Optional</Text></Text>
+                                <Text style={styles.labelHelper}>
+                                    {miniSections.find(m => m._id === selectedMiniSectionId)?.name ?? ''}
+                                </Text>
+                                <UsageWorkPicker
+                                    works={workChoices.works}
+                                    state={workChoices.state}
+                                    value={workAll}
+                                    onChange={setWorkAll}
+                                    pastNames={pastWorks}
+                                    placeName={sectionName}
+                                />
+                            </View>
                         ) : currentStep === 'materialSelection' ? (
-                            // STEP 2: MATERIAL SELECTION
+                            // STEP 3: MATERIAL SELECTION
                             <>
                                 {/* Header Row: Label Only (Back Button removed, use breadcrumbs) */}
                                 <View style={styles.step2HeaderRow}>
@@ -1142,7 +1077,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                 )}
                             </>
                         ) : currentStep === 'quantity' ? (
-                            // STEP 3: QUANTITY INPUT
+                            // STEP 4: QUANTITY INPUT
                             <>
 
                                 {/* Selected Section Info with Back Button */}
@@ -1312,51 +1247,35 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                         })}
                                     </View>
                                 </View>
-                            </>
-                        ) : (
-                            // STEP 4: WHAT WORK IS THIS FOR? (optional; the Record button always works)
-                            <View style={{ gap: 8, paddingBottom: 24 }}>
-                                <Text style={styles.label}>What work is this for? <Text style={styles.labelHelper}>Optional</Text></Text>
-                                <Text style={styles.labelHelper}>
-                                    {(miniSections.find(m => m._id === selectedMiniSectionId)?.name ?? '')} | {getSelectedMaterialsCount()} material{getSelectedMaterialsCount() > 1 ? 's' : ''}
-                                </Text>
-                                {workMode === 'all' ? (
-                                    <UsageWorkPicker
-                                        works={workChoices.works}
-                                        state={workChoices.state}
-                                        value={workAll}
-                                        onChange={setWorkAll}
-                                        pastNames={pastWorks}
-                                        placeName={sectionName}
-                                    />
-                                ) : (
-                                    Object.keys(selectedMaterials).map((materialId) => (
-                                        <View key={materialId} style={{ gap: 6, marginBottom: 12 }}>
-                                            <Text style={styles.label}>{allAvailableMaterials.find(m => m._id === materialId)?.name ?? 'Material'}</Text>
-                                            <UsageWorkPicker
-                                                works={workChoices.works}
-                                                state={workChoices.state}
-                                                value={workEach[materialId] ?? null}
-                                                onChange={(w) => setWorkEach((prev) => ({ ...prev, [materialId]: w }))}
-                                                pastNames={pastWorks}
-                                                placeName={sectionName}
-                                            />
-                                        </View>
-                                    ))
-                                )}
+                                {/* Different work per material (the one chosen in step 2 is the default) */}
                                 {getSelectedMaterialsCount() >= 2 && (
-                                    <TouchableOpacity
-                                        onPress={() => setWorkMode(workMode === 'all' ? 'each' : 'all')}
-                                        accessibilityRole="button"
-                                        style={{ paddingVertical: 10 }}
-                                    >
-                                        <Text style={[styles.labelHelper, { color: Colors.primaryText, fontWeight: '700' }]}>
-                                            {workMode === 'all' ? 'Use different work for each material  >' : 'Use one work for all materials  >'}
-                                        </Text>
-                                    </TouchableOpacity>
+                                    <View style={{ gap: 8, paddingBottom: 24 }}>
+                                        <TouchableOpacity
+                                            onPress={() => setWorkMode(workMode === 'all' ? 'each' : 'all')}
+                                            accessibilityRole="button"
+                                            style={{ paddingVertical: 10 }}
+                                        >
+                                            <Text style={[styles.labelHelper, { color: Colors.primaryText, fontWeight: '700' }]}>
+                                                {workMode === 'all' ? 'Use different work for each material  >' : 'Use one work for all materials  >'}
+                                            </Text>
+                                        </TouchableOpacity>
+                                        {workMode === 'each' && Object.keys(selectedMaterials).map((materialId) => (
+                                            <View key={materialId} style={{ gap: 6, marginBottom: 12 }}>
+                                                <Text style={styles.label}>{allAvailableMaterials.find(m => m._id === materialId)?.name ?? 'Material'}</Text>
+                                                <UsageWorkPicker
+                                                    works={workChoices.works}
+                                                    state={workChoices.state}
+                                                    value={materialId in workEach ? workEach[materialId] : workAll}
+                                                    onChange={(w) => setWorkEach((prev) => ({ ...prev, [materialId]: w }))}
+                                                    pastNames={pastWorks}
+                                                    placeName={sectionName}
+                                                />
+                                            </View>
+                                        ))}
+                                    </View>
                                 )}
-                            </View>
-                        )}
+                            </>
+                        ) : null}
                     </ScrollView>
 
                     {/* Footer Buttons */}
@@ -1379,13 +1298,27 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                     disabled={!selectedMiniSectionId}
                                 >
                                     <Text style={styles.nextButtonText}>
-                                        {selectedMiniSectionId ? 'Continue to Materials' : 'Select Work Area First'}
+                                        {selectedMiniSectionId ? 'Continue to Work' : 'Select Work Area First'}
                                     </Text>
                                     <Ionicons name="arrow-forward" size={20} color={Colors.onPrimary} />
                                 </TouchableOpacity>
                             </>
+                        ) : currentStep === 'work' ? (
+                            // Step 2 Footer (Work; optional, so never blocked)
+                            <>
+                                <TouchableOpacity
+                                    style={styles.backButtonIcon}
+                                    onPress={handlePreviousStep}
+                                >
+                                    <Ionicons name="arrow-back" size={24} color={Colors.textSecondary} />
+                                </TouchableOpacity>
+                                <TouchableOpacity style={styles.nextButtonLarge} onPress={handleNextStep} activeOpacity={0.8}>
+                                    <Text style={styles.nextButtonText}>{workInput(workAll) ? 'Continue to Materials' : 'Skip to Materials'}</Text>
+                                    <Ionicons name="arrow-forward" size={20} color={Colors.onPrimary} />
+                                </TouchableOpacity>
+                            </>
                         ) : currentStep === 'materialSelection' ? (
-                            // Step 2 Footer (Material Selection)
+                            // Step 3 Footer (Material Selection)
                             <>
                                 <TouchableOpacity
                                     style={styles.backButtonIcon}
@@ -1410,30 +1343,8 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                     <Ionicons name="arrow-forward" size={20} color={Colors.onPrimary} />
                                 </TouchableOpacity>
                             </>
-                        ) : currentStep === 'quantity' ? (
-                            // Step 3 Footer (Continue to the work step)
-                            <>
-                                <TouchableOpacity
-                                    style={styles.backButtonIcon}
-                                    onPress={handlePreviousStep}
-                                >
-                                    <Ionicons name="arrow-back" size={24} color={Colors.textSecondary} />
-                                </TouchableOpacity>
-                                <TouchableOpacity
-                                    style={[
-                                        styles.nextButtonLarge,
-                                        !canSubmitForm() && styles.nextButtonDisabled
-                                    ]}
-                                    onPress={handleNextStep}
-                                    disabled={!canSubmitForm()}
-                                    activeOpacity={0.8}
-                                >
-                                    <Text style={styles.nextButtonText}>Continue</Text>
-                                    <Ionicons name="arrow-forward" size={20} color={Colors.onPrimary} />
-                                </TouchableOpacity>
-                            </>
                         ) : (
-                            // Step 4 Footer (Submit; the work is optional)
+                            // Step 4 Footer (Quantities and submit)
                             <>
                                 <TouchableOpacity
                                     style={styles.backButtonIcon}

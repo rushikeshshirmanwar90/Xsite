@@ -1,3 +1,5 @@
+import { fetchWorkBillCosts } from '@/functions/contractWork';
+import { costsInSections, type WorkBillCost } from '@/utils/workBillCosts';
 import { domain } from '@/lib/domain';
 import { getClientId } from '@/functions/clientId';
 import { Ionicons } from '@expo/vector-icons';
@@ -527,9 +529,25 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                 // Continue without other cost data
             }
 
+            // Approved work bills: the money of contractors who log labor as counts only. A failure stops the
+            // report, so it never goes out short of them.
+            let workBills: WorkBillCost[] = [];
+            if (includedReports.contractor) {
+                workBills = await fetchWorkBillCosts(selectedProjectId);
+                if (projectSections.length > 1 && selectedSections.length > 0 && selectedSections.length < projectSections.length) {
+                    workBills = costsInSections(workBills, selectedSections, true);
+                }
+                const startDay = getLocalDateString(startDate);
+                const endDay = getLocalDateString(endDate);
+                workBills = workBills.filter((b) => {
+                    const day = getLocalDateString(new Date(b.date));
+                    return day >= startDay && day <= endDay;
+                });
+            }
+
             if (!activities || activities.length === 0) {
                 // Check if we have labor data, equipment data, or other cost data even if no material activities
-                if (laborData.length === 0 && equipmentData.length === 0 && otherCostData.length === 0) {
+                if (laborData.length === 0 && equipmentData.length === 0 && otherCostData.length === 0 && workBills.length === 0) {
                     setReportJob({
                         phase: 'error',
                         message: `Nothing was recorded for this project${selectedSections.length > 0 ? ' and these sections' : ''} between ${formatDate(startDate)} and ${formatDate(endDate)}. Close this and pick a longer date range.`,
@@ -583,6 +601,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                 includeContractor: includedReports.contractor,
                 includeEquipment: includedReports.equipment,
                 includeOther: includedReports.other,
+                workBills,
             });
             const report = await createHtmlReport({
                 html,

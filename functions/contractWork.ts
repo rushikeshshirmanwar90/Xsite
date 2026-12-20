@@ -1,3 +1,5 @@
+import type { WorkBillCost } from '@/utils/workBillCosts';
+import type { WorkDetail, WorkList } from '@/utils/workCostView';
 import apiClient from '@/utils/axiosConfig';
 import type { WorkChoice, WorkInput } from '@/utils/usageWork';
 
@@ -16,6 +18,8 @@ export interface ContractSummary {
     waitingApproval: number;
     /** paise of material used in these sections with no work chosen (owner only) */
     materialNoWork?: number;
+    /** paise of material recorded for the contract's work type as a whole (owner only) */
+    materialContract?: number;
     works: Array<{
         id: string; name: string; unit: string; rate: number; qty: number; amount: number;
         billedQty: number; billedAmount: number; percent: number; isActive: boolean; closedQty: number;
@@ -50,6 +54,18 @@ const unwrap = <T>(res: { data?: unknown }): T => {
 
 export const fetchWorkBills = async (contractId: string): Promise<{ bills: WorkBill[]; summary: ContractSummary }> =>
     unwrap(await apiClient.get(`/api/contractor/${contractId}/bills`));
+
+/** Approved work bills of a project as cost lines; none for a caller who may not see the amounts */
+export const fetchWorkBillCosts = async (projectId: string): Promise<WorkBillCost[]> =>
+    unwrap<{ costs: WorkBillCost[] }>(await apiClient.get('/api/contractor/costs', { params: { projectId } })).costs;
+
+/** The project's contractor works with their cost (owner, admin, partner on the site) */
+export const fetchWorkCosts = async (projectId: string): Promise<WorkList> =>
+    unwrap(await apiClient.get('/api/analytics/work-costs', { params: { projectId } }));
+
+/** One work: its material, each contractor's bills and attendance */
+export const fetchWorkDetail = async (projectId: string, work: string): Promise<WorkDetail> =>
+    unwrap(await apiClient.get('/api/analytics/work-costs', { params: { projectId, work } }));
 
 export const sendWorkBill = async (contractId: string, body: Record<string, unknown>): Promise<WorkBill> =>
     unwrap(await apiClient.post(`/api/contractor/${contractId}/bills`, body));

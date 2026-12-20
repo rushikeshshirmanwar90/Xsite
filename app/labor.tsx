@@ -1,5 +1,5 @@
 import Header from '@/components/details/Header';
-import LaborCardEnhanced from '@/components/details/LaborCardEnhanced';
+import LaborAttendance from '@/components/details/LaborAttendance';
 import LaborFormModal from '@/components/details/LaborFormModal';
 import { getClientId } from '@/functions/clientId';
 import { getSection } from '@/functions/details';
@@ -183,6 +183,7 @@ const LaborPage = () => {
     const [laborEntries, setLaborEntries] = useState<Labor[]>([]);
     const [loading, setLoading] = useState(false);
     const [showLaborForm, setShowLaborForm] = useState(false);
+    const [accountId, setAccountId] = useState('');
     const [isAddingLabor, setIsAddingLabor] = useState(false);
     const cardAnimations = useRef<Animated.Value[]>([]).current;
     const scrollViewRef = useRef<ScrollView>(null);
@@ -294,6 +295,9 @@ const LaborPage = () => {
                         _id: entry._id || `labor_${index}`,
                         type: entry.type,
                         category: entry.category,
+                        skillLevel: entry.skillLevel,
+                        amountHidden: entry.amountHidden,
+                        description: entry.description,
                         count: entry.count,
                         perLaborCost: entry.perLaborCost,
                         totalCost: entry.totalCost,
@@ -672,7 +676,10 @@ const LaborPage = () => {
                     const totalValue = laborEntries.reduce((sum, entry) => sum + (entry.count * entry.perLaborCost), 0);
                     const descriptions = laborEntries.map(entry => `${entry.type} (${entry.description || ''})`).join(', ');
                     
-                    const notificationDetails = `Added ${laborCount} labor ${laborCount === 1 ? 'entry' : 'entries'} worth ₹${totalValue.toLocaleString()}. Work done: ${descriptions}`;
+                    const workers = laborEntries.reduce((sum, entry) => sum + entry.count, 0);
+                    // Attendance-only entries have no value to quote
+                    const worth = totalValue > 0 ? `worth ₹${totalValue.toLocaleString()}` : `for ${workers} workers`;
+                    const notificationDetails = `Added ${laborCount} labor ${laborCount === 1 ? 'entry' : 'entries'} ${worth}. Work done: ${descriptions}`;
                     
                     const notificationSent = await sendProjectNotification({
                         projectId: projectId,
@@ -1026,6 +1033,78 @@ const LaborPage = () => {
         }
     }, [projectId, sectionId, contractorId, userId]);
 
+    // Contracts with works get the pay account; the labor entries then sit under its first tab
+    const accountContracts: any[] = contractorId ? (contractorContracts ?? []).filter((c: any) => (c.workItems ?? []).length > 0) : [];
+    const account: any = accountContracts.find((c: any) => String(c._id) === accountId) ?? accountContracts[0];
+    const sectionFilter = (
+        <View style={sectionSelectorStyles.sectionSelectorContainer}>
+            <TouchableOpacity
+                style={sectionSelectorStyles.sectionSelectorButton}
+                onPress={() => {
+                    if (miniSections.length === 0) {
+                        // Force refresh if no mini-sections
+                        setMiniSectionRefreshTrigger(prev => prev + 1);
+                    }
+                    setShowSectionModal(true);
+                }}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={`Filter by mini-section: ${getSelectedSectionName()}`}
+            >
+                <Ionicons name="filter-outline" size={16} color={Colors.textSecondary} style={{ marginRight: 8 }} />
+                <Text style={sectionSelectorStyles.sectionSelectorButtonText} numberOfLines={1}>
+                    {getSelectedSectionName()}
+                </Text>
+                <Ionicons name="chevron-down" size={16} color={Colors.textSecondary} />
+            </TouchableOpacity>
+        </View>
+    );
+    const entriesBlock = (
+        <>
+            {!!account && sectionFilter}
+                {loading ? (
+                    <View style={styles.noMaterialsContainer}>
+                        <Animated.View style={{
+                            transform: [{
+                                rotate: cardAnimations[0]?.interpolate({
+                                    inputRange: [0, 1],
+                                    outputRange: ['0deg', '360deg'],
+                                }) || '0deg'
+                            }]
+                        }}>
+                            <Ionicons name="sync" size={48} color={Colors.primaryText} />
+                        </Animated.View>
+                        <Text style={styles.noMaterialsTitle}>Loading Labor Entries...</Text>
+                        <Text style={styles.noMaterialsDescription}>
+                            Please wait while we fetch your data...
+                        </Text>
+                    </View>
+                ) : laborEntries.length > 0 ? (
+                    // Attendance register: skilled and unskilled workers for each date
+                    <LaborAttendance
+                        days={getGroupedByDate().map((d) => ({ date: d.date, label: formatDateHeader(d.date), entries: d.laborEntries }))}
+                        miniSections={miniSections}
+                    />
+                ) : (
+                    <View style={[styles.noMaterialsContainer, { marginHorizontal: 16, marginTop: 12, paddingVertical: 28, gap: 6 }]}>
+                        <Ionicons name="people-outline" size={36} color={Colors.textTertiary} />
+                        <Text style={styles.noMaterialsTitle}>
+                            {contractorId && userId 
+                                ? 'No Labor Entries Found for You' 
+                                : 'No Labor Entries Found'
+                            }
+                        </Text>
+                        <Text style={styles.noMaterialsDescription}>
+                            {contractorId && userId 
+                                ? 'No labor entries found that were added by you. Add some labor entries to get started.'
+                                : 'No labor entries found for this section. Add some labor entries to get started.'
+                            }
+                        </Text>
+                    </View>
+                )}
+        </>
+    );
+
     return (
         <SafeAreaView style={styles.container}>
             {/* ✅ ADD: Parameter validation warning */}
@@ -1065,37 +1144,12 @@ const LaborPage = () => {
                 onShowSectionPrompt={() => { }}
                 hideSection={true}
                 hideMenu={true}
-                onAddContractor={() => setShowLaborForm(true)}
+                onAddContractor={account ? undefined : () => setShowLaborForm(true)}
                 isAddingContractor={isAddingLabor}
             />
 
-            {/* Mini-Section Selector */}
-            <View style={sectionSelectorStyles.sectionSelectorContainer}>
-                <Text style={sectionSelectorStyles.sectionSelectorLabel}>
-                    Filter by Mini-Section: {miniSections.length > 0 ? `(${miniSections.length} available)` : '(No mini-sections found)'}
-                </Text>
-                
-                <TouchableOpacity
-                    style={sectionSelectorStyles.sectionSelectorButton}
-                    onPress={() => {
-                        if (miniSections.length === 0) {
-                            // Force refresh if no mini-sections
-                            setMiniSectionRefreshTrigger(prev => prev + 1);
-                        }
-                        setShowSectionModal(true);
-                    }}
-                    activeOpacity={0.7}
-                >
-                    <Text style={sectionSelectorStyles.sectionSelectorButtonText} numberOfLines={1}>
-                        {getSelectedSectionName()}
-                    </Text>
-                    <Ionicons 
-                        name="chevron-down" 
-                        size={16} 
-                        color={Colors.textSecondary} 
-                    />
-                </TouchableOpacity>
-            </View>
+            {/* The filter sits with what it filters: under the Labor tab when there is one, else here */}
+            {!account && sectionFilter}
 
             <LaborFormModal
                 visible={showLaborForm}
@@ -1117,24 +1171,46 @@ const LaborPage = () => {
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
             >
-                {/* Step 18: his works and rates, sqft done and left, approved work, paid, security held and due; he sends work bills here */}
-                {contractorId && (contractorContracts ?? []).filter((c: any) => (c.workItems ?? []).length > 0).map((c: any) => (
-                    <View key={String(c._id)} style={{ marginBottom: 16 }}>
+                {/* Step 18: his pay in a compact summary, with Labor, Rates, Bills and Payments as tabs. One contract at a time. */}
+                {account && (
+                    <View style={{ paddingTop: 12, marginBottom: 16, gap: 12 }}>
+                        {accountContracts.length > 1 && (
+                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16 }}>
+                                {accountContracts.map((c: any) => {
+                                    const chosen = String(c._id) === String(account._id);
+                                    return (
+                                        <TouchableOpacity
+                                            key={String(c._id)}
+                                            onPress={() => setAccountId(String(c._id))}
+                                            accessibilityRole="radio"
+                                            accessibilityState={{ checked: chosen }}
+                                            style={{ minHeight: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: chosen ? Colors.primaryText : Colors.border }}
+                                        >
+                                            <Text style={{ fontSize: 13, fontWeight: chosen ? '700' : '500', color: chosen ? Colors.primaryText : Colors.textSecondary }}>{c.contractType || 'Contract'}</Text>
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                            </View>
+                        )}
                         <ContractorAccount
-                            contractId={String(c._id)}
-                            contractorName={getStaffDisplayName(c)}
+                            key={String(account._id)}
+                            contractId={String(account._id)}
+                            contractorName={getStaffDisplayName(account)}
                             siteName={projectName}
                             projectId={projectId}
                             mode="own"
-                            status={c.status}
-                            payments={c.payments}
+                            status={account.status}
+                            payments={account.payments}
                             onChanged={fetchContractorDetails}
+                            laborContent={entriesBlock}
+                            onAddLabor={() => setShowLaborForm(true)}
+                            gutter={16}
                         />
                     </View>
-                ))}
+                )}
 
                 {/* Contractor Progress Cards - only shown when user is a contractor */}
-                {contractorId && contractorContracts && contractorContracts.length > 0 && (() => {
+                {contractorId && accountContracts.length === 0 && contractorContracts && contractorContracts.length > 0 && (() => {
                     const formatCurrencyLocal = (amount: number) =>
                         new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
                     
@@ -1300,79 +1376,7 @@ const LaborPage = () => {
                     });
                 })()}
 
-                {/* Labor Entries Display */}
-                {loading ? (
-                    <View style={styles.noMaterialsContainer}>
-                        <Animated.View style={{
-                            transform: [{
-                                rotate: cardAnimations[0]?.interpolate({
-                                    inputRange: [0, 1],
-                                    outputRange: ['0deg', '360deg'],
-                                }) || '0deg'
-                            }]
-                        }}>
-                            <Ionicons name="sync" size={48} color={Colors.primaryText} />
-                        </Animated.View>
-                        <Text style={styles.noMaterialsTitle}>Loading Labor Entries...</Text>
-                        <Text style={styles.noMaterialsDescription}>
-                            Please wait while we fetch your data...
-                        </Text>
-                    </View>
-                ) : laborEntries.length > 0 ? (
-                    // Display labor entries grouped by date
-                    (() => {
-                        const groupedByDate = getGroupedByDate();
-                        
-                        return groupedByDate.map((dateGroup, dateIndex) => (
-                            <View key={dateGroup.date} style={dateGroupStyles.dateGroupContainer}>
-                                {/* Date Header */}
-                                <View style={dateGroupStyles.dateHeader}>
-                                    <View style={dateGroupStyles.dateHeaderLeft}>
-                                        <Ionicons name="people-outline" size={16} color={Colors.textSecondary} />
-                                        <Text style={dateGroupStyles.materialCountText}>
-                                            {dateGroup.laborEntries.length} {dateGroup.laborEntries.length === 1 ? 'Entry' : 'Entries'}
-                                        </Text>
-                                    </View>
-                                    <View style={dateGroupStyles.dateHeaderRight}>
-                                        <Text style={dateGroupStyles.dateHeaderText}>
-                                            {formatDateHeader(dateGroup.date)}
-                                        </Text>
-                                        <Ionicons name="calendar-outline" size={16} color={Colors.textSecondary} />
-                                    </View>
-                                </View>
-
-                                {/* Labor entries for this date */}
-                                {dateGroup.laborEntries.map((labor: Labor, index: number) => (
-                                    <LaborCardEnhanced
-                                        key={`${dateGroup.date}-${labor._id}-${index}`}
-                                        labor={labor}
-                                        animation={cardAnimations[dateIndex * 10 + index] || new Animated.Value(1)}
-                                        showMiniSectionLabel={true}
-                                        miniSections={miniSections}
-                                    />
-                                ))}
-                            </View>
-                        ));
-                    })()
-                ) : (
-                    <View style={styles.noMaterialsContainer}>
-                        <Ionicons name="people-outline" size={64} color={Colors.textTertiary} />
-                        <Text style={styles.noMaterialsTitle}>
-                            {contractorId && userId 
-                                ? 'No Labor Entries Found for You' 
-                                : 'No Labor Entries Found'
-                            }
-                        </Text>
-                        <Text style={styles.noMaterialsDescription}>
-                            {contractorId && userId 
-                                ? 'No labor entries found that were added by you. Add some labor entries to get started.'
-                                : 'No labor entries found for this section. Add some labor entries to get started.'
-                            }
-                        </Text>
-                    </View>
-                )}
-
-
+                {accountContracts.length === 0 && entriesBlock}
             </ScrollView> 
 
             {/* Section Selection Modal */}
@@ -1552,44 +1556,6 @@ const LaborPage = () => {
     );
 };
 
-const dateGroupStyles = themed(() => (StyleSheet.create({
-    dateGroupContainer: {
-        marginBottom: 16,
-    },
-    dateHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        paddingHorizontal: 20,
-        paddingVertical: 12,
-        backgroundColor: Colors.background,
-        borderBottomWidth: 1,
-        borderBottomColor: Colors.border,
-    },
-    dateHeaderLeft: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-    },
-    dateHeaderRight: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-    },
-    materialCountText: {
-        fontSize: 13,
-        color: Colors.textSecondary,
-        fontWeight: '600',
-    },
-    dateHeaderText: {
-        fontSize: 13,
-        color: Colors.textPrimary,
-        fontWeight: '600',
-    },
-})));
-
-
-
 const loadingStyles = themed(() => (StyleSheet.create({
     loadingOverlay: {
         position: 'absolute',
@@ -1647,34 +1613,18 @@ const loadingStyles = themed(() => (StyleSheet.create({
 // Section Selector Styles
 const sectionSelectorStyles = themed(() => (StyleSheet.create({
     sectionSelectorContainer: {
-        paddingHorizontal: 20,
-        paddingVertical: 12,
-        backgroundColor: Colors.surface,
-        borderBottomWidth: 1,
-        borderBottomColor: Colors.borderLight,
-    },
-    sectionSelectorLabel: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: Colors.textPrimary,
-        marginBottom: 8,
+        paddingHorizontal: 16,
+        paddingTop: 12,
     },
     sectionSelectorButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'space-between',
         paddingHorizontal: 12,
-        paddingVertical: Platform.OS === 'ios' ? 12 : 10,
         backgroundColor: Colors.surface,
-        borderRadius: Platform.OS === 'ios' ? 8 : 6,
+        borderRadius: 10,
         borderWidth: 1,
         borderColor: Colors.border,
-        minHeight: Platform.OS === 'ios' ? 44 : 40,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2,
-        elevation: 1,
+        minHeight: 44,
     },
     sectionSelectorButtonText: {
         flex: 1,

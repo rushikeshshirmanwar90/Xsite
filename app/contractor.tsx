@@ -1,3 +1,7 @@
+import { fetchWorkBillCosts } from '@/functions/contractWork';
+import { contractorFigures } from '@/utils/costNumbers';
+import { costsOfContract, type WorkBillCost } from '@/utils/workBillCosts';
+import { showsAmount } from '@/utils/countOnly';
 import { Ionicons } from '@expo/vector-icons';
 import { ContractorListSkeleton } from '@/components/ContractorCardSkeleton';
 import React, { useEffect, useState } from 'react';
@@ -39,6 +43,7 @@ interface LaborEntry {
   category: string;
   count: number;
   perLaborCost: number;
+  amountHidden?: boolean;
   totalCost: number;
   addedAt: string;
 }
@@ -348,10 +353,11 @@ export default function ContractorScreen() {
   };
 
   const calculateOutstandingWorkValue = (contractor: any) => {
-    const usedAmount = contractor.usedAmount || 0;
-    const totalPaid = contractor.totalPaid || 0;
-    return Math.max(0, usedAmount - totalPaid);
+    // With works: what the approved bills still owe. Without: logged work less paid
+    return contractorFigures(contractor).due;
   };
+
+  const workDoneOf = (contractor: any) => (contractor.summary ? contractor.summary.approved / 100 : contractor.usedAmount || 0);
 
   // Helper function to get staff display name
   const getStaffDisplayName = (contractor: any) => {
@@ -369,7 +375,8 @@ export default function ContractorScreen() {
     const isActive = (item.status || 'active') === 'active';
     const name = getStaffDisplayName(item);
     // A contract with works: the server's numbers (due now, paid, left to bill) replace the old estimates (Step 17)
-    const sm = item.summary as { contract: number; paid: number; dueNow: number; toBeBilled: number } | undefined;
+    const sm = item.summary as { contract: number; approved: number; paid: number; dueNow: number; toBeBilled: number; waitingApproval: number } | undefined;
+    const approvedPercent = sm && sm.contract > 0 ? Math.min(100, Math.round((sm.approved / sm.contract) * 100)) : 0;
     const outstanding = sm ? sm.dueNow / 100 : calculateOutstandingWorkValue(item);
     const accentColor = isActive ? Colors.successText : Colors.textTertiary;
 
@@ -406,7 +413,36 @@ export default function ContractorScreen() {
         </View>
 
         {/* Amounts are shown only to those allowed to see them: then no amount at all, never ₹0 */}
-        {amountsHidden ? null : (<>
+        {amountsHidden ? null : sm ? (<>
+        {/* A contract with works: what is due first, then how far the work is */}
+        <View accessible accessibilityLabel={`Due now ${formatCurrency(sm.dueNow / 100)}`}>
+          <Text style={cStyles.statLabel}>Due now</Text>
+          <Text style={[cStyles.dueHero, sm.dueNow <= 0 && { color: Colors.successText }]}>{formatCurrency(sm.dueNow / 100)}</Text>
+        </View>
+        <View style={cStyles.progressWrap}>
+          <View style={cStyles.progressTrack}>
+            <View style={[cStyles.progressFill, { width: `${approvedPercent}%` as any, backgroundColor: accentColor }]} />
+          </View>
+          <Text style={cStyles.progressLabel}>{approvedPercent}% done</Text>
+        </View>
+        <View style={cStyles.statsRow}>
+          <View style={cStyles.statCol}>
+            <Text style={cStyles.statLabel}>Paid</Text>
+            <Text style={cStyles.statValue}>{formatCurrency(sm.paid / 100)}</Text>
+          </View>
+          <View style={cStyles.statDivider} />
+          <View style={cStyles.statCol}>
+            <Text style={cStyles.statLabel}>Left to bill</Text>
+            <Text style={cStyles.statValue}>{formatCurrency(sm.toBeBilled / 100)}</Text>
+          </View>
+        </View>
+        {sm.waitingApproval > 0 && (
+          <View style={cStyles.commitmentPendingRow}>
+            <Ionicons name="time-outline" size={14} color={Colors.warningText} />
+            <Text style={cStyles.commitmentPendingText} numberOfLines={1}>{formatCurrency(sm.waitingApproval / 100)} waiting for approval</Text>
+          </View>
+        )}
+        </>) : (<>
         {/* Progress bar */}
         <View style={cStyles.progressWrap}>
           <View style={cStyles.progressTrack}>
@@ -418,8 +454,8 @@ export default function ContractorScreen() {
         {/* Stats row */}
         <View style={cStyles.statsRow}>
           <View style={cStyles.statCol}>
-            <Text style={cStyles.statLabel}>{sm ? 'Left to bill' : 'Budget'}</Text>
-            <Text style={cStyles.statValue}>{formatCurrency(sm ? sm.toBeBilled / 100 : item.totalAmount)}</Text>
+            <Text style={cStyles.statLabel}>Budget</Text>
+            <Text style={cStyles.statValue}>{formatCurrency(item.totalAmount)}</Text>
           </View>
           <View style={cStyles.statDivider} />
           <View style={cStyles.statCol}>
@@ -428,9 +464,9 @@ export default function ContractorScreen() {
           </View>
           <View style={cStyles.statDivider} />
           <View style={cStyles.statCol}>
-            <Text style={cStyles.statLabel}>{sm ? 'Due now' : 'Remaining'}</Text>
-            <Text style={[cStyles.statValue, { color: (sm ? sm.dueNow : remaining) <= 0 ? Colors.successText : Colors.errorText }]}>
-              {formatCurrency(sm ? sm.dueNow / 100 : Math.max(0, remaining))}
+            <Text style={cStyles.statLabel}>Remaining</Text>
+            <Text style={[cStyles.statValue, { color: remaining <= 0 ? Colors.successText : Colors.errorText }]}>
+              {formatCurrency(Math.max(0, remaining))}
             </Text>
           </View>
         </View>
@@ -468,8 +504,8 @@ export default function ContractorScreen() {
         </TouchableOpacity>
         )}
 
-        {/* Outstanding amount */}
-        {!amountsHidden && (
+        {/* Outstanding amount (old contracts only: a contract with works shows Due now above) */}
+        {!amountsHidden && !sm && (
         <View style={cStyles.outstandingRow}>
           <Text style={cStyles.outstandingLabel}>Outstanding</Text>
           <Text style={[cStyles.outstandingAmount, { color: outstanding > 0 ? Colors.warningText : Colors.successText }]}>
@@ -516,7 +552,7 @@ export default function ContractorScreen() {
     const totalPaid = c.totalPaid || 0;
     const remainingBudget = totalBudget - totalPaid;
     if (entered > outstandingWorkValue && outstandingWorkValue > 0) {
-      return `The payment amount ${formatCurrency(entered)} exceeds the outstanding work value of ${formatCurrency(outstandingWorkValue)}.\n\nOutstanding work value is calculated as: Work Done (${formatCurrency(c.usedAmount || 0)}) - Already Paid (${formatCurrency(totalPaid)}) = ${formatCurrency(outstandingWorkValue)}`;
+      return `The payment amount ${formatCurrency(entered)} exceeds the outstanding work value of ${formatCurrency(outstandingWorkValue)}.\n\nOutstanding work value is calculated as: Work Done (${formatCurrency(workDoneOf(c))}) - Already Paid (${formatCurrency(totalPaid)}) = ${formatCurrency(outstandingWorkValue)}`;
     }
     if (entered > remainingBudget && remainingBudget > 0) {
       return `The payment amount ${formatCurrency(entered)} exceeds the remaining contract budget of ${formatCurrency(remainingBudget)}.\n\nTotal Budget: ${formatCurrency(totalBudget)}\nAlready Paid: ${formatCurrency(totalPaid)}`;
@@ -591,9 +627,9 @@ export default function ContractorScreen() {
     const byDate: Record<string, any[]> = {};
     entries.forEach(e => { const k = new Date(e.addedAt).toDateString(); (byDate[k] = byDate[k] || []).push(e); });
     return Object.entries(byDate).sort(([a],[b]) => new Date(a).getTime()-new Date(b).getTime()).map(([date, rows]) => {
-      const dayTotal = rows.reduce((s,r) => s+r.totalCost, 0);
-      return `<tr style="background:#1e293b;"><td colspan="4" style="padding:10px;color:white;font-weight:600;font-size:13px;">📅 ${fmtDate(date)} — Total: ${formatCurrency(dayTotal)}</td></tr>`
-        + rows.map(r => `<tr style="background:#f8fafc;"><td style="padding:8px;border:1px solid #e2e8f0;font-size:12px;">${r.type}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center;font-size:12px;">${r.count}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:right;font-size:12px;">${formatCurrency(r.perLaborCost)}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:right;font-weight:600;font-size:12px;">${formatCurrency(r.totalCost)}</td></tr>`).join('');
+      const dayTotal = rows.filter(showsAmount).reduce((s,r) => s+r.totalCost, 0);
+      return `<tr style="background:#1e293b;"><td colspan="4" style="padding:10px;color:white;font-weight:600;font-size:13px;">📅 ${fmtDate(date)}${dayTotal > 0 ? ` — Total: ${formatCurrency(dayTotal)}` : ''}</td></tr>`
+        + rows.map(r => `<tr style="background:#f8fafc;"><td style="padding:8px;border:1px solid #e2e8f0;font-size:12px;">${r.type}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:center;font-size:12px;">${r.count}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:right;font-size:12px;">${showsAmount(r) ? formatCurrency(r.perLaborCost) : '—'}</td><td style="padding:8px;border:1px solid #e2e8f0;text-align:right;font-weight:600;font-size:12px;">${showsAmount(r) ? formatCurrency(r.totalCost) : '—'}</td></tr>`).join('');
     }).join('');
   };
 
@@ -610,16 +646,19 @@ export default function ContractorScreen() {
 
   const baseCSS = `body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;margin:0;padding:20px;background:#fff;color:#1e293b;line-height:1.4;}table{width:100%;border-collapse:collapse;margin-bottom:16px;background:white;box-shadow:0 1px 3px rgba(0,0,0,0.1);}th{background:#374151;color:white;padding:10px 12px;text-align:left;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;}td{padding:10px;border:1px solid #e2e8f0;font-size:13px;}.no-data{text-align:center;padding:30px;color:#64748b;font-style:italic;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;margin-bottom:16px;}.section-title{font-size:15px;font-weight:700;color:#1e293b;margin:20px 0 10px 0;padding:10px 14px;background:#f1f5f9;border-left:4px solid #3A78B5;border-radius:4px;}.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}.summary-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;text-align:center;}.summary-card h3{margin:0 0 6px 0;font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;}.summary-card p{margin:0;font-size:16px;font-weight:700;color:#1e293b;}.footer{margin-top:40px;padding:16px;background:#f8fafc;border-radius:8px;text-align:center;font-size:12px;color:#64748b;}`;
 
-  const buildReportHTML = (selected: any[], laborMap: Record<string, any[]>) => {
+  const workBillsHTML = (bills: WorkBillCost[]) => !bills.length ? '' :
+    `<div class="section-title">Approved work bills</div><table><thead><tr><th>Date</th><th>Works</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${bills.map(b => `<tr><td>${fmtDate(b.date)}</td><td>${b.works.replace(/</g, '&lt;')}</td><td style="text-align:right;font-weight:600;">${formatCurrency(b.totalCost)}</td></tr>`).join('')}</tbody></table>`;
+
+  const buildReportHTML = (selected: any[], laborMap: Record<string, any[]>, workBills: WorkBillCost[]) => {
     const now = new Date().toLocaleDateString('en-IN', { weekday:'long', day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' } as any);
     const totalBudget = selected.reduce((s,c) => s+(c.totalAmount||0), 0);
     const totalPaid   = selected.reduce((s,c) => s+(c.totalPaid||0), 0);
-    const totalWork   = selected.reduce((s,c) => s+(c.usedAmount||0), 0);
+    const totalWork   = selected.reduce((s,c) => s+workDoneOf(c), 0);
 
     const contractorSections = selected.map(c => {
       const name = getStaffDisplayName(c);
       const entries = laborMap[c._id] || [];
-      const outstanding = Math.max(0, (c.usedAmount||0) - (c.totalPaid||0));
+      const outstanding = contractorFigures(c).due;
       const statusStyle = c.status==='completed' ? 'background:#dcfce7;color:#166534;' : 'background:#fef3c7;color:#92400e;';
       return `
         <div style="margin-bottom:36px;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
@@ -630,11 +669,12 @@ export default function ContractorScreen() {
           <div style="padding:16px 20px;">
             <div class="summary-grid">
               <div class="summary-card"><h3>Budget</h3><p>${formatCurrency(c.totalAmount||0)}</p></div>
-              <div class="summary-card"><h3>Work Done</h3><p>${formatCurrency(c.usedAmount||0)}</p></div>
+              <div class="summary-card"><h3>Work Done</h3><p>${formatCurrency(workDoneOf(c))}</p></div>
               <div class="summary-card"><h3>Paid</h3><p style="color:#059669;">${formatCurrency(c.totalPaid||0)}</p></div>
               <div class="summary-card"><h3>Outstanding</h3><p style="color:${outstanding>0?Colors.errorText:Colors.successText};">${formatCurrency(outstanding)}</p></div>
             </div>
             ${worksTableHTML(c)}
+            ${workBillsHTML(costsOfContract(workBills, String(c._id)))}
             <div class="section-title">Work Logs (Day-wise)</div>
             ${entries.length ? `<table><thead><tr><th>Worker Type</th><th style="text-align:center;">Count</th><th style="text-align:right;">Rate</th><th style="text-align:right;">Total</th></tr></thead><tbody>${laborRowsHTML(entries)}</tbody></table>` : '<div class="no-data">No work logs recorded.</div>'}
             <div class="section-title">Payment History</div>
@@ -670,7 +710,9 @@ export default function ContractorScreen() {
         } catch { laborMap[c._id] = []; }
       }));
 
-      const html = buildReportHTML(selected, laborMap);
+      // A failure here stops the report: it must not go out without the bills
+      const workBills = await fetchWorkBillCosts(String(projectId));
+      const html = buildReportHTML(selected, laborMap, workBills);
       const fileSlug = String(projectName || 'Project').replace(/[^a-zA-Z0-9]/g, '_');
       const uri = await printPdfToFile(html, `Contractor_Report_${fileSlug}_${new Date().toISOString().split('T')[0]}.pdf`);
 
@@ -948,9 +990,9 @@ export default function ContractorScreen() {
                           <Text style={mStyles.logWorkerType}>{item.type}</Text>
                           <Text style={mStyles.rowDate}>{formatDate(item.addedAt)}</Text>
                         </View>
-                        <Text style={mStyles.rowNote}>{item.count} workers · {formatCurrency(item.perLaborCost)} each</Text>
+                        <Text style={mStyles.rowNote}>{item.count} workers{showsAmount(item) ? ` · ${formatCurrency(item.perLaborCost)} each` : ''}</Text>
                       </View>
-                      <Text style={mStyles.rowAmount}>{formatCurrency(item.totalCost)}</Text>
+                      {showsAmount(item) && <Text style={mStyles.rowAmount}>{formatCurrency(item.totalCost)}</Text>}
                     </View>
                   )}
                 />
@@ -1045,7 +1087,7 @@ export default function ContractorScreen() {
                 const name = getStaffDisplayName(c);
                 const checked = selectedForReport.has(c._id);
                 const done = c.status === 'completed';
-                const outstanding = Math.max(0, (c.usedAmount || 0) - (c.totalPaid || 0));
+                const outstanding = contractorFigures(c).due;
                 return (
                   <TouchableOpacity
                     key={c._id}
@@ -1721,6 +1763,7 @@ const cStyles = themed(() => (StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 0.6,
   },
+  dueHero: { fontSize: 28, fontWeight: '800', color: Colors.textPrimary },
   statValue: {
     fontSize: 14,
     fontWeight: '700',

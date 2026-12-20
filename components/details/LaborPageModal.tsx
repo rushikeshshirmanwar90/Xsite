@@ -1,3 +1,4 @@
+import { showsAmount } from '@/utils/countOnly';
 import React, { useState, useEffect } from 'react';
 import {
     Modal,
@@ -21,6 +22,7 @@ interface LaborEntry {
     category: string;
     count: number;
     perLaborCost: number;
+    amountHidden?: boolean;
     totalCost: number;
     sectionId?: string;
     miniSectionId?: string;
@@ -263,18 +265,22 @@ const LaborPageModal: React.FC<LaborPageModalProps> = ({
                                                 <Text style={styles.statItemLabel}>Count</Text>
                                                 <Text style={styles.statItemValue}>{entry.count}</Text>
                                             </View>
-                                            <View style={styles.statItem}>
-                                                <Text style={styles.statItemLabel}>Per Laborer</Text>
-                                                <Text style={styles.statItemValue}>
-                                                    ₹{entry.perLaborCost.toLocaleString('en-IN')}
-                                                </Text>
-                                            </View>
-                                            <View style={styles.statItem}>
-                                                <Text style={styles.statItemLabel}>Total</Text>
-                                                <Text style={[styles.statItemValue, styles.totalCost]}>
-                                                    ₹{entry.totalCost.toLocaleString('en-IN')}
-                                                </Text>
-                                            </View>
+                                            {showsAmount(entry) && (
+                                                <>
+                                                    <View style={styles.statItem}>
+                                                        <Text style={styles.statItemLabel}>Per Laborer</Text>
+                                                        <Text style={styles.statItemValue}>
+                                                            ₹{entry.perLaborCost.toLocaleString('en-IN')}
+                                                        </Text>
+                                                    </View>
+                                                    <View style={styles.statItem}>
+                                                        <Text style={styles.statItemLabel}>Total</Text>
+                                                        <Text style={[styles.statItemValue, styles.totalCost]}>
+                                                            ₹{entry.totalCost.toLocaleString('en-IN')}
+                                                        </Text>
+                                                    </View>
+                                                </>
+                                            )}
                                         </View>
 
                                         {entry.message && (

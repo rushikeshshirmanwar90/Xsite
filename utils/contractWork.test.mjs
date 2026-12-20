@@ -40,22 +40,23 @@ test('the editor refuses a missing name, a quantity with 3 decimals, a duplicate
   assert.equal(validateEditor([{ name: 'A', unit: 'sqft', qtyText: '1', rateText: '1.5' }]), null);
 });
 
-test('a bill shows billed before, left after and the line amount', () => {
-  const lines = billLines(works.map((w, i) => (i === 0 ? { ...w, billedQty: 1000 } : w)), { w1: '1,500', w2: '2000', w3: '' });
+test('a bill is entered as money; the quantity is worked out from the rate', () => {
+  const lines = billLines(works.map((w, i) => (i === 0 ? { ...w, billedQty: 1000, billedAmount: 18_000_000 } : w)), { w1: '2,70,000', w2: '70000', w3: '' });
   assert.deepEqual(lines.map((l) => [l.id, l.qty, l.amount, l.before, l.left]), [
-    ['w1', 1500, 27_000_000, 1000, 2500],
-    ['w2', 2000, 7_000_000, 0, 10000],
+    ['w1', 1500, 27_000_000, 18_000_000, 45_000_000],
+    ['w2', 2000, 7_000_000, 0, 35_000_000],
   ]);
   assert.equal(billTotal(lines), 34_000_000);
-  assert.equal(billLines(works, { w1: '9000' })[0].over, true);
-  assert.equal(billLines(works, { w1: '5000' })[0].over, false);
+  assert.equal(billLines(works, { w1: '900180' })[0].over, true);
+  assert.equal(billLines(works, { w1: '900000' })[0].over, false);
+  assert.deepEqual(billLines(works, { w1: '1000' }).map((l) => [l.qty, l.amount]), [[5.56, 100_000]]);
 });
 
-test('the bill body sends the quantity, never an amount, for a rated work; a fixed work sends its amount', () => {
+test('the bill body sends the amount of each work', () => {
   const all = [...works, { id: 'w4', name: 'Stairs', unit: 'fixed', rate: 0, qty: 1, billedQty: 0, amount: 4_000_000 }];
-  const body = billBody(all, { w1: '1500', w4: '10,000' }, { note: ' Ground floor ', date: '2026-12-10', photos: ['u1'], requestId: 'r1' });
+  const body = billBody(all, { w1: '2,70,000', w4: '10,000' }, { note: ' Ground floor ', date: '2026-12-10', photos: ['u1'], requestId: 'r1' });
   assert.deepEqual(body, {
-    items: [{ workItemId: 'w1', qty: 1500 }, { workItemId: 'w4', amount: 1_000_000 }],
+    items: [{ workItemId: 'w1', amount: 27_000_000 }, { workItemId: 'w4', amount: 1_000_000 }],
     billDate: '2026-12-10', note: 'Ground floor', photos: ['u1'], requestId: 'r1',
   });
   assert.equal(billBody(works, {}, { requestId: 'r' }), null);

@@ -57,3 +57,22 @@ test('"Used for" groups the usage by work, with "Not selected" for the rest', ()
     { label: 'Not selected', qty: 8, unit: 'bags' },
   ]);
 });
+
+test('sectionAliases: every id the building is known by, once each', async () => {
+  const { sectionAliases } = await import('./usageWork.ts');
+  assert.deepEqual(
+    sectionAliases('a', [{ mainSectionDetails: { sectionId: 'b' } }, { sectionId: 'a' }, { sectionId: 'c' }, {}]),
+    ['a', 'b', 'c'],
+  );
+  assert.deepEqual(sectionAliases('', []), []);
+});
+
+test('usagesWithWork: per material falls back to the work chosen for all, unless cleared', async () => {
+  const { usagesWithWork } = await import('./usageWork.ts');
+  const other = (name) => ({ kind: 'other', name });
+  const out = usagesWithWork(
+    [{ materialId: 'm1' }, { materialId: 'm2' }, { materialId: 'm3' }],
+    { mode: 'each', all: other('Plaster'), each: { m2: other('Tiles'), m3: null } },
+  );
+  assert.deepEqual(out.map((u) => u.work?.name), ['Plaster', 'Tiles', undefined]);
+});

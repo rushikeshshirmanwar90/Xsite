@@ -1,4 +1,6 @@
 // Level 2: Project Sections Analytics
+import { fetchWorkBillCosts } from '@/functions/contractWork';
+import { costLines, costsInSections, costsNotIn, costTotal, WORK_BILLS_MISSING, type WorkBillCost } from '@/utils/workBillCosts';
 import AnalyticsDashboardSkeleton from '@/components/common/AnalyticsDashboardSkeleton';
 import { materialCost as costOf } from '@/utils/materialCost';
 import PieChart, { PieChartColors20 } from '@/components/PieChart';
@@ -30,6 +32,7 @@ const sortHousesAsc = <T extends { name?: string }>(list: T[]): T[] =>
 import React, { useEffect, useState } from 'react';
 import {
     ActivityIndicator,
+    Alert,
     Animated,
     ScrollView,
     StyleSheet,
@@ -37,6 +40,7 @@ import {
     TouchableOpacity,
     View
 } from 'react-native';
+import { toast } from 'sonner-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, themed } from '@/constants/theme';
 
@@ -57,6 +61,9 @@ const ProjectSectionsAnalytics: React.FC = () => {
   const materialUsed = params.materialUsed as string;
   const laborsData = params.labors as string;
   const equipmentsData = params.equipments as string; // Add equipment data
+  // Set when this screen shows the buildings of a row house: project-wide bills stay with the project
+  const drilled = params.drilled === '1';
+  const [workBills, setWorkBills] = useState<WorkBillCost[]>([]);
 
   const fadeAnim = React.useRef(new Animated.Value(0)).current;
   const colors = PieChartColors20;
@@ -264,6 +271,22 @@ const ProjectSectionsAnalytics: React.FC = () => {
       );
       setRowHouseBuildings(rhBuildingsMap);
 
+      // Approved work bills: contractors with works log labor as counts only, so their money is here
+      let bills: WorkBillCost[] = [];
+      try {
+        bills = await fetchWorkBillCosts(projectId as string);
+      } catch {
+        toast.error(WORK_BILLS_MISSING);
+      }
+      // The ids each listed section answers to; a bill in one of them is counted there
+      const sectionIdsOf = (section: any): string[] => {
+        const id = section.sectionId || section._id;
+        const buildings = isRowHouseType(section.type) ? (rhBuildingsMap[id] || []).map((b: any) => String(b.sectionId)) : [];
+        return [String(id), String(section._id), ...buildings];
+      };
+      const listedIds = parsedSections.flatMap(sectionIdsOf);
+      const billsOf = (section: any) => costTotal(costsInSections(bills, sectionIdsOf(section), false));
+
       // Calculate expenses per section from MaterialUsed + Labor + Equipment
       const sectionExpenses: SectionExpense[] = parsedSections.map((section: any) => {
         console.log(`\n🔍 Processing section: ${section.name}`);
@@ -292,7 +315,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
             })
             .reduce((sum: number, e: any) => sum + (e.totalCost || e.cost || e.amount || e.price || 0), 0);
 
-          const rhTotal = rhMaterial + rhMaterialAvailable + rhLabor + rhEquipment;
+          const rhTotal = rhMaterial + rhMaterialAvailable + rhLabor + rhEquipment + billsOf(section);
           console.log(`   - 🏘️ Row house "${section.name}" aggregated ${buildingIds.size} buildings → ₹${rhTotal}`);
           return { _id: rhId, name: section.name, type: section.type, totalExpense: rhTotal };
         }
@@ -364,7 +387,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
           0
         );
 
-        const totalExpense = materialExpense + availableMaterialExpense + laborExpense + equipmentExpense;
+        const totalExpense = materialExpense + availableMaterialExpense + laborExpense + equipmentExpense + billsOf(section);
 
         return {
           _id: section.sectionId || section._id,
@@ -390,6 +413,18 @@ const ProjectSectionsAnalytics: React.FC = () => {
           name: 'Material Stock (Available)',
           type: 'Stock',
           totalExpense: unallocatedStock,
+        });
+      }
+
+      // Bills for the whole project, or for several sections, get their own row
+      const projectBills = drilled ? [] : costsNotIn(bills, listedIds);
+      setWorkBills(projectBills);
+      if (projectBills.length > 0) {
+        sectionExpenses.push({
+          _id: 'work_bills_project',
+          name: 'Work bills (whole project)',
+          type: 'Contractor',
+          totalExpense: costTotal(projectBills),
         });
       }
 
@@ -485,7 +520,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
     name: section.name,
     formattedBudget: formatCurrency(section.totalExpense),
     percentage: ((section.totalExpense / totalExpense) * 100).toFixed(1),
-    description: `${section.type} (Materials + Labor + Equipment)`,
+    description: section._id === 'work_bills_project' ? 'Approved contractor work bills' : `${section.type} (Materials + Labor + Equipment)`,
   }));
 
   const legendData: LegendItem[] = pieData.map((item, index) => ({
@@ -503,6 +538,11 @@ const ProjectSectionsAnalytics: React.FC = () => {
     console.log(`   - Clicked sectionName: ${sectionName}`);
     console.log(`   - All sections in state:`, sections.map(s => ({ _id: s._id, name: s.name, expense: s.totalExpense })));
     
+    if (sectionId === 'work_bills_project') {
+      Alert.alert('Approved work bills', costLines(workBills));
+      return;
+    }
+
     if (sectionId === 'unallocated_stock') {
       router.push({
         pathname: '/material-available',
@@ -526,6 +566,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
             projectId,
             projectName: `${projectName} · ${section.name}`,
             sections: JSON.stringify(buildings),
+            drilled: '1',
             materialAvailable,
             materialUsed,
             labors: laborsData,

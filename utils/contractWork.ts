@@ -99,6 +99,8 @@ export interface WorkRef {
   qty: number;
   billedQty: number;
   amount?: number;
+  /** paise already billed on this work */
+  billedAmount?: number;
 }
 
 export interface BillLine {
@@ -114,31 +116,28 @@ export interface BillLine {
   over: boolean;
 }
 
-/** The lines the person filled in (empty ones are left out), with billed before, left after and the amount */
+/**
+ * The lines the person filled in (empty ones are left out). Money is what is typed; for a work with a rate the quantity
+ * is amount ÷ rate, as the server works it out. `before` and `left` are paise.
+ */
 export const billLines = (works: WorkRef[], typed: Record<string, string>): BillLine[] => {
   const out: BillLine[] = [];
   for (const w of works) {
-    const text = typed[w.id];
-    if (text === undefined || text.trim() === '') continue;
-    if (w.unit === 'fixed') {
-      const money = parseRupeesToPaise(text);
-      if (money === null || money <= 0) continue;
-      const planned = w.amount ?? 0;
-      out.push({ id: w.id, name: w.name, unit: w.unit, rate: 0, qty: 1, amount: money, before: w.billedQty, left: planned - w.billedQty - money, over: w.billedQty + money > planned });
-      continue;
-    }
-    const qty = parseQty(text);
-    if (qty === null || qty <= 0) continue;
-    out.push({
-      id: w.id, name: w.name, unit: w.unit, rate: w.rate, qty, amount: amountPaise(w.rate, qty),
-      before: w.billedQty, left: Math.round((w.qty - w.billedQty - qty) * 100) / 100, over: Math.round((w.billedQty + qty) * 100) > Math.round(w.qty * 100),
-    });
+    const money = parseRupeesToPaise(typed[w.id] ?? '');
+    if (money === null || money <= 0) continue;
+    const fixed = w.unit === 'fixed';
+    const qty = fixed ? 1 : w.rate > 0 ? Math.round((money / w.rate) * 100) / 100 : 0;
+    if (qty <= 0) continue;
+    const planned = w.amount ?? (fixed ? 0 : amountPaise(w.rate, w.qty));
+    const before = fixed ? w.billedQty : w.billedAmount ?? amountPaise(w.rate, w.billedQty);
+    const over = fixed ? before + money > planned : Math.round((w.billedQty + qty) * 100) > Math.round(w.qty * 100);
+    out.push({ id: w.id, name: w.name, unit: w.unit, rate: fixed ? 0 : w.rate, qty, amount: money, before, left: planned - before - money, over });
   }
   return out;
 };
 export const billTotal = (lines: BillLine[]): number => lines.reduce((s, l) => s + l.amount, 0);
 
-/** POST /api/contractor/[id]/bills: quantities only (a fixed work sends its amount); null when nothing was filled in */
+/** POST /api/contractor/[id]/bills: the amount of each work; null when nothing was filled in */
 export const billBody = (
   works: WorkRef[],
   typed: Record<string, string>,
@@ -148,7 +147,7 @@ export const billBody = (
   if (lines.length === 0) return null;
   const note = extra.note?.trim();
   return {
-    items: lines.map((l) => (l.unit === 'fixed' ? { workItemId: l.id, amount: l.amount } : { workItemId: l.id, qty: l.qty })),
+    items: lines.map((l) => ({ workItemId: l.id, amount: l.amount })),
     ...(extra.date ? { billDate: extra.date } : {}),
     ...(note ? { note } : {}),
     ...(extra.photos && extra.photos.length ? { photos: extra.photos } : {}),

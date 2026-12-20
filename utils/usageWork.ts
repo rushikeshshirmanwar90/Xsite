@@ -59,13 +59,17 @@ export interface UsageLine {
   work?: WorkInput;
 }
 
+/** A section is saved under more than one id (the route's, and the one its work areas point at); ask for all of them */
+export const sectionAliases = (sectionId: string, areas: Array<{ sectionId?: string; mainSectionDetails?: { sectionId?: string } }>): string[] =>
+  [...new Set([sectionId, ...areas.flatMap((a) => [a.mainSectionDetails?.sectionId, a.sectionId])].filter((id): id is string => !!id))];
+
 /** One work for all the materials, or a different one for each. A usage with no work carries no `work` at all (old servers) */
 export const usagesWithWork = <T extends { materialId: string }>(
   usages: T[],
   s: { mode: 'all' | 'each'; all: WorkPick; each: Record<string, WorkPick> }
 ): Array<T & { work?: WorkInput }> =>
   usages.map((u) => {
-    const input = workInput(s.mode === 'all' ? s.all : s.each[u.materialId]);
+    const input = workInput(s.mode === 'each' && u.materialId in s.each ? s.each[u.materialId] : s.all);
     return input ? { ...u, work: input } : u;
   });
 

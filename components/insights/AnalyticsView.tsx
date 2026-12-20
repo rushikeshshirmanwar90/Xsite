@@ -573,102 +573,9 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
     description: item.description,
   }));
 
-  // Handle slice/legend press - Navigate to project sections analytics (Level 2) or directly to mini-sections if only one section
+  // Handle slice/legend press: where this project's money went, by work and by contractor
   const handlePress = (projectId: string, projectName: string) => {
-    const project = projects.find(p => p._id === projectId);
-    if (project) {
-      console.log('\n🔍 ========== DASHBOARD NAVIGATION DEBUG ==========');
-      console.log('🔍 Dashboard - Navigating to analytics for project:', projectName);
-      console.log('   - Project data:', {
-        _id: project._id,
-        name: project.name,
-        spent: project.spent,
-        MaterialAvailable: project.MaterialAvailable?.length || 0,
-        MaterialUsed: project.MaterialUsed?.length || 0,
-        Labors: project.Labors?.length || 0,
-        Equipments: (project as any).Equipments?.length || 0,
-      });
-      
-      // Log actual data samples
-      if (project.MaterialUsed && project.MaterialUsed.length > 0) {
-        console.log('   - Sample MaterialUsed:', project.MaterialUsed[0]);
-        console.log('   - MaterialUsed sectionIds:', [...new Set(project.MaterialUsed.map((m: any) => m.sectionId))]);
-        console.log('   - MaterialUsed miniSectionIds:', [...new Set(project.MaterialUsed.map((m: any) => m.miniSectionId).filter(Boolean))]);
-      }
-      if (project.Labors && project.Labors.length > 0) {
-        console.log('   - Sample Labor:', project.Labors[0]);
-        console.log('   - Labor sectionIds:', [...new Set(project.Labors.map((l: any) => l.sectionId))]);
-        console.log('   - Labor miniSectionIds:', [...new Set(project.Labors.map((l: any) => l.miniSectionId).filter(Boolean))]);
-      }
-      
-      // Check if project has only one section
-      const sections = project.section || [];
-      console.log('   - Sections:', sections.length);
-      if (sections.length > 0) {
-        console.log('   - Section IDs:', sections.map(s => s._id || s.sectionId));
-        console.log('   - Section names:', sections.map(s => s.name));
-      }
-      
-      // A row house has no mini-sections of its own (its work lives on nested
-      // buildings), so it must always go through the sections analytics level.
-      const singleSectionType = (sections[0]?.type || '').toLowerCase();
-      const singleIsRowHouse = singleSectionType === 'rowhouse' || singleSectionType === 'row house' || singleSectionType === 'row-house';
-
-      if (sections.length <= 1 && !singleIsRowHouse) {
-        // Navigate directly to mini-sections (Level 3) if only one section or no sections yet
-        const singleSection = sections[0] || {
-          _id: project._id,
-          sectionId: project._id,
-          name: project.name || 'General Expenses',
-        };
-        console.log('🔍 Dashboard - Single/zero section detected, navigating to mini-sections');
-        console.log('   - Section ID:', singleSection._id || singleSection.sectionId);
-        console.log('   - Section Name:', singleSection.name);
-        console.log('   - Passing data:', {
-          materialAvailable: project.MaterialAvailable?.length || 0,
-          materialUsed: project.MaterialUsed?.length || 0,
-          labors: project.Labors?.length || 0,
-          equipments: (project as any).Equipments?.length || 0,
-        });
-        console.log('🔍 ================================================\n');
-        router.push({
-          pathname: '/analytics/mini-sections-analytics',
-          params: {
-            projectId: project._id ?? '',
-            projectName: project.name,
-            sectionId: singleSection._id || singleSection.sectionId || '',
-            sectionName: singleSection.name || 'Section',
-            materialAvailable: JSON.stringify(project.MaterialAvailable || []),
-            materialUsed: JSON.stringify(project.MaterialUsed || []),
-            labors: JSON.stringify(project.Labors || []),
-            equipments: JSON.stringify((project as any).Equipments || []) // Equipment might not exist
-          }
-        });
-      } else {
-        // Navigate to project sections analytics (Level 2) if multiple sections
-        console.log('🔍 Dashboard - Multiple sections, navigating to project-sections');
-        console.log('   - Passing data:', {
-          sections: sections.length,
-          materialAvailable: project.MaterialAvailable?.length || 0,
-          materialUsed: project.MaterialUsed?.length || 0,
-          labors: project.Labors?.length || 0,
-          equipments: (project as any).Equipments?.length || 0,
-        });
-        console.log('🔍 ================================================\n');
-        router.push({
-          pathname: '/analytics/project-sections-analytics',
-          params: {
-            projectId: project._id ?? '',
-            projectName: project.name,
-            sections: JSON.stringify(sections),
-            materialAvailable: JSON.stringify(project.MaterialAvailable || []),
-            materialUsed: JSON.stringify(project.MaterialUsed || []),
-            labors: JSON.stringify(project.Labors || []),
-            equipments: JSON.stringify((project as any).Equipments || []) // Equipment might not exist
-          }
-        });
-      }
-    }
+    router.push({ pathname: '/analytics/work-analytics', params: { projectId, projectName } });
   };
 
   // Fetch projects on mount
@@ -690,7 +597,7 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
 
         <View style={styles.tapHint}>
           <Ionicons name="hand-left-outline" size={15} color={Colors.primaryText} />
-          <Text style={styles.tapHintText}>Tap a project to explore its section breakdown</Text>
+          <Text style={styles.tapHintText}>Tap a project to see its contractor works</Text>
         </View>
 
         <View style={styles.chartContainer}>

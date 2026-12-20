@@ -37,12 +37,17 @@ interface Props {
     payments?: Payment[];
     /** Called after anything changed, so the screen around reloads its own numbers */
     onChanged?: () => void;
+    /** The labor entries of the screen around: adds a first "Labor" tab, so everything sits under one set of tabs */
+    laborContent?: React.ReactNode;
+    onAddLabor?: () => void;
+    /** Side margin for the account's own blocks, when the screen around has none (the labor cards bring their own) */
+    gutter?: number;
 }
 
-type Tab = 'rates' | 'bills' | 'payments';
+type Tab = 'labor' | 'rates' | 'bills' | 'payments';
 
 const qty = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
-const STATUS_WORDS: Record<string, string> = { submitted: 'Sent, waiting', open: 'Approved', paid: 'Approved, paid', rejected: 'Rejected', void: 'Cancelled' };
+const STATUS_WORDS: Record<string, string> = { submitted: 'Waiting for approval', open: 'Approved', paid: 'Paid', rejected: 'Rejected', void: 'Cancelled' };
 
 const Line = ({ label, value, bold, minus }: { label: string; value: string; bold?: boolean; minus?: boolean }) => (
     <View style={styles.line}>
@@ -51,12 +56,28 @@ const Line = ({ label, value, bold, minus }: { label: string; value: string; bol
     </View>
 );
 
-const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteName, projectId, mode, status, payments = [], onChanged }) => {
+/** Colours of a bill's status label: waiting, approved or paid, rejected, cancelled */
+const toneOf = (status: string) =>
+    status === 'submitted' ? { back: Colors.warningLight, text: Colors.warningText }
+        : status === 'rejected' ? { back: Colors.errorLight, text: Colors.errorText }
+            : status === 'void' ? { back: Colors.fill, text: Colors.textSecondary }
+                : { back: Colors.successLight, text: Colors.successText };
+
+const Empty = ({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) => (
+    <View style={styles.empty}>
+        <Ionicons name={icon} size={28} color={Colors.textTertiary} />
+        <Text style={styles.muted}>{text}</Text>
+    </View>
+);
+
+const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteName, projectId, mode, status, payments = [], onChanged, laborContent, onAddLabor, gutter = 0 }) => {
+    const side = { paddingHorizontal: gutter };
     const owner = mode === 'owner';
     const [summary, setSummary] = useState<ContractSummary | null>(null);
     const [bills, setBills] = useState<WorkBill[]>([]);
     const [error, setError] = useState<string | null>(null);
-    const [tab, setTab] = useState<Tab>('rates');
+    const [tab, setTab] = useState<Tab>(laborContent ? 'labor' : 'rates');
+    const [details, setDetails] = useState(false);
     const [billing, setBilling] = useState(false);
     const [paying, setPaying] = useState(false);
     const [answering, setAnswering] = useState<WorkBill | null>(null);
@@ -103,65 +124,127 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
     };
 
     if (!summary) {
-        return error ? (
+        const state = error ? (
             <View style={styles.card}>
                 <Text style={styles.error}>{error}</Text>
                 <TouchableOpacity onPress={load} accessibilityRole="button"><Text style={styles.link}>Try again</Text></TouchableOpacity>
             </View>
         ) : <ActivityIndicator color={Colors.primaryText} style={{ margin: 16 }} />;
+        // The labor entries never wait for the pay figures
+        return laborContent ? (
+            <View style={{ gap: 12 }}>
+                <View style={[side, { gap: 12 }]}>
+                    {state}
+                    {onAddLabor && <TouchableOpacity style={[styles.primary, { flex: 0 }]} onPress={onAddLabor} accessibilityRole="button"><Text style={styles.primaryText}>Add labor</Text></TouchableOpacity>}
+                </View>
+                {laborContent}
+            </View>
+        ) : <View style={side}>{state}</View>;
     }
 
     const s = summary;
     const waiting = bills.filter((b) => b.status === 'submitted');
+    const done = s.contract > 0 ? Math.min(100, Math.round((s.approved / s.contract) * 100)) : 0;
     return (
         <View style={{ gap: 12 }}>
-            <View style={styles.card} accessible accessibilityLabel={`Due now ${moneyText(s.dueNow) || '₹0'}`}>
-                <Text style={styles.name}>{contractorName}{siteName ? `  |  ${siteName}` : ''}</Text>
-                <Line label="Contract" value={moneyText(s.contract) || '₹0'} />
-                <View style={styles.rule} />
-                <Line label="Work approved" value={moneyText(s.approved) || '₹0'} />
-                {s.held > 0 && <Line label="Security held" value={moneyText(s.held)} minus />}
-                {s.discount > 0 && <Line label="Discount" value={moneyText(s.discount)} minus />}
-                <Line label="Paid, including advance" value={moneyText(s.paid) || '₹0'} minus />
-                <Line label="DUE NOW" value={moneyText(s.dueNow) || '₹0'} bold />
-                {s.advance > 0 && <Text style={styles.muted}>{moneyText(s.advance)} paid ahead of approved work</Text>}
-                {s.waitingApproval > 0 && <Text style={styles.muted}>{moneyText(s.waitingApproval)} waiting for approval, not counted</Text>}
-                <View style={styles.rule} />
-                <Line label="Contract still to be billed" value={moneyText(s.toBeBilled) || '₹0'} />
-                {completed && <Text style={styles.muted}>This contract is completed.</Text>}
-                {!completed && (
-                    <View style={styles.buttons}>
-                        <TouchableOpacity style={styles.primary} onPress={() => setBilling(true)} accessibilityRole="button"><Text style={styles.primaryText}>Add work bill</Text></TouchableOpacity>
-                        {owner && <TouchableOpacity style={styles.secondary} onPress={() => setPaying(true)} accessibilityRole="button"><Text style={styles.secondaryText}>Record payment</Text></TouchableOpacity>}
+            <View style={[side, { gap: 12 }]}>
+            {/* Compact summary: the figures that matter in three rows; the breakdown opens on request */}
+            <View style={styles.summary}>
+                <View style={styles.summaryRow} accessible accessibilityLabel={`Due now ${moneyText(s.dueNow) || '₹0'}, paid ${moneyText(s.paid) || '₹0'}, approved ${moneyText(s.approved) || '₹0'}`}>
+                    <View style={{ flex: 1.3 }}>
+                        <Text style={styles.statLabel}>Due now</Text>
+                        <Text style={[styles.statDue, s.dueNow === 0 && { color: Colors.successText }]} numberOfLines={1} adjustsFontSizeToFit>{moneyText(s.dueNow) || '₹0'}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.statLabel}>Paid</Text>
+                        <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{moneyText(s.paid) || '₹0'}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.statLabel}>Approved</Text>
+                        <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{moneyText(s.approved) || '₹0'}</Text>
+                    </View>
+                </View>
+                <View style={styles.track} accessibilityRole="progressbar" accessibilityLabel="Work approved out of the contract" accessibilityValue={{ min: 0, max: 100, now: done }}>
+                    <View style={[styles.fill, { width: `${done}%` }]} />
+                </View>
+                <TouchableOpacity style={styles.detailsToggle} onPress={() => setDetails(!details)} accessibilityRole="button" accessibilityState={{ expanded: details }} accessibilityLabel="Show how the due amount is worked out">
+                    <Text style={[styles.muted, { flex: 1 }]} numberOfLines={1}>{completed ? 'Completed  |  ' : ''}{done}% of {moneyText(s.contract) || '₹0'} approved</Text>
+                    <Text style={styles.link}>{details ? 'Hide' : 'Details'}</Text>
+                    <Ionicons name={details ? 'chevron-up' : 'chevron-down'} size={14} color={Colors.primaryText} />
+                </TouchableOpacity>
+                {details && (
+                    <View style={{ gap: 6 }}>
+                        <Line label="Contract" value={moneyText(s.contract) || '₹0'} />
+                        <Line label="Work approved" value={moneyText(s.approved) || '₹0'} />
+                        {s.held > 0 && <Line label="Security held" value={moneyText(s.held)} minus />}
+                        {s.discount > 0 && <Line label="Discount" value={moneyText(s.discount)} minus />}
+                        <Line label="Paid, including advance" value={moneyText(s.paid) || '₹0'} minus />
+                        {s.advance > 0 && <Text style={styles.muted}>{moneyText(s.advance)} paid ahead of approved work</Text>}
+                        <Line label="Still to be billed" value={moneyText(s.toBeBilled) || '₹0'} />
+                        {owner && !completed && (
+                            <TouchableOpacity style={styles.linkButton} onPress={() => setSettling(true)} accessibilityRole="button"><Text style={styles.link}>Final settlement</Text></TouchableOpacity>
+                        )}
                     </View>
                 )}
-                {owner && !completed && (
-                    <TouchableOpacity onPress={() => setSettling(true)} accessibilityRole="button"><Text style={styles.link}>Final settlement</Text></TouchableOpacity>
+                {owner && waiting.length > 0 && (
+                    <TouchableOpacity style={styles.waiting} onPress={() => setTab('bills')} accessibilityRole="button">
+                        <Ionicons name="time-outline" size={18} color={Colors.warningText} />
+                        <Text style={styles.waitingText}>{waiting.length} to approve  |  {moneyText(s.waitingApproval)}</Text>
+                        <Ionicons name="chevron-forward" size={16} color={Colors.warningText} />
+                    </TouchableOpacity>
                 )}
+                {!owner && s.waitingApproval > 0 && <Text style={styles.muted}>{moneyText(s.waitingApproval)} waiting for approval, not counted yet</Text>}
             </View>
 
             <View style={styles.tabs}>
-                {([['rates', 'Rates'], ['bills', `Work bills${waiting.length ? ` (${waiting.length})` : ''}`], ['payments', 'Payments']] as const).map(([k, label]) => (
-                    <TouchableOpacity key={k} style={[styles.tab, tab === k && styles.tabActive]} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}>
-                        <Text style={[styles.tabText, tab === k && styles.tabTextActive]}>{label}</Text>
+                {([...(laborContent ? [['labor', 'Labor']] : []), ['rates', 'Rates'], ['bills', `Bills${waiting.length ? ` (${waiting.length})` : ''}`], ['payments', 'Payments']] as [Tab, string][]).map(([k, label]) => (
+                    <TouchableOpacity key={k} style={[styles.tab, tab === k && styles.tabActive]} hitSlop={{ top: 3, bottom: 3 }} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}>
+                        <Text style={[styles.tabText, tab === k && styles.tabTextActive]} numberOfLines={1}>{label}</Text>
                     </TouchableOpacity>
                 ))}
             </View>
 
+            {/* The add buttons follow the tab: what you can do here is right under the tabs */}
+            {(owner ? !completed : tab !== 'payments') && (
+                <View style={styles.actions}>
+                    {!owner && tab === 'labor' && onAddLabor && (
+                        <TouchableOpacity style={styles.primary} onPress={onAddLabor} accessibilityRole="button">
+                            <Ionicons name="add" size={18} color={Colors.onPrimary} /><Text style={styles.primaryText}>Add labor</Text>
+                        </TouchableOpacity>
+                    )}
+                    {!completed && (
+                        <TouchableOpacity style={!owner && tab === 'labor' ? styles.secondary : owner && s.dueNow > 0 ? styles.secondary : styles.primary} onPress={() => setBilling(true)} accessibilityRole="button">
+                            <Ionicons name="add" size={18} color={(!owner && tab === 'labor') || (owner && s.dueNow > 0) ? Colors.primaryText : Colors.onPrimary} />
+                            <Text style={(!owner && tab === 'labor') || (owner && s.dueNow > 0) ? styles.secondaryText : styles.primaryText}>Add work bill</Text>
+                        </TouchableOpacity>
+                    )}
+                    {owner && !completed && (
+                        <TouchableOpacity style={s.dueNow > 0 ? styles.primary : styles.secondary} onPress={() => setPaying(true)} accessibilityRole="button">
+                            <Text style={s.dueNow > 0 ? styles.primaryText : styles.secondaryText}>Record payment</Text>
+                        </TouchableOpacity>
+                    )}
+                </View>
+            )}
+            </View>
+
+            {tab === 'labor' && laborContent}
+
+            {tab !== 'labor' && (
+            <View style={side}>
             {tab === 'rates' && (
-                <View style={styles.card}>
-                    {s.works.filter((w) => w.isActive).map((w) => (
-                        <View key={w.id} style={styles.work}>
+                <View style={styles.list}>
+                    {s.works.filter((w) => w.isActive).map((w, n) => (
+                        <View key={w.id} style={[styles.item, n > 0 && styles.divider]}>
                             <View style={styles.line}>
-                                <Text style={styles.bold}>{w.name}</Text>
+                                <Text style={[styles.bold, { flex: 1 }]} numberOfLines={1}>{w.name}</Text>
                                 <Text style={styles.lineValue}>{moneyText(w.amount)}</Text>
                             </View>
-                            <Text style={styles.muted}>
-                                {w.unit === 'fixed' ? 'Fixed amount' : `${moneyText(w.rate)} per ${w.unit}`}
-                            </Text>
-                            <Text style={styles.muted}>
-                                {w.unit === 'fixed' ? `${moneyText(w.billedQty) || '₹0'} of ${moneyText(w.amount)} billed` : `${qty(w.billedQty)} of ${qty(w.qty)} ${w.unit} billed`}  {percentLabel(w.billedQty, w.unit === 'fixed' ? w.amount : w.qty)}
-                            </Text>
+                            <View style={styles.line}>
+                                <Text style={[styles.muted, { flex: 1 }]} numberOfLines={2}>
+                                    {w.unit === 'fixed' ? `Fixed amount  ·  ${moneyText(w.billedQty) || '₹0'} billed` : `${moneyText(w.rate)}/${w.unit}  ·  ${qty(w.billedQty)} of ${qty(w.qty)} ${w.unit}`}
+                                </Text>
+                                <Text style={styles.percent}>{percentLabel(w.billedQty, w.unit === 'fixed' ? w.amount : w.qty)}</Text>
+                            </View>
                             <View style={styles.track}><View style={[styles.fill, { width: `${w.percent}%` }]} /></View>
                             {owner && w.unit !== 'fixed' && w.billedQty > 0 && (w.materialCost ?? 0) > 0 && (
                                 // Real cost of the work: the contractor's bills and the material used for it, per unit (Step 19)
@@ -170,59 +253,74 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
                                 </Text>
                             )}
                             {owner && !completed && (
-                                <TouchableOpacity onPress={() => setChanging(w)} accessibilityRole="button" accessibilityLabel={`Change ${w.name}`}><Text style={styles.link}>Change rate or quantity</Text></TouchableOpacity>
+                                <TouchableOpacity style={styles.rowLink} onPress={() => setChanging(w)} hitSlop={{ top: 6, bottom: 6 }} accessibilityRole="button" accessibilityLabel={`Change ${w.name}`}><Text style={styles.link}>Change rate or quantity</Text></TouchableOpacity>
                             )}
                         </View>
                     ))}
+                    {owner && (s.materialContract ?? 0) > 0 && (
+                        <Text style={[styles.muted, styles.item, styles.divider]}>{moneyText(s.materialContract ?? 0)} of material is recorded for this contract as a whole, so it is not in any single work above.</Text>
+                    )}
                     {owner && (s.materialNoWork ?? 0) > 0 && (
-                        <Text style={styles.muted}>{moneyText(s.materialNoWork ?? 0)} of material used here has no work selected, so the material cost above may be low.</Text>
+                        <Text style={[styles.muted, styles.item, styles.divider]}>{moneyText(s.materialNoWork ?? 0)} of material used here has no work selected, so the material cost above may be low.</Text>
                     )}
                     {owner && !completed && (
-                        <TouchableOpacity onPress={() => setChanging('new')} accessibilityRole="button"><Text style={styles.link}>+ Add work</Text></TouchableOpacity>
+                        <TouchableOpacity style={[styles.addRow, styles.divider]} onPress={() => setChanging('new')} accessibilityRole="button">
+                            <Ionicons name="add" size={18} color={Colors.primaryText} />
+                            <Text style={styles.addRowText}>Add work</Text>
+                        </TouchableOpacity>
                     )}
                 </View>
             )}
 
-            {tab === 'bills' && (
-                <View style={styles.card}>
-                    {bills.length === 0 && <Text style={styles.muted}>No work bills yet.</Text>}
-                    {bills.map((b) => (
-                        <View key={b._id} style={styles.work}>
-                            <View style={styles.line}>
-                                <Text style={styles.bold}>{shortDate(b.billDate, true)}  |  {STATUS_WORDS[b.status] ?? b.status}</Text>
-                                <Text style={styles.lineValue}>{moneyText(b.total)}</Text>
+            {tab === 'bills' && (bills.length === 0 ? <Empty icon="receipt-outline" text="No work bills yet." /> : (
+                <View style={styles.list}>
+                    {bills.map((b, n) => {
+                        const tone = toneOf(b.status);
+                        return (
+                            <View key={b._id} style={[styles.item, n > 0 && styles.divider]}>
+                                <View style={styles.line}>
+                                    <Text style={[styles.bold, { flex: 1 }]}>{shortDate(b.billDate, true)}</Text>
+                                    <Text style={styles.bold}>{moneyText(b.total)}</Text>
+                                </View>
+                                <View style={[styles.badge, { backgroundColor: tone.back }]}>
+                                    <Text style={[styles.badgeText, { color: tone.text }]}>{STATUS_WORDS[b.status] ?? b.status}</Text>
+                                </View>
+                                {b.items.map((i, k) => (
+                                    <Text key={k} style={styles.muted}>
+                                        {i.name}: {moneyText(i.amount)}{i.unit === 'fixed' ? '' : ` (${qty(i.qty ?? 0)} ${i.unit})`}
+                                        {i.sentAmount !== undefined && i.sentAmount !== i.amount ? `, sent ${moneyText(i.sentAmount)}` : ''}
+                                    </Text>
+                                ))}
+                                {b.sentTotal !== undefined && b.sentTotal !== b.total && b.status !== 'submitted' && b.status !== 'rejected' && (
+                                    <Text style={styles.muted}>Sent {moneyText(b.sentTotal)}, approved {moneyText(b.total)}</Text>
+                                )}
+                                {!!b.note && <Text style={styles.muted}>{b.note}</Text>}
+                                {b.status === 'rejected' && !!b.rejectReason && <Text style={styles.error}>Rejected: {b.rejectReason}</Text>}
+                                {owner && b.status === 'submitted' && (
+                                    <TouchableOpacity style={[styles.secondary, { flex: 0, marginTop: 6 }]} onPress={() => setAnswering(b)} accessibilityRole="button" accessibilityLabel="Approve or reject this bill">
+                                        <Text style={styles.secondaryText}>Approve or reject</Text>
+                                    </TouchableOpacity>
+                                )}
                             </View>
-                            {b.sentTotal !== undefined && b.sentTotal !== b.total && b.status !== 'submitted' && b.status !== 'rejected' && (
-                                <Text style={styles.muted}>Sent {moneyText(b.sentTotal)}, approved {moneyText(b.total)}</Text>
-                            )}
-                            {b.items.map((i, n) => (
-                                <Text key={n} style={styles.muted}>
-                                    {i.name}: {i.unit === 'fixed' ? moneyText(i.amount) : `${qty(i.qty ?? 0)} ${i.unit}`}
-                                    {i.sentQty !== undefined && i.qty !== undefined && i.sentQty !== i.qty ? ` (sent ${qty(i.sentQty)})` : ''}
-                                </Text>
-                            ))}
-                            {!!b.note && <Text style={styles.muted}>{b.note}</Text>}
-                            {b.status === 'rejected' && !!b.rejectReason && <Text style={styles.error}>Rejected: {b.rejectReason}</Text>}
-                            {owner && b.status === 'submitted' && (
-                                <TouchableOpacity style={styles.secondary} onPress={() => setAnswering(b)} accessibilityRole="button" accessibilityLabel="Approve or reject this bill">
-                                    <Text style={styles.secondaryText}>Approve or reject</Text>
-                                </TouchableOpacity>
-                            )}
-                        </View>
-                    ))}
+                        );
+                    })}
                 </View>
-            )}
+            ))}
 
-            {tab === 'payments' && (
-                <View style={styles.card}>
-                    {payments.length === 0 && <Text style={styles.muted}>No payments yet.</Text>}
+            {tab === 'payments' && (payments.length === 0 ? <Empty icon="wallet-outline" text="No payments yet." /> : (
+                <View style={styles.list}>
                     {[...payments].reverse().map((p, n) => (
-                        <View key={p._id ?? n} style={styles.line}>
-                            <Text style={[styles.muted, { flex: 1 }]} numberOfLines={2}>{shortDate(p.paymentDate, true)} | {methodLabel(p.paymentType)}{p.notes ? ` | ${p.notes}` : ''}</Text>
-                            <Text style={styles.lineValue}>{moneyText(Math.round(p.amount * 100))}</Text>
+                        <View key={p._id ?? n} style={[styles.payRow, n > 0 && styles.divider]}>
+                            <View style={{ flex: 1, gap: 2 }}>
+                                <Text style={styles.payMethod}>{methodLabel(p.paymentType)}</Text>
+                                <Text style={styles.muted} numberOfLines={2}>{shortDate(p.paymentDate, true)}{p.notes ? `  ·  ${p.notes}` : ''}</Text>
+                            </View>
+                            <Text style={styles.payAmount}>{moneyText(Math.round(p.amount * 100))}</Text>
                         </View>
                     ))}
                 </View>
+            ))}
+            </View>
             )}
 
             <WorkBillSheet
@@ -273,7 +371,7 @@ const AnswerBillModal: React.FC<{ bill: WorkBill | null; contractId: string; wor
     bill ? <AnswerBillDialog bill={bill} {...rest} /> : null;
 
 const AnswerBillDialog: React.FC<{ bill: WorkBill; contractId: string; works: ContractSummary['works']; onClose: () => void; onDone: () => void }> = ({ bill, contractId, onClose, onDone }) => {
-    const [typed, setTyped] = useState<Record<string, string>>(() => Object.fromEntries(bill.items.map((i) => [String(i.workItemId), String(i.unit === 'fixed' ? i.amount / 100 : i.qty)])));
+    const [typed, setTyped] = useState<Record<string, string>>(() => Object.fromEntries(bill.items.map((i) => [String(i.workItemId), String(i.amount / 100)])));
     const [reason, setReason] = useState('');
     const [planReason, setPlanReason] = useState('');
     const [busy, setBusy] = useState(false);
@@ -283,19 +381,12 @@ const AnswerBillDialog: React.FC<{ bill: WorkBill; contractId: string; works: Co
     const act = async (kind: 'approve' | 'reject') => {
         if (busy) return;
         setError(null);
-        let corrections: Array<{ workItemId: string; qty?: number; amount?: number }> = [];
+        const corrections: Array<{ workItemId: string; amount: number }> = [];
         if (kind === 'approve') {
             for (const i of bill.items) {
-                const text = typed[String(i.workItemId)];
-                if (i.unit === 'fixed') {
-                    const paise = parseRupeesToPaise(text);
-                    if (paise === null || paise <= 0) return setError(`Enter the amount for ${i.name}`);
-                    if (paise !== i.amount) corrections.push({ workItemId: String(i.workItemId), amount: paise });
-                } else {
-                    const q = parseQty(text);
-                    if (q === null || q <= 0) return setError(`Enter the quantity for ${i.name}`);
-                    if (q !== i.qty) corrections.push({ workItemId: String(i.workItemId), qty: q });
-                }
+                const paise = parseRupeesToPaise(typed[String(i.workItemId)]);
+                if (paise === null || paise <= 0) return setError(`Enter the amount for ${i.name}`);
+                if (paise !== i.amount) corrections.push({ workItemId: String(i.workItemId), amount: paise });
             }
         } else if (!reason.trim()) return setError('Say why you are rejecting it');
         setBusy(true);
@@ -321,17 +412,17 @@ const AnswerBillDialog: React.FC<{ bill: WorkBill; contractId: string; works: Co
                     <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close"><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
                 </View>
                 <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
-                    <Text style={styles.muted}>Check the work. You can correct the quantity; both numbers are kept.</Text>
+                    <Text style={styles.muted}>Check the work. You can correct the amount; both numbers are kept.</Text>
                     {bill.items.map((i) => (
                         <View key={String(i.workItemId)} style={styles.work}>
                             <Text style={styles.bold}>{i.name}</Text>
-                            <Text style={styles.muted}>Sent {i.unit === 'fixed' ? moneyText(i.amount) : `${qty(i.qty ?? 0)} ${i.unit}`}</Text>
+                            <Text style={styles.muted}>Sent {moneyText(i.amount)}{i.unit === 'fixed' ? '' : ` (${qty(i.qty ?? 0)} ${i.unit})`}</Text>
                             <TextInput
                                 style={styles.input}
                                 value={typed[String(i.workItemId)]}
                                 onChangeText={(t) => setTyped((p) => ({ ...p, [String(i.workItemId)]: t.replace(/[^0-9.,]/g, '') }))}
                                 keyboardType="decimal-pad"
-                                accessibilityLabel={`Approved ${i.unit === 'fixed' ? 'amount in rupees' : i.unit} for ${i.name}`}
+                                accessibilityLabel={`Approved amount in rupees for ${i.name}`}
                             />
                         </View>
                     ))}
@@ -463,25 +554,45 @@ const SettleDialog: React.FC<{ contractId: string; summary: ContractSummary; onC
 
 const styles = themed(() => StyleSheet.create({
     card: { backgroundColor: Colors.surface, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, padding: 14, gap: 6 },
-    name: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, marginBottom: 4 },
     line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
     lineLabel: { fontSize: 14, color: Colors.textSecondary },
     lineValue: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary },
     bold: { fontWeight: '800', color: Colors.textPrimary, fontSize: 15 },
     muted: { fontSize: 12, color: Colors.textSecondary },
-    rule: { height: 1, backgroundColor: Colors.border, marginVertical: 4 },
-    buttons: { flexDirection: 'row', gap: 8, marginTop: 8 },
-    primary: { flex: 1, backgroundColor: Colors.primaryText, borderRadius: 12, alignItems: 'center', paddingVertical: 12 },
+    summary: { backgroundColor: Colors.surface, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4, gap: 10 },
+    summaryRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
+    statLabel: { fontSize: 12, color: Colors.textSecondary, marginBottom: 2 },
+    statDue: { fontSize: 24, fontWeight: '800', color: Colors.textPrimary },
+    statValue: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, lineHeight: 28 },
+    detailsToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40 },
+    actions: { flexDirection: 'row', gap: 8 },
+    waiting: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: Colors.warningText, marginTop: 6 },
+    waitingText: { flex: 1, fontSize: 13, fontWeight: '700', color: Colors.warningText },
+    list: { backgroundColor: Colors.surface, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, paddingHorizontal: 16 },
+    item: { paddingVertical: 14, gap: 6 },
+    divider: { borderTopWidth: 1, borderTopColor: Colors.borderLight },
+    percent: { fontSize: 12, fontWeight: '700', color: Colors.textPrimary },
+    rowLink: { alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' },
+    addRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48 },
+    addRowText: { fontSize: 14, fontWeight: '700', color: Colors.primaryText },
+    badge: { alignSelf: 'flex-start', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
+    badgeText: { fontSize: 11, fontWeight: '700' },
+    payRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
+    payMethod: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary },
+    payAmount: { fontSize: 15, fontWeight: '800', color: Colors.textPrimary },
+    empty: { alignItems: 'center', gap: 8, paddingVertical: 28, backgroundColor: Colors.surface, borderRadius: 14, borderWidth: 1, borderColor: Colors.border },
+    linkButton: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+    primary: { flex: 1, flexDirection: 'row', gap: 4, justifyContent: 'center', backgroundColor: Colors.primaryText, borderRadius: 12, alignItems: 'center', paddingVertical: 12, minHeight: 44 },
     primaryText: { fontSize: 15, fontWeight: '700', color: Colors.onPrimary },
-    secondary: { flex: 1, borderWidth: 1, borderColor: Colors.primaryText, borderRadius: 12, alignItems: 'center', paddingVertical: 12 },
+    secondary: { flex: 1, flexDirection: 'row', gap: 4, justifyContent: 'center', minHeight: 44, borderWidth: 1, borderColor: Colors.primaryText, borderRadius: 12, alignItems: 'center', paddingVertical: 12 },
     secondaryText: { fontSize: 15, fontWeight: '700', color: Colors.primaryText },
-    link: { fontSize: 13, fontWeight: '700', color: Colors.primaryText, marginTop: 4 },
-    tabs: { flexDirection: 'row', gap: 6 },
-    tab: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: Colors.border },
-    tabActive: { borderColor: Colors.primaryText, backgroundColor: Colors.surface },
-    tabText: { fontSize: 13, color: Colors.textSecondary },
+    link: { fontSize: 13, fontWeight: '700', color: Colors.primaryText },
+    tabs: { flexDirection: 'row', gap: 2, padding: 3, borderRadius: 12, backgroundColor: Colors.fill },
+    tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderRadius: 9 },
+    tabActive: { backgroundColor: Colors.surface, elevation: 1, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
+    tabText: { fontSize: 13, fontWeight: '600', color: Colors.textSecondary },
     tabTextActive: { color: Colors.primaryText, fontWeight: '700' },
-    work: { gap: 4, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border },
+    work: { gap: 6, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border },
     track: { height: 6, borderRadius: 3, backgroundColor: Colors.border, overflow: 'hidden' },
     fill: { height: 6, backgroundColor: Colors.primaryText },
     error: { fontSize: 13, color: Colors.errorText },

@@ -11,7 +11,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 // Insights tab: Analytics (cost analysis and project phases) and Reports (open or
-// download any project's reports) under one tab, so the bar has room for Vendors.
+// download any proj ect's reports) under one tab, so the bar has room for Vendors.
 //
 // Who sees what:
 //   owners and admins       Analytics and Reports, switched at the top

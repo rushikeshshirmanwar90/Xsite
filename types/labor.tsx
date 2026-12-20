@@ -17,6 +17,9 @@ export interface Labor {
   createdAt?: string;
   updatedAt?: string;
   description?: string;
+  skillLevel?: 'skilled' | 'unskilled' | 'na';
+  /** Set by the server for a contractor's entry under a contract with works: counts only */
+  amountHidden?: boolean;
 }
 
 export interface LaborEntry {

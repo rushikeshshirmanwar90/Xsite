@@ -11,8 +11,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-// "New work bill" (payments plan, Step 17, Screen 4): the quantity done for each work. The server
-// takes the rate from the contract and the bill is a due only after it is approved. The request id
+// "New work bill" (payments plan, Step 17, Screen 4): the amount for each work. The server takes the rate
+// from the contract, works out the quantity, and the bill is a due only after it is approved. The request id
 // is made when the sheet opens and kept when a try may have been saved.
 
 interface Props {
@@ -29,13 +29,12 @@ interface Props {
 
 const WorkBillSheet: React.FC<Props> = (props) => (props.visible ? <Sheet {...props} /> : null);
 
-const unitLabel = (u: string) => (u === 'fixed' ? '₹' : u);
 const qtyText = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 
 const Sheet: React.FC<Props> = ({ contractId, contractorName, siteName, works, canOverPlan, onClose, onSaved }) => {
     const insets = useSafeAreaInsets();
     const active = works.filter((w) => w.isActive);
-    const refs: WorkRef[] = active.map((w) => ({ id: w.id, name: w.name, unit: w.unit, rate: w.rate, qty: w.qty, billedQty: w.billedQty, amount: w.amount }));
+    const refs: WorkRef[] = active.map((w) => ({ id: w.id, name: w.name, unit: w.unit, rate: w.rate, qty: w.qty, billedQty: w.billedQty, amount: w.amount, billedAmount: w.billedAmount }));
     const [typed, setTyped] = useState<Record<string, string>>({});
     const [note, setNote] = useState('');
     const [date, setDate] = useState(todayYmd());
@@ -51,7 +50,7 @@ const Sheet: React.FC<Props> = ({ contractId, contractorName, siteName, works, c
 
     const save = async () => {
         if (busy.current) return;
-        if (lines.length === 0) return setError('Enter the work done for at least one work');
+        if (lines.length === 0) return setError('Enter the amount for at least one work');
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > todayYmd()) return setError("Enter a date that isn't in the future (year-month-day)");
         if (over && !canOverPlan) return setError('This is more than the plan has left. Ask the owner to raise the plan.');
         if (over && !reason.trim()) return setError('Say why this goes above the plan');
@@ -93,23 +92,20 @@ const Sheet: React.FC<Props> = ({ contractId, contractorName, siteName, works, c
                             <View key={w.id} style={styles.work}>
                                 <Text style={styles.workName}>{w.name}  <Text style={styles.muted}>{fixed ? `fixed ${moneyText(w.amount)}` : `${moneyText(w.rate)} per ${w.unit}`}</Text></Text>
                                 <View style={styles.inputLine}>
-                                    <Text style={styles.muted}>Done in this bill</Text>
+                                    <Text style={styles.muted}>Amount ₹</Text>
                                     <TextInput
-                                        style={[styles.input, line?.over && styles.inputOver]}
+                                        style={[styles.input, { flex: 1 }, line?.over && styles.inputOver]}
                                         value={typed[w.id] ?? ''}
                                         onChangeText={(t) => { setTyped((p) => ({ ...p, [w.id]: t.replace(/[^0-9.,]/g, '') })); setError(null); }}
                                         keyboardType="decimal-pad"
                                         placeholder="0"
                                         placeholderTextColor={Colors.textTertiary}
-                                        accessibilityLabel={`${w.name} ${fixed ? 'amount in rupees' : `done in ${w.unit}`}`}
+                                        accessibilityLabel={`${w.name} amount in rupees`}
                                     />
-                                    <Text style={styles.muted}>{unitLabel(w.unit)}</Text>
-                                    <Text style={styles.lineAmount}>{line ? moneyText(line.amount) : ''}</Text>
+                                    {!fixed && !!line && <Text style={styles.muted}>= {qtyText(line.qty)} {w.unit}</Text>}
                                 </View>
                                 <Text style={[styles.muted, line?.over && { color: Colors.errorText }]}>
-                                    {fixed
-                                        ? `Billed before ${moneyText(w.billedQty) || '₹0'}${line ? ` | Left after this ${moneyText(Math.max(0, line.left))}` : ''}`
-                                        : `Billed before ${qtyText(w.billedQty)} | Left after this ${qtyText(line ? Math.max(0, line.left) : w.qty - w.billedQty)}${line?.over ? ' (above the plan)' : ''}`}
+                                    {`Billed before ${moneyText(fixed ? w.billedQty : w.billedAmount) || '₹0'} | Left after this ${moneyText(Math.max(0, line ? line.left : w.amount - (fixed ? w.billedQty : w.billedAmount))) || '₹0'}${line?.over ? ' (above the plan)' : ''}`}
                                 </Text>
                             </View>
                         );
@@ -151,7 +147,6 @@ const styles = themed(() => StyleSheet.create({
     inputLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     input: { borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 15, color: Colors.textPrimary, backgroundColor: Colors.background, minWidth: 80 },
     inputOver: { borderColor: Colors.errorText },
-    lineAmount: { flex: 1, textAlign: 'right', fontSize: 14, fontWeight: '700', color: Colors.textPrimary },
     label: { fontSize: 13, fontWeight: '700', color: Colors.textSecondary, marginTop: 8 },
     warn: { fontSize: 13, color: Colors.errorText },
     error: { fontSize: 13, color: Colors.errorText },

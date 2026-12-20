@@ -276,6 +276,8 @@ const ContractorDetails = () => {
     const remainingValue = remaining < 0 ? fmtCurrency(-remaining) : fmtCurrency(remaining);
     const remainingColor = remaining < 0 ? Colors.errorText : paidInFull ? Colors.successText : Colors.textPrimary;
 
+    const hasWorks = !amountsHidden && (contractor.workItems ?? []).length > 0;
+
     return (
       <ScrollView
         style={styles.scroll}
@@ -284,20 +286,24 @@ const ContractorDetails = () => {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[Colors.primary]} tintColor={Colors.primaryText} />}
       >
         {/* ── Works, rates, work bills and why an amount is due (Step 17) ─── */}
-        {!amountsHidden && (contractor.workItems ?? []).length > 0 && (
-          <ContractorAccount
-            contractId={String(contractor._id)}
-            contractorName={contractorName(contractor, nameFromList)}
-            siteName={projectName}
-            projectId={projectId}
-            mode="owner"
-            status={contractor.status}
-            payments={contractor.payments}
-            onChanged={onRefresh}
-          />
+        {hasWorks && (
+          <View style={{ marginBottom: 16 }}>
+            <ContractorAccount
+              contractId={String(contractor._id)}
+              contractorName={contractorName(contractor, nameFromList)}
+              siteName={projectName}
+              projectId={projectId}
+              mode="owner"
+              status={contractor.status}
+              payments={contractor.payments}
+              onChanged={onRefresh}
+            />
+          </View>
         )}
 
+        {/* A contract with works shows these numbers once, in the account above */}
         {/* ── Contract statement: amount − paid = remaining ───────────────── */}
+        {!hasWorks && (
         <View style={styles.card}>
           <View style={styles.statusRow}>
             <View style={[styles.statusPill, isCompleted ? styles.statusPillDone : styles.statusPillActive]}>
@@ -354,6 +360,7 @@ const ContractorDetails = () => {
           </View>
           </>)}
         </View>
+        )}
 
         {/* ── Payment promised for a later date ─────────────────────────────── */}
         {commitmentActive && commitment && (
@@ -376,7 +383,7 @@ const ContractorDetails = () => {
         )}
 
         {/* ── Work done against payments ─────────────────────────────────────── */}
-        {!amountsHidden && (<>
+        {!amountsHidden && !hasWorks && (<>
         <SectionHeading title="Work" />
         <View style={styles.card}>
           <InfoRow first label="Work Done" value={fmtCurrency(workDone)} largeText={largeText} />
@@ -441,7 +448,7 @@ const ContractorDetails = () => {
         )}
 
         {/* ── Payment history, newest first ──────────────────────────────────── */}
-        {!amountsHidden && (<>
+        {!amountsHidden && !hasWorks && (<>
         <SectionHeading
           title="Payments"
           trailing={payments.length > 0 ? `${payments.length} · ${fmtCurrency(paid)}` : undefined}

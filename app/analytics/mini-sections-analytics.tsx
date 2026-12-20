@@ -1,4 +1,6 @@
 // Level 3: Mini-Sections Analytics
+import { fetchWorkBillCosts } from '@/functions/contractWork';
+import { costLines, costsInSections, costTotal, WORK_BILLS_MISSING, type WorkBillCost } from '@/utils/workBillCosts';
 import AnalyticsDashboardSkeleton from '@/components/common/AnalyticsDashboardSkeleton';
 import { materialCost as costOf } from '@/utils/materialCost';
 import PieChart, { PieChartColors20 } from '@/components/PieChart';
@@ -11,6 +13,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
     ActivityIndicator,
+    Alert,
     Animated,
     ScrollView,
     StyleSheet,
@@ -18,6 +21,7 @@ import {
     TouchableOpacity,
     View
 } from 'react-native';
+import { toast } from 'sonner-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import apiClient from '@/utils/axiosConfig';
 import { domain } from '@/lib/domain';
@@ -80,6 +84,19 @@ const MiniSectionsAnalytics: React.FC = () => {
   const [otherCostExpenses, setOtherCostExpenses] = useState<OtherCostExpense[]>([]);
   const [otherCostDetails, setOtherCostDetails] = useState<OtherCostDetail[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Approved work bills of this section (and project-wide ones, when the project is this one section)
+  const [workBills, setWorkBills] = useState<WorkBillCost[]>([]);
+  useEffect(() => {
+    if (!projectId) return;
+    let stale = false;
+    fetchWorkBillCosts(projectId)
+      .then((all) => !stale && setWorkBills(costsInSections(all, [String(sectionId)], params.wholeProject === '1')))
+      .catch(() => !stale && toast.error(WORK_BILLS_MISSING));
+    return () => {
+      stale = true;
+    };
+  }, [projectId, sectionId, params.wholeProject]);
 
   useEffect(() => {
     loadMiniSectionExpenses();
@@ -803,7 +820,8 @@ const MiniSectionsAnalytics: React.FC = () => {
   const totalEquipmentExpense = equipmentExpenses.reduce((sum, eq) => sum + eq.totalCost, 0);
   const totalBuildingLaborExpense = buildingLaborExpenses.reduce((sum, labor) => sum + labor.totalCost, 0);
   const totalOtherCostExpense = otherCostExpenses.reduce((sum, oc) => sum + oc.totalCost, 0);
-  const totalExpense = totalMiniSectionExpense + totalEquipmentExpense + totalBuildingLaborExpense + totalOtherCostExpense;
+  const totalWorkBillExpense = costTotal(workBills);
+  const totalExpense = totalMiniSectionExpense + totalEquipmentExpense + totalBuildingLaborExpense + totalOtherCostExpense + totalWorkBillExpense;
 
   const totalUsedMaterials = miniSections.reduce((sum, ms) => sum + ms.usedMaterialsCost, 0);
   const totalAvailableMaterials = miniSections.reduce((sum, ms) => sum + ms.availableMaterialsCost, 0);
@@ -871,7 +889,21 @@ const MiniSectionsAnalytics: React.FC = () => {
     description: `${otherCostExpenses.length} other cost entr${otherCostExpenses.length === 1 ? 'y' : 'ies'}`,
   }] : [];
 
-  const pieData = [...miniSectionPieData, ...equipmentPieData, ...buildingLaborPieData, ...otherCostPieData];
+  const workBillColorIndex = otherCostColorIndex + (totalOtherCostExpense > 0 ? 1 : 0);
+  const workBillPieData = totalWorkBillExpense > 0 ? [{
+    key: 'work_bills_total',
+    value: totalWorkBillExpense,
+    svg: {
+      fill: colors[workBillColorIndex % colors.length].primary,
+      gradientId: `gradient_work_bills_total`,
+    },
+    name: 'Contractor Work Bills',
+    formattedBudget: formatCurrency(totalWorkBillExpense),
+    percentage: ((totalWorkBillExpense / totalExpense) * 100).toFixed(1),
+    description: `${workBills.length} approved work bill${workBills.length === 1 ? '' : 's'}`,
+  }] : [];
+
+  const pieData = [...miniSectionPieData, ...equipmentPieData, ...buildingLaborPieData, ...otherCostPieData, ...workBillPieData];
 
   // Create legend data with separators
   const miniSectionLegendData: LegendItem[] = miniSectionPieData.map((item, index) => ({
@@ -977,6 +1009,11 @@ const MiniSectionsAnalytics: React.FC = () => {
       return;
     }
     
+    if (miniSectionId === 'work_bills_total') {
+      Alert.alert('Approved work bills', costLines(workBills));
+      return;
+    }
+
     // Other cost slice — navigate to dedicated Other Cost Analysis page
     if (miniSectionId === 'other_cost_total') {
       handleViewOtherCostAnalysis();
@@ -1077,7 +1114,7 @@ const MiniSectionsAnalytics: React.FC = () => {
         </View>
 
         {/* Material, Equipment & Labor Breakdown Stats */}
-        {(totalUsedMaterials > 0 || totalAvailableMaterials > 0 || totalEquipmentExpense > 0 || totalLaborCost > 0 || totalOtherCostExpense > 0) && (
+        {(totalUsedMaterials > 0 || totalAvailableMaterials > 0 || totalEquipmentExpense > 0 || totalLaborCost > 0 || totalOtherCostExpense > 0 || totalWorkBillExpense > 0) && (
           <View style={styles.breakdownStatsSection}>
             <View style={styles.breakdownStatBox}>
               <View style={styles.breakdownStatItem}>
@@ -1109,6 +1146,17 @@ const MiniSectionsAnalytics: React.FC = () => {
                   <Text style={styles.breakdownStatValue}>{formatCurrency(totalLaborCost)}</Text>
                 </View>
               </View>
+              {totalWorkBillExpense > 0 && (
+                <View style={styles.breakdownStatItem}>
+                  <View style={styles.breakdownStatIconContainer}>
+                    <Ionicons name="document-text-outline" size={18} color={Colors.primaryText} />
+                  </View>
+                  <View style={styles.breakdownStatInfo}>
+                    <Text style={styles.breakdownStatLabel}>Work Bills</Text>
+                    <Text style={styles.breakdownStatValue}>{formatCurrency(totalWorkBillExpense)}</Text>
+                  </View>
+                </View>
+              )}
               {totalOtherCostExpense > 0 && (
                 <View style={styles.breakdownStatItem}>
                   <View style={styles.breakdownStatIconContainer}>
@@ -1126,7 +1174,7 @@ const MiniSectionsAnalytics: React.FC = () => {
 
         {loading ? (
           <AnalyticsDashboardSkeleton />
-        ) : (miniSections.length === 0 && equipmentExpenses.length === 0 && buildingLaborExpenses.length === 0 && otherCostExpenses.length === 0) || totalExpense === 0 ? (
+        ) : (miniSections.length === 0 && equipmentExpenses.length === 0 && buildingLaborExpenses.length === 0 && otherCostExpenses.length === 0 && workBills.length === 0) || totalExpense === 0 ? (
           <View style={styles.emptyContainer}>
             <Ionicons name="grid-outline" size={64} color={Colors.textTertiary} />
             <Text style={styles.emptyTitle}>No Expenses Found</Text>

@@ -1109,7 +1109,7 @@ const NotificationPage: React.FC = () => {
                                                 </Text>
                                                 <Text style={styles.materialQuantity}>
                                                     {isLaborActivity
-                                                        ? `${entry.count} laborers • ₹${entry.perLaborCost?.toLocaleString('en-IN')}/laborer`
+                                                        ? `${entry.count} laborers${entry.perLaborCost > 0 ? ` • ₹${entry.perLaborCost.toLocaleString('en-IN')}/laborer` : ''}`
                                                         : `${entry.quantity || 1} ${entry.unit || 'unit'}`
                                                     }
                                                     {entry.totalCost > 0 && (

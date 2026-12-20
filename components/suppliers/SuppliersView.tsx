@@ -15,8 +15,9 @@ import {
   type SupplierInvite,
   type SupplierTotals,
 } from '@/functions/suppliers'
-import { fetchPayeesPage } from '@/functions/payments'
+import { fetchPayeesPage, loadAllPages } from '@/functions/payments'
 import { formatPrice } from '@/functions/vendorStock'
+import { owedList } from '@/utils/owed'
 import { moneyText, type PayeeRow } from '@/utils/payments'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
@@ -60,6 +61,7 @@ export default function SuppliersView() {
   const [totals, setTotals] = useState<SupplierTotals | null>(null)
   // Vendors that are not shops on Xsite (a dealer, a local supplier): they have an account too
   const [others, setOthers] = useState<PayeeRow[]>([])
+  const [othersFailed, setOthersFailed] = useState(false)
   const router = useRouter()
   const [error, setError] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
@@ -87,9 +89,15 @@ export default function SuppliersView() {
       .then(([approval, open, onTheWay]) => setOrderCounts({ approval, open, onTheWay }))
       .catch(() => setOrderCounts(null))
     // Failures just hide this section: the shops above still work
-    fetchPayeesPage({ clientId: id, type: 'vendor', sort: 'due', limit: 100 })
-      .then((page) => setOthers(page.items.filter((p) => !p.vendorId)))
-      .catch(() => setOthers([]))
+    loadAllPages((page) => fetchPayeesPage({ clientId: id, type: 'vendor', sort: 'due', limit: 100, page }))
+      .then((items) => {
+        setOthers(items.filter((p) => !p.vendorId))
+        setOthersFailed(false)
+      })
+      .catch(() => {
+        setOthers([])
+        setOthersFailed(true)
+      })
     const res = await listSuppliers(id)
     if (res.success) {
       setSuppliers(res.data.suppliers)
@@ -182,6 +190,9 @@ export default function SuppliersView() {
       },
     ])
   }
+
+  // What the card shows is what its page lists: shops and vendors not on Xsite
+  const owed = owedList(suppliers ?? [], others)
 
   const empty = suppliers !== null && suppliers.length === 0 && invites.length === 0 && others.length === 0
 
@@ -285,27 +296,34 @@ export default function SuppliersView() {
           </Pressable>
         </View>
 
-        {!!totals && !!suppliers?.length && (
-          <View style={styles.owedCard} accessibilityRole="summary">
-            <View style={[styles.owedIcon, totals.due > 0 ? styles.owedIconDue : styles.owedIconClear]}>
-              <Ionicons name={totals.due > 0 ? 'wallet-outline' : 'checkmark-done'} size={22} color={totals.due > 0 ? Colors.errorText : Colors.successText} />
+        {!!totals && (!!suppliers?.length || others.length > 0) && (
+          <Pressable
+            onPress={() => router.push('/you-owe' as never)}
+            style={({ pressed }) => [styles.owedCard, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel={owed.total > 0 ? `You owe ${moneyText(owed.total)}` : 'All vendors paid'}
+            accessibilityHint="Shows whom you owe, and how much"
+          >
+            <View style={[styles.owedIcon, owed.total > 0 ? styles.owedIconDue : styles.owedIconClear]}>
+              <Ionicons name={owed.total > 0 ? 'wallet-outline' : 'checkmark-done'} size={22} color={owed.total > 0 ? Colors.errorText : Colors.successText} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.owedLabel}>{totals.due > 0 ? 'You owe' : 'All shops paid'}</Text>
-              {totals.due > 0 ? (
+              <Text style={styles.owedLabel}>{owed.total > 0 ? 'You owe' : 'All vendors paid'}</Text>
+              {owed.total > 0 ? (
                 <>
-                  <Text style={styles.owedAmount}>{formatPrice(totals.due)}</Text>
+                  <Text style={styles.owedAmount}>{moneyText(owed.total)}</Text>
                   <Text style={styles.meta}>
-                    to {totals.shopsOwed} shop{totals.shopsOwed === 1 ? '' : 's'} · tap a shop to record a payment
+                    to {owed.rows.length} vendor{owed.rows.length === 1 ? '' : 's'} · tap to see who
                   </Text>
                 </>
               ) : (
                 <Text style={styles.meta}>Nothing owed for material received</Text>
               )}
+              {othersFailed && <Text style={styles.meta}>Some vendors could not be loaded. Pull down to try again.</Text>}
             </View>
-          </View>
+            <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
+          </Pressable>
         )}
-
 
         {suppliers === null && !error && <ActivityIndicator style={{ marginTop: Spacing.xl }} color={Colors.primary} />}
 

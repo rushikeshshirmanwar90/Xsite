@@ -1,3 +1,4 @@
+import { isCountOnly } from '@/utils/countOnly';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -311,6 +312,8 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
   const paidBy = paidByChoice ?? partnershipInfo.defaultPaidBy;
 
   const [selectedCategory, setSelectedCategory] = useState<string>('');
+  // A contractor with works logs attendance only: no cost is asked, the money comes from work bills
+  const countOnly = isCountOnly(laborCategories.find(cat => cat.id === selectedCategory)?.name ?? '', contractorContracts ?? []);
   // Labor is entered as two tiers per work area: skilled (main worker) + unskilled (helper).
   const [skilledCount, setSkilledCount] = useState<string>('');
   const [skilledCost, setSkilledCost] = useState<string>('');
@@ -621,23 +624,23 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
 
     const num = (v: string) => (v.trim() === '' ? NaN : Number(v));
     const sc = num(skilledCount);
-    const scost = num(skilledCost);
+    const scost = countOnly ? 0 : num(skilledCost);
     const uc = num(unskilledCount);
-    const ucost = num(unskilledCost);
+    const ucost = countOnly ? 0 : num(unskilledCost);
 
-    const hasSkilled = skilledCount.trim() !== '' || skilledCost.trim() !== '';
-    const hasUnskilled = unskilledCount.trim() !== '' || unskilledCost.trim() !== '';
+    const hasSkilled = skilledCount.trim() !== '' || (!countOnly && skilledCost.trim() !== '');
+    const hasUnskilled = unskilledCount.trim() !== '' || (!countOnly && unskilledCost.trim() !== '');
 
     if (!hasSkilled && !hasUnskilled) {
       Alert.alert('Error', 'Enter skilled and/or unskilled labor details');
       return;
     }
-    if (hasSkilled && (isNaN(sc) || sc <= 0 || isNaN(scost) || scost <= 0)) {
-      Alert.alert('Error', 'Enter a valid number and cost for skilled labor (main worker)');
+    if (hasSkilled && (isNaN(sc) || sc <= 0 || (!countOnly && (isNaN(scost) || scost <= 0)))) {
+      Alert.alert('Error', countOnly ? 'Enter a valid number of skilled laborers' : 'Enter a valid number and cost for skilled labor (main worker)');
       return;
     }
-    if (hasUnskilled && (isNaN(uc) || uc <= 0 || isNaN(ucost) || ucost <= 0)) {
-      Alert.alert('Error', 'Enter a valid number and cost for unskilled labor (helper)');
+    if (hasUnskilled && (isNaN(uc) || uc <= 0 || (!countOnly && (isNaN(ucost) || ucost <= 0)))) {
+      Alert.alert('Error', countOnly ? 'Enter a valid number of unskilled laborers' : 'Enter a valid number and cost for unskilled labor (helper)');
       return;
     }
 
@@ -912,16 +915,20 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                           <Ionicons name="people" size={14} color={Colors.textSecondary} />
                           <Text style={styles.compactMetricValue}>{entry.count}</Text>
                         </View>
-                        <View style={styles.compactMetricDivider} />
-                        <View style={styles.compactMetricItem}>
-                          <Ionicons name="cash" size={14} color={Colors.textSecondary} />
-                          <Text style={styles.compactMetricValue}>₹{entry.perLaborCost.toLocaleString()}</Text>
-                        </View>
-                        <View style={styles.compactMetricDivider} />
-                        <View style={styles.compactTotalMetric}>
-                          <Text style={styles.compactTotalLabel}>Total:</Text>
-                          <Text style={styles.compactTotalValue}>₹{entry.totalCost.toLocaleString()}</Text>
-                        </View>
+                        {entry.totalCost > 0 && (
+                          <>
+                            <View style={styles.compactMetricDivider} />
+                            <View style={styles.compactMetricItem}>
+                              <Ionicons name="cash" size={14} color={Colors.textSecondary} />
+                              <Text style={styles.compactMetricValue}>₹{entry.perLaborCost.toLocaleString()}</Text>
+                            </View>
+                            <View style={styles.compactMetricDivider} />
+                            <View style={styles.compactTotalMetric}>
+                              <Text style={styles.compactTotalLabel}>Total:</Text>
+                              <Text style={styles.compactTotalValue}>₹{entry.totalCost.toLocaleString()}</Text>
+                            </View>
+                          </>
+                        )}
                       </View>
 
                       {entry.description ? (
@@ -1018,16 +1025,20 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                           <Ionicons name="people" size={14} color={Colors.textSecondary} />
                           <Text style={styles.editingBannerMetricText}>{editingEntry.count} laborers</Text>
                         </View>
-                        <View style={styles.editingBannerDivider} />
-                        <View style={styles.editingBannerMetric}>
-                          <Ionicons name="cash" size={14} color={Colors.textSecondary} />
-                          <Text style={styles.editingBannerMetricText}>₹{editingEntry.perLaborCost.toLocaleString()}/each</Text>
-                        </View>
-                        <View style={styles.editingBannerDivider} />
-                        <View style={styles.editingBannerMetric}>
-                          <Text style={styles.editingBannerTotalLabel}>Total:</Text>
-                          <Text style={styles.editingBannerTotalValue}>₹{editingEntry.totalCost.toLocaleString()}</Text>
-                        </View>
+                        {editingEntry.totalCost > 0 && (
+                          <>
+                            <View style={styles.editingBannerDivider} />
+                            <View style={styles.editingBannerMetric}>
+                              <Ionicons name="cash" size={14} color={Colors.textSecondary} />
+                              <Text style={styles.editingBannerMetricText}>₹{editingEntry.perLaborCost.toLocaleString()}/each</Text>
+                            </View>
+                            <View style={styles.editingBannerDivider} />
+                            <View style={styles.editingBannerMetric}>
+                              <Text style={styles.editingBannerTotalLabel}>Total:</Text>
+                              <Text style={styles.editingBannerTotalValue}>₹{editingEntry.totalCost.toLocaleString()}</Text>
+                            </View>
+                          </>
+                        )}
                       </View>
                     </View>
                   </View>
@@ -1344,21 +1355,23 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                             </View>
                           </View>
 
-                          <View style={styles.laborInputSection}>
-                            <Text style={styles.laborInputLabel}>Cost per skilled laborer:</Text>
-                            <View style={styles.laborInputWrapper}>
-                              <Text style={styles.laborCurrencySymbol}>₹</Text>
-                              <TextInput
-                                style={styles.laborInputLarge}
-                                value={skilledCost}
-                                onChangeText={setSkilledCost}
-                                placeholder="Enter cost per worker"
-                                keyboardType="numeric"
-                                returnKeyType="next"
-                                placeholderTextColor={Colors.textTertiary}
-                              />
+                          {!countOnly && (
+                            <View style={styles.laborInputSection}>
+                              <Text style={styles.laborInputLabel}>Cost per skilled laborer:</Text>
+                              <View style={styles.laborInputWrapper}>
+                                <Text style={styles.laborCurrencySymbol}>₹</Text>
+                                <TextInput
+                                  style={styles.laborInputLarge}
+                                  value={skilledCost}
+                                  onChangeText={setSkilledCost}
+                                  placeholder="Enter cost per worker"
+                                  keyboardType="numeric"
+                                  returnKeyType="next"
+                                  placeholderTextColor={Colors.textTertiary}
+                                />
+                              </View>
                             </View>
-                          </View>
+                          )}
 
                           {/* Unskilled — Helper */}
                           <View style={[styles.skillTierHeader, { marginTop: 6 }]}>
@@ -1387,21 +1400,23 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                             </View>
                           </View>
 
-                          <View style={styles.laborInputSection}>
-                            <Text style={styles.laborInputLabel}>Cost per unskilled laborer:</Text>
-                            <View style={styles.laborInputWrapper}>
-                              <Text style={styles.laborCurrencySymbol}>₹</Text>
-                              <TextInput
-                                style={styles.laborInputLarge}
-                                value={unskilledCost}
-                                onChangeText={setUnskilledCost}
-                                placeholder="Enter cost per helper"
-                                keyboardType="numeric"
-                                returnKeyType="next"
-                                placeholderTextColor={Colors.textTertiary}
-                              />
+                          {!countOnly && (
+                            <View style={styles.laborInputSection}>
+                              <Text style={styles.laborInputLabel}>Cost per unskilled laborer:</Text>
+                              <View style={styles.laborInputWrapper}>
+                                <Text style={styles.laborCurrencySymbol}>₹</Text>
+                                <TextInput
+                                  style={styles.laborInputLarge}
+                                  value={unskilledCost}
+                                  onChangeText={setUnskilledCost}
+                                  placeholder="Enter cost per helper"
+                                  keyboardType="numeric"
+                                  returnKeyType="next"
+                                  placeholderTextColor={Colors.textTertiary}
+                                />
+                              </View>
                             </View>
-                          </View>
+                          )}
 
                           {/* Description */}
                           <View style={styles.laborInputSection}>
@@ -1470,7 +1485,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
           )}
 
           {/* Grand Total - Show above submit button when there are entries and form is not shown */}
-          {laborEntries.length > 0 && !showAddForm && (
+          {laborEntries.some(entry => entry.totalCost > 0) && !showAddForm && (
             <View style={styles.grandTotalContainer}>
               <View style={styles.grandTotalContent}>
                 <Text style={styles.grandTotalLabel}>Grand Total</Text>

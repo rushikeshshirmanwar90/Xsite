@@ -1,3 +1,4 @@
+import { contractorFigures } from '@/utils/costNumbers';
 import { domain } from '@/lib/domain';
 import { Colors, themed } from '@/constants/theme';
 import { getClientId } from '@/functions/clientId';
@@ -1496,7 +1497,7 @@ const ProjectSections = () => {
                 const contractName = c.contractType || 'Contract';
                 const checked = selectedForReport.has(c._id);
                 const done = c.status === 'completed';
-                const outstanding = Math.max(0, (c.usedAmount || 0) - (c.totalPaid || 0));
+                const outstanding = contractorFigures(c).due;
                 return (
                   <TouchableOpacity
                     key={c._id}
