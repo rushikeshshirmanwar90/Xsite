@@ -1,6 +1,7 @@
 import { Edit, Trash2 } from 'lucide-react-native';
 import React from 'react';
-import { StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { rawText, Text } from '@/i18n/native';
+import { StyleSheet, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { sharedStyles } from './styles';
 import { InternalMaterial } from './types';
 import { Colors, themed } from '@/constants/theme';
@@ -37,7 +38,7 @@ const AddedMaterialsList: React.FC<AddedMaterialsListProps> = ({
             {editingIndex === index ? '✏️' : '✓'}
           </Text>
           <View style={styles.addedMaterialInfo}>
-            <Text style={styles.addedMaterialName}>{material.name}</Text>
+            <Text style={styles.addedMaterialName}>{rawText(material.name)}</Text>
             <Text style={styles.addedMaterialDetails}>
               {material.quantity} {material.unit} • ₹{material.perUnitCost.toLocaleString('en-IN')} {/* ✅ UPDATED: Use perUnitCost */}
             </Text>

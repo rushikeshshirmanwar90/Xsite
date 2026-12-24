@@ -2,6 +2,7 @@ import { AuthButton } from '@/components/auth/AuthUI';
 import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
+import { Text, tr } from '@/i18n/native';
 import {
     KeyboardAvoidingView,
     Modal,
@@ -9,7 +10,6 @@ import {
     Pressable,
     ScrollView,
     StyleSheet,
-    Text,
     View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -51,7 +51,7 @@ const PartnershipSheet: React.FC<PartnershipSheetProps> = ({
                     style={StyleSheet.absoluteFill}
                     onPress={close}
                     accessibilityRole="button"
-                    accessibilityLabel="Close"
+                    accessibilityLabel={tr("Close")}
                 />
                 <KeyboardAvoidingView
                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -68,7 +68,7 @@ const PartnershipSheet: React.FC<PartnershipSheetProps> = ({
                             disabled={loading}
                             style={({ pressed }) => [styles.closeButton, pressed && styles.closeButtonPressed]}
                             accessibilityRole="button"
-                            accessibilityLabel="Close"
+                            accessibilityLabel={tr("Close")}
                         >
                             <Ionicons name="close" size={20} color={Colors.textSecondary} />
                         </Pressable>

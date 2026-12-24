@@ -1,13 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Text, TextInput } from '@/i18n/native';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { BillImage } from '@/utils/billUpload';
 import CommitmentDateModal from '@/components/common/CommitmentDateModal';
 import PaidByPicker from '@/components/partnership/PaidByPicker';

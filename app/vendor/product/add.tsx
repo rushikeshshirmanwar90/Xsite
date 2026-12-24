@@ -17,6 +17,7 @@ import { createProduct, formatQty, getProduct, oneUnit, searchMasterItems, type 
 import { Ionicons } from '@expo/vector-icons'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useEffect, useRef, useState } from 'react'
+import { rawText, Text, TextInput, toast, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
   FlatList,
@@ -25,12 +26,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 // "Add product" (Xsite-Vendor-Plan.md step 12). The whole materials master list
 // (so names, units and search words match what builders search for). One tap on
@@ -194,10 +192,10 @@ function PickMasterItem({
             style={styles.searchInput}
             autoCorrect={false}
             returnKeyType="search"
-            accessibilityLabel="Search the item list"
+            accessibilityLabel={tr("Search the item list")}
           />
           {!!query && (
-            <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
+            <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr("Clear search")}>
               <Ionicons name="close-circle" size={18} color={Colors.textTertiary} />
             </Pressable>
           )}
@@ -231,7 +229,7 @@ function PickMasterItem({
               style={({ pressed }) => [styles.chip, active && styles.chipActive, pressed && !active && styles.chipPressed]}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
-              accessibilityLabel={c ? `Show ${c}` : 'Show all categories'}
+              accessibilityLabel={tr(c ? `Show ${c}` : 'Show all categories')}
             >
               <Ionicons
                 name={c ? categoryStyle(c).icon : 'apps'}
@@ -291,7 +289,7 @@ function PickMasterItem({
               style={({ pressed }) => [styles.item, added && styles.itemAdded, pressed && styles.itemPressed]}
               accessibilityRole="button"
               accessibilityLabel={
-                item.inList ? `${item.name}, ${added ? 'just added' : 'in your shop'}. Add stock` : `Add ${item.name} to your shop`
+                tr(item.inList ? `${item.name}, ${added ? 'just added' : 'in your shop'}. Add stock` : `Add ${item.name} to your shop`)
               }
               accessibilityState={{ busy, disabled: !!adding && !busy }}
             >
@@ -307,7 +305,7 @@ function PickMasterItem({
 
               <View style={styles.itemBody}>
                 <Text style={styles.itemName} numberOfLines={2}>
-                  {item.name}
+                  {rawText(item.name)}
                 </Text>
                 <View style={styles.metaRow}>
                   {tags.slice(0, 2).map((t) => (
@@ -378,7 +376,7 @@ function PickMasterItem({
           onPress={addOwn}
           style={({ pressed }) => [styles.ownButton, pressed && styles.ownButtonPressed]}
           accessibilityRole="button"
-          accessibilityLabel="Add your own item"
+          accessibilityLabel={tr("Add your own item")}
         >
           <Ionicons name="create-outline" size={18} color={Colors.primaryText} />
           <Text style={styles.ownButtonText}>{addedCount > 0 ? 'Own item' : 'Add your own'}</Text>
@@ -388,7 +386,7 @@ function PickMasterItem({
             onPress={onDone}
             style={({ pressed }) => [styles.doneButton, pressed && styles.ownPrimaryPressed]}
             accessibilityRole="button"
-            accessibilityLabel={`Done, ${addedCount} added`}
+            accessibilityLabel={tr(`Done, ${addedCount} added`)}
           >
             <Text style={styles.doneButtonText}>Done</Text>
           </Pressable>
@@ -470,7 +468,7 @@ function AddForm({ initial, onBack }: { initial: ProductFormValues; onBack: () =
             disabled={saving}
             style={({ pressed }) => [styles.save, pressed && styles.savePressed, saving && styles.saving]}
             accessibilityRole="button"
-            accessibilityLabel="Add product"
+            accessibilityLabel={tr("Add product")}
           >
             {saving ? <ActivityIndicator color={Colors.onPrimary} /> : <Text style={styles.saveText}>Add product</Text>}
           </Pressable>

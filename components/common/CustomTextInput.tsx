@@ -1,10 +1,11 @@
+'use no memo'; // tr() must run again when the language changes
+
 import React, { useId, useState } from 'react';
+import { Text, TextInput, tr } from '@/i18n/native';
 import {
     Platform,
     Pressable,
     StyleSheet,
-    Text,
-    TextInput,
     TextInputProps,
     TextStyle,
     View,
@@ -61,7 +62,7 @@ const CustomTextInput = ({
     // natively; iOS also reads the hint or error after the label.
     const accessibilityProps = Platform.OS === 'android'
         ? (label ? { accessibilityLabelledBy: labelId } : {})
-        : { accessibilityLabel: label, accessibilityHint: message };
+        : { accessibilityLabel: tr(label), accessibilityHint: tr(message) };
 
     // Enhanced placeholder color logic for better visibility
     const getPlaceholderColor = () => {
@@ -137,7 +138,7 @@ const CustomTextInput = ({
                         onPress={() => setIsPasswordVisible(!isPasswordVisible)}
                         style={({ pressed }) => [styles.passwordToggle, pressed && styles.pressed]}
                         accessibilityRole="button"
-                        accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
+                        accessibilityLabel={tr(isPasswordVisible ? 'Hide password' : 'Show password')}
                     >
                         <Ionicons
                             name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'}

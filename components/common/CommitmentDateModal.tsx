@@ -1,12 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
-import {
-  Modal,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Text } from '@/i18n/native';
+import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Colors, themed } from '@/constants/theme';
 
 interface CommitmentDateModalProps {

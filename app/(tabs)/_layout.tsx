@@ -1,3 +1,5 @@
+import { schemeScreenLayout } from '@/components/ThemeRoot'
+import { useLanguage } from '@/i18n'
 import { iconSize } from '@/utils/responsive'
 import { Ionicons } from '@expo/vector-icons'
 import { Redirect, Tabs } from 'expo-router'
@@ -29,6 +31,7 @@ const TabIcon = ({
 
 const TabLayout = () => {
   const { user } = useAuth()
+  const language = useLanguage()
   // Set by Home: non-null when this user may open reports (owners, admins, active partners)
   const reports = useReportsContext()
   // Every tab runs to the bottom of the screen, behind the floating bar. Each screen's
@@ -55,7 +58,8 @@ const TabLayout = () => {
   return (
     <LicenseGuard>
       <Tabs
-        tabBar={(props) => <FloatingTabBar {...props} />}
+        tabBar={(props) => <FloatingTabBar key={language} {...props} />}
+        screenLayout={schemeScreenLayout}
         screenOptions={{
           headerShown: false,
           sceneStyle: sceneFullHeight,

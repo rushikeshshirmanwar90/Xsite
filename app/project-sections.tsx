@@ -3,13 +3,8 @@ import { domain } from '@/lib/domain';
 import { Colors, themed } from '@/constants/theme';
 import { getClientId } from '@/functions/clientId';
 import { ProjectSection } from '@/types/project';
-import ProjectHero, { HERO_OVERLAP, PULL_TO_VIEW, ProjectTopBar, TOP_BAR_HEIGHT, heroHeight, type HeroStatus } from '@/components/ProjectHero';
-import * as Haptics from 'expo-haptics';
 import { fetchMaterialStockRows as fetchSharedMaterialStockRows } from '@/utils/materialStockReport';
 
-/** Hidden space above the header that pulling down scrolls into (Fibonacci 233). */
-const PULL_ZONE = 233;
-import PhotoViewer from '@/components/PhotoViewer';
 import { useScheme } from '@/components/ThemeRoot';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { orderMaterialHref, ordersHref } from '@/constants/orderRoutes';
@@ -19,61 +14,42 @@ import LinkCustomerModal, { type LinkCustomerTarget } from '@/components/custome
 import { linkErrorMessage, unlinkCustomer } from '@/services/customerLinkService';
 import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
+import { fetchHouses, isRowHouseType, placeId } from '@/utils/buildings';
 import { contractAmountsHidden } from '@/utils/contractAccess';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PDFReportGenerator } from '@/utils/pdfReportGenerator';
 import { contractorDisplayName, shareContractorReport } from '@/utils/contractorReport';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
+import { Alert, rawText, Text, TextInput, toast, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
-  Alert,
   Animated,
   Easing,
-  LayoutAnimation,
   Modal,
-  Platform,
+  Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
-  UIManager,
   View,
-  Dimensions,
-  useWindowDimensions,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+type ActionKey = 'material' | 'workProgress' | 'contractor' | 'equipmentCost' | 'otherCost' | 'watchman' | 'customerUpdate';
 
-// Enable LayoutAnimation on Android (no-op on the new architecture, harmless otherwise).
-if (Platform.OS === 'android' && !(global as any).nativeFabricUIManager && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
-
-const OPTION_CONFIG: Record<string, { icon: string; color: string; bg: string; label: string }> = themed(() => ({
+const ACTION_CONFIG: Record<ActionKey, { icon: React.ComponentProps<typeof Ionicons>['name']; color: string; bg: string; label: string }> = themed(() => ({
+  material: { icon: 'construct', color: Colors.warningText, bg: Colors.warningLight, label: 'Add Usage' },
   workProgress: { icon: 'trending-up', color: Colors.purpleText, bg: Colors.purpleLight, label: 'Work Progress' },
-  material: { icon: 'construct', color: Colors.warningText, bg: Colors.warningLight, label: 'Material Used' },
   contractor: { icon: 'people', color: Colors.successText, bg: Colors.successLight, label: 'Contractor' },
-  equipmentCost: { icon: 'hardware-chip', color: Colors.primaryText, bg: Colors.primaryLight, label: 'Equipment' },
-  otherCost: { icon: 'cash', color: Colors.errorText, bg: Colors.errorLight, label: 'Other' },
-  report: { icon: 'bar-chart', color: Colors.warningText, bg: Colors.orangeLight, label: 'Cost Report' },
-  linkCustomer: { icon: 'person-add', color: Colors.primaryText, bg: Colors.primaryLight, label: 'Link customer' },
-  unlinkCustomer: { icon: 'person-remove', color: Colors.warningText, bg: Colors.warningLight, label: 'Unlink customer' },
+  equipmentCost: { icon: 'hardware-chip', color: Colors.primaryText, bg: Colors.primaryLight, label: 'Equipment Cost' },
+  otherCost: { icon: 'cash', color: Colors.errorText, bg: Colors.errorLight, label: 'Other Cost' },
+  watchman: { icon: 'shield', color: Colors.textPrimary, bg: Colors.fill, label: 'Watchman' },
   customerUpdate: { icon: 'paper-plane', color: Colors.tealText, bg: Colors.tealLight, label: 'Update to Customer' },
 }));
 
 // Sections whose buyers can receive "Update to Customer" (apartment buildings; houses in row-house mode)
 const isBuildingType = (type?: string) => ['building', 'buildings'].includes((type || '').trim().toLowerCase());
-
-const MATERIAL_SUB_OPTIONS = themed(() => ([
-  { key: 'available', icon: 'cube-outline', color: Colors.purpleText, bg: Colors.background, label: 'Material Available', desc: 'View all imported materials' },
-  { key: 'used', icon: 'construct-outline', color: Colors.warningText, bg: Colors.warningLight, label: 'Material Used', desc: 'View material consumption' },
-  { key: 'analysis', icon: 'bar-chart-outline', color: Colors.primaryText, bg: Colors.primaryLight, label: 'Analysis', desc: 'Stock levels & cost breakdown PDF' },
-]));
 
 const REPORT_SUB_OPTIONS = themed(() => ([
   { key: 'materialAnalysis', icon: 'cube-outline', color: Colors.purpleText, bg: Colors.background, label: 'Material Analysis Report', desc: 'Stock levels, costs & usage breakdown' },
@@ -188,8 +164,7 @@ const ReportGeneratingOverlay: React.FC<{ visible: boolean; label: string }> = (
   );
 };
 
-const getSectionIcon = (type: string, isCompleted: boolean = false) => {
-  if (isCompleted) return 'checkmark-circle';
+const getSectionIcon = (type: string) => {
   switch (type?.toLowerCase()) {
     case 'building':
     case 'buildings': return 'business';
@@ -200,160 +175,40 @@ const getSectionIcon = (type: string, isCompleted: boolean = false) => {
   }
 };
 
-// Buildings inside a row house are stored as "Building N" but shown to users as
-// "House N". These helpers convert the label and sort the list ascending by number.
-const toHouseLabel = (name?: string) =>
-  (name || '').replace(/buildings?/i, 'House').trim() || (name || '');
-
-const houseNumber = (name?: string) => {
-  const m = (name || '').match(/(\d+)/);
-  return m ? parseInt(m[1], 10) : Number.MAX_SAFE_INTEGER;
-};
-
-const sortHousesAsc = <T extends { name?: string }>(list: T[]): T[] =>
-  [...list].sort((a, b) => houseNumber(a.name) - houseNumber(b.name));
-
 // A house inside a row house, with the buyer linked to it in the customer app
 type HouseSection = ProjectSection & {
   ownerInfo?: { customerId: string; name?: string; phone?: string; email?: string } | null;
 };
 
-type SectionOption = {
-  key: string;
-  label: string;
-  icon: string;
-  onPress: () => void;
-};
-
-// ─── Section Accordion Card ────────────────────────────────────────────────────
-const SectionAccordionItem: React.FC<{
+// ─── Building row ─────────────────────────────────────────────────────────────
+// One house of a row house: how far it is, and its buyer's link under the name.
+const BuildingRow: React.FC<{
   section: ProjectSection;
-  index: number;
-  isExpanded: boolean;
   isCompleted: boolean;
-  isLoadingCompletion: boolean;
-  options: SectionOption[];
-  onToggle: () => void;
-  onViewBuildings?: () => void;
-}> = ({ section, index, isExpanded, isCompleted, isLoadingCompletion, options, onToggle, onViewBuildings }) => {
-  const chevron = useRef(new Animated.Value(isExpanded ? 1 : 0)).current;
-  const scaleAnim = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    Animated.timing(chevron, {
-      toValue: isExpanded ? 1 : 0,
-      duration: 260,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  }, [isExpanded]);
-
-  const handlePress = () => {
-    Animated.sequence([
-      Animated.timing(scaleAnim, { toValue: 0.97, duration: 80, useNativeDriver: true }),
-      Animated.spring(scaleAnim, { toValue: 1, useNativeDriver: true }),
-    ]).start();
-    onToggle();
-  };
-
-  const rotate = chevron.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] });
-
-  // Text colors are the darker tone so the pill label holds ≥4.5:1 on its tint
-  const statusColor = isCompleted ? Colors.successText : Colors.primaryDark;
-  const statusBg = isCompleted ? Colors.successLight : Colors.primaryLight;
-  const iconColor = isCompleted ? Colors.successText : Colors.primary;
-
+  isLoading: boolean;
+  link?: { label: string; onPress: () => void };
+}> = ({ section, isCompleted, isLoading, link }) => {
+  const color = isCompleted ? Colors.successText : Colors.primaryDark;
+  const bg = isCompleted ? Colors.successLight : Colors.primaryLight;
+  const status = isCompleted ? 'Completed' : 'In progress';
   return (
-    <Animated.View style={[styles.sectionCard, isExpanded && styles.sectionCardExpanded, { transform: [{ scale: scaleAnim }] }]}>
-      {/* Card header */}
-      <TouchableOpacity
-        style={styles.sectionHeaderRow}
-        activeOpacity={0.85}
-        onPress={handlePress}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: isExpanded }}
-        accessibilityLabel={`${section.name}, ${isCompleted ? 'Completed' : 'In progress'}`}
-        accessibilityHint={isExpanded ? 'Hides actions' : 'Shows actions for this section'}
-      >
-        {/* Icon */}
-        <View style={[styles.sectionIconWrap, { backgroundColor: statusBg }]}>
-          {isLoadingCompletion ? (
-            <ActivityIndicator size="small" color={iconColor} />
-          ) : (
-            <Ionicons
-              name={getSectionIcon(section.type, isCompleted) as any}
-              size={22}
-              color={iconColor}
-            />
-          )}
+    <View style={styles.buildingCard}>
+      <View style={styles.buildingRow}>
+        <View style={[styles.buildingIcon, { backgroundColor: bg }]}>
+          {isLoading ? <ActivityIndicator size="small" color={color} /> : <Ionicons name={getSectionIcon(section.type)} size={20} color={color} />}
         </View>
-
-        {/* Info */}
-        <View style={styles.sectionInfo}>
-          <Text style={styles.sectionName} numberOfLines={2}>{section.name}</Text>
-          <View style={styles.sectionMeta}>
-            <View style={[styles.statusPill, { backgroundColor: statusBg }]}>
-              <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
-              <Text style={[styles.statusPillText, { color: statusColor }]}>
-                {isCompleted ? 'Completed' : 'In progress'}
-              </Text>
-            </View>
-          </View>
+        <View style={styles.buildingText}>
+          <Text style={styles.sectionName} numberOfLines={2}>{rawText(section.name)}</Text>
         </View>
-
-        {/* Chevron */}
-        <Animated.View style={[styles.chevronWrap, { transform: [{ rotate }] }]}>
-          <Ionicons name="chevron-down" size={20} color={Colors.textSecondary} />
-        </Animated.View>
-      </TouchableOpacity>
-
-      {/* Expanded options — one grouped list instead of separate bordered tiles */}
-      {isExpanded && (options.length > 0 || !!onViewBuildings) && (
-        <View style={styles.optionsContainer}>
-          <View style={styles.optionsGroup}>
-            {/* View all houses — row houses only */}
-            {onViewBuildings && (
-              <>
-                <TouchableOpacity
-                  style={styles.optionRow}
-                  activeOpacity={0.6}
-                  onPress={onViewBuildings}
-                  accessibilityRole="button"
-                >
-                  <View style={[styles.optionChipIcon, { backgroundColor: Colors.successLight }]}>
-                    <Ionicons name="business" size={18} color={Colors.successText} />
-                  </View>
-                  <Text style={styles.optionChipLabel}>View all houses</Text>
-                  <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
-                </TouchableOpacity>
-                {options.length > 0 && <View style={styles.optionDivider} />}
-              </>
-            )}
-
-            {options.map((option, i) => {
-              const cfg = OPTION_CONFIG[option.key] || { icon: 'ellipsis-horizontal', color: Colors.primaryText, bg: Colors.primaryLight, label: option.label };
-              return (
-                <React.Fragment key={option.key}>
-                  {i > 0 && <View style={styles.optionDivider} />}
-                  <TouchableOpacity
-                    style={styles.optionRow}
-                    activeOpacity={0.6}
-                    onPress={option.onPress}
-                    accessibilityRole="button"
-                  >
-                    <View style={[styles.optionChipIcon, { backgroundColor: cfg.bg }]}>
-                      <Ionicons name={cfg.icon as any} size={18} color={cfg.color} />
-                    </View>
-                    <Text style={styles.optionChipLabel}>{option.label || cfg.label}</Text>
-                    <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
-                  </TouchableOpacity>
-                </React.Fragment>
-              );
-            })}
-          </View>
-        </View>
+        <Text style={[styles.buildingStatus, { color }]}>{status}</Text>
+      </View>
+      {link && (
+        <TouchableOpacity style={styles.linkRow} activeOpacity={0.7} onPress={link.onPress} accessibilityRole="button">
+          <Ionicons name="person-outline" size={16} color={Colors.primaryText} />
+          <Text style={styles.linkText} numberOfLines={1}>{link.label}</Text>
+        </TouchableOpacity>
       )}
-    </Animated.View>
+    </View>
   );
 };
 
@@ -369,36 +224,16 @@ const ProjectSections = () => {
   const rowHouseName = Array.isArray(params.rowHouseName) ? params.rowHouseName[0] : params.rowHouseName;
   const isRowHouseMode = !!rowHouseId;
 
-  // Cover photo and address: passed by Home so the header draws at once, then
-  // confirmed (with budget figures) from the project record.
-  const paramCover = typeof params.coverImage === 'string' ? params.coverImage : '';
+  // Address: passed by Home so the header draws at once, then confirmed
+  // (with budget figures) from the project record.
   const paramAddress = typeof params.address === 'string' ? params.address : '';
   const [projectInfo, setProjectInfo] = useState<{
-    images: string[];
     address?: string;
     budget?: number;
     spent?: number;
     projectType?: string;
   } | null>(null);
-  const coverImage: string | null = projectInfo?.images.length ? projectInfo.images[0] : (paramCover || null);
   const projectAddress = projectInfo?.address || paramAddress;
-  const [photoViewerOpen, setPhotoViewerOpen] = useState(false);
-  const [photoIndex, setPhotoIndex] = useState(0);
-
-  // ── Pull down on the header to open the photos ──────────────────────────────
-  // Uses the scroll view's own native scrolling, so it can't fight other gestures:
-  // a hidden zone of PULL_ZONE points sits above the header and the page starts
-  // scrolled past it. Pulling down scrolls into that zone; the header photo
-  // stretches to fill it. Letting go past PULL_TO_VIEW opens the viewer, otherwise
-  // the page settles back.
-  const scrollRef = useRef<any>(null);
-  const [pullArmed, setPullArmed] = useState(false);
-  const pullArmedRef = useRef(false);
-  const [positioned, setPositioned] = useState(Platform.OS === 'ios');
-  const openingRef = useRef(false);
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const [barSolid, setBarSolid] = useState(false);
-  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const scheme = useScheme();
 
   const [sections, setSections] = useState<ProjectSection[]>([]);
@@ -407,19 +242,18 @@ const ProjectSections = () => {
   const [newSectionType, setNewSectionType] = useState('building');
   const [newBuildingCount, setNewBuildingCount] = useState('4');
   const [isAdding, setIsAdding] = useState(false);
-  // Row house building picker (choose which building an activity applies to)
-  const [rhPicker, setRhPicker] = useState<{ rowHouse: ProjectSection; optionKey: string; materialKey?: string } | null>(null);
-  const [rhBuildings, setRhBuildings] = useState<ProjectSection[]>([]);
-  const [rhBuildingsLoading, setRhBuildingsLoading] = useState(false);
+  // An action that needs a building asks for it after the tap; a row house then asks which house
+  const [picker, setPicker] = useState<{ action: ActionKey; rowHouse?: ProjectSection } | null>(null);
+  const [houses, setHouses] = useState<ProjectSection[]>([]);
+  const [housesLoading, setHousesLoading] = useState(false);
   const [projectCompleted, setProjectCompleted] = useState(false);
   const [isUpdatingProjectCompletion, setIsUpdatingProjectCompletion] = useState(false);
   const [sectionCompletions, setSectionCompletions] = useState<{ [key: string]: boolean }>({});
   const [isLoadingSectionCompletions, setIsLoadingSectionCompletions] = useState(false);
   const [generatingStockReport, setGeneratingStockReport] = useState(false);
-  const [expandedSectionId, setExpandedSectionId] = useState<string | null>(null);
   const [resolvedClientId, setResolvedClientId] = useState<string>('');
-  // Centered popup for Material / Cost Report sub-options
-  const [optionPopup, setOptionPopup] = useState<{ type: 'material' | 'report'; section: ProjectSection } | null>(null);
+  // Popup for Cost Report sub-options
+  const [optionPopup, setOptionPopup] = useState<{ section: ProjectSection } | null>(null);
   const [contractorList, setContractorList] = useState<any[]>([]);
   const [showContractorPicker, setShowContractorPicker] = useState(false);
   const [selectedForReport, setSelectedForReport] = useState<Set<string>>(new Set());
@@ -453,14 +287,13 @@ const ProjectSections = () => {
         const d = (res.data as any)?.data;
         if (!alive || !d) return;
         setProjectInfo({
-          images: Array.isArray(d.images) ? d.images.filter(Boolean) : [],
           address: d.address,
           budget: typeof d.budget === 'number' ? d.budget : undefined,
           spent: typeof d.spent === 'number' ? d.spent : undefined,
           projectType: d.projectType,
         });
       })
-      .catch(() => alive && setProjectInfo({ images: [] }));
+      .catch(() => alive && setProjectInfo({}));
     return () => { alive = false; };
   }, [projectIdStr, resolvedClientId]);
 
@@ -484,12 +317,10 @@ const ProjectSections = () => {
   const fetchRowHouseBuildings = async () => {
     if (!rowHouseId) return;
     try {
-      const res = await apiClient.get(`/api/building?rowHouseId=${rowHouseId}`);
-      const list = (res.data as any)?.data || [];
-      const mapped: ProjectSection[] = sortHousesAsc(list).map((b: any) => ({
+      const mapped: ProjectSection[] = (await fetchHouses(rowHouseId)).map((b: any) => ({
         _id: b._id,
         sectionId: b._id,
-        name: toHouseLabel(b.name),
+        name: b.name,
         type: 'Buildings',
         // The buyer linked to this house in the customer app, if any
         ownerInfo: b.ownerInfo?.customerId ? b.ownerInfo : null,
@@ -523,9 +354,9 @@ const ProjectSections = () => {
   }, [id]);
 
   // ── Navigation helpers ──────────────────────────────────────────────────────
-  const goToMaterials = (section: ProjectSection, tab: 'imported' | 'used') => {
+  const goToUsage = (section: ProjectSection) => {
     router.push({
-      pathname: tab === 'used' ? '../material-used' : '../material-available',
+      pathname: '../material-used',
       params: {
         projectId: id as string,
         projectName: name as string,
@@ -560,27 +391,29 @@ const ProjectSections = () => {
       },
     });
 
-  const goToContractor = (section: ProjectSection) => {
-    if (contractorId && contractorType && userId) {
-      router.push({
-        pathname: '../labor',
-        params: {
-          projectId: id as string, projectName: name as string,
-          sectionId: section.sectionId || section._id, sectionName: section.name,
-          contractorId: contractorId as string, contractorType: contractorType as string, userId: userId as string,
-        },
-      });
-      return;
-    }
+  // A contractor's own login goes straight to its labour page, which is kept per building
+  const isContractorLogin = !!(contractorId && contractorType && userId);
+
+  const goToOwnLabor = (section: ProjectSection) =>
+    router.push({
+      pathname: '../labor',
+      params: {
+        projectId: id as string, projectName: name as string,
+        sectionId: section.sectionId || section._id, sectionName: section.name,
+        contractorId: contractorId as string, contractorType: contractorType as string, userId: userId as string,
+      },
+    });
+
+  // Contracts are listed for the whole project; the building is chosen when adding one
+  const goToContractors = () =>
     router.push({
       pathname: '../contractor',
       params: {
         projectId: id as string, projectName: name as string,
-        sectionId: section.sectionId || section._id, sectionName: section.name,
         clientId: resolvedClientId,
+        sections: JSON.stringify(sections.map(({ _id, sectionId, name: sectionName, type }) => ({ _id, sectionId, name: sectionName, type }))),
       },
     });
-  };
 
   const goToEquipment = (section: ProjectSection) => {
     router.push({
@@ -732,11 +565,6 @@ const ProjectSections = () => {
     }
   };
 
-  // Opens a section's Material Used page directly (row houses ask for the building first).
-  const openSectionMaterial = (section: ProjectSection) => handleMaterialSubOption('used', section);
-
-  const canSeeSectionMaterial = () => hasPermission('addMaterialUsage');
-
   // ── Row house houses: link the buyer's customer-app login (owner/admin only) ──
   const canLinkCustomers = isRowHouseMode && isAdmin(user);
   const [linkTarget, setLinkTarget] = useState<LinkCustomerTarget | null>(null);
@@ -770,80 +598,18 @@ const ProjectSections = () => {
       sectionName: section.name,
     }));
 
-  const getSectionOptions = (section: ProjectSection): SectionOption[] => {
-    const options: SectionOption[] = [];
-    if (canLinkCustomers) {
-      const owner = (section as HouseSection).ownerInfo;
-      options.push(
-        owner?.customerId
-          ? { key: 'unlinkCustomer', label: `Owner: ${owner.name || owner.email || 'linked'} · Unlink`, icon: 'person-remove', onPress: () => handleUnlinkHouse(section) }
-          : {
-            key: 'linkCustomer',
-            label: 'Link customer',
-            icon: 'person-add',
-            onPress: () => setLinkTarget({
-              buildingId: section.sectionId || section._id,
-              label: `${section.name}${rowHouseName ? ` · ${rowHouseName}` : ''}`,
-            }),
-          }
-      );
-    }
-    // Every login (owner, site engineer, supervisor, manager) can send buyers an update
-    if (isRowHouseMode || isBuildingType(section.type))
-      options.push({ key: 'customerUpdate', label: 'Update to Customer', icon: 'paper-plane-outline', onPress: () => goToCustomerUpdate(section) });
-    // Same people for both: progress used to live inside Material Used
-    if (canSeeSectionMaterial()) {
-      options.push({ key: 'workProgress', label: 'Work Progress', icon: 'trending-up-outline', onPress: () => goToWorkProgress(section) });
-      options.push({ key: 'material', label: 'Material Used', icon: 'construct-outline', onPress: () => openSectionMaterial(section) });
-    }
-    if (hasPermission('contractor'))
-      options.push({ key: 'contractor', label: contractorLabel, icon: 'people-outline', onPress: () => goToContractor(section) });
-    if (hasPermission('addEquipmentCost'))
-      options.push({ key: 'equipmentCost', label: 'Equipment', icon: 'hardware-chip-outline', onPress: () => goToEquipment(section) });
-    if (hasPermission('addOtherCost'))
-      options.push({ key: 'otherCost', label: 'Other', icon: 'cash-outline', onPress: () => goToOtherCost() });
-    return options;
-  };
-
-  const handleMaterialSubOption = (key: string, section: ProjectSection) => {
-    setOptionPopup(null);
-    // For a row house, the sub-option is chosen first — now ask which building
-    // it applies to, then re-run this handler with that building.
-    if (isRowHouseSection(section.type)) {
-      openBuildingPicker(section, 'material', key);
-      return;
-    }
-    if (key === 'used') {
-      goToMaterials(section, 'used');
-    } else if (key === 'analysis') {
-      router.push({
-        pathname: '../analytics/mini-sections-analytics',
-        params: {
-          projectId: id as string,
-          projectName: name as string,
-          sectionId: section.sectionId || section._id,
-          sectionName: section.name,
-          materialUsed: materialUsed as string,
-          materialAvailable: materialAvailable as string,
-        },
-      });
-    }
-  };
-
-  const getFilteredMaterialSubOptions = () => MATERIAL_SUB_OPTIONS.filter(opt => {
-    if (opt.key === 'used') return hasPermission('addMaterialUsage');
-    if (opt.key === 'analysis') return hasPermission('generateReport');
-    return userIsAdmin;
-  });
-
-  const toggleSection = (sectionKey: string) => {
-    LayoutAnimation.configureNext(LayoutAnimation.create(240, LayoutAnimation.Types.easeInEaseOut, LayoutAnimation.Properties.opacity));
-    setExpandedSectionId(prev => (prev === sectionKey ? null : sectionKey));
-  };
-
-  const isRowHouseSection = (type: string) => {
-    const t = (type || '').toLowerCase();
-    return t === 'rowhouse' || t === 'row house' || t === 'row-house';
+  const houseLink = (section: ProjectSection) => {
+    if (!canLinkCustomers) return undefined;
+    const owner = (section as HouseSection).ownerInfo;
+    return owner?.customerId
+      ? { label: `Owner: ${owner.name || owner.email || 'linked'} · Unlink`, onPress: () => handleUnlinkHouse(section) }
+      : {
+        label: 'Link customer',
+        onPress: () => setLinkTarget({
+          buildingId: section.sectionId || section._id,
+          label: `${section.name}${rowHouseName ? ` · ${rowHouseName}` : ''}`,
+        }),
+      };
   };
 
   // Drill into a row house → list its buildings (each holds its own activities).
@@ -857,7 +623,6 @@ const ProjectSections = () => {
         name: name as string,
         rowHouseId: rhId,
         rowHouseName: section.name,
-        coverImage: coverImage ?? '',
         address: projectAddress ?? '',
         sectionData: JSON.stringify([]),
         ...(materialAvailable ? { materialAvailable: materialAvailable as string } : {}),
@@ -869,69 +634,57 @@ const ProjectSections = () => {
     });
   };
 
-  // ── Row house → building picker ──────────────────────────────────────────────
-  // A row house shows the same options as a building, but each activity first
-  // asks which building inside the row house it applies to.
-  const ROW_HOUSE_OPTION_LABEL: Record<string, string> = {
-    workProgress: 'Work Progress',
-    material: 'Material',
-    contractor: contractorLabel,
-    equipmentCost: 'Equipment',
-    otherCost: 'Other Cost',
-    report: 'Cost Report',
-    customerUpdate: 'Update to Customer',
+  // ── Actions ─────────────────────────────────────────────────────────────────
+  const actions: ActionKey[] = [
+    // Same people for both: progress used to live inside Material Used
+    ...(hasPermission('addMaterialUsage') ? (['material', 'workProgress'] as const) : []),
+    ...(hasPermission('contractor') ? (['contractor'] as const) : []),
+    ...(hasPermission('addEquipmentCost') ? (['equipmentCost'] as const) : []),
+    ...(hasPermission('addOtherCost') ? (['otherCost', 'watchman'] as const) : []),
+    // Every login (owner, site engineer, supervisor, manager) can send buyers an update
+    'customerUpdate',
+  ];
+  const actionLabel = (action: ActionKey) => (action === 'contractor' ? contractorLabel : ACTION_CONFIG[action].label);
+
+  // Updates go to flat or house buyers, so "other" sections can't have one
+  const placesFor = (action: ActionKey) =>
+    action === 'customerUpdate' ? sections.filter((s) => isBuildingType(s.type) || isRowHouseType(s.type)) : sections;
+
+  const handleAction = (action: ActionKey) => {
+    if (action === 'otherCost') return goToOtherCost();
+    if (action === 'watchman') return router.push({ pathname: '/watchman', params: { projectId: id as string, projectName: name as string } } as any);
+    if (action === 'contractor' && !isContractorLogin) return goToContractors();
+    const places = placesFor(action);
+    // Nothing to choose with a single building
+    if (places.length === 1) return pickPlace(action, places[0]);
+    setPicker({ action });
   };
 
-  const getRowHouseOptions = (section: ProjectSection): SectionOption[] => {
-    const options: SectionOption[] = [];
-    // Updates go to one house's buyer, so ask which house first
-    options.push({ key: 'customerUpdate', label: 'Update to Customer', icon: 'paper-plane-outline', onPress: () => openBuildingPicker(section, 'customerUpdate') });
-    if (canSeeSectionMaterial()) {
-      options.push({ key: 'workProgress', label: 'Work Progress', icon: 'trending-up-outline', onPress: () => openBuildingPicker(section, 'workProgress') });
-      options.push({ key: 'material', label: 'Material Used', icon: 'construct-outline', onPress: () => openSectionMaterial(section) });
+  const pickPlace = async (action: ActionKey, section: ProjectSection) => {
+    if (isRowHouseType(section.type)) {
+      setHouses([]);
+      setHousesLoading(true);
+      setPicker({ action, rowHouse: section });
+      try {
+        setHouses(await fetchHouses(placeId(section)));
+      } catch {
+        toast.error('Failed to load buildings for this row house');
+      } finally {
+        setHousesLoading(false);
+      }
+      return;
     }
-    if (hasPermission('contractor'))
-      options.push({ key: 'contractor', label: contractorLabel, icon: 'people-outline', onPress: () => openBuildingPicker(section, 'contractor') });
-    if (hasPermission('addEquipmentCost'))
-      options.push({ key: 'equipmentCost', label: 'Equipment', icon: 'hardware-chip-outline', onPress: () => openBuildingPicker(section, 'equipmentCost') });
-    if (hasPermission('addOtherCost'))
-      options.push({ key: 'otherCost', label: 'Other', icon: 'cash-outline', onPress: () => goToOtherCost() });
-    return options;
-  };
-
-  const openBuildingPicker = async (rowHouse: ProjectSection, optionKey: string, materialKey?: string) => {
-    setRhPicker({ rowHouse, optionKey, materialKey });
-    setRhBuildings([]);
-    setRhBuildingsLoading(true);
-    try {
-      const rhId = rowHouse.sectionId || rowHouse._id;
-      const res = await apiClient.get(`/api/building?rowHouseId=${rhId}`);
-      const list = (res.data as any)?.data || [];
-      setRhBuildings(sortHousesAsc(list).map((b: any) => ({ _id: b._id, sectionId: b._id, name: toHouseLabel(b.name), type: 'Buildings' })));
-    } catch {
-      setRhBuildings([]);
-      toast.error('Failed to load buildings for this row house');
-    } finally {
-      setRhBuildingsLoading(false);
+    setPicker(null);
+    switch (action) {
+      case 'material': return goToUsage(section);
+      case 'workProgress': return goToWorkProgress(section);
+      case 'contractor': return goToOwnLabor(section);
+      case 'equipmentCost': return goToEquipment(section);
+      case 'customerUpdate': return goToCustomerUpdate(section);
     }
   };
 
-  const handlePickBuilding = (building: ProjectSection) => {
-    const optionKey = rhPicker?.optionKey;
-    const materialKey = rhPicker?.materialKey;
-    setRhPicker(null);
-    if (!optionKey) return;
-    switch (optionKey) {
-      case 'material': handleMaterialSubOption(materialKey || 'used', building); break;
-      case 'workProgress': goToWorkProgress(building); break;
-      case 'contractor': goToContractor(building); break;
-      case 'equipmentCost': goToEquipment(building); break;
-      case 'report': setOptionPopup({ type: 'report', section: building }); break;
-      case 'customerUpdate':
-        router.push(customerUpdateNewHref({ sectionId: building.sectionId || building._id, sectionName: building.name }));
-        break;
-    }
-  };
+  const pickerPlaces = !picker ? [] : picker.rowHouse ? houses : placesFor(picker.action);
 
   // ── Add section ─────────────────────────────────────────────────────────────
   const closeAddModal = () => {
@@ -1130,115 +883,52 @@ const ProjectSections = () => {
   const progressPct = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
   // ── Header / summary values ─────────────────────────────────────────────────
-  const insetTop = insets.top;
-  const heroH = heroHeight(!!coverImage, windowWidth, insetTop);
-  const solidAt = heroH - HERO_OVERLAP - insetTop - TOP_BAR_HEIGHT;
-  const heroStatus: HeroStatus = projectCompleted ? 'completed' : projectInfo?.projectType === 'upcoming' ? 'upcoming' : 'ongoing';
+  const projectStatus = projectCompleted ? 'Completed' : projectInfo?.projectType === 'upcoming' ? 'Upcoming' : 'In progress';
   const budget = projectInfo?.budget ?? 0;
   const spent = projectInfo?.spent ?? 0;
   const usedPct = budget > 0 ? (spent / budget) * 100 : 0;
   const usedTone = usedPct > 90 ? Colors.errorText : usedPct > 70 ? Colors.warningText : Colors.successText;
   const inr = (v: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(v);
   const showSummary = totalCount > 0 || budget > 0;
-  const heroPhotos: string[] = projectInfo?.images.length ? projectInfo.images : (paramCover ? [paramCover] : []);
-  // Header positions with the hidden pull zone taken out: < 0 while pulling down
-  const pageY = scrollY.interpolate({ inputRange: [0, PULL_ZONE], outputRange: [-PULL_ZONE, 0], extrapolate: 'extend' });
-  const pageScroll = pageY.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolateLeft: 'clamp', extrapolateRight: 'extend' });
-  const pullDistance = pageY.interpolate({ inputRange: [-PULL_ZONE, 0], outputRange: [PULL_ZONE, 0], extrapolate: 'clamp' });
-
-  const settle = () => scrollRef.current?.scrollTo({ y: PULL_ZONE, animated: true });
-
-  // Stretch the photo all the way, then fade the viewer in over it
-  const openPhotos = (at: number) => {
-    if (openingRef.current) return;
-    openingRef.current = true;
-    setPhotoIndex(at);
-    scrollRef.current?.scrollTo({ y: 0, animated: true });
-    setTimeout(() => {
-      setPhotoViewerOpen(true);
-      // Put the page back behind the viewer once it has faded in
-      setTimeout(() => {
-        scrollRef.current?.scrollTo({ y: PULL_ZONE, animated: false });
-        openingRef.current = false;
-      }, 350);
-    }, 260);
-  };
-
-  const onScroll = Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-    useNativeDriver: true,
-    listener: (e: any) => {
-      const y = e.nativeEvent.contentOffset.y - PULL_ZONE;
-      const solid = y > solidAt - 21;
-      if (solid !== barSolid) setBarSolid(solid);
-      const armed = heroPhotos.length > 0 && -y >= PULL_TO_VIEW && !openingRef.current;
-      if (armed !== pullArmedRef.current) {
-        pullArmedRef.current = armed;
-        setPullArmed(armed);
-        if (armed && Platform.OS !== 'web') Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-      }
-    },
-  });
-
-  // Finger lifted: open the photos if pulled far enough, else settle back
-  const onScrollEndDrag = (e: any) => {
-    const y = e.nativeEvent.contentOffset.y;
-    if (y >= PULL_ZONE - 1 || openingRef.current) return;
-    if (pullArmedRef.current) openPhotos(photoIndex);
-    else settle();
-  };
-  // A fling that drifted into the pull zone settles back too
-  const onMomentumScrollEnd = (e: any) => {
-    if (!openingRef.current && e.nativeEvent.contentOffset.y < PULL_ZONE - 1) settle();
-  };
-
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
     <View style={styles.root}>
-      <StatusBar barStyle={barSolid && scheme !== 'dark' ? 'dark-content' : 'light-content'} />
+      <StatusBar barStyle={scheme === 'dark' ? 'light-content' : 'dark-content'} />
 
-      {/* ── Section List, under a full-bleed project header ───────────────────── */}
-      <Animated.ScrollView
-        ref={scrollRef}
-        style={[styles.scrollView, !positioned && { opacity: 0 }]}
-        contentContainerStyle={styles.scrollContentHero}
-        showsVerticalScrollIndicator={false}
-        onScroll={onScroll}
-        onScrollEndDrag={onScrollEndDrag}
-        onMomentumScrollEnd={onMomentumScrollEnd}
-        scrollEventThrottle={16}
-        // Start scrolled past the hidden pull zone
-        contentOffset={{ x: 0, y: PULL_ZONE }}
-        onContentSizeChange={() => {
-          if (positioned) return;
-          scrollRef.current?.scrollTo({ y: PULL_ZONE, animated: false });
-          requestAnimationFrame(() => setPositioned(true));
-        }}
-        overScrollMode="never"
-      >
-        {/* Hidden pull zone: the stretched header photo fills it while pulling */}
-        <View style={{ height: PULL_ZONE }} />
-        <ProjectHero
-          title={(isRowHouseMode ? rowHouseName : name) as string || 'Project'}
-          eyebrow={isRowHouseMode ? `Row house · ${name ?? ''}` : undefined}
-          address={projectAddress}
-          status={isRowHouseMode ? undefined : heroStatus}
-          photos={heroPhotos}
-          scrollY={pageScroll}
-          insetTop={insetTop}
-          onPressPhoto={heroPhotos.length ? openPhotos : undefined}
-          onIndexChange={setPhotoIndex}
-          pull={pullDistance}
-          pullArmed={pullArmed}
-        />
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
+        <TouchableOpacity style={styles.backBtn} activeOpacity={0.7} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr('Back')}>
+          <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
+        </TouchableOpacity>
+        <View style={styles.headerText}>
+          <Text style={styles.headerTitle} numberOfLines={2} accessibilityRole="header" translate={false}>
+            {(isRowHouseMode ? rowHouseName : name) as string || 'Project'}
+          </Text>
+          {isRowHouseMode ? (
+            <Text style={styles.headerSubtitle} numberOfLines={1}>{`Row house · ${name ?? ''}`}</Text>
+          ) : !!projectAddress && (
+            <Text style={styles.headerSubtitle} numberOfLines={1}>{rawText(projectAddress)}</Text>
+          )}
+        </View>
+        {!isRowHouseMode && <Text style={styles.headerStatus}>{projectStatus}</Text>}
+        <TouchableOpacity
+          style={styles.backBtn}
+          activeOpacity={0.7}
+          onPress={() => setShowAddModal(true)}
+          accessibilityRole="button"
+          accessibilityLabel={tr(isRowHouseMode ? 'Add building' : 'Add section')}
+        >
+          <Ionicons name="add" size={24} color={Colors.textPrimary} />
+        </TouchableOpacity>
+      </View>
 
-        <View style={styles.body}>
-        {/* Summary card overlapping the header: section progress and budget */}
-        {showSummary ? (
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+        {/* Building progress and budget */}
+        {showSummary && (
           <View style={styles.summaryCard}>
             {totalCount > 0 && (
               <View>
                 <View style={styles.progressLabelRow}>
-                  <Text style={styles.summaryTitle}>{isRowHouseMode ? 'Buildings' : 'Sections'} progress</Text>
+                  <Text style={styles.summaryTitle}>Buildings progress</Text>
                   <Text style={styles.progressPct}>{Math.round(progressPct)}%</Text>
                 </View>
                 <View style={styles.progressTrack}>
@@ -1266,20 +956,30 @@ const ProjectSections = () => {
               </View>
             )}
           </View>
-        ) : (
-          <View style={{ height: HERO_OVERLAP }} />
         )}
 
-        {/* Section list heading + project-wide material stock (shared by all sections) */}
-        <View style={stockStyles.listHeading}>
-          <Text style={stockStyles.listHeadingTitle} accessibilityRole="header">{isRowHouseMode ? 'Buildings' : 'Sections'}</Text>
-          {hasPermission('addMaterial') && (
-            <TouchableOpacity style={stockStyles.stockBtn} activeOpacity={0.85} onPress={goToProjectStock} accessibilityRole="button">
-              <Ionicons name="cube-outline" size={18} color={Colors.onPrimary} />
-              <Text style={stockStyles.stockBtnText}>Add / View Material</Text>
-            </TouchableOpacity>
-          )}
+        {/* What gets recorded; the ones kept per building ask for it after the tap */}
+        <View style={styles.actionGrid}>
+          {actions.map((action) => {
+            const cfg = ACTION_CONFIG[action];
+            return (
+              <TouchableOpacity key={action} style={styles.actionTile} activeOpacity={0.7} onPress={() => handleAction(action)} accessibilityRole="button">
+                <View style={[styles.actionIcon, { backgroundColor: cfg.bg }]}>
+                  <Ionicons name={cfg.icon} size={20} color={cfg.color} />
+                </View>
+                <Text style={styles.actionLabel} numberOfLines={2}>{actionLabel(action)}</Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
+
+        {/* Material is bought for the whole project, so none of these ask for a building */}
+        {hasPermission('addMaterial') && (
+          <TouchableOpacity style={stockStyles.stockBtn} activeOpacity={0.85} onPress={goToProjectStock} accessibilityRole="button">
+            <Ionicons name="cube-outline" size={18} color={Colors.onPrimary} />
+            <Text style={stockStyles.stockBtnText}>Add / View Material</Text>
+          </TouchableOpacity>
+        )}
         {/* Order from shops that deliver to the site (vendor plan step 21). Staff
             without "Place orders" send it to their admin for approval. */}
         {!!projectIdStr && (
@@ -1298,7 +998,7 @@ const ProjectSections = () => {
               activeOpacity={0.85}
               onPress={() => router.push(ordersHref(projectIdStr))}
               accessibilityRole="button"
-              accessibilityLabel="Material orders for this project"
+              accessibilityLabel={tr("Material orders for this project")}
             >
               <Ionicons name="receipt-outline" size={18} color={Colors.primaryText} />
               <Text style={stockStyles.orderBtnText}>Orders</Text>
@@ -1306,29 +1006,18 @@ const ProjectSections = () => {
           </View>
         )}
 
-        {sections && sections.length > 0 ? (
+        {/* Only a row house lists its houses, to link their buyers */}
+        {isRowHouseMode && <Text style={styles.listHeading} accessibilityRole="header">Buildings</Text>}
+        {!isRowHouseMode ? null : sections.length > 0 ? (
           sections.map((section, index) => {
-            const sectionId = section.sectionId || section._id;
-            const isCompleted = sectionCompletions[sectionId] || false;
-            const isLoadingCompletion = isLoadingSectionCompletions && !Object.prototype.hasOwnProperty.call(sectionCompletions, sectionId);
-            const sectionKey = sectionId || String(index);
-            const isExpanded = expandedSectionId === sectionKey;
-
-            // Row houses use the SAME accordion structure as buildings, but their
-            // activity options ask which building to apply to, plus a "Buildings" button.
-            const rowHouse = isRowHouseSection(section.type);
-
+            const sectionId = placeId(section);
             return (
-              <SectionAccordionItem
+              <BuildingRow
                 key={section._id || index}
                 section={section}
-                index={index}
-                isExpanded={isExpanded}
-                isCompleted={isCompleted}
-                isLoadingCompletion={isLoadingCompletion}
-                options={rowHouse ? getRowHouseOptions(section) : getSectionOptions(section)}
-                onToggle={() => toggleSection(sectionKey)}
-                onViewBuildings={rowHouse ? () => openRowHouse(section) : undefined}
+                isCompleted={sectionCompletions[sectionId] || false}
+                isLoading={isLoadingSectionCompletions && !Object.prototype.hasOwnProperty.call(sectionCompletions, sectionId)}
+                link={houseLink(section)}
               />
             );
           })
@@ -1338,55 +1027,21 @@ const ProjectSections = () => {
             <View style={styles.emptyIconWrap}>
               <Ionicons name="folder-open" size={48} color={Colors.primaryText} />
             </View>
-            <Text style={styles.emptyTitle}>{isRowHouseMode ? 'No Buildings Yet' : 'No Sections Yet'}</Text>
+            <Text style={styles.emptyTitle}>No Buildings Yet</Text>
             <Text style={styles.emptySubtitle}>
-              {isRowHouseMode
-                ? 'Add a building to start tracking materials, contractors, equipment and costs inside this row house.'
-                : "Add your first section to start organizing this project's materials and work areas."}
+              Add a building to start tracking materials, contractors, equipment and costs inside this row house.
             </Text>
             <TouchableOpacity style={styles.emptyAddBtn} onPress={() => setShowAddModal(true)} activeOpacity={0.85}>
               <View style={styles.emptyAddBtnInner}>
                 <Ionicons name="add-circle" size={20} color={Colors.onPrimary} />
-                <Text style={styles.emptyAddBtnText}>{isRowHouseMode ? 'Add First Building' : 'Add First Section'}</Text>
+                <Text style={styles.emptyAddBtnText}>Add First Building</Text>
               </View>
             </TouchableOpacity>
           </View>
         )}
 
-        {/* Keeps the last section clear of the floating Add button and the home indicator */}
-        <View style={{ height: insets.bottom + 16 + 55 + 26 }} />
-        </View>
-      </Animated.ScrollView>
-
-      {/* Back / add buttons over the header; a solid title bar fades in on scroll */}
-      <ProjectTopBar
-        title={(isRowHouseMode ? rowHouseName : name) as string || 'Project'}
-        scrollY={pageScroll}
-        solidAt={solidAt}
-        insetTop={insetTop}
-        onBack={() => router.back()}
-      />
-
-      {/* Floating Add button */}
-      <TouchableOpacity
-        style={[styles.fab, { bottom: insets.bottom + 16 }]}
-        activeOpacity={0.85}
-        onPress={() => setShowAddModal(true)}
-        accessibilityRole="button"
-        accessibilityLabel={isRowHouseMode ? 'Add building' : 'Add section'}
-      >
-        <Ionicons name="add" size={30} color={Colors.textInverse} />
-      </TouchableOpacity>
-
-      {heroPhotos.length > 0 && (
-        <PhotoViewer
-          visible={photoViewerOpen}
-          images={heroPhotos}
-          initialIndex={photoIndex}
-          onClose={() => setPhotoViewerOpen(false)}
-          title="Photos"
-        />
-      )}
+        <View style={{ height: insets.bottom + 16 }} />
+      </ScrollView>
 
       {/* Link a buyer's customer-app login to a row-house house */}
       <LinkCustomerModal
@@ -1398,7 +1053,7 @@ const ProjectSections = () => {
       {/* Animated report generation overlay */}
       <ReportGeneratingOverlay visible={reportGenerating} label={reportGeneratingLabel} />
 
-      {/* ── Centered popup: Material / Cost Report sub-options ───────────────── */}
+      {/* ── Popup: Cost Report sub-options ───────────────── */}
       <Modal
         visible={optionPopup !== null}
         animationType="fade"
@@ -1413,12 +1068,9 @@ const ProjectSections = () => {
           <TouchableOpacity activeOpacity={1} style={[popupStyles.card, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]} onPress={() => { }}>
             <View style={popupStyles.grabber} />
             {optionPopup && (() => {
-              const isMat = optionPopup.type === 'material';
-              const cfg = OPTION_CONFIG[isMat ? 'material' : 'report'];
-              const items = isMat ? getFilteredMaterialSubOptions() : REPORT_SUB_OPTIONS;
-              const onSelect = isMat
-                ? (key: string) => handleMaterialSubOption(key, optionPopup.section)
-                : (key: string) => handleReportOption(key, optionPopup.section);
+              const cfg = { icon: 'bar-chart' as const, color: Colors.warningText, bg: Colors.orangeLight, label: 'Cost Report' };
+              const items = REPORT_SUB_OPTIONS;
+              const onSelect = (key: string) => handleReportOption(key, optionPopup.section);
               return (
                 <>
                   <View style={popupStyles.header}>
@@ -1427,9 +1079,9 @@ const ProjectSections = () => {
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={popupStyles.title}>{cfg.label}</Text>
-                      <Text style={popupStyles.subtitle} numberOfLines={1}>{optionPopup.section.name}</Text>
+                      <Text style={popupStyles.subtitle} numberOfLines={1}>{rawText(optionPopup.section.name)}</Text>
                     </View>
-                    <TouchableOpacity style={popupStyles.closeBtn} onPress={() => setOptionPopup(null)} hitSlop={6} accessibilityRole="button" accessibilityLabel="Close">
+                    <TouchableOpacity style={popupStyles.closeBtn} onPress={() => setOptionPopup(null)} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr("Close")}>
                       <Ionicons name="close" size={20} color={Colors.textSecondary} />
                     </TouchableOpacity>
                   </View>
@@ -1521,7 +1173,7 @@ const ProjectSections = () => {
                         </View>
                       </View>
                       <Text style={pickerStyles.contractorMeta}>
-                        {staffName} · {fmtCurrency(c.totalAmount || 0)} budget
+                        {rawText(staffName)} · {fmtCurrency(c.totalAmount || 0)} budget
                         {outstanding > 0 ? ` · ${fmtCurrency(outstanding)} due` : ' · Settled'}
                       </Text>
                     </View>
@@ -1574,7 +1226,7 @@ const ProjectSections = () => {
                   {isRowHouseMode ? `Add a building to ${rowHouseName}` : 'Organize your project into sections'}
                 </Text>
               </View>
-              <TouchableOpacity onPress={closeAddModal} style={styles.modalCloseBtn} hitSlop={6} accessibilityRole="button" accessibilityLabel="Close">
+              <TouchableOpacity onPress={closeAddModal} style={styles.modalCloseBtn} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr("Close")}>
                 <Ionicons name="close" size={22} color={Colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -1661,89 +1313,96 @@ const ProjectSections = () => {
         </View>
       </Modal>
 
-      {/* ── Row house building picker ─────────────────────────────────────────── */}
-      <Modal
-        visible={rhPicker !== null}
-        animationType="fade"
-        transparent
-        onRequestClose={() => setRhPicker(null)}
-      >
-        <TouchableOpacity style={popupStyles.backdrop} activeOpacity={1} onPress={() => setRhPicker(null)}>
-          <TouchableOpacity activeOpacity={1} style={popupStyles.card} onPress={() => { }}>
-            <View style={popupStyles.header}>
-              <View style={[popupStyles.headerIcon, { backgroundColor: Colors.successLight }]}>
-                <Ionicons name="home" size={20} color={Colors.successText} />
-              </View>
+      {/* ── Which building? ───────────────────────────────────────────────────── */}
+      <Modal visible={picker !== null} animationType="fade" transparent statusBarTranslucent navigationBarTranslucent onRequestClose={() => setPicker(null)}>
+        <View style={bpStyles.overlay}>
+          {/* Behind the sheet, not around it, so a long list can scroll */}
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setPicker(null)} accessibilityLabel={tr('Close')} />
+          <View style={[bpStyles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
+            <View style={bpStyles.header}>
+              {picker?.rowHouse && placesFor(picker.action).length > 1 && (
+                <TouchableOpacity style={styles.backBtn} onPress={() => setPicker({ action: picker.action })} accessibilityRole="button" accessibilityLabel={tr('Back')}>
+                  <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
+                </TouchableOpacity>
+              )}
               <View style={{ flex: 1 }}>
-                <Text style={popupStyles.title}>Select a Building</Text>
-                <Text style={popupStyles.subtitle} numberOfLines={1}>
-                  {rhPicker ? `${ROW_HOUSE_OPTION_LABEL[rhPicker.optionKey] || 'Activity'} · ${rhPicker.rowHouse.name}` : ''}
-                </Text>
+                {picker && (
+                  <Text style={bpStyles.subtitle}>{picker.rowHouse ? rawText(picker.rowHouse.name) : actionLabel(picker.action)}</Text>
+                )}
+                <Text style={bpStyles.title} accessibilityRole="header">Select a Building</Text>
               </View>
-              <TouchableOpacity style={popupStyles.closeBtn} onPress={() => setRhPicker(null)}>
-                <Ionicons name="close" size={20} color={Colors.textSecondary} />
+              <TouchableOpacity style={styles.backBtn} onPress={() => setPicker(null)} accessibilityRole="button" accessibilityLabel={tr('Close')}>
+                <Ionicons name="close" size={22} color={Colors.textPrimary} />
               </TouchableOpacity>
             </View>
 
-            {rhBuildingsLoading ? (
-              <View style={{ paddingVertical: 26, alignItems: 'center' }}>
-                <ActivityIndicator size="small" color={Colors.successText} />
-                <Text style={{ marginTop: 10, fontSize: 13, color: Colors.textSecondary }}>Loading buildings…</Text>
+            {picker?.rowHouse && housesLoading ? (
+              <View style={bpStyles.message}>
+                <ActivityIndicator size="small" color={Colors.primaryText} />
+                <Text style={bpStyles.subtitle}>Loading buildings…</Text>
               </View>
-            ) : rhBuildings.length === 0 ? (
-              <View style={{ paddingVertical: 26, alignItems: 'center', paddingHorizontal: 12 }}>
-                <Ionicons name="business-outline" size={30} color={Colors.textTertiary} />
-                <Text style={{ marginTop: 10, fontSize: 14, fontWeight: '700', color: Colors.textPrimary }}>No buildings yet</Text>
-                <Text style={{ marginTop: 4, fontSize: 13, color: Colors.textTertiary, textAlign: 'center' }}>
-                  Add buildings to this row house first.
-                </Text>
+            ) : pickerPlaces.length === 0 ? (
+              <View style={bpStyles.message}>
+                <Text style={bpStyles.name}>No buildings yet</Text>
                 <TouchableOpacity
-                  style={rhPickerStyles.addBtn}
+                  style={bpStyles.addBtn}
                   activeOpacity={0.85}
-                  onPress={() => { const rh = rhPicker?.rowHouse; setRhPicker(null); if (rh) openRowHouse(rh); }}
+                  onPress={() => {
+                    const rowHouse = picker?.rowHouse;
+                    setPicker(null);
+                    if (rowHouse) openRowHouse(rowHouse);
+                    else setShowAddModal(true);
+                  }}
+                  accessibilityRole="button"
                 >
-                  <Ionicons name="add" size={16} color={Colors.onPrimary} />
-                  <Text style={rhPickerStyles.addBtnText}>View Buildings</Text>
+                  <Ionicons name={picker?.rowHouse ? 'business-outline' : 'add'} size={18} color={Colors.onPrimary} />
+                  <Text style={bpStyles.addBtnText}>{picker?.rowHouse ? 'View Buildings' : 'Add Building'}</Text>
                 </TouchableOpacity>
               </View>
             ) : (
-              <ScrollView style={{ maxHeight: 340 }} showsVerticalScrollIndicator={false}>
-                {rhBuildings.map((b, i) => (
-                  <View key={b._id || i}>
-                    {i > 0 && <View style={popupStyles.sep} />}
-                    <TouchableOpacity style={popupStyles.item} activeOpacity={0.75} onPress={() => handlePickBuilding(b)}>
-                      <View style={[popupStyles.itemIcon, { backgroundColor: Colors.primaryLight }]}>
-                        <Ionicons name="business" size={18} color={Colors.primaryText} />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={popupStyles.itemLabel}>{b.name}</Text>
-                        <Text style={popupStyles.itemDesc}>Tap to continue</Text>
-                      </View>
-                      <Ionicons name="chevron-forward" size={15} color={Colors.textTertiary} />
-                    </TouchableOpacity>
-                  </View>
+              <ScrollView style={bpStyles.list} contentContainerStyle={bpStyles.listContent}>
+                {pickerPlaces.map((place, i) => (
+                  <TouchableOpacity
+                    key={place._id || i}
+                    style={bpStyles.row}
+                    activeOpacity={0.7}
+                    onPress={() => picker && pickPlace(picker.action, place)}
+                    accessibilityRole="button"
+                  >
+                    <Ionicons name={getSectionIcon(place.type)} size={22} color={Colors.primaryText} />
+                    <View style={{ flex: 1 }}>
+                      <Text style={bpStyles.name}>{rawText(place.name)}</Text>
+                      {isRowHouseType(place.type) && <Text style={bpStyles.subtitle}>Row house</Text>}
+                      {sectionCompletions[placeId(place)] && <Text style={bpStyles.done}>Completed</Text>}
+                    </View>
+                    <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
+                  </TouchableOpacity>
                 ))}
               </ScrollView>
             )}
-          </TouchableOpacity>
-        </TouchableOpacity>
+          </View>
+        </View>
       </Modal>
     </View>
   );
 };
 
-const rhPickerStyles = themed(() => (StyleSheet.create({
-  addBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.success,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    marginTop: 16,
-  },
-  addBtnText: { color: Colors.onPrimary, fontSize: 14, fontWeight: '700' },
+// Building popup. Nothing has a fixed height or a line limit, so long names, Hindi and
+// Marathi, and large phone text all show in full.
+const bpStyles = themed(() => (StyleSheet.create({
+  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.45)' },
+  sheet: { maxHeight: '85%', backgroundColor: Colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 20 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 16 },
+  title: { fontSize: 20, fontWeight: '700', color: Colors.textPrimary },
+  subtitle: { fontSize: 14, color: Colors.textSecondary },
+  list: { flexShrink: 1, flexGrow: 0 },
+  listContent: { paddingHorizontal: 16, gap: 10, paddingBottom: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 60, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.background },
+  name: { fontSize: 17, fontWeight: '600', color: Colors.textPrimary },
+  done: { fontSize: 14, fontWeight: '600', color: Colors.successText },
+  message: { alignItems: 'center', gap: 14, paddingVertical: 26, paddingHorizontal: 16 },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 48, paddingHorizontal: 20, borderRadius: 14, backgroundColor: Colors.primary },
+  addBtnText: { fontSize: 15, fontWeight: '700', color: Colors.onPrimary },
 })));
 
 // ─── Styles ────────────────────────────────────────────────────────────────────
@@ -1751,39 +1410,22 @@ const styles = themed(() => (StyleSheet.create({
   root: { flex: 1, backgroundColor: Colors.background },
 
   // Header
-  header: { backgroundColor: Colors.surface, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border },
-  headerInner: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, gap: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 12, backgroundColor: Colors.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border },
   backBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.fill, justifyContent: 'center', alignItems: 'center' },
-  headerCenter: { flex: 1 },
-  headerAddBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colors.primary, justifyContent: 'center', alignItems: 'center' },
-  headerProjectName: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.4 },
+  headerText: { flex: 1 },
+  headerTitle: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.4 },
   headerSubtitle: { fontSize: 13, color: Colors.textSecondary, marginTop: 1, fontWeight: '500' },
-  reportBtn: { width: 40, height: 40, borderRadius: 13, backgroundColor: Colors.primaryLight, borderWidth: 1, borderColor: Colors.primaryBorder, justifyContent: 'center', alignItems: 'center' },
+  headerStatus: { fontSize: 13, fontWeight: '600', color: Colors.primaryText },
 
   // Progress
-  progressBlock: { paddingHorizontal: 16, marginTop: 16 },
   progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 10 },
   progressLabel: { fontSize: 13, color: Colors.textSecondary, fontWeight: '500', marginTop: 6 },
   progressPct: { fontSize: 13, fontWeight: '700', color: Colors.primaryText, fontVariant: ['tabular-nums'] },
   progressTrack: { height: 6, backgroundColor: Colors.fill, borderRadius: 3, overflow: 'hidden' },
   progressFill: { height: '100%', borderRadius: 3, backgroundColor: Colors.primary },
 
-  // Summary card that overlaps the bottom of the hero (golden-ratio steps: 10 · 16 · 26, radius 21)
-  body: { paddingHorizontal: 16 },
-  summaryCard: {
-    marginTop: -HERO_OVERLAP,
-    marginBottom: 26,
-    padding: 16,
-    borderRadius: 21,
-    backgroundColor: Colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.borderLight,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.08,
-    shadowRadius: 26,
-    elevation: 6,
-  },
+  body: { padding: 16 },
+  summaryCard: { marginBottom: 16, padding: 16, borderRadius: 16, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
   summaryTitle: { fontSize: 15, fontWeight: '700', color: Colors.textPrimary },
   summaryStats: { flexDirection: 'row' },
   summaryStatsDivided: { marginTop: 16, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border },
@@ -1791,80 +1433,26 @@ const styles = themed(() => (StyleSheet.create({
   summaryStatDivider: { width: StyleSheet.hairlineWidth, backgroundColor: Colors.border, marginRight: 16 },
   summaryStatLabel: { fontSize: 13, fontWeight: '500', color: Colors.textSecondary },
   summaryStatValue: { fontSize: 17, lineHeight: 22, fontWeight: '700', color: Colors.textPrimary, fontVariant: ['tabular-nums'] },
-  scrollContentHero: { paddingBottom: 0 },
 
   // Scroll
   scrollView: { flex: 1 },
-  scrollContent: { padding: 16, paddingTop: 22 },
 
-  // Section card
-  sectionCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: 20,
-    marginBottom: 12,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: Colors.border,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.05,
-    shadowRadius: 16,
-    elevation: 2,
-    flexDirection: 'column',
-  },
-  sectionCardExpanded: {
-    borderColor: Colors.primaryBorder,
-  },
+  // Action buttons, two in a row
+  actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 },
+  actionTile: { flexGrow: 1, flexBasis: '47%', flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 64, padding: 12, borderRadius: 16, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  actionIcon: { width: 38, height: 38, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  actionLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
 
-  // Row house container card (navigates into its buildings)
-  rowHouseCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    backgroundColor: Colors.surface,
-    borderRadius: 18,
-    marginBottom: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: Colors.successBorder,
-    shadowColor: '#1E293B',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.06,
-    shadowRadius: 14,
-    elevation: 3,
-  },
-  rowHouseIconWrap: { width: 44, height: 44, borderRadius: 14, backgroundColor: Colors.successLight, justifyContent: 'center', alignItems: 'center' },
-  rowHousePill: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 },
-  rowHousePillText: { fontSize: 12, fontWeight: '600', color: Colors.successText },
-  rowHouseChevron: { width: 32, height: 32, borderRadius: 11, backgroundColor: Colors.successLight, justifyContent: 'center', alignItems: 'center' },
-  rowHouseHint: { fontSize: 12, color: Colors.textSecondary, lineHeight: 17, marginTop: 8 },
-  sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, paddingLeft: 16, paddingRight: 12, gap: 16, minHeight: 76 },
-  indexBadge: { width: 30, height: 30, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
-  indexBadgeText: { fontSize: 12, fontWeight: '700' },
-  sectionIconWrap: { width: 44, height: 44, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },
-  sectionInfo: { flex: 1 },
-  sectionName: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.3 },
-  sectionMeta: { flexDirection: 'row', marginTop: 6, gap: 6 },
-  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 99 },
-  statusDot: { width: 6, height: 6, borderRadius: 3 },
-  statusPillText: { fontSize: 12, fontWeight: '600' },
-  chevronWrap: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  viewBuildingsBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: Colors.successLight, borderWidth: 1, borderColor: Colors.successBorder, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, marginRight: 8 },
-  viewBuildingsBtnText: { fontSize: 12, fontWeight: '700', color: Colors.successText },
-
-  // Options
-  optionsContainer: { paddingHorizontal: 12, paddingBottom: 12 },
-  optionsGroup: { backgroundColor: Colors.background, borderRadius: 14, overflow: 'hidden' },
-  optionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 54,
-    paddingHorizontal: 12,
-  },
-  optionDivider: { height: StyleSheet.hairlineWidth, backgroundColor: Colors.border, marginLeft: 58 },
-  optionChipIcon: { width: 34, height: 34, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
-  optionChipLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
+  // Buildings
+  listHeading: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.4, marginBottom: 10 },
+  buildingCard: { backgroundColor: Colors.surface, borderRadius: 16, marginBottom: 8, borderWidth: 1, borderColor: Colors.border },
+  buildingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingHorizontal: 12, paddingVertical: 10 },
+  buildingIcon: { width: 38, height: 38, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  buildingText: { flex: 1 },
+  buildingStatus: { fontSize: 13, fontWeight: '600' },
+  sectionName: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.2 },
+  linkRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: Colors.border },
+  linkText: { flex: 1, fontSize: 14, fontWeight: '600', color: Colors.primaryText },
 
   // Empty state
   emptyState: { alignItems: 'center', justifyContent: 'center', paddingVertical: 60, paddingHorizontal: 26 },
@@ -1892,23 +1480,6 @@ const styles = themed(() => (StyleSheet.create({
   completionBtnText: { fontSize: 15, fontWeight: '700', color: Colors.primaryText },
   completionBtnTextDone: { color: Colors.successText },
 
-  // Floating Add button: 55 (21 · φ²) navy circle, bottom right
-  fab: {
-    position: 'absolute',
-    right: 16,
-    width: 55,
-    height: 55,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.textPrimary,
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.28,
-    shadowRadius: 13,
-    elevation: 10,
-  },
-
   // Modal
   modalOverlay: { flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'flex-end' },
   modalSheet: { backgroundColor: Colors.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 26, paddingBottom: 36, paddingTop: 12 },
@@ -1919,6 +1490,7 @@ const styles = themed(() => (StyleSheet.create({
   modalCloseBtn: { width: 34, height: 34, borderRadius: 11, backgroundColor: Colors.fill, justifyContent: 'center', alignItems: 'center' },
   modalInputGroup: { marginBottom: 20 },
   modalInputLabel: { fontSize: 12, fontWeight: '700', color: Colors.textSecondary, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 },
+  rowHouseHint: { fontSize: 12, color: Colors.textSecondary, lineHeight: 17, marginTop: 8 },
   modalInputWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: Colors.background, borderWidth: 1, borderColor: Colors.border, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 4 },
   modalInput: { flex: 1, fontSize: 15, color: Colors.textPrimary, paddingVertical: 12 },
   typeRow: { flexDirection: 'row', gap: 10 },
@@ -2037,12 +1609,10 @@ const popupStyles = themed(() => (StyleSheet.create({
 })));
 
 const stockStyles = themed(() => (StyleSheet.create({
-  listHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 16 },
-  listHeadingTitle: { fontSize: 22, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.5 },
-  stockBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 20, backgroundColor: Colors.primary },
-  stockBtnText: { fontSize: 14, fontWeight: '700', color: Colors.onPrimary },
-  orderRow: { flexDirection: 'row', gap: 8, marginTop: -8, marginBottom: 16 },
-  orderBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, minHeight: 40, borderRadius: 20, backgroundColor: Colors.primaryLight, borderWidth: 1, borderColor: Colors.primaryBorder },
+  stockBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, borderRadius: 16, marginBottom: 10, backgroundColor: Colors.primary },
+  stockBtnText: { fontSize: 15, fontWeight: '700', color: Colors.onPrimary },
+  orderRow: { flexDirection: 'row', gap: 10, marginBottom: 22 },
+  orderBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 12, minHeight: 48, borderRadius: 16, backgroundColor: Colors.primaryLight, borderWidth: 1, borderColor: Colors.primaryBorder },
   orderBtnText: { fontSize: 14, fontWeight: '700', color: Colors.primaryText },
 })));
 

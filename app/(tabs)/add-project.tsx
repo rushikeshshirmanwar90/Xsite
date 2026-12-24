@@ -10,18 +10,16 @@ import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import { useRouter, useFocusEffect } from 'expo-router';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { Alert, rawText, Text, TextInput } from '@/i18n/native';
 import {
-    Alert,
     Animated,
     FlatList,
     Modal,
     RefreshControl,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { staffStorage } from '@/utils/staffStorage';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -1198,11 +1196,11 @@ const ProjectScreen: React.FC = () => {
                                 </View>
 
                                 <View style={styles.projectInfo}>
-                                    <Text style={styles.projectName} numberOfLines={1}>{project.name}</Text>
+                                    <Text style={styles.projectName} numberOfLines={1}>{rawText(project.name)}</Text>
                                     <View style={styles.addressRow}>
                                         <Ionicons name="location-outline" size={13} color={Colors.textTertiary} />
                                         <Text style={styles.projectAddress} numberOfLines={1}>
-                                            {project.address}
+                                            {rawText(project.address)}
                                         </Text>
                                     </View>
                                 </View>
@@ -1302,7 +1300,7 @@ const ProjectScreen: React.FC = () => {
                         <View style={{ flex: 1, alignItems: 'center' }}>
                             <Text style={styles.modalTitle}>Edit Project</Text>
                             {!!editingProject && (
-                                <Text style={styles.modalSubtitle} numberOfLines={1}>{editingProject.name}</Text>
+                                <Text style={styles.modalSubtitle} numberOfLines={1}>{rawText(editingProject.name)}</Text>
                             )}
                         </View>
                         <View style={{ width: 36 }} />
@@ -1390,7 +1388,7 @@ const ProjectScreen: React.FC = () => {
                                                         </View>
                                                         <View style={styles.staffInfo}>
                                                             <Text style={styles.staffName}>
-                                                                {staff.fullName}
+                                                                {rawText(staff.fullName)}
                                                             </Text>
                                                             <Text style={styles.staffStatus}>
                                                                 {isEditStaffSelected(staff) ? 'Assigned' : 'Available'}

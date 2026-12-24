@@ -1,14 +1,13 @@
 import { EquipmentListSkeleton } from '@/components/EquipmentCardSkeleton';
 import React, { useEffect, useState, useRef } from 'react';
+import { Alert, rawText, Text, toast } from '@/i18n/native';
 import {
-    View, 
-    Text, 
-    ScrollView, 
-    TouchableOpacity, 
-    StyleSheet, 
-    Alert,
+    View,
+    ScrollView,
+    TouchableOpacity,
+    StyleSheet,
     Animated,
-    RefreshControl
+    RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -18,7 +17,6 @@ import { domain } from '@/lib/domain';
 import { getClientId } from '@/functions/clientId';
 import { PaidBy, reportLedgerResult } from '@/functions/partnership';
 import { invalidateProjectPartnership } from '@/hooks/useProjectPartnership';
-import { toast } from 'sonner-native';
 import Header from '@/components/details/Header';
 import EquipmentFormModal from '@/components/details/EquipmentFormModal';
 import { styles } from '@/style/details';
@@ -160,13 +158,13 @@ const EquipmentCard: React.FC<EquipmentCardProps> = ({
                         {equipment.specifications.model && (
                             <View style={equipmentCardStyles.detailRow}>
                                 <Text style={equipmentCardStyles.detailLabel}>Model:</Text>
-                                <Text style={equipmentCardStyles.detailValue}>{equipment.specifications.model}</Text>
+                                <Text style={equipmentCardStyles.detailValue}>{rawText(equipment.specifications.model)}</Text>
                             </View>
                         )}
                         {equipment.specifications.brand && (
                             <View style={equipmentCardStyles.detailRow}>
                                 <Text style={equipmentCardStyles.detailLabel}>Brand:</Text>
-                                <Text style={equipmentCardStyles.detailValue}>{equipment.specifications.brand}</Text>
+                                <Text style={equipmentCardStyles.detailValue}>{rawText(equipment.specifications.brand)}</Text>
                             </View>
                         )}
                         {equipment.specifications.capacity && (
@@ -181,7 +179,7 @@ const EquipmentCard: React.FC<EquipmentCardProps> = ({
                 {equipment.notes && (
                     <View style={equipmentCardStyles.notesContainer}>
                         <Text style={equipmentCardStyles.detailLabel}>Notes:</Text>
-                        <Text style={equipmentCardStyles.notesText}>{equipment.notes}</Text>
+                        <Text style={equipmentCardStyles.notesText}>{rawText(equipment.notes)}</Text>
                     </View>
                 )}
             </View>

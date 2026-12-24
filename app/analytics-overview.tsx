@@ -1,7 +1,7 @@
 import React from 'react';
+import { rawText, Text } from '@/i18n/native';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -77,7 +77,7 @@ export default function AnalyticsOverview() {
             >
               <View style={styles.projectHeader}>
                 <View style={styles.projectInfo}>
-                  <Text style={styles.projectName}>{project.name}</Text>
+                  <Text style={styles.projectName}>{rawText(project.name)}</Text>
                   <Text style={styles.projectStatus}>
                     Status: {project.status.charAt(0).toUpperCase() + project.status.slice(1)}
                   </Text>

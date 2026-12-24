@@ -1,7 +1,8 @@
 import { Colors, themed } from '@/constants/theme';
 import { moneyText, shortDate, type PayeeRow } from '@/utils/payments';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { rawText, Text, tr } from '@/i18n/native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 interface Props {
     payee: PayeeRow;
@@ -18,10 +19,10 @@ const PayeeListRow: React.FC<Props> = ({ payee, onPress }) => {
             onPress={onPress}
             disabled={!onPress}
             accessibilityRole={onPress ? 'button' : undefined}
-            accessibilityLabel={`${payee.name}, due ${moneyText(due)}${onPress ? ', open account' : ''}`}
+            accessibilityLabel={tr(`${payee.name}, due ${moneyText(due)}${onPress ? ', open account' : ''}`)}
         >
             <View style={styles.top}>
-                <Text style={styles.name} numberOfLines={1}>{payee.name}</Text>
+                <Text style={styles.name} numberOfLines={1}>{rawText(payee.name)}</Text>
                 <Text style={[styles.due, due === 0 && { color: Colors.successText }]}>{due > 0 ? moneyText(due) : 'Settled'}</Text>
             </View>
             <View style={styles.top}>

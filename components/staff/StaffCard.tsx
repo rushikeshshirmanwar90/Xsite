@@ -2,7 +2,8 @@ import { Colors, themed } from '@/constants/theme';
 import { StaffCardProps } from '@/types/staff';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { rawText, Text, tr } from '@/i18n/native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 
 // "site-engineer" → "Site engineer"
@@ -27,8 +28,8 @@ const StaffCard: React.FC<StaffCardProps & { isExpanded?: boolean }> = ({ staff,
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityState={{ expanded: isExpanded }}
-            accessibilityLabel={`${fullName}${staff.emailVerified ? ', verified' : ''}, ${role}, ${projectLabel}`}
-            accessibilityHint={isExpanded ? 'Hides actions' : 'Shows projects and actions'}
+            accessibilityLabel={tr(`${fullName}${staff.emailVerified ? ', verified' : ''}, ${role}, ${projectLabel}`)}
+            accessibilityHint={tr(isExpanded ? 'Hides actions' : 'Shows projects and actions')}
         >
             <View style={styles.avatar}>
                 <Text style={styles.avatarText}>{initials}</Text>
@@ -36,7 +37,7 @@ const StaffCard: React.FC<StaffCardProps & { isExpanded?: boolean }> = ({ staff,
 
             <View style={styles.info}>
                 <View style={styles.nameRow}>
-                    <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
+                    <Text style={styles.name} numberOfLines={1}>{rawText(fullName)}</Text>
                     {staff.emailVerified && (
                         <Ionicons name="checkmark-circle" size={16} color={Colors.successText} />
                     )}
@@ -53,7 +54,7 @@ const StaffCard: React.FC<StaffCardProps & { isExpanded?: boolean }> = ({ staff,
                     </View>
                     <View style={styles.metaItem}>
                         <Ionicons name="mail-outline" size={13} color={Colors.textSecondary} />
-                        <Text style={styles.metaText} numberOfLines={1}>{staff.email}</Text>
+                        <Text style={styles.metaText} numberOfLines={1}>{rawText(staff.email)}</Text>
                     </View>
                 </View>
             </View>

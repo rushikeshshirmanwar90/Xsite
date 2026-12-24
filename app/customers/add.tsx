@@ -10,6 +10,7 @@ import apiClient from '@/utils/axiosConfig'
 import { Ionicons } from '@expo/vector-icons'
 import { router, useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { rawText, Text, TextInput, toast, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -17,12 +18,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 type SectionRef = { id: string; name: string; kind: 'building' | 'rowhouse' }
 type ProjectRef = { id: string; name: string; sections: SectionRef[] }
@@ -209,7 +207,7 @@ export default function AddCustomerScreen() {
   const homeDone = !!home
 
   const stepHeader = (n: number, title: string, done: boolean) => (
-    <View style={styles.stepRow} accessible accessibilityRole="header" accessibilityLabel={`Step ${n}, ${title}${done ? ', done' : ''}`}>
+    <View style={styles.stepRow} accessible accessibilityRole="header" accessibilityLabel={tr(`Step ${n}, ${title}${done ? ', done' : ''}`)}>
       <View style={[styles.stepBadge, done && styles.stepBadgeDone]}>
         {done ? <Ionicons name="checkmark" size={14} color={Colors.onPrimary} /> : <Text style={styles.stepNum}>{n}</Text>}
       </View>
@@ -234,7 +232,7 @@ export default function AddCustomerScreen() {
           if (errors[key]) setErrors((p) => ({ ...p, [key]: '' }))
         }}
         placeholderTextColor={Colors.textTertiary}
-        accessibilityLabel={label}
+        accessibilityLabel={tr(label)}
         editable={!saving}
         {...extra}
       />
@@ -272,10 +270,10 @@ export default function AddCustomerScreen() {
                   </Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.buyerName}>{scanned.firstName} {scanned.lastName}</Text>
-                  <Text style={styles.buyerMeta}>{scanned.phoneNumber} · {scanned.email}</Text>
+                  <Text style={styles.buyerName}>{rawText(scanned.firstName)} {rawText(scanned.lastName)}</Text>
+                  <Text style={styles.buyerMeta}>{scanned.phoneNumber} · {rawText(scanned.email)}</Text>
                 </View>
-                <Pressable onPress={() => setScanned(null)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Use a different buyer">
+                <Pressable onPress={() => setScanned(null)} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Use a different buyer")}>
                   <Text style={styles.link}>Change</Text>
                 </Pressable>
               </View>
@@ -310,7 +308,7 @@ export default function AddCustomerScreen() {
           <View style={styles.card}>
             <Text style={styles.label}>Project</Text>
             {projects === null && !projectsError ? (
-              <View style={styles.chips} accessible accessibilityLabel="Loading projects">
+              <View style={styles.chips} accessible accessibilityLabel={tr("Loading projects")}>
                 {[96, 120, 80].map((w) => <View key={w} style={[styles.chipBone, { width: w }]} />)}
               </View>
             ) : projectsError ? (
@@ -340,7 +338,7 @@ export default function AddCustomerScreen() {
               <>
                 <Text style={[styles.label, styles.gapTop]}>{section.kind === 'building' ? 'Flat' : 'House'}</Text>
                 {homes === null && !homesError ? (
-                  <View style={styles.chips} accessible accessibilityLabel="Loading homes">
+                  <View style={styles.chips} accessible accessibilityLabel={tr("Loading homes")}>
                     {[0, 1, 2, 3].map((i) => <View key={i} style={[styles.chipBone, { width: 72, height: 52, borderRadius: Radius.md }]} />)}
                   </View>
                 ) : homesError ? (
@@ -367,7 +365,7 @@ export default function AddCustomerScreen() {
                               style={[styles.homeChip, selected && styles.chipOn, takenByOther && styles.homeTaken]}
                               accessibilityRole="button"
                               accessibilityState={{ selected, disabled: takenByOther }}
-                              accessibilityLabel={`${h.label}${takenByOther ? ', already linked to a customer' : ''}`}
+                              accessibilityLabel={tr(`${h.label}${takenByOther ? ', already linked to a customer' : ''}`)}
                             >
                               <Text style={[styles.homeLabel, selected && styles.chipTextOn, takenByOther && styles.takenText]}>{h.label}</Text>
                               {(takenByOther || !!h.detail) && (
@@ -395,9 +393,9 @@ export default function AddCustomerScreen() {
 
         <View style={styles.footer}>
           {(buyerName || home) && (
-            <View style={styles.summary} accessible accessibilityLabel={`Adding ${buyerName || 'a buyer'}${home ? ` to ${home.label}` : ''}`}>
+            <View style={styles.summary} accessible accessibilityLabel={tr(`Adding ${buyerName || 'a buyer'}${home ? ` to ${home.label}` : ''}`)}>
               <Ionicons name="person-outline" size={14} color={Colors.textSecondary} />
-              <Text style={styles.summaryText} numberOfLines={1}>{buyerName || 'Buyer'}</Text>
+              <Text style={styles.summaryText} numberOfLines={1}>{rawText(buyerName) || 'Buyer'}</Text>
               <Ionicons name="arrow-forward" size={14} color={Colors.textTertiary} />
               <Ionicons name={section?.kind === 'rowhouse' ? 'home-outline' : 'business-outline'} size={14} color={Colors.textSecondary} />
               <Text style={styles.summaryText} numberOfLines={1}>

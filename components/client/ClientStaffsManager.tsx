@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { Alert, rawText, Text } from '@/i18n/native';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   FlatList,
-  Alert,
   RefreshControl,
   ActivityIndicator,
 } from 'react-native';
@@ -139,7 +138,7 @@ const ClientStaffsManager: React.FC<ClientStaffsManagerProps> = ({
               <Ionicons name="person" size={20} color={Colors.primaryText} />
             </View>
             <View style={styles.staffDetails}>
-              <Text style={styles.staffName}>{item.staffName}</Text>
+              <Text style={styles.staffName}>{rawText(item.staffName)}</Text>
               <Text style={styles.staffMeta}>Assigned on {assignedDate}</Text>
             </View>
           </View>
@@ -165,7 +164,7 @@ const ClientStaffsManager: React.FC<ClientStaffsManagerProps> = ({
       <Ionicons name="people-outline" size={48} color={Colors.textTertiary} />
       <Text style={styles.emptyTitle}>No Staff Members</Text>
       <Text style={styles.emptySubtitle}>
-        No staff members are currently assigned to {clientName}
+        No staff members are currently assigned to {rawText(clientName)}
       </Text>
     </View>
   );
@@ -184,7 +183,7 @@ const ClientStaffsManager: React.FC<ClientStaffsManagerProps> = ({
       <View style={styles.header}>
         <Text style={styles.title}>Staff Members</Text>
         <Text style={styles.subtitle}>
-          {staffs.length} staff member{staffs.length !== 1 ? 's' : ''} assigned to {clientName}
+          {staffs.length} staff member{staffs.length !== 1 ? 's' : ''} assigned to {rawText(clientName)}
         </Text>
       </View>
 

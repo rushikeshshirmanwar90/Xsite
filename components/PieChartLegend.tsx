@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { rawText, Text, tr } from '@/i18n/native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Colors, themed } from '@/constants/theme';
 
 export interface LegendItem {
@@ -10,6 +11,8 @@ export interface LegendItem {
     percentage?: string;
     color: string;
     description?: string;
+    /** The name was typed by a person, so it is shown as written in every language */
+    typed?: boolean;
 }
 
 export interface PieChartLegendProps {
@@ -50,7 +53,7 @@ const PieChartLegend: React.FC<PieChartLegendProps> = ({
                         <View style={[styles.colorIndicator, { backgroundColor: item.color }]} />
                         <View style={styles.horizontalTextContainer}>
                             <Text style={styles.horizontalItemName} numberOfLines={1}>
-                                {item.name}
+                                {item.typed ? rawText(item.name) : item.name}
                             </Text>
                             <Text style={styles.horizontalItemValue}>
                                 {item.value}
@@ -77,13 +80,13 @@ const PieChartLegend: React.FC<PieChartLegendProps> = ({
                     onPress={() => handleItemPress(item.key, item.name)}
                     disabled={!onItemClick}
                     accessibilityRole={onItemClick ? 'button' : undefined}
-                    accessibilityLabel={`${item.name}, ${item.value}${showPercentage && item.percentage ? `, ${item.percentage} percent` : ''}`}
+                    accessibilityLabel={tr(`${item.name}, ${item.value}${showPercentage && item.percentage ? `, ${item.percentage} percent` : ''}`)}
                 >
                     <View style={[styles.colorIndicator, { backgroundColor: item.color }]} />
                     <View style={styles.textContainer}>
                         <View style={styles.mainInfo}>
                             <Text style={styles.itemName} numberOfLines={1}>
-                                {item.name}
+                                {item.typed ? rawText(item.name) : item.name}
                             </Text>
                             <Text style={styles.itemValue}>
                                 {item.value}

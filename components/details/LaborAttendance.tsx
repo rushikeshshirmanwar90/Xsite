@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Text, tr } from '@/i18n/native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 import { Colors, themed } from '@/constants/theme';
 import { Labor } from '@/types/labor';
@@ -35,7 +36,7 @@ const LaborAttendance = ({ days, miniSections }: { days: AttendanceDay[]; miniSe
                             onPress={() => setOpen(expanded ? '' : day.date)}
                             accessibilityRole="button"
                             accessibilityState={{ expanded }}
-                            accessibilityLabel={`${day.label}: ${n.skilled} skilled, ${n.unskilled} unskilled`}
+                            accessibilityLabel={tr(`${day.label}: ${n.skilled} skilled, ${n.unskilled} unskilled`)}
                         >
                             <Text style={[styles.date, styles.dateCol]} numberOfLines={1}>{day.label}</Text>
                             <Text style={[styles.num, styles.numCol, !n.skilled && styles.none]}>{n.skilled}</Text>

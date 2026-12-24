@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons"
-import { Alert, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native"
+import { Alert, Text, TextInput } from "@/i18n/native";
+import { Modal, StyleSheet, TouchableOpacity, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import React from "react"
 import { useSimpleNotifications } from '@/hooks/useSimpleNotifications'

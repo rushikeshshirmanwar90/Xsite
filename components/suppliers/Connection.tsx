@@ -11,7 +11,8 @@ import type { Project } from '@/types/project'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import React, { useState } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { rawText, Text, TextInput, tr } from '@/i18n/native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 // Connecting a builder with a shop, shared by Find shops, the shop's page, the
@@ -42,7 +43,7 @@ export function ConnectionPill({ connection, showNone = false }: { connection: C
   const ui = CONNECTION_UI[connection]
   const c = toneStyle(ui.tone)
   return (
-    <View style={[styles.pill, { backgroundColor: c.bg }]} accessible accessibilityLabel={ui.label}>
+    <View style={[styles.pill, { backgroundColor: c.bg }]} accessible accessibilityLabel={tr(ui.label)}>
       <Ionicons name={ui.icon} size={13} color={c.fg} />
       <Text style={[styles.pillText, { color: c.fg }]}>{ui.label}</Text>
     </View>
@@ -112,7 +113,7 @@ export function ConnectSheet({
   }
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
-      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel="Close" />
+      <Pressable style={styles.backdrop} onPress={close} accessibilityLabel={tr("Close")} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.md }]}>
           <View style={styles.grabber} />
@@ -120,11 +121,11 @@ export function ConnectSheet({
             <Ionicons name="link" size={24} color={Colors.primaryText} />
           </View>
           <Text style={styles.sheetTitle} accessibilityRole="header">
-            Connect with {shopName}
+            Connect with {rawText(shopName)}
           </Text>
           {!!address && (
             <Text style={styles.sheetAddress} numberOfLines={2}>
-              {address}
+              {rawText(address)}
             </Text>
           )}
 
@@ -143,7 +144,7 @@ export function ConnectSheet({
             style={[orderStyles.input, styles.noteInput]}
             multiline
             maxLength={300}
-            accessibilityLabel="Note to the shop"
+            accessibilityLabel={tr("Note to the shop")}
           />
 
           <View style={styles.sheetActions}>

@@ -6,14 +6,14 @@ import { formatCurrency } from '@/utils/analytics';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { rawText, Text } from '@/i18n/native';
 import {
     ActivityIndicator,
     Animated,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, themed } from '@/constants/theme';
@@ -90,6 +90,7 @@ const OtherCostAnalytics: React.FC = () => {
   const legendData: LegendItem[] = pieData.map((item, index) => ({
     key: item.key,
     name: item.name,
+    typed: true,
     value: item.formattedBudget,
     percentage: item.percentage,
     color: colors[index % colors.length].primary,
@@ -114,9 +115,9 @@ const OtherCostAnalytics: React.FC = () => {
 
         {/* Breadcrumb */}
         <View style={styles.breadcrumb}>
-          <Text style={styles.breadcrumbText}>{projectName}</Text>
+          <Text style={styles.breadcrumbText}>{rawText(projectName)}</Text>
           <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
-          <Text style={styles.breadcrumbText}>{sectionName}</Text>
+          <Text style={styles.breadcrumbText}>{rawText(sectionName)}</Text>
           <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbText}>Other Costs</Text>
         </View>
@@ -188,9 +189,9 @@ const OtherCostAnalytics: React.FC = () => {
                     <Ionicons name="cash-outline" size={24} color={Colors.primaryText} />
                   </View>
                   <View style={styles.detailInfo}>
-                    <Text style={styles.detailTitle} numberOfLines={1}>{entry.title}</Text>
+                    <Text style={styles.detailTitle} numberOfLines={1}>{rawText(entry.title)}</Text>
                     {!!entry.addedByName && (
-                      <Text style={styles.detailSubtitle}>Added by {entry.addedByName}</Text>
+                      <Text style={styles.detailSubtitle}>Added by {rawText(entry.addedByName)}</Text>
                     )}
                   </View>
                   <Text style={styles.detailCost}>{formatCurrency(entry.amount)}</Text>

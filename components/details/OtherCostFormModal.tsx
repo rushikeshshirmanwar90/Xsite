@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useRef, useState } from 'react';
+import { Alert, rawText, Text, TextInput, tr } from '@/i18n/native';
 import {
-  Alert,
   Animated,
   Dimensions,
   Easing,
@@ -11,8 +11,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -242,7 +240,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                       <Ionicons name="receipt-outline" size={18} color={Colors.primaryText} />
                     </View>
                     <View style={styles.entryInfo}>
-                      <Text style={styles.entryTitle} numberOfLines={1}>{e.title}</Text>
+                      <Text style={styles.entryTitle} numberOfLines={1}>{rawText(e.title)}</Text>
                       {e.description ? (
                         <Text style={styles.entryDesc} numberOfLines={1}>{e.description}</Text>
                       ) : null}
@@ -433,7 +431,7 @@ const OtherCostFormModal: React.FC<Props> = ({ visible, onClose, onSubmit, proje
                   <Animated.Text
                     style={[styles.swipeText, { opacity: swipeAnim.interpolate({ inputRange: [0, 0.3], outputRange: [1, 0], extrapolate: 'clamp' }) }]}
                   >
-                    Swipe to Submit ({entries.length})
+                    {tr(`Swipe to Submit (${entries.length})`)}
                   </Animated.Text>
                 </View>
               </View>

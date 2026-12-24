@@ -1,7 +1,8 @@
 import { ArrowLeft, Edit, MessageSquare, Package, Trash2, X } from 'lucide-react-native';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, ScrollView, StyleSheet, Text, TextInput, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { rawText, Text, TextInput } from '@/i18n/native';
+import { Image, ScrollView, StyleSheet, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { sharedStyles } from './styles';
 import { InternalMaterial } from './types';
 import { MaterialSiteImage } from '@/utils/locationPhoto';
@@ -96,7 +97,7 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
               <View key={material.id} style={styles.reviewMaterialCard}>
                 <View style={styles.reviewMaterialHeader}>
                   <Text style={styles.reviewMaterialNumber}>#{index + 1}</Text>
-                  <Text style={styles.reviewMaterialName}>{material.name}</Text>
+                  <Text style={styles.reviewMaterialName}>{rawText(material.name)}</Text>
                   <View style={styles.reviewActionButtons}>
                     <TouchableOpacity
                       style={styles.reviewEditButton}
@@ -166,7 +167,7 @@ const ReviewPurposeStep: React.FC<ReviewPurposeStepProps> = ({
                     <View style={styles.photoThumbBadge}>
                       <Ionicons name="location" size={10} color={Colors.onPrimary} />
                       <Text style={styles.photoThumbBadgeText} numberOfLines={1}>
-                        {img.location?.address || 'Geotagged'}
+                        {rawText(img.location?.address) || 'Geotagged'}
                       </Text>
                     </View>
                   </View>

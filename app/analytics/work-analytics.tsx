@@ -4,7 +4,8 @@ import { formatCurrency } from '@/utils/analytics';
 import { projectSummary, restRows, rupees } from '@/utils/workCostView';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text, typedText } from '@/i18n/native';
+import { View } from 'react-native';
 
 // Insights → a project: the total and its parts, then a pie of the works its contractors do (Finishing, RCC, Civil…).
 // A work opens to its material, bills and attendance. Money outside any work is below the works.
@@ -27,7 +28,7 @@ export default function WorkAnalytics() {
     const rest = data ? restRows(data.rest).map((r) => ({ key: r.key, name: r.name, paise: r.value })) : [];
 
     return (
-        <Page title={name} subtitle="Contractor works" error={error} loading={!data} refreshing={refreshing} onRefresh={refresh}>
+        <Page title={typedText(name)} subtitle="Contractor works" error={error} loading={!data} refreshing={refreshing} onRefresh={refresh}>
             {data && summary && (
                 <>
                     <Summary
@@ -73,7 +74,7 @@ export default function WorkAnalytics() {
                             <Text style={styles.muted}>To move these under a work, open the material in the project and use “Add the missing work”.</Text>
                             {data.rest.noWork.materials.map((m) => (
                                 <View key={`${m.name}|${m.unit}`} style={styles.divided}>
-                                    <Line label={m.name} sub={`${m.qty} ${m.unit}`} value={rupees(m.cost)} />
+                                    <Line label={typedText(m.name)} sub={`${m.qty} ${m.unit}`} value={rupees(m.cost)} />
                                 </View>
                             ))}
                         </View>

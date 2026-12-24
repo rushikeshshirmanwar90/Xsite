@@ -1,7 +1,8 @@
 import { Colors, Radius, Spacing, Type, themed } from '@/constants/theme'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Text, tr } from '@/i18n/native';
+import { Pressable, StyleSheet, View } from 'react-native'
 
 // Vendor Home: whether builders can see the shop (Xsite-Vendor-Plan.md step 6).
 // A shop goes live the moment its owner logs in; the GSTIN is optional. "setup"
@@ -20,7 +21,7 @@ export default function GoLiveBanner({
 }) {
   if (status === 'active') {
     return (
-      <View style={[styles.card, styles.live]} accessible accessibilityLabel="Your shop is live">
+      <View style={[styles.card, styles.live]} accessible accessibilityLabel={tr("Your shop is live")}>
         <View style={[styles.icon, styles.liveIcon]}>
           <Ionicons name="checkmark" size={20} color={Colors.onPrimary} />
         </View>
@@ -43,8 +44,8 @@ export default function GoLiveBanner({
       onPress={onPress}
       style={({ pressed }) => [styles.card, styles.setup, pressed && styles.pressed]}
       accessibilityRole="button"
-      accessibilityLabel={`${title}. Builders can't see your shop until it's live.`}
-      accessibilityHint="Opens your profile"
+      accessibilityLabel={tr(`${title}. Builders can't see your shop until it's live.`)}
+      accessibilityHint={tr("Opens your profile")}
     >
       <View style={[styles.icon, styles.setupIcon]}>
         <Ionicons name="alert" size={20} color={Colors.onPrimary} />

@@ -24,20 +24,18 @@ import { isStaff } from '@/hooks/useUser'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Alert, rawText, Text, toast, tr, typedText } from '@/i18n/native';
 import {
   ActivityIndicator,
-  Alert,
   AppState,
   Linking,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 // Builder: one shop's account (Vendors & payments). Contact the shop, see what
 // was bought, paid and is still owed, its orders and every payment, and record a
@@ -199,7 +197,7 @@ export default function SupplierAccountScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
       <VendorScreenHeader
-        title={shop.shopName}
+        title={typedText(shop.shopName)}
         fallback={SUPPLIERS}
         right={
           !shop.blocked && isManager ? (
@@ -209,7 +207,7 @@ export default function SupplierAccountScreen() {
               style={styles.headerIcon}
               accessibilityRole="button"
               accessibilityState={{ selected: shop.isFavourite }}
-              accessibilityLabel={shop.isFavourite ? 'Remove from favourites' : 'Add to favourites'}
+              accessibilityLabel={tr(shop.isFavourite ? 'Remove from favourites' : 'Add to favourites')}
             >
               <Ionicons name={shop.isFavourite ? 'star' : 'star-outline'} size={24} color={shop.isFavourite ? Colors.warning : Colors.textSecondary} />
             </Pressable>
@@ -228,13 +226,13 @@ export default function SupplierAccountScreen() {
             </View>
             <View style={styles.flex}>
               <Text style={styles.shopName} numberOfLines={2}>
-                {shop.shopName}
+                {rawText(shop.shopName)}
               </Text>
               {!!details.length && <Text style={orderStyles.muted}>{details.join(' · ')}</Text>}
               {!!address && (
                 <View style={styles.addressRow}>
                   <Ionicons name="location-outline" size={14} color={Colors.textSecondary} />
-                  <Text style={styles.addressText}>{address}</Text>
+                  <Text style={styles.addressText}>{rawText(address)}</Text>
                 </View>
               )}
               {!!shop.categories.length && (
@@ -291,7 +289,7 @@ export default function SupplierAccountScreen() {
         {/* Balance */}
         <View style={styles.balanceCard}>
           <Text style={styles.balanceLabel}>{owes ? 'You owe' : 'Balance'}</Text>
-          <Text style={[styles.balanceAmount, owes ? styles.owed : styles.settled]} accessibilityLabel={owes ? `You owe ${formatPrice(balance.due)}` : 'All paid'}>
+          <Text style={[styles.balanceAmount, owes ? styles.owed : styles.settled]} accessibilityLabel={tr(owes ? `You owe ${formatPrice(balance.due)}` : 'All paid')}>
             {owes ? formatPrice(balance.due) : 'All paid'}
           </Text>
           {owes && (
@@ -373,7 +371,7 @@ export default function SupplierAccountScreen() {
                   </Text>
                   {!!p.note && (
                     <Text style={styles.note} numberOfLines={2}>
-                      {p.note}
+                      {rawText(p.note)}
                     </Text>
                   )}
                 </View>
@@ -381,7 +379,7 @@ export default function SupplierAccountScreen() {
                   <Text style={orderStyles.muted}>{formatOrderDate(p.at)}</Text>
                   {!!p.byName && (
                     <Text style={styles.byName} numberOfLines={1}>
-                      {p.byName}
+                      {rawText(p.byName)}
                     </Text>
                   )}
                 </View>
@@ -435,7 +433,7 @@ export default function SupplierAccountScreen() {
 
 function Contact({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.contact, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={label}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.contact, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={tr(label)}>
       <Ionicons name={icon} size={18} color={Colors.primaryText} />
       <Text style={styles.contactText}>{label}</Text>
     </Pressable>
@@ -458,7 +456,7 @@ function OrderRow({ order: o, last, onOpen, onPay }: { order: Order; last: boole
       onPress={onOpen}
       style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && styles.rowPressed]}
       accessibilityRole="button"
-      accessibilityLabel={`${o.orderNo}, ${formatPrice(o.grand)}${o.due > 0 ? `, ${formatPrice(o.due)} due` : ''}. Opens the order`}
+      accessibilityLabel={tr(`${o.orderNo}, ${formatPrice(o.grand)}${o.due > 0 ? `, ${formatPrice(o.due)} due` : ''}. Opens the order`)}
     >
       <View style={styles.flex}>
         <View style={styles.rowHead}>
@@ -475,7 +473,7 @@ function OrderRow({ order: o, last, onOpen, onPay }: { order: Order; last: boole
           <Text style={orderStyles.muted}>Not received</Text>
         ) : o.due > 0 ? (
           onPay ? (
-            <Pressable onPress={onPay} hitSlop={8} style={styles.duePill} accessibilityRole="button" accessibilityLabel={`Pay ${formatPrice(o.due)} for ${o.orderNo}`}>
+            <Pressable onPress={onPay} hitSlop={8} style={styles.duePill} accessibilityRole="button" accessibilityLabel={tr(`Pay ${formatPrice(o.due)} for ${o.orderNo}`)}>
               <Text style={styles.duePillText}>{formatPrice(o.due)} due · Pay</Text>
             </Pressable>
           ) : (

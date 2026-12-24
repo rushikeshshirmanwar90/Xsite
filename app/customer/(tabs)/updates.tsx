@@ -7,6 +7,7 @@ import type { CustomerUpdate } from '@/types/customer'
 import { Ionicons } from '@expo/vector-icons'
 import { router, useFocusEffect } from 'expo-router'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
+import { Text, toast, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
   Pressable,
@@ -14,11 +15,9 @@ import {
   ScrollView,
   SectionList,
   StyleSheet,
-  Text,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 type HomeFilter = { sectionId: string; label: string }
 
@@ -189,7 +188,7 @@ export default function CustomerUpdates() {
       {items === null && !error ? (
         <ScrollView contentContainerStyle={styles.content} scrollEnabled={false}>
           {header}
-          <View style={{ gap: Spacing.md, marginTop: Spacing.lg }} accessible accessibilityLabel="Loading updates" accessibilityState={{ busy: true }}>
+          <View style={{ gap: Spacing.md, marginTop: Spacing.lg }} accessible accessibilityLabel={tr("Loading updates")} accessibilityState={{ busy: true }}>
             <UpdateCardSkeleton />
             <UpdateCardSkeleton />
           </View>
@@ -217,7 +216,7 @@ export default function CustomerUpdates() {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.primary} colors={[Colors.primary]} />}
           ListFooterComponent={
             loadingMore ? (
-              <ActivityIndicator style={{ marginVertical: Spacing.lg }} color={Colors.primaryText} accessibilityLabel="Loading older updates" />
+              <ActivityIndicator style={{ marginVertical: Spacing.lg }} color={Colors.primaryText} accessibilityLabel={tr("Loading older updates")} />
             ) : items && items.length > 0 && !hasMore ? (
               <Text style={styles.endText}>{"You're all caught up"}</Text>
             ) : undefined

@@ -1,20 +1,17 @@
 import React, { useState } from 'react';
+import { Alert, rawText, Text, TextInput, toast } from '@/i18n/native';
 import {
   View,
-  Text,
   StyleSheet,
   Modal,
   TouchableOpacity,
-  TextInput,
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
 import { X, UserPlus, Hash } from 'lucide-react-native';
 import apiClient from '@/utils/axiosConfig';
 import { domain } from '@/lib/domain';
-import { toast } from 'sonner-native';
 import { Colors, themed } from '@/constants/theme';
 
 interface ManualStaffAssignModalProps {
@@ -201,13 +198,13 @@ const ManualStaffAssignModal: React.FC<ManualStaffAssignModalProps> = ({
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Name:</Text>
                   <Text style={styles.detailValue}>
-                    {staffDetails.firstName} {staffDetails.lastName}
+                    {rawText(staffDetails.firstName)} {rawText(staffDetails.lastName)}
                   </Text>
                 </View>
 
                 <View style={styles.detailRow}>
                   <Text style={styles.detailLabel}>Email:</Text>
-                  <Text style={styles.detailValue}>{staffDetails.email}</Text>
+                  <Text style={styles.detailValue}>{rawText(staffDetails.email)}</Text>
                 </View>
 
                 <View style={styles.detailRow}>

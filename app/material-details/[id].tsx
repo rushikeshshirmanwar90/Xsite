@@ -14,7 +14,8 @@ import { serverMessage } from '@/utils/serverMessage';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
+import { rawText, Text, tr } from '@/i18n/native';
+import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -80,11 +81,11 @@ const MaterialPurchases: React.FC = () => {
     return (
         <SafeAreaView style={styles.container} edges={['top']}>
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" hitSlop={8}>
+                <TouchableOpacity onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={tr("Back")} hitSlop={8}>
                     <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
                 </TouchableOpacity>
                 <View style={{ flex: 1 }}>
-                    <Text style={styles.title} numberOfLines={1}>{name || 'Material'}</Text>
+                    <Text style={styles.title} numberOfLines={1}>{rawText(name) || 'Material'}</Text>
                     <Text style={styles.subtitle}>All purchases</Text>
                 </View>
             </View>

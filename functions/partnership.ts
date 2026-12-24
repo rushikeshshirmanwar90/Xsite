@@ -1,6 +1,6 @@
 import apiClient from '@/utils/axiosConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { toast } from 'sonner-native';
+import { toast } from '@/i18n/native';
 
 // Per-project partnerships: the business plus staff partners who share a money
 // pool. Every payment on the project records who paid it (a partner, or the

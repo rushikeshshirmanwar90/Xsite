@@ -10,20 +10,18 @@ import { fromPaise, toPaise } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import React, { useMemo, useState } from 'react'
+import { Alert, Text, toast, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Linking,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 // Edit shop details (Xsite-Vendor-Plan.md step 13): name, contact, address and map
 // location, what the shop sells, delivery radius, minimum order, delivery charge,
@@ -278,7 +276,7 @@ export default function EditShop() {
                 onPress={() => setStatePicker(true)}
                 style={({ pressed }) => [styles.select, !!errors['address.state'] && styles.selectError, pressed && styles.pressed]}
                 accessibilityRole="button"
-                accessibilityLabel={`State: ${v.state || 'not chosen'}. Tap to change`}
+                accessibilityLabel={tr(`State: ${v.state || 'not chosen'}. Tap to change`)}
               >
                 <Text style={[styles.selectText, !v.state && styles.placeholder]}>{v.state || 'Choose state'}</Text>
                 <Ionicons name="chevron-down" size={18} color={Colors.textSecondary} />
@@ -450,7 +448,7 @@ export default function EditShop() {
             disabled={saving}
             style={({ pressed }) => [styles.save, pressed && styles.savePressed, saving && styles.saving]}
             accessibilityRole="button"
-            accessibilityLabel="Save shop details"
+            accessibilityLabel={tr("Save shop details")}
           >
             {saving ? <ActivityIndicator color={Colors.onPrimary} /> : <Text style={styles.saveText}>Save</Text>}
           </Pressable>

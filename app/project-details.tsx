@@ -5,18 +5,15 @@ import { domain } from '@/lib/domain';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
+import { Alert, rawText, Text, TextInput, toast } from '@/i18n/native';
 import {
-  Alert,
   Modal,
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { toast } from 'sonner-native';
 import apiClient from '@/utils/axiosConfig';
 import { Colors, themed } from '@/constants/theme';
 
@@ -231,7 +228,7 @@ export default function ProjectDetails() {
             <Ionicons name="arrow-back" size={24} color={Colors.onPrimary} />
           </TouchableOpacity>
           <View style={styles.headerContent}>
-            <Text style={styles.projectName}>{project.name}</Text>
+            <Text style={styles.projectName}>{rawText(project.name)}</Text>
             <Text style={styles.projectStatus}>
               Status: {project.status.charAt(0).toUpperCase() + project.status.slice(1)}
             </Text>
@@ -314,7 +311,7 @@ export default function ProjectDetails() {
             >
               <View style={styles.sectionHeader}>
                 <View style={styles.sectionInfo}>
-                  <Text style={styles.sectionName}>{section.name}</Text>
+                  <Text style={styles.sectionName}>{rawText(section.name)}</Text>
                   <Text style={styles.sectionStatus}>
                     {section.status.charAt(0).toUpperCase() + section.status.slice(1)}
                   </Text>

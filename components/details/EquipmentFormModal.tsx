@@ -1,14 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useRef, useState, useEffect } from 'react';
+import { Alert, Text, TextInput, tr } from '@/i18n/native';
 import {
-  Alert,
   Animated,
   Modal,
   PanResponder,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
   Platform,
@@ -1030,7 +1028,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                     }
                   ]}
                 >
-                  {progressText}
+                  {tr(progressText)}
                 </Animated.Text>
                 
                 {/* Progress Bar */}
@@ -1108,7 +1106,7 @@ const EquipmentFormModal: React.FC<EquipmentFormModalProps> = ({
                         }
                       ]}
                     >
-                      Swipe to Submit All ({equipmentEntries.length})
+                      {tr(`Swipe to Submit All (${equipmentEntries.length})`)}
                     </Animated.Text>
                   </View>
                 </View>

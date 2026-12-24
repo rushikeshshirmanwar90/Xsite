@@ -1,3 +1,4 @@
+import { schemeScreenLayout } from '@/components/ThemeRoot'
 import { useAuth } from '@/contexts/AuthContext'
 import { Redirect, Stack } from 'expo-router'
 import React from 'react'
@@ -14,5 +15,5 @@ export default function CustomerLayout() {
     return <Redirect href={user.userType === 'vendor' ? VENDOR_HOME : '/(tabs)'} />
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />
+  return <Stack screenOptions={{ headerShown: false }} screenLayout={schemeScreenLayout} />
 }

@@ -15,17 +15,15 @@ import {
 import { PAYMENT_UNKNOWN_MESSAGE } from '@/utils/serverMessage';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useRef, useState } from 'react';
+import { Alert, rawText, Text, TextInput, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
-    Alert,
     KeyboardAvoidingView,
     Modal,
     Platform,
     Pressable,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
@@ -156,13 +154,13 @@ const Sheet: React.FC<RecordPaymentSheetProps> = ({
             <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.safe, { paddingTop: Platform.OS === 'android' ? insets.top : 0 }]}>
                 <View style={styles.head}>
                     <Text style={styles.title}>Record payment</Text>
-                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close">
+                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close")}>
                         <Ionicons name="close" size={26} color={Colors.textSecondary} />
                     </Pressable>
                 </View>
                 <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
                     <View style={styles.summary}>
-                        <Text style={styles.muted}>To {payeeName}</Text>
+                        <Text style={styles.muted}>To {rawText(payeeName)}</Text>
                         {!!subtitle && <Text style={styles.muted}>{subtitle}</Text>}
                         <Text style={styles.due}>{moneyText(duePaise)} owed</Text>
                     </View>
@@ -173,7 +171,7 @@ const Sheet: React.FC<RecordPaymentSheetProps> = ({
                         onChangeText={(t) => { setAmountText(t.replace(/[^0-9.,]/g, '')); setErrors((e) => ({ ...e, amount: undefined })); }}
                         keyboardType="decimal-pad"
                         style={[styles.input, styles.amountInput, !!errors.amount && styles.inputError]}
-                        accessibilityLabel="Amount paid in rupees"
+                        accessibilityLabel={tr("Amount paid in rupees")}
                         selectTextOnFocus
                     />
                     <View style={styles.chips}>
@@ -183,7 +181,7 @@ const Sheet: React.FC<RecordPaymentSheetProps> = ({
                     {!!errors.amount && <Text style={styles.error}>{errors.amount}</Text>}
 
                     {preview && amountPaise > 0 && (
-                        <View style={styles.preview} accessible accessibilityLabel="Bills this payment settles">
+                        <View style={styles.preview} accessible accessibilityLabel={tr("Bills this payment settles")}>
                             <Text style={styles.previewTitle}>THIS SETTLES (OLDEST FIRST)</Text>
                             {preview.rows.map((r) => (
                                 <View key={r.id} style={styles.previewRow}>
@@ -232,7 +230,7 @@ const Sheet: React.FC<RecordPaymentSheetProps> = ({
                         placeholderTextColor={Colors.textTertiary}
                         keyboardType="numbers-and-punctuation"
                         style={[styles.input, !!errors.date && styles.inputError]}
-                        accessibilityLabel="Date paid, year-month-day"
+                        accessibilityLabel={tr("Date paid, year-month-day")}
                     />
                     <View style={styles.chips}>
                         <Chip label="Today" active={dateText === todayYmd()} onPress={() => setDateText(todayYmd())} />
@@ -250,7 +248,7 @@ const Sheet: React.FC<RecordPaymentSheetProps> = ({
                                 placeholderTextColor={Colors.textTertiary}
                                 keyboardType="numbers-and-punctuation"
                                 style={[styles.input, !!errors.nextDate && styles.inputError]}
-                                accessibilityLabel="Date the rest will be paid, year-month-day"
+                                accessibilityLabel={tr("Date the rest will be paid, year-month-day")}
                             />
                             {!!errors.nextDate && <Text style={styles.error}>{errors.nextDate}</Text>}
                         </>
@@ -259,9 +257,9 @@ const Sheet: React.FC<RecordPaymentSheetProps> = ({
                     {extra}
 
                     <Text style={styles.label}>Reference (optional)</Text>
-                    <TextInput value={reference} onChangeText={setReference} placeholder="UPI reference, cheque number" placeholderTextColor={Colors.textTertiary} style={styles.input} maxLength={100} accessibilityLabel="Reference" />
+                    <TextInput value={reference} onChangeText={setReference} placeholder="UPI reference, cheque number" placeholderTextColor={Colors.textTertiary} style={styles.input} maxLength={100} accessibilityLabel={tr("Reference")} />
                     <Text style={styles.label}>Note (optional)</Text>
-                    <TextInput value={note} onChangeText={setNote} placeholder="Who took the cash, what it was for" placeholderTextColor={Colors.textTertiary} style={styles.input} maxLength={300} accessibilityLabel="Note" />
+                    <TextInput value={note} onChangeText={setNote} placeholder="Who took the cash, what it was for" placeholderTextColor={Colors.textTertiary} style={styles.input} maxLength={300} accessibilityLabel={tr("Note")} />
 
                     <View style={styles.info}>
                         <Ionicons name="information-circle-outline" size={18} color={Colors.textSecondary} />
@@ -270,7 +268,7 @@ const Sheet: React.FC<RecordPaymentSheetProps> = ({
                     {!!serverError && <Text style={[styles.error, { marginTop: 8 }]}>{serverError}</Text>}
                 </ScrollView>
                 <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-                    <TouchableOpacity style={[styles.saveButton, saving && { opacity: 0.6 }]} onPress={() => save()} disabled={saving} accessibilityRole="button" accessibilityLabel="Record payment">
+                    <TouchableOpacity style={[styles.saveButton, saving && { opacity: 0.6 }]} onPress={() => save()} disabled={saving} accessibilityRole="button" accessibilityLabel={tr("Record payment")}>
                         {saving ? <ActivityIndicator color={Colors.onPrimary} /> : <Text style={styles.saveText}>{amountPaise > 0 ? `Record ${moneyText(amountPaise)} paid` : 'Record payment'}</Text>}
                     </TouchableOpacity>
                 </View>

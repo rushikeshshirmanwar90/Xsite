@@ -20,22 +20,20 @@ import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { Alert, rawText, Text, toast, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
     FlatList,
     Modal,
     StatusBar,
     StyleSheet,
-    Text,
     View,
     TouchableOpacity,
-    Alert,
     RefreshControl,
     ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { staffStorage } from '@/utils/staffStorage';
-import { toast } from 'sonner-native';
 
 // One tint for every permission — a colour per row read as six different kinds of thing
 const ALL_PERMISSIONS = [
@@ -816,9 +814,9 @@ const StaffManagement: React.FC = () => {
                                                     key={p.projectId ?? i}
                                                     style={[dd.projRow, i > 0 && dd.projRowDivider]}
                                                     accessible
-                                                    accessibilityLabel={`${p.projectName}${isActive
+                                                    accessibilityLabel={tr(`${p.projectName}${isActive
                                                         ? (p.monthlyPayment ? `, ₹${p.monthlyPayment.toLocaleString('en-IN')} a month` : '')
-                                                        : `, ${p.status}`}`}
+                                                        : `, ${p.status}`}`)}
                                                 >
                                                     <Ionicons
                                                         name={isActive ? 'folder-outline' : 'folder-open-outline'}
@@ -829,7 +827,7 @@ const StaffManagement: React.FC = () => {
                                                         style={[dd.projName, !isActive && dd.projNameInactive]}
                                                         numberOfLines={1}
                                                     >
-                                                        {p.projectName}
+                                                        {rawText(p.projectName)}
                                                     </Text>
                                                     {!isActive ? (
                                                         <View style={dd.statusTag}>
@@ -980,7 +978,7 @@ const StaffManagement: React.FC = () => {
                         activeOpacity={1}
                         onPress={() => setShowPermissionsModal(false)}
                         accessibilityRole="button"
-                        accessibilityLabel="Close permissions"
+                        accessibilityLabel={tr("Close permissions")}
                     />
                     <View style={sheet.container}>
                         <View style={perm.header}>
@@ -988,7 +986,7 @@ const StaffManagement: React.FC = () => {
                                 <Text style={perm.title} accessibilityRole="header">Permissions</Text>
                                 {permissionsStaff && (
                                     <Text style={perm.subtitle} numberOfLines={1}>
-                                        {permissionsStaff.firstName} {permissionsStaff.lastName} · {activePermissions.length} of {ALL_PERMISSIONS.length} allowed
+                                        {rawText(permissionsStaff.firstName)} {rawText(permissionsStaff.lastName)} · {activePermissions.length} of {ALL_PERMISSIONS.length} allowed
                                     </Text>
                                 )}
                             </View>
@@ -996,7 +994,7 @@ const StaffManagement: React.FC = () => {
                                 onPress={() => setShowPermissionsModal(false)}
                                 style={perm.closeBtn}
                                 accessibilityRole="button"
-                                accessibilityLabel="Close"
+                                accessibilityLabel={tr("Close")}
                             >
                                 <Ionicons name="close" size={20} color={Colors.textSecondary} />
                             </TouchableOpacity>
@@ -1016,7 +1014,7 @@ const StaffManagement: React.FC = () => {
                                             activeOpacity={0.6}
                                             accessibilityRole="checkbox"
                                             accessibilityState={{ checked: active }}
-                                            accessibilityLabel={p.label}
+                                            accessibilityLabel={tr(p.label)}
                                         >
                                             <Ionicons name={p.icon as any} size={20} color={active ? Colors.primaryText : Colors.textSecondary} />
                                             <Text style={[perm.rowLabel, active && perm.rowLabelActive]}>{p.label}</Text>

@@ -5,9 +5,9 @@ import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Alert, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, rawText, Text, TextInput, toast } from '@/i18n/native';
+import { Modal, Platform, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 import { Colors, themed } from '@/constants/theme';
 
 interface BuildingDetails {
@@ -1259,7 +1259,7 @@ const ManageProject = () => {
                                     <Ionicons name="home" size={20} color={Colors.primaryText} />
                                 </View>
                                 <View style={styles.floorInfoView}>
-                                    <Text style={styles.floorNameView}>{floorName} Floor</Text>
+                                    <Text style={styles.floorNameView}>{rawText(floorName)} Floor</Text>
                                     <Text style={styles.floorTypeView}>Residential</Text>
                                 </View>
                             </View>
@@ -1275,7 +1275,7 @@ const ManageProject = () => {
             {buildingDetails.description && (
                 <View style={styles.viewSection}>
                     <Text style={styles.viewSectionTitle}>Description</Text>
-                    <Text style={styles.descriptionText}>{buildingDetails.description}</Text>
+                    <Text style={styles.descriptionText}>{rawText(buildingDetails.description)}</Text>
                 </View>
             )}
 
@@ -1409,7 +1409,7 @@ const ManageProject = () => {
                         return (
                             <View key={i} style={styles.floorSummaryItem}>
                                 <Ionicons name="home" size={16} color={Colors.textSecondary} />
-                                <Text style={styles.floorSummaryText}>{floorName} Floor (Residential)</Text>
+                                <Text style={styles.floorSummaryText}>{rawText(floorName)} Floor (Residential)</Text>
                             </View>
                         );
                     })}
@@ -1460,7 +1460,7 @@ const ManageProject = () => {
                         <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
                     </TouchableOpacity>
                     <View style={styles.HeadingInfo}>
-                        <Text style={styles.headingTitle}>{name}</Text>
+                        <Text style={styles.headingTitle}>{rawText(name)}</Text>
                     </View>
                 </View>
                 <TouchableOpacity
@@ -1531,7 +1531,7 @@ const ManageProject = () => {
                                 </View>
 
                                 <View style={styles.sectionDetails}>
-                                    <Text style={styles.sectionName} numberOfLines={2}>{section.name}</Text>
+                                    <Text style={styles.sectionName} numberOfLines={2}>{rawText(section.name)}</Text>
 
                                     <View style={styles.actionButtonsRow}>
                                         <TouchableOpacity
@@ -1630,7 +1630,7 @@ const ManageProject = () => {
                                 />
                                 {editingSection && (
                                     <Text style={styles.editInputHint}>
-                                        Current: {editingSection.name}
+                                        Current: {rawText(editingSection.name)}
                                     </Text>
                                 )}
                             </View>

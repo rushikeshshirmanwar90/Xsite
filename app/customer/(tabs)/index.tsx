@@ -9,7 +9,8 @@ import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { type Href, router, useFocusEffect } from 'expo-router'
 import React, { useCallback, useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { rawText, Text, tr } from '@/i18n/native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 const PROFILE_HREF = '/customer/profile' as Href
@@ -79,12 +80,12 @@ export default function CustomerHome() {
         {/* Header */}
         <Text style={styles.overline}>{greetingFor()}</Text>
         <Text style={styles.greeting} accessibilityRole="header" numberOfLines={1}>
-          {user?.firstName || 'Welcome'}
+          {rawText(user?.firstName) || 'Welcome'}
         </Text>
         {!!user?.builderName && (
           <View style={styles.builderRow}>
             <Ionicons name="business-outline" size={14} color={Colors.textSecondary} />
-            <Text style={styles.builderText} numberOfLines={1}>Built by {user.builderName}</Text>
+            <Text style={styles.builderText} numberOfLines={1}>Built by {rawText(user.builderName)}</Text>
           </View>
         )}
 
@@ -93,7 +94,7 @@ export default function CustomerHome() {
           <View style={styles.banner} accessibilityLiveRegion="polite">
             <Ionicons name="cloud-offline-outline" size={18} color={Colors.warningText} />
             <Text style={styles.bannerText}>{"Couldn't refresh. Showing what we had."}</Text>
-            <Pressable onPress={retry} hitSlop={8} style={styles.bannerBtn} accessibilityRole="button" accessibilityLabel="Try refreshing again">
+            <Pressable onPress={retry} hitSlop={8} style={styles.bannerBtn} accessibilityRole="button" accessibilityLabel={tr("Try refreshing again")}>
               <Text style={styles.bannerBtnText}>Retry</Text>
             </Pressable>
           </View>
@@ -106,8 +107,8 @@ export default function CustomerHome() {
             android_ripple={{ color: Colors.primaryLight }}
             style={({ pressed }) => [styles.latest, pressed && { opacity: 0.9 }]}
             accessibilityRole="button"
-            accessibilityLabel={`Latest update: ${latest.title}${latest.property ? `, ${latest.property.label}` : ''}`}
-            accessibilityHint="Opens the update"
+            accessibilityLabel={tr(`Latest update: ${latest.title}${latest.property ? `, ${latest.property.label}` : ''}`)}
+            accessibilityHint={tr("Opens the update")}
           >
             {latest.images[0] ? (
               <Image source={{ uri: latest.images[0].url }} style={styles.latestThumb} contentFit="cover" transition={150} cachePolicy="memory-disk" />
@@ -118,7 +119,7 @@ export default function CustomerHome() {
             )}
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={styles.latestLabel}>Latest from the site</Text>
-              <Text style={styles.latestTitle} numberOfLines={2}>{latest.title}</Text>
+              <Text style={styles.latestTitle} numberOfLines={2}>{rawText(latest.title)}</Text>
               <Text style={styles.latestMeta} numberOfLines={1}>
                 {[latest.property?.label, relativeTime(latest.createdAt)].filter(Boolean).join(' · ')}
               </Text>
@@ -135,7 +136,7 @@ export default function CustomerHome() {
         )}
 
         {loading ? (
-          <View accessible accessibilityLabel="Loading your homes" accessibilityState={{ busy: true }}>
+          <View accessible accessibilityLabel={tr("Loading your homes")} accessibilityState={{ busy: true }}>
             <PropertyCardSkeleton />
           </View>
         ) : error && !properties ? (

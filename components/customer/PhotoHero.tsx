@@ -4,11 +4,11 @@ import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import React, { useState } from 'react'
+import { Text, tr } from '@/i18n/native';
 import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
   type NativeScrollEvent,
@@ -48,14 +48,14 @@ const PhotoHero = ({
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={onScrollEnd}
-          accessibilityLabel={`${images.length} photo${images.length === 1 ? '' : 's'}`}
+          accessibilityLabel={tr(`${images.length} photo${images.length === 1 ? '' : 's'}`)}
         >
           {images.map((uri, i) => (
             <Pressable
               key={`${uri}-${i}`}
               onPress={() => setViewer(i)}
               accessibilityRole="imagebutton"
-              accessibilityLabel={`Photo ${i + 1} of ${images.length}. Opens full screen`}
+              accessibilityLabel={tr(`Photo ${i + 1} of ${images.length}. Opens full screen`)}
             >
               <Image source={{ uri }} style={{ width, height, backgroundColor: Colors.fill }} contentFit="cover" transition={200} cachePolicy="memory-disk" />
             </Pressable>

@@ -1,3 +1,7 @@
+'use no memo'; // tr() must run again when the language changes
+
+import { LanguagePicker } from '@/components/LanguagePicker';
+import { useLanguage } from '@/i18n';
 import { useAuth } from '@/contexts/AuthContext';
 import { ORDERS } from '@/constants/orderRoutes';
 import { InlineSkeleton } from '@/components/common/InlineSkeleton';
@@ -16,17 +20,16 @@ import QRCode from 'react-native-qrcode-svg';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system';
 import ViewShot, { ViewShotRef } from 'react-native-view-shot';
+import { Alert, rawText, Text, tr } from '@/i18n/native';
 import {
-    Alert,
     Linking,
     Modal,
     RefreshControl,
     ScrollView,
     StatusBar,
     StyleSheet,
-    Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ReportGenerator from '@/components/profile/ReportGenerator';
@@ -65,6 +68,7 @@ interface ProjectStats {
 }
 
 const CompanyProfile: React.FC = () => {
+  useLanguage();
     // Bottom padding so the last item scrolls clear of the floating tab bar
     const tabBarSpace = useTabBarSpace();
     const { logout } = useAuth();
@@ -830,7 +834,7 @@ const CompanyProfile: React.FC = () => {
                                 style={styles.contactSupportButton}
                                 onPress={contactSupport}
                                 accessibilityRole="button"
-                                accessibilityHint={SUPPORT_PHONE ? 'Calls support' : 'Opens an email to support'}
+                                accessibilityHint={tr(SUPPORT_PHONE ? 'Calls support' : 'Opens an email to support')}
                             >
                                 <Ionicons name={SUPPORT_PHONE ? 'call' : 'mail'} size={16} color={Colors.onPrimary} />
                                 <Text style={styles.contactSupportText}>Contact Support</Text>
@@ -861,12 +865,12 @@ const CompanyProfile: React.FC = () => {
                             </Text>
                         </View>
                     </View>
-                    <Text style={styles.userName}>{userData.name || 'User'}</Text>
-                    <Text style={styles.userEmail}>{userData.email || 'email@example.com'}</Text>
+                    <Text style={styles.userName}>{rawText(userData.name) || 'User'}</Text>
+                    <Text style={styles.userEmail}>{rawText(userData.email) || 'email@example.com'}</Text>
                     {!isCurrentUserStaff && (clientData.companyName || userData.company) && (
                         <View style={styles.companyBadge}>
                             <Ionicons name="business" size={14} color={Colors.primaryText} />
-                            <Text style={styles.companyText}>{clientData.companyName || userData.company}</Text>
+                            <Text style={styles.companyText}>{rawText(clientData.companyName) || userData.company}</Text>
                         </View>
                     )}
                 </View>
@@ -895,7 +899,7 @@ const CompanyProfile: React.FC = () => {
                                 style={[styles.statCard, styles.statCardDanger]}
                                 onPress={() => router.push({ pathname: '/insights', params: { view: 'analytics' } })}
                                 accessibilityRole="button"
-                                accessibilityHint="Opens cost analysis in Insights"
+                                accessibilityHint={tr("Opens cost analysis in Insights")}
                                 activeOpacity={0.7}
                             >
                                 <View style={styles.statIconContainer}>
@@ -1150,7 +1154,7 @@ const CompanyProfile: React.FC = () => {
                                                                 )}
                                                             </Text>
                                                             <Text style={styles.infoValue}>
-                                                                {client.clientName || 'Unknown Client'}
+                                                                {rawText(client.clientName) || 'Unknown Client'}
                                                             </Text>
                                                             {client.clientId && (
                                                                 <Text style={[styles.infoLabel, { fontSize: 11, marginTop: 2 }]}>
@@ -1185,7 +1189,7 @@ const CompanyProfile: React.FC = () => {
                                                 </View>
                                                 <View style={styles.infoContent}>
                                                     <Text style={styles.infoLabel}>Company Name</Text>
-                                                    <Text style={styles.infoValue}>{clientData.companyName}</Text>
+                                                    <Text style={styles.infoValue}>{rawText(clientData.companyName)}</Text>
                                                 </View>
                                             </View>
                                         )}
@@ -1197,7 +1201,7 @@ const CompanyProfile: React.FC = () => {
                                                 </View>
                                                 <View style={styles.infoContent}>
                                                     <Text style={styles.infoLabel}>Email</Text>
-                                                    <Text style={styles.infoValue}>{clientData.email}</Text>
+                                                    <Text style={styles.infoValue}>{rawText(clientData.email)}</Text>
                                                 </View>
                                             </View>
                                         )}
@@ -1234,7 +1238,7 @@ const CompanyProfile: React.FC = () => {
                                                 <View style={styles.infoContent}>
                                                     <Text style={styles.infoLabel}>Address</Text>
                                                     <Text style={styles.infoValue}>
-                                                        {clientData.address}
+                                                        {rawText(clientData.address)}
                                                         {clientData.city && `, ${clientData.city}`}
                                                         {clientData.state && `, ${clientData.state}`}
                                                         {clientData.country && `, ${clientData.country}`}
@@ -1313,10 +1317,10 @@ const CompanyProfile: React.FC = () => {
                                                     </Text>
                                                 </Text>
                                                 <Text style={styles.infoValue}>
-                                                    {project.projectName || 'Unknown Project'}
+                                                    {rawText(project.projectName) || 'Unknown Project'}
                                                 </Text>
                                                 <Text style={[styles.infoLabel, { fontSize: 11, marginTop: 2 }]}>
-                                                    Client: {project.clientName || 'Unknown Client'}
+                                                    Client: {rawText(project.clientName) || 'Unknown Client'}
                                                 </Text>
                                                 {project.projectId && (
                                                     <Text style={[styles.infoLabel, { fontSize: 11, marginTop: 1 }]}>
@@ -1403,7 +1407,7 @@ const CompanyProfile: React.FC = () => {
                                 {loading ? (
                                     <InlineSkeleton width={160} height={15} />
                                 ) : (
-                                    <Text style={styles.infoValue}>{userData.email || 'Not provided'}</Text>
+                                    <Text style={styles.infoValue}>{rawText(userData.email) || 'Not provided'}</Text>
                                 )}
                             </View>
                         </View>
@@ -1494,7 +1498,7 @@ const CompanyProfile: React.FC = () => {
                                 onPress={() => router.push({ pathname: '/customers/add', params: { scan: '1' } } as any)}
                                 activeOpacity={0.85}
                                 accessibilityRole="button"
-                                accessibilityLabel="Scan a customer's QR code and add them"
+                                accessibilityLabel={tr("Scan a customer's QR code and add them")}
                             >
                                 <Ionicons name="qr-code-outline" size={22} color={Colors.onPrimary} />
                                 <Text style={styles.customerActionPrimaryText}>Scan & Add</Text>
@@ -1504,7 +1508,7 @@ const CompanyProfile: React.FC = () => {
                                 onPress={() => router.push('/customers/add' as any)}
                                 activeOpacity={0.85}
                                 accessibilityRole="button"
-                                accessibilityLabel="Add a customer by entering their details"
+                                accessibilityLabel={tr("Add a customer by entering their details")}
                             >
                                 <Ionicons name="person-add-outline" size={22} color={Colors.primaryText} />
                                 <Text style={styles.customerActionText}>Add Customer</Text>
@@ -1608,6 +1612,11 @@ const CompanyProfile: React.FC = () => {
                         </TouchableOpacity>
                     </View>
                 )}
+
+                <View style={styles.section}>
+                    <Text style={styles.sectionTitle}>Language</Text>
+                    <LanguagePicker />
+                </View>
 
                 {/* Logout Button */}
                 <View style={styles.section}>

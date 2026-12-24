@@ -13,15 +13,15 @@ import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { rawText, Text, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
   Animated,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
-  View
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, themed } from '@/constants/theme';
@@ -567,6 +567,7 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
   const legendData: LegendItem[] = pieData.map((item, index) => ({
     key: item.key,
     name: item.name,
+    typed: true,
     value: item.formattedBudget,
     percentage: item.percentage,
     color: colors[index % colors.length].primary,
@@ -642,9 +643,9 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
               style={styles.projectListCard}
             >
               <View style={{ flex: 1 }}>
-                <Text style={styles.projectListName}>{project.name}</Text>
+                <Text style={styles.projectListName}>{rawText(project.name)}</Text>
                 <Text style={styles.projectListAddress} numberOfLines={1}>
-                  {project.address || 'No address specified'}
+                  {rawText(project.address) || 'No address specified'}
                 </Text>
                 <Text style={styles.projectListSubText}>
                   {sections.length} {sections.length === 1 ? 'section' : 'sections'}
@@ -676,7 +677,7 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
         </TouchableOpacity>
 
         <Text style={styles.sectionSubtitleHeader} accessibilityRole="header">Select a section</Text>
-        <Text style={styles.sectionContext} numberOfLines={1}>{project?.name}</Text>
+        <Text style={styles.sectionContext} numberOfLines={1}>{rawText(project?.name)}</Text>
         {sections.map((section) => (
           <TouchableOpacity
             key={section._id || section.sectionId}
@@ -685,7 +686,7 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
             style={styles.projectListCard}
           >
             <View style={{ flex: 1 }}>
-              <Text style={styles.projectListName}>{section.name}</Text>
+              <Text style={styles.projectListName}>{rawText(section.name)}</Text>
               <Text style={styles.projectListSubText}>
                 {isRowHouseType(section.type)
                   ? 'Row house · tap to view houses'
@@ -744,7 +745,7 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
               style={styles.projectListCard}
             >
               <View style={{ flex: 1 }}>
-                <Text style={styles.projectListName}>{house.name}</Text>
+                <Text style={styles.projectListName}>{rawText(house.name)}</Text>
                 <Text style={styles.projectListSubText}>Tap to view phases</Text>
               </View>
               <Ionicons name="chevron-forward" size={20} color={Colors.textSecondary} />
@@ -842,7 +843,7 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
         <View style={styles.sectionProgressCard}>
           <View style={styles.sectionHeaderRow}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.sectionProgressTitle}>{sectionName} Progress</Text>
+              <Text style={styles.sectionProgressTitle}>{rawText(sectionName)} Progress</Text>
               <Text style={styles.sectionProgressSubtitle}>Average completion across all floors/parts</Text>
             </View>
             <View style={styles.sectionPercentageBadge}>
@@ -908,11 +909,11 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
                 style={styles.miniSecHeader}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: isExpanded }}
-                accessibilityLabel={`${miniSec.name}, ${progress} percent complete`}
+                accessibilityLabel={tr(`${miniSec.name}, ${progress} percent complete`)}
               >
                 <View style={{ flex: 1, paddingRight: 10 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
-                    <Text style={styles.miniSecName}>{miniSec.name}</Text>
+                    <Text style={styles.miniSecName}>{rawText(miniSec.name)}</Text>
                     {miniSec.isCompleted && (
                       <View style={styles.completedBadge}>
                         <Ionicons name="checkmark-circle" size={13} color={Colors.successText} />
@@ -1042,7 +1043,7 @@ const AnalyticsDashboard: React.FC<{ embedded?: boolean }> = ({ embedded = false
             onPress={onRefresh}
             disabled={refreshing || loading}
             accessibilityRole="button"
-            accessibilityLabel="Refresh"
+            accessibilityLabel={tr("Refresh")}
           >
             <Ionicons
               name={refreshing ? "sync" : "refresh"}

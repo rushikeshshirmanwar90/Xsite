@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React from 'react';
+import { rawText, Text } from '@/i18n/native';
 import {
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -151,8 +151,8 @@ export default function BuildingSectionDetails() {
             <Ionicons name="arrow-back" size={24} color={Colors.onPrimary} />
           </TouchableOpacity>
           <View style={styles.headerContent}>
-            <Text style={styles.sectionName}>{section.name}</Text>
-            <Text style={styles.projectName}>{project.name}</Text>
+            <Text style={styles.sectionName}>{rawText(section.name)}</Text>
+            <Text style={styles.projectName}>{rawText(project.name)}</Text>
           </View>
         </View>
 
@@ -250,7 +250,7 @@ export default function BuildingSectionDetails() {
               >
                 <View style={styles.materialHeader}>
                   <View style={styles.materialInfo}>
-                    <Text style={styles.materialName}>{material.name}</Text>
+                    <Text style={styles.materialName}>{rawText(material.name)}</Text>
                     <Text style={styles.materialCategory}>{material.category}</Text>
                   </View>
                   <View style={[styles.materialStatusDot, { backgroundColor: section.color }]} />

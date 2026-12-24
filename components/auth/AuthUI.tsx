@@ -1,8 +1,11 @@
+'use no memo'; // tr() must run again when the language changes
+
 import { Colors, Radius, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
+import { Text, tr } from '@/i18n/native';
 import {
     AccessibilityInfo,
     ActivityIndicator,
@@ -10,7 +13,6 @@ import {
     Pressable,
     StyleProp,
     StyleSheet,
-    Text,
     useWindowDimensions,
     View,
     ViewStyle,
@@ -50,12 +52,12 @@ export const IOS_PASSWORD_RULES =
 
 export const signalError = (message: string) => {
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-    AccessibilityInfo.announceForAccessibility(message);
+    AccessibilityInfo.announceForAccessibility(tr(message));
 };
 
 export const signalSuccess = (message?: string) => {
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    if (message) AccessibilityInfo.announceForAccessibility(message);
+    if (message) AccessibilityInfo.announceForAccessibility(tr(message));
 };
 
 // ─── Blueprint backdrop ─────────────────────────────────────────────────────
@@ -164,7 +166,7 @@ export const AuthButton = ({
             onPress={onPress}
             disabled={inactive}
             accessibilityRole="button"
-            accessibilityLabel={loading ? visibleTitle : (accessibilityLabel ?? title)}
+            accessibilityLabel={tr(loading ? visibleTitle : (accessibilityLabel ?? title))}
             accessibilityState={{ disabled: inactive, busy: loading }}
             style={({ pressed }) => [
                 styles.button,
@@ -200,7 +202,7 @@ export const PasswordChecklist = ({ password, showErrors = false }: { password: 
                         key={rule.label}
                         style={styles.ruleRow}
                         accessible
-                        accessibilityLabel={`${rule.label}, ${met ? 'met' : 'not met yet'}`}
+                        accessibilityLabel={tr(`${rule.label}, ${met ? 'met' : 'not met yet'}`)}
                     >
                         <Ionicons
                             name={met ? 'checkmark-circle' : failed ? 'close-circle' : 'ellipse-outline'}

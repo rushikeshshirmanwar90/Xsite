@@ -4,6 +4,7 @@ import { GST_RATES, adjustStock, formatPrice, formatQty, fromPaise, oneUnit, par
 import PriceTotals from '@/components/vendor/PriceTotals'
 import { Ionicons } from '@expo/vector-icons'
 import React, { useEffect, useState } from 'react'
+import { rawText, Text, TextInput, toast, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
   Keyboard,
@@ -13,12 +14,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 // The small sheet behind the + / − buttons (Xsite-Vendor-Plan.md step 12):
 //   Add       goods came in            → inward  +qty
@@ -161,7 +159,7 @@ function Sheet({ product, initialMode = 'add', onClose, onSaved }: SheetProps & 
       {/* "padding" on both platforms: Android is edge-to-edge (SDK 58), so the
           window no longer resizes for the keyboard and the sheet must lift itself */}
       <KeyboardAvoidingView style={[styles.flex, { paddingTop: insets.top + Spacing.lg }]} behavior="padding">
-        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
+        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={tr("Close")} accessibilityRole="button" />
         {/* The keyboard covers the home indicator, so its inset isn't needed while it's up */}
         <View style={[styles.sheet, { paddingBottom: (keyboardOpen ? 0 : insets.bottom) + Spacing.md }]}>
           <View style={styles.handle} />
@@ -169,7 +167,7 @@ function Sheet({ product, initialMode = 'add', onClose, onSaved }: SheetProps & 
               "handled" lets a tap on Save or a chip work without first closing the keyboard. */}
           <ScrollView style={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bounces={false}>
             <Text style={styles.title} numberOfLines={2}>
-              {product.name}
+              {rawText(product.name)}
             </Text>
             <Text style={styles.subtitle}>
               In stock: {formatQty(product.qtyOnHand)} {product.unit}
@@ -218,7 +216,7 @@ function Sheet({ product, initialMode = 'add', onClose, onSaved }: SheetProps & 
                 placeholder="0"
                 placeholderTextColor={Colors.textTertiary}
                 style={styles.input}
-                accessibilityLabel={`Quantity in ${product.unit}`}
+                accessibilityLabel={tr(`Quantity in ${product.unit}`)}
                 returnKeyType="done"
                 onSubmitEditing={save}
               />
@@ -243,7 +241,7 @@ function Sheet({ product, initialMode = 'add', onClose, onSaved }: SheetProps & 
                         placeholder="0"
                         placeholderTextColor={Colors.textTertiary}
                         style={styles.priceInput}
-                        accessibilityLabel={`Purchase price per ${perUnit}, in rupees`}
+                        accessibilityLabel={tr(`Purchase price per ${perUnit}, in rupees`)}
                       />
                     </View>
                     <Text style={styles.priceHint}>What you paid · only you see it</Text>
@@ -262,7 +260,7 @@ function Sheet({ product, initialMode = 'add', onClose, onSaved }: SheetProps & 
                         placeholder="0"
                         placeholderTextColor={Colors.textTertiary}
                         style={styles.priceInput}
-                        accessibilityLabel={`Selling price per ${perUnit}, in rupees`}
+                        accessibilityLabel={tr(`Selling price per ${perUnit}, in rupees`)}
                       />
                     </View>
                     <Text style={styles.priceHint}>
@@ -276,7 +274,7 @@ function Sheet({ product, initialMode = 'add', onClose, onSaved }: SheetProps & 
                   <Text style={styles.priceLabel}>GST %</Text>
                   <Text style={styles.priceHint}>{product.price.inclGst ? 'Included in the selling price' : 'Added on top for builders'}</Text>
                 </View>
-                <View style={styles.gstRow} accessibilityRole="radiogroup" accessibilityLabel="GST rate">
+                <View style={styles.gstRow} accessibilityRole="radiogroup" accessibilityLabel={tr("GST rate")}>
                   {GST_RATES.map((r) => {
                     const active = r === gst
                     return (
@@ -286,7 +284,7 @@ function Sheet({ product, initialMode = 'add', onClose, onSaved }: SheetProps & 
                         style={[styles.gstChip, active && styles.gstChipActive]}
                         accessibilityRole="radio"
                         accessibilityState={{ selected: active }}
-                        accessibilityLabel={`${r} percent GST`}
+                        accessibilityLabel={tr(`${r} percent GST`)}
                         hitSlop={4}
                       >
                         <Text style={[styles.gstText, active && styles.gstTextActive]}>{r}%</Text>
@@ -355,7 +353,7 @@ function Sheet({ product, initialMode = 'add', onClose, onSaved }: SheetProps & 
               disabled={saving}
               style={({ pressed }) => [styles.save, pressed && styles.savePressed, saving && styles.saveDisabled]}
               accessibilityRole="button"
-              accessibilityLabel="Save stock"
+              accessibilityLabel={tr("Save stock")}
             >
               {saving ? (
                 <ActivityIndicator color={Colors.onPrimary} />

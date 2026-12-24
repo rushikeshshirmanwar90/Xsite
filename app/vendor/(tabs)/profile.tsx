@@ -1,3 +1,7 @@
+'use no memo'; // tr() must run again when the language changes
+
+import { LanguagePicker } from '@/components/LanguagePicker';
+import { useLanguage } from '@/i18n';
 import { signalError, signalSuccess } from '@/components/auth/AuthUI'
 import CustomTextInput from '@/components/common/CustomTextInput'
 import { useTabBarSpace } from '@/components/tabBarMetrics'
@@ -11,9 +15,9 @@ import { Ionicons } from '@expo/vector-icons'
 import Constants from 'expo-constants'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, rawText, Text, TextInput, toast, tr } from '@/i18n/native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 
@@ -28,7 +32,7 @@ const STATUS_CHIP: Record<string, { label: string; icon: IoniconName; tone: 'suc
 }
 
 const Row = ({ icon, label, value }: { icon: IoniconName; label: string; value?: string | null }) => (
-  <View style={styles.row} accessible accessibilityLabel={`${label}: ${value || 'not set'}`}>
+  <View style={styles.row} accessible accessibilityLabel={tr(`${label}: ${value || 'not set'}`)}>
     <View style={styles.rowIcon}>
       <Ionicons name={icon} size={18} color={Colors.primaryText} />
     </View>
@@ -43,6 +47,7 @@ const Row = ({ icon, label, value }: { icon: IoniconName; label: string; value?:
 // goes live when its owner logs in), the optional GSTIN (builders see a "GST
 // registered" badge), and Log out. Editing the other details comes with step 13.
 export default function VendorProfile() {
+  useLanguage();
   const router = useRouter()
   const { user, logout, forceRefresh } = useAuth()
   const { focus } = useLocalSearchParams<{ focus?: string }>()
@@ -168,8 +173,8 @@ export default function VendorProfile() {
             <Text style={styles.avatarText}>{initials}</Text>
           </View>
           <View style={styles.identityText}>
-            <Text style={styles.shopName} numberOfLines={2}>{user?.shopName || 'My Shop'}</Text>
-            {!!user?.ownerName && <Text style={styles.ownerName}>{user.ownerName}</Text>}
+            <Text style={styles.shopName} numberOfLines={2}>{rawText(user?.shopName) || 'My Shop'}</Text>
+            {!!user?.ownerName && <Text style={styles.ownerName}>{rawText(user.ownerName)}</Text>}
             <View style={[styles.statusChip, styles[`chip_${chip.tone}`]]}>
               <Ionicons name={chip.icon} size={13} color={chipColor(chip.tone)} />
               <Text style={[styles.statusText, { color: chipColor(chip.tone) }]}>{chip.label}</Text>
@@ -245,7 +250,7 @@ export default function VendorProfile() {
                 hitSlop={8}
                 style={({ pressed }) => [styles.linkButton, pressed && styles.pressed]}
                 accessibilityRole="button"
-                accessibilityLabel="Change GSTIN"
+                accessibilityLabel={tr("Change GSTIN")}
               >
                 <Text style={styles.linkText}>Change</Text>
               </Pressable>
@@ -291,18 +296,21 @@ export default function VendorProfile() {
           onPress={() => router.push(VENDOR_EDIT_SHOP)}
           style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
           accessibilityRole="button"
-          accessibilityLabel="Edit shop details"
+          accessibilityLabel={tr("Edit shop details")}
         >
           <Ionicons name="create-outline" size={20} color={Colors.primaryText} />
           <Text style={styles.editButtonText}>Edit shop details</Text>
         </Pressable>
+
+        <Text style={styles.sectionHeading} accessibilityRole="header">Language</Text>
+        <LanguagePicker />
 
         <Pressable
           style={({ pressed }) => [styles.logoutButton, pressed && styles.pressed]}
           onPress={confirmLogout}
           disabled={loggingOut}
           accessibilityRole="button"
-          accessibilityLabel="Log out"
+          accessibilityLabel={tr("Log out")}
           accessibilityState={{ busy: loggingOut, disabled: loggingOut }}
         >
           {loggingOut ? <ActivityIndicator color={Colors.errorText} /> : <Ionicons name="log-out-outline" size={20} color={Colors.errorText} />}

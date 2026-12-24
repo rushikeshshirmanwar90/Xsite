@@ -1,5 +1,6 @@
 import React from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { rawText, Text } from '@/i18n/native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { OtherCost } from '@/types/otherCost';
 import { Colors, themed } from '@/constants/theme';
@@ -46,7 +47,7 @@ const OtherCostCard: React.FC<Props> = ({ cost, animation }) => {
       {/* Info */}
       <View style={styles.info}>
         <Text style={styles.title} numberOfLines={1}>
-          {cost.name ?? cost.title ?? '—'}
+          {rawText(cost.name) ?? rawText(cost.title) ?? '—'}
         </Text>
         {cost.category ? (
           <Text style={[styles.description, { color: Colors.primaryText, fontWeight: '600', fontSize: 11, marginBottom: 2 }]}>
@@ -55,7 +56,7 @@ const OtherCostCard: React.FC<Props> = ({ cost, animation }) => {
         ) : null}
         {cost.description ? (
           <Text style={styles.description} numberOfLines={2}>
-            {cost.description}
+            {rawText(cost.description)}
           </Text>
         ) : null}
       </View>

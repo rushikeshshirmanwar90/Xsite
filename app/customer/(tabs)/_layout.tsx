@@ -1,4 +1,6 @@
+import { schemeScreenLayout } from '@/components/ThemeRoot'
 import { Colors, themed } from '@/constants/theme'
+import { translateTo, useLanguage } from '@/i18n'
 import { iconSize, isTablet } from '@/utils/responsive'
 import { Ionicons } from '@expo/vector-icons'
 import { Tabs } from 'expo-router'
@@ -32,11 +34,13 @@ const TabIcon = ({
 
 const CustomerTabLayout = () => {
   const insets = useSafeAreaInsets()
+  const language = useLanguage()
   const tabBarHeight = isTablet() ? 72 : 64
   // The customer-only guard lives in app/customer/_layout.tsx
 
   return (
     <Tabs
+      screenLayout={schemeScreenLayout}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: Colors.primaryText,
@@ -60,7 +64,7 @@ const CustomerTabLayout = () => {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'My Home',
+          title: translateTo('My Home', language),
           tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused} activeIcon="home" inactiveIcon="home-outline" />
           ),
@@ -69,7 +73,7 @@ const CustomerTabLayout = () => {
       <Tabs.Screen
         name="updates"
         options={{
-          title: 'Updates',
+          title: translateTo('Updates', language),
           tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused} activeIcon="images" inactiveIcon="images-outline" />
           ),
@@ -78,7 +82,7 @@ const CustomerTabLayout = () => {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: translateTo('Profile', language),
           tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused} activeIcon="person-circle" inactiveIcon="person-circle-outline" />
           ),

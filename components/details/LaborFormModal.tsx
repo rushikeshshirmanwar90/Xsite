@@ -5,8 +5,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import PaidByPicker from '@/components/partnership/PaidByPicker';
 import { PaidBy } from '@/functions/partnership';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
+import { Alert, rawText, Text, TextInput } from '@/i18n/native';
 import {
-  Alert,
   Animated,
   Dimensions,
   Easing,
@@ -15,8 +15,6 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -888,7 +886,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                             <Text style={styles.compactLaborCategory}>{entry.category}</Text>
                             <View style={styles.compactAreaInfo}>
                               <Ionicons name="location" size={12} color={Colors.primaryText} />
-                              <Text style={styles.compactAreaText}>{entry.miniSectionName}</Text>
+                              <Text style={styles.compactAreaText}>{rawText(entry.miniSectionName)}</Text>
                             </View>
                           </View>
                         </View>
@@ -998,7 +996,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                           <View style={styles.editingBannerInfo}>
                             <Text style={styles.editingBannerTitle}>Editing Labor Entry</Text>
                             <Text style={styles.editingBannerSubtitle}>
-                              {editingEntry.type} • {editingEntry.miniSectionName}
+                              {editingEntry.type} • {rawText(editingEntry.miniSectionName)}
                             </Text>
                           </View>
                         </View>
@@ -1212,7 +1210,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                         <Ionicons name="layers-outline" size={20} color={Colors.primaryText} />
                                       </View>
                                       <View style={styles.miniSectionInfo}>
-                                        <Text style={styles.miniSectionName}>{section.name}</Text>
+                                        <Text style={styles.miniSectionName}>{rawText(section.name)}</Text>
                                         <Text style={styles.miniSectionDescription}>Specific area work</Text>
                                       </View>
                                       <View style={styles.miniSectionArrow}>
@@ -1276,7 +1274,7 @@ const LaborFormModal: React.FC<LaborFormModalProps> = ({
                                       <Ionicons name="layers" size={20} color={Colors.primaryText} />
                                     </View>
                                     <View style={styles.selectedMiniSectionInfo}>
-                                      <Text style={styles.selectedMiniSectionTitle}>{section.name}</Text>
+                                      <Text style={styles.selectedMiniSectionTitle}>{rawText(section.name)}</Text>
                                       <Text style={styles.selectedMiniSectionSubtitle}>Specific work area</Text>
                                     </View>
                                     <Ionicons name="checkmark-circle" size={22} color={Colors.primaryText} />

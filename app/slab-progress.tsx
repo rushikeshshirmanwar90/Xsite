@@ -12,10 +12,10 @@ import { currentPhase, isDone, nextStage, skipsAhead, slabPct, stageIndex, stage
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useRef, useState } from 'react'
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, rawText, Text, TextInput, toast, tr, typedText } from '@/i18n/native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 type Data = { slab: Section; tracker: ConstructionTracker | null; locked: boolean }
 
@@ -225,7 +225,7 @@ export default function SlabProgress() {
           )}
 
           <View style={styles.card}>
-            <Text style={styles.muted}>{slab.name}</Text>
+            <Text style={styles.muted}>{rawText(slab.name)}</Text>
             <Text style={styles.total}>{pct}%</Text>
             <ProgressBar value={pct} status={pct >= 100 ? 'COMPLETED' : 'IN_PROGRESS'} />
             <Text style={styles.muted}>
@@ -280,7 +280,7 @@ export default function SlabProgress() {
                   onPress={() => setTarget(stage.name)}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isCurrent }}
-                  accessibilityLabel={`${stage.name}, ${look.label}${isCurrent ? ', current phase' : ''}`}
+                  accessibilityLabel={tr(`${stage.name}, ${look.label}${isCurrent ? ', current phase' : ''}`)}
                 >
                   <Ionicons
                     name={isDone(stage) ? 'checkmark-circle' : isCurrent ? 'radio-button-on' : 'ellipse-outline'}
@@ -362,7 +362,7 @@ export default function SlabProgress() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <VendorScreenHeader title={data?.slab.name ?? 'Slab'} fallback="/(tabs)" />
+      <VendorScreenHeader title={typedText(data?.slab.name) ?? 'Slab'} fallback="/(tabs)" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {body()}
       </KeyboardAvoidingView>

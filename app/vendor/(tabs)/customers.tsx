@@ -7,16 +7,14 @@ import { formatPrice } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useRouter } from 'expo-router'
 import React, { useCallback, useMemo, useState } from 'react'
+import { Alert, rawText, Text, TextInput, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Linking,
   Pressable,
   RefreshControl,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -153,7 +151,7 @@ export default function VendorCustomers() {
             placeholder="Search by name or city"
             placeholderTextColor={Colors.textTertiary}
             returnKeyType="search"
-            accessibilityLabel="Search customers"
+            accessibilityLabel={tr("Search customers")}
             clearButtonMode="while-editing"
           />
         </View>
@@ -221,7 +219,7 @@ function RequestCard({
         </View>
         <View style={{ flex: 1 }}>
           <Text style={styles.name} numberOfLines={1}>
-            {r.name}
+            {rawText(r.name)}
           </Text>
           <Text style={styles.meta} numberOfLines={1}>
             {[r.city, r.requestedByName ? `sent by ${r.requestedByName}` : null, when].filter(Boolean).join(' · ')}
@@ -233,7 +231,7 @@ function RequestCard({
             hitSlop={8}
             style={styles.callBtn}
             accessibilityRole="button"
-            accessibilityLabel={`Call ${r.name}`}
+            accessibilityLabel={tr(`Call ${r.name}`)}
           >
             <Ionicons name="call-outline" size={20} color={Colors.primaryText} />
           </Pressable>
@@ -242,7 +240,7 @@ function RequestCard({
       {!!r.note && (
         <View style={styles.requestNote}>
           <Ionicons name="chatbubble-ellipses-outline" size={14} color={Colors.textSecondary} />
-          <Text style={styles.requestNoteText}>{r.note}</Text>
+          <Text style={styles.requestNoteText}>{rawText(r.note)}</Text>
         </View>
       )}
       <View style={styles.requestActions}>
@@ -251,7 +249,7 @@ function RequestCard({
           disabled={busy}
           style={({ pressed }) => [styles.declineBtn, pressed && styles.cardPressed]}
           accessibilityRole="button"
-          accessibilityLabel={`Decline ${r.name}`}
+          accessibilityLabel={tr(`Decline ${r.name}`)}
         >
           <Text style={styles.declineText}>Decline</Text>
         </Pressable>
@@ -260,7 +258,7 @@ function RequestCard({
           disabled={busy}
           style={({ pressed }) => [styles.acceptBtn, pressed && styles.acceptPressed]}
           accessibilityRole="button"
-          accessibilityLabel={`Accept ${r.name}. They can then order from you`}
+          accessibilityLabel={tr(`Accept ${r.name}. They can then order from you`)}
         >
           {busy ? (
             <ActivityIndicator color={Colors.onPrimary} />
@@ -283,15 +281,15 @@ function CustomerRow({ customer: c, onPress }: { customer: Customer; onPress: ()
       onPress={onPress}
       style={({ pressed }) => [styles.card, pressed && styles.cardPressed, c.blocked && styles.cardBlocked]}
       accessibilityRole="button"
-      accessibilityLabel={`${c.name}. ${c.orderCount} orders.${(c.outstanding ?? 0) > 0 ? ` Owes you ${formatPrice(c.outstanding ?? 0)}.` : ''} ${creditLabel(c)}${c.blocked ? '. Blocked' : ''}`}
-      accessibilityHint="Opens their orders, payments and credit terms"
+      accessibilityLabel={tr(`${c.name}. ${c.orderCount} orders.${(c.outstanding ?? 0) > 0 ? ` Owes you ${formatPrice(c.outstanding ?? 0)}.` : ''} ${creditLabel(c)}${c.blocked ? '. Blocked' : ''}`)}
+      accessibilityHint={tr("Opens their orders, payments and credit terms")}
     >
       <View style={styles.avatar}>
         <Text style={styles.avatarText}>{c.name.slice(0, 1).toUpperCase()}</Text>
       </View>
       <View style={{ flex: 1 }}>
         <View style={styles.nameRow}>
-          <Text style={styles.name} numberOfLines={1}>{c.name}</Text>
+          <Text style={styles.name} numberOfLines={1}>{rawText(c.name)}</Text>
           {c.blocked && <Badge text="Blocked" tone="error" />}
           {!c.blocked && c.invitedYou && c.orderCount === 0 && <Badge text="Invited you" tone="primary" />}
         </View>

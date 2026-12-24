@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { Alert, rawText, Text } from '@/i18n/native';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -115,7 +114,7 @@ const ClientDetailsPage: React.FC = () => {
             </View>
             <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Company Name</Text>
-              <Text style={styles.infoValue}>{client.name}</Text>
+              <Text style={styles.infoValue}>{rawText(client.name)}</Text>
             </View>
           </View>
 
@@ -125,7 +124,7 @@ const ClientDetailsPage: React.FC = () => {
             </View>
             <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Email</Text>
-              <Text style={styles.infoValue}>{client.email}</Text>
+              <Text style={styles.infoValue}>{rawText(client.email)}</Text>
             </View>
           </View>
 
@@ -146,7 +145,7 @@ const ClientDetailsPage: React.FC = () => {
             <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Address</Text>
               <Text style={styles.infoValue}>
-                {client.address}, {client.city}, {client.state}
+                {rawText(client.address)}, {rawText(client.city)}, {client.state}
               </Text>
             </View>
           </View>
@@ -197,7 +196,7 @@ const ClientDetailsPage: React.FC = () => {
           <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
         </TouchableOpacity>
         <View style={styles.headerContent}>
-          <Text style={styles.headerTitle}>{client.name}</Text>
+          <Text style={styles.headerTitle}>{rawText(client.name)}</Text>
           <Text style={styles.headerSubtitle}>Client Details</Text>
         </View>
       </View>

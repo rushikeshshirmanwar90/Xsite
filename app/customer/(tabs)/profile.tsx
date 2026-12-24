@@ -1,17 +1,21 @@
+'use no memo'; // tr() must run again when the language changes
+
+import { LanguagePicker } from '@/components/LanguagePicker';
+import { useLanguage } from '@/i18n';
 import { Colors, Radius, Shadow, Spacing, themed } from '@/constants/theme'
 import { useAuth } from '@/contexts/AuthContext'
 import { Ionicons } from '@expo/vector-icons'
 import Constants from 'expo-constants'
 import React, { useState } from 'react'
-import { ActivityIndicator, Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Alert, rawText, Text, toast, tr } from '@/i18n/native';
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import QRCode from 'react-native-qrcode-svg'
-import { toast } from 'sonner-native'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 
 const InfoRow = ({ icon, label, value }: { icon: IoniconName; label: string; value?: string | null }) => (
-  <View style={styles.row} accessible accessibilityLabel={`${label}: ${value || 'not set'}`}>
+  <View style={styles.row} accessible accessibilityLabel={tr(`${label}: ${value || 'not set'}`)}>
     <View style={styles.rowIcon}>
       <Ionicons name={icon} size={18} color={Colors.primaryText} />
     </View>
@@ -32,6 +36,7 @@ const openLink = async (url: string, fallback: string) => {
 
 // Customer profile: who they are, their QR for the builder, how to reach the builder, and logout.
 export default function CustomerProfile() {
+  useLanguage();
   const { user, logout, forceRefresh } = useAuth()
   const [refreshing, setRefreshing] = useState(false)
   const [loggingOut, setLoggingOut] = useState(false)
@@ -89,7 +94,7 @@ export default function CustomerProfile() {
             <Text style={styles.avatarText}>{initials}</Text>
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.name} numberOfLines={1}>{fullName || 'Customer'}</Text>
+            <Text style={styles.name} numberOfLines={1}>{rawText(fullName) || 'Customer'}</Text>
             <View style={styles.roleChip}>
               <Ionicons name="key-outline" size={12} color={Colors.primaryText} />
               <Text style={styles.roleText}>Home owner</Text>
@@ -106,12 +111,12 @@ export default function CustomerProfile() {
                 style={styles.qrBox}
                 accessible
                 accessibilityRole="image"
-                accessibilityLabel="Your customer QR code. Show it to your builder."
+                accessibilityLabel={tr("Your customer QR code. Show it to your builder.")}
               >
                 <QRCode value={user.qrCodeData} size={188} color={Colors.textPrimary} backgroundColor="#FFFFFF" />
               </View>
               <Text style={styles.qrText}>
-                Show this to {builderName || 'your builder'} to add another flat or house to your account.
+                Show this to {rawText(builderName) || 'your builder'} to add another flat or house to your account.
               </Text>
             </>
           ) : (
@@ -144,7 +149,7 @@ export default function CustomerProfile() {
                       onPress={() => openLink(`tel:${builderPhone}`, "Couldn't open the phone app")}
                       style={({ pressed }) => [styles.contactBtn, pressed && { opacity: 0.8 }]}
                       accessibilityRole="button"
-                      accessibilityLabel={`Call ${builderName}`}
+                      accessibilityLabel={tr(`Call ${builderName}`)}
                     >
                       <Ionicons name="call" size={16} color={Colors.primaryText} />
                       <Text style={styles.contactText}>Call</Text>
@@ -155,7 +160,7 @@ export default function CustomerProfile() {
                       onPress={() => openLink(`mailto:${builderEmail}`, "Couldn't open the mail app")}
                       style={({ pressed }) => [styles.contactBtn, pressed && { opacity: 0.8 }]}
                       accessibilityRole="button"
-                      accessibilityLabel={`Email ${builderName}`}
+                      accessibilityLabel={tr(`Email ${builderName}`)}
                     >
                       <Ionicons name="mail" size={16} color={Colors.primaryText} />
                       <Text style={styles.contactText}>Email</Text>
@@ -167,12 +172,15 @@ export default function CustomerProfile() {
           </>
         )}
 
+        <Text style={styles.sectionHeading} accessibilityRole="header">Language</Text>
+        <LanguagePicker />
+
         <Pressable
           style={({ pressed }) => [styles.logoutButton, pressed && { opacity: 0.85 }]}
           onPress={confirmLogout}
           disabled={loggingOut}
           accessibilityRole="button"
-          accessibilityLabel="Log out"
+          accessibilityLabel={tr("Log out")}
           accessibilityState={{ busy: loggingOut, disabled: loggingOut }}
         >
           {loggingOut ? (

@@ -11,8 +11,8 @@ import {
     updatePartnership,
 } from '@/functions/partnership';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { toast } from 'sonner-native';
+import { Text, toast } from '@/i18n/native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import PartnershipSheet from './PartnershipSheet';
 import { PARTNER_COLORS } from './partnerStyle';
 import TeamMemberRow from './TeamMemberRow';

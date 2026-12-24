@@ -14,7 +14,8 @@ import { formatPrice } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useRouter } from 'expo-router'
 import React, { useCallback, useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { rawText, Text, tr } from '@/i18n/native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 // Vendor Orders tab (Xsite-Vendor-Plan.md step 22): New (waiting for an answer),
@@ -92,7 +93,7 @@ export default function VendorOrders() {
                 style={[styles.segmentItem, active && styles.segmentActive]}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
-                accessibilityLabel={`${g.label}${g.key !== 'done' && n ? `, ${n}` : ''}`}
+                accessibilityLabel={tr(`${g.label}${g.key !== 'done' && n ? `, ${n}` : ''}`)}
               >
                 <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{g.label}</Text>
                 {g.key !== 'done' && n > 0 && (
@@ -152,11 +153,11 @@ function OrderRow({ order, onPress }: { order: VendorOrder; onPress: () => void 
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       accessibilityRole="button"
-      accessibilityLabel={`${order.orderNo}, ${order.builder.name}, ${VENDOR_STATUS_LABEL[order.status]}, ${formatPrice(order.totals.grand)}`}
+      accessibilityLabel={tr(`${order.orderNo}, ${order.builder.name}, ${VENDOR_STATUS_LABEL[order.status]}, ${formatPrice(order.totals.grand)}`)}
     >
       <View style={styles.rowTop}>
         <Text style={styles.builder} numberOfLines={1}>
-          {order.builder.name}
+          {rawText(order.builder.name)}
         </Text>
         <Text style={styles.amount}>{formatPrice(order.totals.grand)}</Text>
       </View>

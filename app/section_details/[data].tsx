@@ -5,15 +5,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 // useProjectHierarchy hook removed – not used in this component
+import { rawText, Text } from '@/i18n/native';
 import {
     Animated,
     Dimensions,
     Easing,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, {
@@ -263,7 +263,7 @@ const ProjectDetails: React.FC = () => {
                             <Ionicons name="arrow-back" size={24} color={Colors.textPrimary} />
                         </TouchableOpacity>
                         <View style={styles.projectInfo}>
-                            <Text style={styles.projectName}>{info.sectionName}</Text>
+                            <Text style={styles.projectName}>{rawText(info.sectionName)}</Text>
                         </View>
                     </View>
                 </View>
@@ -271,7 +271,7 @@ const ProjectDetails: React.FC = () => {
 
                 <Animated.View style={[styles.card, { opacity: fadeAnim }]}>
                     <View style={styles.heading}>
-                        <Text style={styles.title}>{info.sectionName}</Text>
+                        <Text style={styles.title}>{rawText(info.sectionName)}</Text>
                         <Text style={styles.subtitle}>Financial Overview</Text>
                     </View>
 
@@ -382,13 +382,13 @@ const ProjectDetails: React.FC = () => {
                                         />
                                         <View style={styles.legendTextContainer}>
                                             <View style={styles.legendTitleRow}>
-                                                <Text style={styles.legendTitle}>{item.name}</Text>
+                                                <Text style={styles.legendTitle}>{rawText(item.name)}</Text>
                                             </View>
                                             <Text style={styles.legendSubtitle}>
                                                 <Text style={{ fontWeight: '700', fontSize: 15 }} > {item.formattedBudget} </Text>  • <Text style={{ fontWeight: '600', fontSize: 15 }} > {item.percentage}% </Text>
                                             </Text>
                                             {material?.description && (
-                                                <Text style={styles.legendDescription}>{material.description}</Text>
+                                                <Text style={styles.legendDescription}>{rawText(material.description)}</Text>
                                             )}
                                             {/* Wasted Material Information */}
                                             <View style={styles.wastedInfoContainer}>

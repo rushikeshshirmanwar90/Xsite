@@ -23,11 +23,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Animated, Dimensions, FlatList, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
+import { Alert, rawText, Text, TextInput, toast, tr } from '@/i18n/native';
+import { Animated, Dimensions, FlatList, Modal, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { PanGestureHandler, State, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { toast } from 'sonner-native';
 import { useSimpleNotifications } from '@/hooks/useSimpleNotifications';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
 import { reportLedgerResult } from '@/functions/partnership';
@@ -277,7 +277,7 @@ const SwipeableMiniSection = ({
                                 }}
                                 numberOfLines={1}
                             >
-                                {section.name}
+                                {rawText(section.name)}
                             </Text>
                             <Text style={{
                                 fontSize: 11,
@@ -4092,7 +4092,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             setShowMaterialForm(true);
                         }}
                         accessibilityRole="button"
-                        accessibilityLabel="Add purchase material by hand"
+                        accessibilityLabel={tr("Add purchase material by hand")}
                     >
                         {isAddingMaterial
                             ? <Ionicons name="sync" size={16} color={Colors.onPrimary} />
@@ -4115,7 +4115,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                             setShowUsageForm(true);
                         }}
                         accessibilityRole="button"
-                        accessibilityLabel="Add material usage"
+                        accessibilityLabel={tr("Add material usage")}
                     >
                         <Ionicons name="add" size={18} color={Colors.onPrimary} />
                         <Text style={pageBannerStyles.addMaterialBtnText}>Add Usage</Text>
@@ -4138,7 +4138,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                     activeOpacity={0.75}
                                     onPress={() => router.push(orderMaterialHref({ projectId, projectName, ...(sectionId ? { sectionId, sectionName } : {}) }))}
                                     accessibilityRole="button"
-                                    accessibilityLabel="Order material from a shop"
+                                    accessibilityLabel={tr("Order material from a shop")}
                                 >
                                     <Ionicons name="cart-outline" size={18} color={Colors.primaryText} />
                                     <Text style={pageBannerStyles.orderBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
@@ -4258,7 +4258,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                 style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginLeft: -6, marginRight: 2 }}
                                 accessibilityRole="checkbox"
                                 accessibilityState={{ checked: !!(selectedMiniSection && miniSectionCompletions[selectedMiniSection]), disabled: !selectedMiniSection }}
-                                accessibilityLabel="Mark slab complete"
+                                accessibilityLabel={tr("Mark slab complete")}
                             >
                                 <Ionicons
                                     name={
@@ -4343,7 +4343,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 onPress={handleAutoAddSlab}
                                                 activeOpacity={0.7}
                                                 accessibilityRole="button"
-                                                accessibilityLabel="Add slab"
+                                                accessibilityLabel={tr("Add slab")}
                                             >
                                                 <Ionicons name="add" size={20} color={Colors.onPrimary} />
                                             </TouchableOpacity>
@@ -4427,7 +4427,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                 </TouchableOpacity>
 
                                 {usedDateFilter && (
-                                    <TouchableOpacity onPress={() => setUsedDateFilter(null)} hitSlop={12} accessibilityRole="button" accessibilityLabel="Clear date filter">
+                                    <TouchableOpacity onPress={() => setUsedDateFilter(null)} hitSlop={12} accessibilityRole="button" accessibilityLabel={tr("Clear date filter")}>
                                         <Ionicons name="close-circle" size={20} color={Colors.textSecondary} />
                                     </TouchableOpacity>
                                 )}
@@ -4997,7 +4997,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                                                 color: Colors.textPrimary,
                                                 marginBottom: 4
                                             }}>
-                                                {material.name}
+                                                {rawText(material.name)}
                                             </Text>
                                             <View style={{
                                                 backgroundColor: material.alertLevel === 'critical' ? Colors.errorLight : Colors.warningLight,

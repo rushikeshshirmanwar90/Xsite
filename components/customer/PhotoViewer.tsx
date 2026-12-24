@@ -2,6 +2,7 @@ import { Colors, Spacing, themed } from '@/constants/theme'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import React, { useEffect, useRef, useState } from 'react'
+import { Text, tr } from '@/i18n/native';
 import {
   FlatList,
   Modal,
@@ -10,7 +11,6 @@ import {
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
   type NativeScrollEvent,
@@ -79,11 +79,11 @@ const PhotoViewer = ({
                 showsHorizontalScrollIndicator={false}
                 showsVerticalScrollIndicator={false}
               >
-                <Image source={{ uri: item.url }} style={{ width, height }} contentFit="contain" accessibilityLabel={`Photo ${i + 1} of ${images.length}`} />
+                <Image source={{ uri: item.url }} style={{ width, height }} contentFit="contain" accessibilityLabel={tr(`Photo ${i + 1} of ${images.length}`)} />
               </ScrollView>
             ) : (
               <View style={[styles.center, { width, height }]}>
-                <Image source={{ uri: item.url }} style={{ width, height }} contentFit="contain" accessibilityLabel={`Photo ${i + 1} of ${images.length}`} />
+                <Image source={{ uri: item.url }} style={{ width, height }} contentFit="contain" accessibilityLabel={tr(`Photo ${i + 1} of ${images.length}`)} />
               </View>
             )
           }
@@ -99,7 +99,7 @@ const PhotoViewer = ({
             )}
             {!!caption && <Text style={styles.caption} numberOfLines={2}>{caption}</Text>}
           </View>
-          <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close photos">
+          <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close photos")}>
             <Ionicons name="close" size={26} color={Colors.onPrimary} />
           </Pressable>
         </View>

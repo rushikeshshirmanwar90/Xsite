@@ -4,13 +4,11 @@ import { AddStaffModalProps, Staff } from '@/types/staff';
 import { emailService } from '@/services/emailService';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState, useRef } from 'react';
+import { Alert, rawText, Text, TextInput } from '@/i18n/native';
 import {
-    Alert,
     Modal,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
     View,
     ActivityIndicator,
@@ -353,7 +351,7 @@ const AddStaffModalWithVerification: React.FC<AddStaffModalProps> = ({ visible, 
                                 <View style={styles.sentContainer}>
                                     <View style={styles.sentMessage}>
                                         <Ionicons name="checkmark-circle" size={20} color={Colors.successText} />
-                                        <Text style={styles.sentText}>Verification code sent to {email}</Text>
+                                        <Text style={styles.sentText}>Verification code sent to {rawText(email)}</Text>
                                     </View>
                                     <TouchableOpacity 
                                         style={styles.resendButton} 

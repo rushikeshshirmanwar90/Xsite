@@ -2,7 +2,8 @@ import { Colors, themed } from '@/constants/theme';
 import { moneyText, paymentLine, type PaymentRow } from '@/utils/payments';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { rawText, Text, tr } from '@/i18n/native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 interface Props {
     payment: PaymentRow;
@@ -18,10 +19,10 @@ const PaymentListRow: React.FC<Props> = ({ payment, onPress }) => {
             onPress={onPress}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel={`${payment.payee.name}, ${moneyText(payment.amount)}, open payment`}
+            accessibilityLabel={tr(`${payment.payee.name}, ${moneyText(payment.amount)}, open payment`)}
         >
             <View style={styles.main}>
-                <Text style={styles.name} numberOfLines={1}>{payment.payee.name}</Text>
+                <Text style={styles.name} numberOfLines={1}>{rawText(payment.payee.name)}</Text>
                 <Text style={styles.meta} numberOfLines={1}>{paymentLine(payment)}</Text>
             </View>
             <Text style={[styles.amount, struck && styles.struck, payment.isReversal && { color: Colors.errorText }]}>

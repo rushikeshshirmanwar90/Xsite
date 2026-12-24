@@ -2,13 +2,8 @@
 import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import {
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+import { Text, TextInput, tr } from '@/i18n/native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 
 interface StaffHeaderProps {
@@ -43,7 +38,7 @@ const StaffHeader: React.FC<StaffHeaderProps> = ({
                         autoCorrect={false}
                         autoCapitalize="none"
                         clearButtonMode="never"
-                        accessibilityLabel="Search team"
+                        accessibilityLabel={tr("Search team")}
                     />
                     {searchQuery.length > 0 && (
                         <TouchableOpacity
@@ -51,7 +46,7 @@ const StaffHeader: React.FC<StaffHeaderProps> = ({
                             style={styles.clearButton}
                             hitSlop={8}
                             accessibilityRole="button"
-                            accessibilityLabel="Clear search"
+                            accessibilityLabel={tr("Clear search")}
                         >
                             <Ionicons name="close-circle" size={18} color={Colors.textSecondary} />
                         </TouchableOpacity>
@@ -64,7 +59,7 @@ const StaffHeader: React.FC<StaffHeaderProps> = ({
                         onPress={onScanQRPress}
                         activeOpacity={0.7}
                         accessibilityRole="button"
-                        accessibilityLabel="Add staff by scanning their QR code"
+                        accessibilityLabel={tr("Add staff by scanning their QR code")}
                     >
                         <Ionicons name="qr-code-outline" size={22} color={Colors.primaryText} />
                     </TouchableOpacity>

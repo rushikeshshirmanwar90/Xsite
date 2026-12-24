@@ -10,8 +10,8 @@ import {
     PartnershipSummary,
 } from '@/functions/partnership';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { toast } from 'sonner-native';
+import { Text, toast } from '@/i18n/native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import PaidByPicker from './PaidByPicker';
 import PartnershipSheet from './PartnershipSheet';
 

@@ -6,9 +6,9 @@ import { type DirectoryCustomer, getCustomers, linkErrorMessage } from '@/servic
 import { Ionicons } from '@expo/vector-icons'
 import { type Href, router, useFocusEffect } from 'expo-router'
 import React, { useCallback, useMemo, useState } from 'react'
-import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
+import { rawText, Text, TextInput, toast, tr } from '@/i18n/native';
+import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 const ADD_HREF = '/customers/add' as Href
 const SCAN_HREF = { pathname: '/customers/add', params: { scan: '1' } } as unknown as Href
@@ -45,17 +45,17 @@ const CustomerRow = ({ c }: { c: DirectoryCustomer }) => {
         <View style={styles.avatar} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
           <Text style={styles.avatarText}>{initials || '?'}</Text>
         </View>
-        <View style={{ flex: 1, minWidth: 0 }} accessible accessibilityLabel={`${name}, ${c.phoneNumber}, ${c.email}`}>
-          <Text style={styles.name} numberOfLines={1}>{name}</Text>
+        <View style={{ flex: 1, minWidth: 0 }} accessible accessibilityLabel={tr(`${name}, ${c.phoneNumber}, ${c.email}`)}>
+          <Text style={styles.name} numberOfLines={1}>{rawText(name)}</Text>
           <Text style={styles.meta} numberOfLines={1}>{c.phoneNumber}</Text>
-          <Text style={styles.meta} numberOfLines={1}>{c.email}</Text>
+          <Text style={styles.meta} numberOfLines={1}>{rawText(c.email)}</Text>
         </View>
         {!!c.phoneNumber && (
           <Pressable
             onPress={() => openLink(`tel:${c.phoneNumber}`, "Couldn't open the phone app")}
             style={({ pressed }) => [styles.iconBtn, pressed && { opacity: 0.7 }]}
             accessibilityRole="button"
-            accessibilityLabel={`Call ${name}`}
+            accessibilityLabel={tr(`Call ${name}`)}
           >
             <Ionicons name="call-outline" size={20} color={Colors.primaryText} />
           </Pressable>
@@ -65,7 +65,7 @@ const CustomerRow = ({ c }: { c: DirectoryCustomer }) => {
             onPress={() => openLink(`mailto:${c.email}`, "Couldn't open the mail app")}
             style={({ pressed }) => [styles.iconBtn, pressed && { opacity: 0.7 }]}
             accessibilityRole="button"
-            accessibilityLabel={`Email ${name}`}
+            accessibilityLabel={tr(`Email ${name}`)}
           >
             <Ionicons name="mail-outline" size={20} color={Colors.primaryText} />
           </Pressable>
@@ -82,7 +82,7 @@ const CustomerRow = ({ c }: { c: DirectoryCustomer }) => {
             <View key={`${h.buildingId}-${h.unitId || 'house'}`} style={styles.home}>
               <Ionicons name={h.kind === 'flat' ? 'business-outline' : 'home-outline'} size={14} color={Colors.successText} />
               <Text style={styles.homeText} numberOfLines={1}>
-                {h.label} · {h.kind === 'flat' ? `${h.buildingName}, ` : ''}{h.projectName}
+                {h.label} · {h.kind === 'flat' ? `${h.buildingName}, ` : ''}{rawText(h.projectName)}
               </Text>
             </View>
           ))}
@@ -150,7 +150,7 @@ export default function CustomersScreen() {
           style={({ pressed }) => [styles.action, styles.actionPrimary, pressed && { opacity: 0.85 }]}
           onPress={() => router.push(SCAN_HREF)}
           accessibilityRole="button"
-          accessibilityHint="Opens the camera to scan the buyer's QR code"
+          accessibilityHint={tr("Opens the camera to scan the buyer's QR code")}
         >
           <Ionicons name="qr-code-outline" size={20} color={Colors.onPrimary} />
           <Text style={styles.actionPrimaryText}>Scan QR</Text>
@@ -178,10 +178,10 @@ export default function CustomersScreen() {
               autoCapitalize="none"
               autoCorrect={false}
               returnKeyType="search"
-              accessibilityLabel="Search customers"
+              accessibilityLabel={tr("Search customers")}
             />
             {!!query && (
-              <Pressable onPress={() => setQuery('')} style={styles.clearBtn} accessibilityRole="button" accessibilityLabel="Clear search">
+              <Pressable onPress={() => setQuery('')} style={styles.clearBtn} accessibilityRole="button" accessibilityLabel={tr("Clear search")}>
                 <Ionicons name="close-circle" size={18} color={Colors.textTertiary} />
               </Pressable>
             )}
@@ -239,7 +239,7 @@ export default function CustomersScreen() {
         ItemSeparatorComponent={() => <View style={{ height: Spacing.sm + 4 }} />}
         ListEmptyComponent={
           customers === null && !error ? (
-            <View style={{ gap: Spacing.sm + 4 }} accessible accessibilityLabel="Loading customers" accessibilityState={{ busy: true }}>
+            <View style={{ gap: Spacing.sm + 4 }} accessible accessibilityLabel={tr("Loading customers")} accessibilityState={{ busy: true }}>
               <SkeletonRow />
               <SkeletonRow />
               <SkeletonRow />

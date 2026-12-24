@@ -11,17 +11,15 @@ import { formatCurrency } from '@/utils/analytics';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { Alert, rawText, Text, toast } from '@/i18n/native';
 import {
     ActivityIndicator,
-    Alert,
     Animated,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
-import { toast } from 'sonner-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import apiClient from '@/utils/axiosConfig';
 import { domain } from '@/lib/domain';
@@ -1088,7 +1086,7 @@ const MiniSectionsAnalytics: React.FC = () => {
               <Ionicons name="arrow-back" size={24} color={Colors.primaryText} />
             </TouchableOpacity>
             <View style={styles.projectInfo}>
-              <Text style={styles.projectName}>{sectionName}</Text>
+              <Text style={styles.projectName}>{rawText(sectionName)}</Text>
               <Text style={styles.projectSubtitle}>Slab Expenses</Text>
             </View>
           </View>
@@ -1096,9 +1094,9 @@ const MiniSectionsAnalytics: React.FC = () => {
 
         {/* Breadcrumb */}
         <View style={styles.breadcrumb}>
-          <Text style={styles.breadcrumbText}>{projectName}</Text>
+          <Text style={styles.breadcrumbText}>{rawText(projectName)}</Text>
           <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
-          <Text style={styles.breadcrumbText}>{sectionName}</Text>
+          <Text style={styles.breadcrumbText}>{rawText(sectionName)}</Text>
         </View>
 
         {/* Stats */}
@@ -1187,7 +1185,7 @@ const MiniSectionsAnalytics: React.FC = () => {
               <Text style={{ fontSize: 12, color: Colors.orangeText, textAlign: 'left', fontFamily: 'monospace' }}>
                 Debug Info:{'\n'}
                 Section ID: {sectionId}{'\n'}
-                Section Name: {sectionName}{'\n'}
+                Section Name: {rawText(sectionName)}{'\n'}
                 Mini-Sections: {miniSections.length}{'\n'}
                 Equipment: {equipmentExpenses.length}{'\n'}
                 Building Labor: {buildingLaborExpenses.length}{'\n'}
@@ -1244,7 +1242,7 @@ const MiniSectionsAnalytics: React.FC = () => {
                       <View style={styles.legendTextContainer}>
                         <View style={styles.legendMainInfo}>
                           <Text style={styles.legendItemName} numberOfLines={1}>
-                            {item.name}
+                            {item.name === 'Material Stock (Available)' ? item.name : rawText(item.name)}
                           </Text>
                           <Text style={styles.legendItemValue}>
                             {item.value}

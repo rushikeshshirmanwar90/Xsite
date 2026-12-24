@@ -5,15 +5,15 @@ import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
+import { rawText, Text, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
     RefreshControl,
     ScrollView,
     StatusBar,
     StyleSheet,
-    Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -230,7 +230,7 @@ const StaffDetailScreen: React.FC = () => {
             style={styles.backButton}
             onPress={() => router.back()}
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={tr("Back")}
         >
             <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
         </TouchableOpacity>
@@ -281,17 +281,17 @@ const StaffDetailScreen: React.FC = () => {
                         <Text style={styles.avatarText}>{initials}</Text>
                     </View>
                     <View style={styles.profileInfo}>
-                        <Text style={styles.profileName} numberOfLines={2}>{fullName}</Text>
+                        <Text style={styles.profileName} numberOfLines={2}>{rawText(fullName)}</Text>
                         <Text style={styles.profileRole}>{role}</Text>
                         {!!staff.email && (
-                            <Text style={styles.profileEmail} numberOfLines={1}>{staff.email}</Text>
+                            <Text style={styles.profileEmail} numberOfLines={1}>{rawText(staff.email)}</Text>
                         )}
                     </View>
                     {!loading && !error && (
                         <View
                             style={styles.countBlock}
                             accessible
-                            accessibilityLabel={`${countLabel} ${activities.length === 1 ? 'activity' : 'activities'}`}
+                            accessibilityLabel={tr(`${countLabel} ${activities.length === 1 ? 'activity' : 'activities'}`)}
                         >
                             <Text style={styles.countNumber}>{countLabel}</Text>
                             <Text style={styles.countLabel}>{activities.length === 1 ? 'activity' : 'activities'}</Text>
@@ -327,7 +327,7 @@ const StaffDetailScreen: React.FC = () => {
                         </View>
                         <Text style={styles.stateTitle}>No activity yet</Text>
                         <Text style={styles.stateBody}>
-                            Materials, labor and updates {staff.firstName} adds will show up here.
+                            Materials, labor and updates {rawText(staff.firstName)} adds will show up here.
                         </Text>
                     </View>
                 ) : (
@@ -361,13 +361,13 @@ const StaffDetailScreen: React.FC = () => {
                                             <View
                                                 style={[styles.activityCard, isLast && styles.activityCardLast]}
                                                 accessible
-                                                accessibilityLabel={[
+                                                accessibilityLabel={tr([
                                                     activity.description,
                                                     time,
                                                     category,
                                                     activity.projectName,
                                                     activity.message,
-                                                ].filter(Boolean).join(', ')}
+                                                ].filter(Boolean).join(', '))}
                                             >
                                                 <View style={styles.activityHeader}>
                                                     <Text style={styles.activityDescription}>{activity.description}</Text>
@@ -387,7 +387,7 @@ const StaffDetailScreen: React.FC = () => {
                                                     {!!activity.projectName && (
                                                         <View style={styles.projectTag}>
                                                             <Ionicons name="folder-outline" size={13} color={Colors.textSecondary} />
-                                                            <Text style={styles.projectName} numberOfLines={1}>{activity.projectName}</Text>
+                                                            <Text style={styles.projectName} numberOfLines={1}>{rawText(activity.projectName)}</Text>
                                                         </View>
                                                     )}
                                                 </View>

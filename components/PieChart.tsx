@@ -1,6 +1,7 @@
 // 20-color palette for pie chart slices
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, Platform, View, Text } from 'react-native';
+import { Text } from '@/i18n/native';
+import { Animated, Dimensions, Easing, Platform, View } from 'react-native';
 import Svg, {
     Defs,
     FeGaussianBlur,

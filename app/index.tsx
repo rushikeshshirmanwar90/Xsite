@@ -1,7 +1,8 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { Redirect } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, View, Text } from 'react-native';
+import { Text } from '@/i18n/native';
+import { ActivityIndicator, View } from 'react-native';
 import StaffNoClientScreen from '@/components/staff/StaffNoClientScreen';
 import { Colors } from '@/constants/theme';
 import { CUSTOMER_HOME } from '@/constants/customerRoutes';

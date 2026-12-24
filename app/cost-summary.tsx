@@ -21,6 +21,7 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
+import { rawText, Text, toast, tr } from '@/i18n/native';
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -30,13 +31,11 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   UIManager,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 
 if (Platform.OS === 'android' && !(globalThis as any).nativeFabricUIManager && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -137,7 +136,7 @@ const SpendingBar: React.FC<{
       style={barStyles.track}
       accessible
       accessibilityRole={pctUsed !== undefined ? 'progressbar' : 'image'}
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={tr(accessibilityLabel)}
       accessibilityValue={pctUsed !== undefined ? { min: 0, max: 100, now: Math.min(100, Math.round(pctUsed)) } : undefined}
     >
       {scale > 0 && segments.map((c, i) => (
@@ -180,7 +179,7 @@ const CategoryCard: React.FC<{
   if (category.failed) {
     return (
       <View style={cardStyles.card}>
-        <View style={cardStyles.headerRow} accessible accessibilityLabel={`${meta.label}, couldn't load`}>
+        <View style={cardStyles.headerRow} accessible accessibilityLabel={tr(`${meta.label}, couldn't load`)}>
           {iconTile}
           <View style={cardStyles.headerText}>
             <Text style={cardStyles.label}>{meta.label}</Text>
@@ -205,8 +204,8 @@ const CategoryCard: React.FC<{
         onPress={onToggle}
         accessibilityRole="button"
         accessibilityState={{ expanded }}
-        accessibilityLabel={`${meta.label}, ${amount}, ${countText}`}
-        accessibilityHint={expanded ? 'Hides the breakdown' : 'Shows the breakdown'}
+        accessibilityLabel={tr(`${meta.label}, ${amount}, ${countText}`)}
+        accessibilityHint={tr(expanded ? 'Hides the breakdown' : 'Shows the breakdown')}
       >
         {iconTile}
         <View style={cardStyles.headerText}>
@@ -234,7 +233,7 @@ const CategoryCard: React.FC<{
                 const rowContent = (
                   <>
                     <View style={cardStyles.rowText}>
-                      <Text style={cardStyles.rowName} numberOfLines={2}>{row.name}</Text>
+                      <Text style={cardStyles.rowName} numberOfLines={2}>{rawText(row.name)}</Text>
                       {row.sub ? <Text style={cardStyles.rowSub} numberOfLines={2}>{row.sub}</Text> : null}
                     </View>
                     <Text style={cardStyles.rowAmount}>{fmtCurrency(row.amount)}</Text>
@@ -250,8 +249,8 @@ const CategoryCard: React.FC<{
                       style={({ pressed }) => [...rowStyle, pressed && cardStyles.pressedFade]}
                       onPress={() => onRowPress(row)}
                       accessibilityRole="button"
-                      accessibilityLabel={rowLabel}
-                      accessibilityHint="Opens the contract, payments and contact details"
+                      accessibilityLabel={tr(rowLabel)}
+                      accessibilityHint={tr("Opens the contract, payments and contact details")}
                     >
                       {rowContent}
                       {!largeText && <Ionicons name="chevron-forward" size={18} color={Colors.textSecondary} />}
@@ -260,7 +259,7 @@ const CategoryCard: React.FC<{
                 }
 
                 return (
-                  <View key={`${row.name}-${i}`} style={rowStyle} accessible accessibilityLabel={rowLabel}>
+                  <View key={`${row.name}-${i}`} style={rowStyle} accessible accessibilityLabel={tr(rowLabel)}>
                     {rowContent}
                   </View>
                 );
@@ -283,7 +282,7 @@ const CategoryCard: React.FC<{
                 onPress={onGenerateReport}
                 disabled={isGeneratingReport}
                 accessibilityRole="button"
-                accessibilityLabel={`Generate ${meta.label} PDF report`}
+                accessibilityLabel={tr(`Generate ${meta.label} PDF report`)}
                 accessibilityState={{ busy: isGeneratingReport, disabled: isGeneratingReport }}
               >
                 {isGeneratingReport ? (
@@ -686,7 +685,7 @@ const CostSummary = () => {
             <SpendingBar
               categories={categories}
               scale={barScale}
-              accessibilityLabel={barLabel}
+              accessibilityLabel={tr(barLabel)}
               pctUsed={hasBudget ? pctUsed : undefined}
             />
           </View>
@@ -760,13 +759,13 @@ const CostSummary = () => {
           style={({ pressed }) => [styles.backBtn, pressed && styles.backBtnPressed]}
           hitSlop={4}
           accessibilityRole="button"
-          accessibilityLabel="Back"
+          accessibilityLabel={tr("Back")}
         >
           <Ionicons name="arrow-back" size={22} color={Colors.textSecondary} />
         </Pressable>
         <View style={styles.headerText}>
           <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">Cost Summary</Text>
-          <Text style={styles.headerSubtitle} numberOfLines={1}>{projectName}</Text>
+          <Text style={styles.headerSubtitle} numberOfLines={1}>{rawText(projectName)}</Text>
         </View>
         {!!projectId && (
           <Pressable
@@ -774,7 +773,7 @@ const CostSummary = () => {
             style={({ pressed }) => [styles.backBtn, pressed && styles.backBtnPressed]}
             hitSlop={4}
             accessibilityRole="button"
-            accessibilityLabel={`Payments of ${projectName}`}
+            accessibilityLabel={tr(`Payments of ${projectName}`)}
           >
             <Ionicons name="wallet-outline" size={22} color={Colors.textSecondary} />
           </Pressable>

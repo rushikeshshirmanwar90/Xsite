@@ -3,17 +3,15 @@ import { Staff } from '@/types/staff';
 import { updateStaffProjectPayment } from '@/functions/staff';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
+import { rawText, Text, TextInput, toast } from '@/i18n/native';
 import {
     ActivityIndicator,
     Modal,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
-import { toast } from 'sonner-native';
 import { Colors, themed } from '@/constants/theme';
 
 interface ManagePaymentModalProps {
@@ -85,7 +83,7 @@ const ManagePaymentModal: React.FC<ManagePaymentModalProps> = ({ visible, onClos
                         </View>
                         <View style={styles.headerText}>
                             <Text style={styles.title}>Manage Payment</Text>
-                            <Text style={styles.subtitle}>{fullName}</Text>
+                            <Text style={styles.subtitle}>{rawText(fullName)}</Text>
                         </View>
                         <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                             <Ionicons name="close" size={24} color={Colors.textSecondary} />
@@ -97,7 +95,7 @@ const ManagePaymentModal: React.FC<ManagePaymentModalProps> = ({ visible, onClos
                             <View style={styles.emptyContainer}>
                                 <Ionicons name="folder-open-outline" size={40} color={Colors.textTertiary} />
                                 <Text style={styles.emptyText}>
-                                    {fullName} isn't assigned to any project for this client yet.
+                                    {rawText(fullName)} isn't assigned to any project for this client yet.
                                 </Text>
                             </View>
                         ) : (
@@ -108,7 +106,7 @@ const ManagePaymentModal: React.FC<ManagePaymentModalProps> = ({ visible, onClos
                                         <View style={styles.projectInfo}>
                                             <Ionicons name="folder-outline" size={16} color={Colors.primaryText} />
                                             <Text style={styles.projectName} numberOfLines={1}>
-                                                {project.projectName}
+                                                {rawText(project.projectName)}
                                             </Text>
                                         </View>
 

@@ -1,18 +1,17 @@
+import { LanguagePicker } from '@/components/LanguagePicker';
 import React, { useState, useEffect } from 'react';
+import { Alert, rawText, Text, toast } from '@/i18n/native';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
   Share,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { AlertCircle, QrCode, RefreshCw, LogOut, Copy } from 'lucide-react-native';
 import QRCode from 'react-native-qrcode-svg';
 import * as Clipboard from 'expo-clipboard';
-import { toast } from 'sonner-native';
 import { Colors, themed } from '@/constants/theme';
 
 interface StaffNoClientScreenProps {
@@ -130,13 +129,13 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Name:</Text>
           <Text style={styles.detailValue}>
-            {staffData.firstName} {staffData.lastName}
+            {rawText(staffData.firstName)} {rawText(staffData.lastName)}
           </Text>
         </View>
 
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Email:</Text>
-          <Text style={styles.detailValue}>{staffData.email}</Text>
+          <Text style={styles.detailValue}>{rawText(staffData.email)}</Text>
         </View>
 
         <View style={styles.detailRow}>
@@ -194,6 +193,8 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
           Scan this QR code to get staff details for assignment
         </Text>
       </View>
+
+      <LanguagePicker style={{ marginBottom: 16 }} />
 
       {/* Action Buttons */}
       <View style={styles.buttonContainer}>

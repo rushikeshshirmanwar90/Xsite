@@ -6,14 +6,14 @@ import { formatCurrency } from '@/utils/analytics';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { rawText, Text } from '@/i18n/native';
 import {
     ActivityIndicator,
     Animated,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, themed } from '@/constants/theme';
@@ -217,9 +217,9 @@ const EquipmentAnalytics: React.FC = () => {
 
         {/* Breadcrumb */}
         <View style={styles.breadcrumb}>
-          <Text style={styles.breadcrumbText}>{projectName}</Text>
+          <Text style={styles.breadcrumbText}>{rawText(projectName)}</Text>
           <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
-          <Text style={styles.breadcrumbText}>{sectionName}</Text>
+          <Text style={styles.breadcrumbText}>{rawText(sectionName)}</Text>
           <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbText}>Equipment Cost</Text>
         </View>
@@ -319,7 +319,7 @@ const EquipmentAnalytics: React.FC = () => {
                       <Ionicons name={icon} size={24} color={color} />
                     </View>
                     <View style={styles.equipmentInfo}>
-                      <Text style={styles.equipmentType}>{equipment.name || equipment.type}</Text>
+                      <Text style={styles.equipmentType}>{rawText(equipment.name) || equipment.type}</Text>
                       <Text style={styles.equipmentCategory}>{equipment.category}</Text>
                     </View>
                     <Text style={[styles.equipmentCost, { color }]}>{formatCurrency(equipment.totalCost)}</Text>
@@ -350,13 +350,13 @@ const EquipmentAnalytics: React.FC = () => {
                         {equipment.specifications.model && (
                           <View style={styles.detailRow}>
                             <Text style={styles.detailLabel}>Model:</Text>
-                            <Text style={styles.detailValue}>{equipment.specifications.model}</Text>
+                            <Text style={styles.detailValue}>{rawText(equipment.specifications.model)}</Text>
                           </View>
                         )}
                         {equipment.specifications.brand && (
                           <View style={styles.detailRow}>
                             <Text style={styles.detailLabel}>Brand:</Text>
-                            <Text style={styles.detailValue}>{equipment.specifications.brand}</Text>
+                            <Text style={styles.detailValue}>{rawText(equipment.specifications.brand)}</Text>
                           </View>
                         )}
                         {equipment.specifications.capacity && (
@@ -372,7 +372,7 @@ const EquipmentAnalytics: React.FC = () => {
                   {equipment.notes && (
                     <View style={styles.notesContainer}>
                       <Text style={styles.notesLabel}>Notes:</Text>
-                      <Text style={styles.notesText}>{equipment.notes}</Text>
+                      <Text style={styles.notesText}>{rawText(equipment.notes)}</Text>
                     </View>
                   )}
 

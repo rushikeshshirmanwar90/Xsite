@@ -30,17 +30,15 @@ const houseNumber = (name?: string) => {
 const sortHousesAsc = <T extends { name?: string }>(list: T[]): T[] =>
   [...list].sort((a, b) => houseNumber(a.name) - houseNumber(b.name));
 import React, { useEffect, useState } from 'react';
+import { Alert, rawText, Text, toast } from '@/i18n/native';
 import {
     ActivityIndicator,
-    Alert,
     Animated,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
-import { toast } from 'sonner-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, themed } from '@/constants/theme';
 
@@ -526,6 +524,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
   const legendData: LegendItem[] = pieData.map((item, index) => ({
     key: item.key,
     name: item.name,
+    typed: item.key !== 'unallocated_stock' && item.key !== 'work_bills_project',
     value: item.formattedBudget,
     percentage: item.percentage,
     color: colors[index % colors.length].primary,
@@ -620,7 +619,7 @@ const ProjectSectionsAnalytics: React.FC = () => {
               <Ionicons name="arrow-back" size={24} color={Colors.primaryText} />
             </TouchableOpacity>
             <View style={styles.projectInfo}>
-              <Text style={styles.projectName}>{projectName}</Text>
+              <Text style={styles.projectName}>{rawText(projectName)}</Text>
               <Text style={styles.projectSubtitle}>Expenses by Section (Materials + Labor + Equipment)</Text>
             </View>
           </View>

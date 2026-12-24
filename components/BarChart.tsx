@@ -1,5 +1,6 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Text } from '@/i18n/native';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Colors, themed } from '@/constants/theme';
 
 interface BarChartData {

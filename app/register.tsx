@@ -20,6 +20,7 @@ import apiClient from '@/utils/axiosConfig';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useRef, useState } from 'react';
+import { Text, TextInput, toast, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
     KeyboardAvoidingView,
@@ -29,13 +30,10 @@ import {
     Pressable,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
-    View
+    View,
 } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 
 type Role = 'site-engineer' | 'supervisor' | 'manager';
 
@@ -398,7 +396,7 @@ export default function RegisterScreen() {
                             onPress={goBack}
                             style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
                             accessibilityRole="button"
-                            accessibilityLabel="Back to Log In"
+                            accessibilityLabel={tr("Back to Log In")}
                         >
                             <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                         </Pressable>
@@ -488,7 +486,7 @@ export default function RegisterScreen() {
                                             <AuthButton
                                                 variant="plain"
                                                 title="Change"
-                                                accessibilityLabel="Change email"
+                                                accessibilityLabel={tr("Change email")}
                                                 onPress={handleChangeEmail}
                                                 style={styles.verifiedChange}
                                             />
@@ -629,7 +627,7 @@ export default function RegisterScreen() {
                     accessible
                     accessibilityViewIsModal
                     accessibilityRole="progressbar"
-                    accessibilityLabel="Setting up your account"
+                    accessibilityLabel={tr("Setting up your account")}
                 >
                     <ActivityIndicator size="large" color={Colors.primaryText} />
                     <Text style={styles.navigatingText}>Setting up your account…</Text>

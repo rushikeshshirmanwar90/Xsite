@@ -9,7 +9,8 @@ import { formatPrice, formatQty } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { rawText, Text, tr } from '@/i18n/native';
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 // One builder, from the vendor's Customers tab. Built so nothing needs a long
@@ -177,7 +178,7 @@ export default function VendorCustomerPage() {
             </View>
             <View style={styles.flex}>
               <Text style={styles.name} numberOfLines={1} accessibilityRole="header">
-                {c.name}
+                {rawText(c.name)}
               </Text>
               <View style={styles.subRow}>
                 <Text style={styles.muted} numberOfLines={1}>
@@ -191,7 +192,7 @@ export default function VendorCustomerPage() {
                 onPress={() => Linking.openURL(`tel:${c.phone}`)}
                 style={({ pressed }) => [styles.iconBtn, styles.iconBtnPrimary, pressed && styles.pressed]}
                 accessibilityRole="button"
-                accessibilityLabel={`Call ${c.name} on ${c.phone}`}
+                accessibilityLabel={tr(`Call ${c.name} on ${c.phone}`)}
               >
                 <Ionicons name="call" size={18} color={Colors.onPrimary} />
               </Pressable>
@@ -201,7 +202,7 @@ export default function VendorCustomerPage() {
                 onPress={() => setEditingTerms(true)}
                 style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
                 accessibilityRole="button"
-                accessibilityLabel="Credit terms and block"
+                accessibilityLabel={tr("Credit terms and block")}
               >
                 <Ionicons name="options-outline" size={20} color={Colors.primaryText} />
               </Pressable>
@@ -213,7 +214,7 @@ export default function VendorCustomerPage() {
               onPress={() => showTab('account')}
               style={({ pressed }) => [styles.metric, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel={`${balance.due > 0 ? 'Owes you' : 'Nothing due'} ${formatPrice(balance.due)}. Open account`}
+              accessibilityLabel={tr(`${balance.due > 0 ? 'Owes you' : 'Nothing due'} ${formatPrice(balance.due)}. Open account`)}
             >
               <Text style={[styles.metricValue, { color: balance.due > 0 ? Colors.errorText : Colors.successText }]} numberOfLines={1} adjustsFontSizeToFit>
                 {formatPrice(balance.due)}
@@ -254,7 +255,7 @@ export default function VendorCustomerPage() {
                   style={[styles.tab, active && styles.tabActive]}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: active }}
-                  accessibilityLabel={t.count !== undefined ? `${t.label}, ${t.count}` : t.label}
+                  accessibilityLabel={tr(t.count !== undefined ? `${t.label}, ${t.count}` : t.label)}
                 >
                   <Text style={[styles.tabText, active && styles.tabTextActive]} numberOfLines={1}>
                     {t.label}
@@ -279,7 +280,7 @@ export default function VendorCustomerPage() {
                     style={[styles.filter, active && styles.filterActive]}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
-                    accessibilityLabel={`${f.label} orders, ${counts[f.key]}`}
+                    accessibilityLabel={tr(`${f.label} orders, ${counts[f.key]}`)}
                   >
                     <Text style={[styles.filterText, active && styles.filterTextActive]}>
                       {f.label} {counts[f.key]}
@@ -397,9 +398,9 @@ function OrderCard({ order: o, onPress }: { order: CustomerOrder; onPress: () =>
       onPress={onPress}
       style={({ pressed }) => [styles.card, styles.order, pressed && styles.pressed]}
       accessibilityRole="button"
-      accessibilityLabel={`${o.orderNo}, ${VENDOR_STATUS_LABEL[o.status]}, ${formatPrice(o.grand)}. ${STEPS.filter((s) => o.dates[s.key])
+      accessibilityLabel={tr(`${o.orderNo}, ${VENDOR_STATUS_LABEL[o.status]}, ${formatPrice(o.grand)}. ${STEPS.filter((s) => o.dates[s.key])
         .map((s) => `${s.label} ${dayTime(o.dates[s.key])}`)
-        .join(', ')}. Open order`}
+        .join(', ')}. Open order`)}
     >
       <View style={styles.orderTop}>
         <View style={styles.flex}>
@@ -479,11 +480,11 @@ function Row({ label, value, tone, first, onPress }: { label: string; value: str
     </>
   )
   return onPress ? (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, !first && styles.rowDivider, pressed && styles.rowPressed]} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, !first && styles.rowDivider, pressed && styles.rowPressed]} accessibilityRole="button" accessibilityLabel={tr(`${label}: ${value}`)}>
       {content}
     </Pressable>
   ) : (
-    <View style={[styles.row, !first && styles.rowDivider]} accessible accessibilityLabel={`${label}: ${value}`}>
+    <View style={[styles.row, !first && styles.rowDivider]} accessible accessibilityLabel={tr(`${label}: ${value}`)}>
       {content}
     </View>
   )

@@ -1,4 +1,5 @@
 import { getColorScheme, getPalette, setColorScheme, type ColorScheme } from '@/constants/theme';
+import { useLanguage } from '@/i18n';
 import { DarkTheme, DefaultTheme, ThemeProvider, type Theme } from '@react-navigation/native';
 import * as SystemUI from 'expo-system-ui';
 import React, { createContext, useContext, useEffect, useMemo } from 'react';
@@ -51,16 +52,24 @@ export function ThemeRoot({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Routes that hold a navigator of their own. They stay mounted when the language
+// changes (so the current tab and the licence check are kept); their inner
+// screens are wrapped with schemeScreenLayout instead.
+// The screens with the language picker also stay: they update in place, without a
+// reload ('use no memo' in those files keeps tr() up to date).
+const KEPT_ROUTES = new Set(['(tabs)', 'customer', 'vendor', 'login', 'profile']);
+
 /**
- * Wraps each navigator screen. When the appearance changes, the screen's
- * content is rebuilt with the new colours while the navigation stack (the
- * current screen and back history) stays as it was.
+ * Wraps each navigator screen. When the appearance or the language changes, the
+ * screen's content is rebuilt while the navigation stack (the current screen and
+ * back history) stays as it was.
  */
-export function SchemeBoundary({ children }: { children: React.ReactNode }) {
+export function SchemeBoundary({ children, keep }: { children: React.ReactNode; keep?: boolean }) {
   const scheme = useScheme();
-  return <React.Fragment key={scheme}>{children}</React.Fragment>;
+  const language = useLanguage();
+  return <React.Fragment key={keep ? scheme : `${scheme}-${language}`}>{children}</React.Fragment>;
 }
 
-export const schemeScreenLayout = ({ children }: { children: React.ReactElement }) => (
-  <SchemeBoundary>{children}</SchemeBoundary>
+export const schemeScreenLayout = ({ children, route }: { children: React.ReactElement; route: { name: string } }) => (
+  <SchemeBoundary keep={KEPT_ROUTES.has(route.name)}>{children}</SchemeBoundary>
 );

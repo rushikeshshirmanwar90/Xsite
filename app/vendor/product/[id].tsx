@@ -27,20 +27,18 @@ import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useEffect, useState } from 'react'
+import { Alert, Text, toast, tr, typedText } from '@/i18n/native';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 
@@ -268,9 +266,9 @@ export default function ProductDetail() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
       <VendorScreenHeader
-        title={product.name}
+        title={typedText(product.name)}
         right={
-          <Pressable onPress={confirmDelete} hitSlop={8} accessibilityRole="button" accessibilityLabel="Remove product" style={styles.headerIcon}>
+          <Pressable onPress={confirmDelete} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Remove product")} style={styles.headerIcon}>
             <Ionicons name="trash-outline" size={22} color={Colors.errorText} />
           </Pressable>
         }
@@ -322,9 +320,9 @@ export default function ProductDetail() {
           <Text style={styles.heading}>Photos</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photos}>
             {product.images.map((img) => (
-              <Pressable key={img.url} onLongPress={() => removePhoto(img.url)} accessibilityLabel="Product photo. Long press to remove">
+              <Pressable key={img.url} onLongPress={() => removePhoto(img.url)} accessibilityLabel={tr("Product photo. Long press to remove")}>
                 <Image source={{ uri: img.url }} style={styles.photo} contentFit="cover" />
-                <Pressable onPress={() => removePhoto(img.url)} style={styles.photoRemove} hitSlop={6} accessibilityRole="button" accessibilityLabel="Remove photo">
+                <Pressable onPress={() => removePhoto(img.url)} style={styles.photoRemove} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr("Remove photo")}>
                   <Ionicons name="close" size={14} color={Colors.onPrimary} />
                 </Pressable>
               </Pressable>
@@ -335,7 +333,7 @@ export default function ProductDetail() {
                 disabled={uploading}
                 style={({ pressed }) => [styles.photo, styles.photoAdd, pressed && styles.pressed]}
                 accessibilityRole="button"
-                accessibilityLabel="Add a photo"
+                accessibilityLabel={tr("Add a photo")}
               >
                 {uploading ? <ActivityIndicator color={Colors.primary} /> : <Ionicons name="camera-outline" size={26} color={Colors.primaryText} />}
               </Pressable>
@@ -426,7 +424,7 @@ export default function ProductDetail() {
               disabled={saving}
               style={({ pressed }) => [styles.save, pressed && styles.savePressed, saving && styles.saving]}
               accessibilityRole="button"
-              accessibilityLabel="Save changes"
+              accessibilityLabel={tr("Save changes")}
             >
               {saving ? <ActivityIndicator color={Colors.onPrimary} /> : <Text style={styles.saveText}>Save changes</Text>}
             </Pressable>

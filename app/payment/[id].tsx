@@ -18,7 +18,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { rawText, Text, tr } from '@/i18n/native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // One payment (payments plan, Step 13): amount, date, method, who paid, who recorded it, the bills
@@ -87,7 +88,7 @@ export default function PaymentDetailScreen() {
     return (
         <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
             <View style={styles.topBar}>
-                <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
+                <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel={tr("Back")}>
                     <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                 </Pressable>
                 <Text style={styles.topTitle} accessibilityRole="header">Payment</Text>
@@ -103,7 +104,7 @@ export default function PaymentDetailScreen() {
                 <View style={styles.centered}>
                     <Ionicons name="alert-circle-outline" size={26} color={Colors.errorText} />
                     <Text style={styles.body}>{error}</Text>
-                    <TouchableOpacity onPress={() => { setLoading(true); setError(null); setAttempt((n) => n + 1); }} accessibilityRole="button" accessibilityLabel="Try again">
+                    <TouchableOpacity onPress={() => { setLoading(true); setError(null); setAttempt((n) => n + 1); }} accessibilityRole="button" accessibilityLabel={tr("Try again")}>
                         <Text style={styles.link}>Try again</Text>
                     </TouchableOpacity>
                 </View>
@@ -122,7 +123,7 @@ export default function PaymentDetailScreen() {
                     )}
 
                     <View style={styles.card}>
-                        <Text style={styles.payee}>{payment.payee.name}</Text>
+                        <Text style={styles.payee}>{rawText(payment.payee.name)}</Text>
                         <Text style={[styles.amount, (payment.reversed || payment.isReversal) && styles.struck]}>
                             {payment.isReversal ? '-' : ''}{moneyText(payment.amount)}
                         </Text>
@@ -148,7 +149,7 @@ export default function PaymentDetailScreen() {
                     {!!payment.proof && (
                         <View style={styles.card}>
                             <Text style={styles.section}>PHOTO</Text>
-                            <Image source={{ uri: payment.proof }} style={styles.photo} resizeMode="contain" accessibilityLabel="Payment photo" />
+                            <Image source={{ uri: payment.proof }} style={styles.photo} resizeMode="contain" accessibilityLabel={tr("Payment photo")} />
                         </View>
                     )}
 
@@ -157,7 +158,7 @@ export default function PaymentDetailScreen() {
                             style={styles.reverseButton}
                             onPress={() => { setReverseError(null); setAskReverse(true); }}
                             accessibilityRole="button"
-                            accessibilityLabel="Reverse this payment"
+                            accessibilityLabel={tr("Reverse this payment")}
                         >
                             <Ionicons name="return-down-back-outline" size={18} color={Colors.errorText} />
                             <Text style={styles.reverseText}>Reverse this payment</Text>

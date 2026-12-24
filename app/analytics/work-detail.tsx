@@ -7,7 +7,8 @@ import { attendanceDays, dayLabel, rupees, type AttendanceEntry, type WorkContra
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { rawText, Text, tr, typedText } from '@/i18n/native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 // One contractor work (e.g. Finishing Works) in two tabs: the materials used on it, and the contractor (what is
 // spent, bills or payments, labor attendance). Plain lists, no charts. Blue marks the chosen tab and each material's
@@ -58,10 +59,10 @@ const Materials = ({ lines, total }: { lines: WorkDetail['materials']; total: nu
                             onPress={() => setOpen(expanded ? '' : key)}
                             accessibilityRole="button"
                             accessibilityState={{ expanded }}
-                            accessibilityLabel={`${m.name}, ${m.qty} ${m.unit}, ${rupees(m.cost)}`}
+                            accessibilityLabel={tr(`${m.name}, ${m.qty} ${m.unit}, ${rupees(m.cost)}`)}
                         >
                             <View style={styles.row}>
-                                <Text style={[styles.name, base.flex]}>{m.name}</Text>
+                                <Text style={[styles.name, base.flex]}>{rawText(m.name)}</Text>
                                 <Text style={styles.name}>{rupees(m.cost)}</Text>
                             </View>
                             <View style={styles.track}>
@@ -91,7 +92,7 @@ const Materials = ({ lines, total }: { lines: WorkDetail['materials']; total: nu
 const Contractor = ({ c }: { c: WorkContractor }) => (
     <View style={[base.card, base.cardBody]}>
         <View>
-            <Text style={styles.name}>{c.name}</Text>
+            <Text style={styles.name}>{rawText(c.name)}</Text>
             <Text style={base.muted}>Contract {rupees(c.contract)}{c.hasRates ? '' : '  ·  without rates'}</Text>
         </View>
         <Figures
@@ -121,7 +122,7 @@ const Contractor = ({ c }: { c: WorkContractor }) => (
                     <Line label={dayLabel(b.date)} value={rupees(b.amount)} />
                     <Text style={[base.muted, b.status === 'waiting' && styles.waiting, b.status === 'rejected' && base.alert]}>{STATUS[b.status]}</Text>
                     {b.items.map((i, index) => (
-                        <Text key={`${i.name}-${index}`} style={base.muted}>{i.name}: {rupees(i.amount)}</Text>
+                        <Text key={`${i.name}-${index}`} style={base.muted}>{rawText(i.name)}: {rupees(i.amount)}</Text>
                     ))}
                     {b.opening && <Text style={base.muted}>Opening balance, counted in labour</Text>}
                     {b.discount > 0 && <Text style={base.muted}>Discount: {rupees(b.discount)}</Text>}
@@ -139,7 +140,7 @@ const Contractor = ({ c }: { c: WorkContractor }) => (
 
 const Attendance = ({ name, entries }: { name: string; entries: AttendanceEntry[] }) => (
     <View>
-        <Text style={base.section} accessibilityRole="header">Labour attendance · {name}</Text>
+        <Text style={base.section} accessibilityRole="header">Labour attendance · {rawText(name)}</Text>
         {entries.length === 0 ? (
             <Text style={base.note}>No attendance recorded.</Text>
         ) : (
@@ -163,7 +164,7 @@ export default function WorkDetailScreen() {
         : 0;
 
     return (
-        <Page title={workName || 'Work'} subtitle={projectName || 'Project'} error={error} loading={!data} refreshing={refreshing} onRefresh={refresh}>
+        <Page title={typedText(workName) || 'Work'} subtitle={typedText(projectName) || 'Project'} error={error} loading={!data} refreshing={refreshing} onRefresh={refresh}>
             {data && (
                 <>
                     <Summary

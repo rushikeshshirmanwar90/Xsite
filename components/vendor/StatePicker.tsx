@@ -2,7 +2,8 @@ import { Colors, Radius, themed } from '@/constants/theme';
 import { INDIAN_STATES } from '@/constants/vendor';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, tr } from '@/i18n/native';
+import { FlatList, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Searchable list of Indian states, used by vendor sign-up and the shop details editor.
@@ -41,7 +42,7 @@ export default function StatePicker({
                         placeholderTextColor={Colors.textSecondary}
                         style={styles.pickerSearchInput}
                         autoCorrect={false}
-                        accessibilityLabel="Search states"
+                        accessibilityLabel={tr("Search states")}
                     />
                 </View>
                 <FlatList

@@ -11,6 +11,7 @@ import {
 import { formatPrice } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import React, { useState } from 'react'
+import { rawText, Text, TextInput, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -18,8 +19,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -67,7 +66,7 @@ export function ItemLines({ items, showDelivered }: { items: OrderItem[]; showDe
         return (
           <View key={`${i.productId ?? i.name}-${n}`} style={styles.itemRow}>
             <View style={styles.flex}>
-              <Text style={styles.itemName}>{i.name}</Text>
+              <Text style={styles.itemName}>{rawText(i.name)}</Text>
               {!!detail && <Text style={styles.itemMeta}>{detail}</Text>}
               <Text style={styles.itemMeta}>
                 {i.qty} {i.unit} × {formatPrice(i.priceAtOrder)} + {i.gstRate}% GST
@@ -117,7 +116,7 @@ export function Timeline({ timeline, labels = STATUS_LABEL }: { timeline: { stat
             <View style={[styles.flex, styles.stepBody]}>
               <Text style={[styles.stepTitle, last && styles.stepTitleNow]}>{labels[t.status]}</Text>
               <Text style={styles.itemMeta}>{formatOrderDate(t.at, true)}</Text>
-              {!!t.note && <Text style={styles.stepNote}>{t.note}</Text>}
+              {!!t.note && <Text style={styles.stepNote}>{rawText(t.note)}</Text>}
             </View>
           </View>
         )
@@ -201,7 +200,7 @@ function ReasonSheetInner({ title, hint, confirmLabel, danger, minLength = 3, on
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetWrap}>
-        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={tr("Close")} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.md }]}>
           <Text style={styles.sheetTitle}>{title}</Text>
           <Text style={styles.sheetHint}>{hint}</Text>
@@ -218,7 +217,7 @@ function ReasonSheetInner({ title, hint, confirmLabel, danger, minLength = 3, on
             multiline
             maxLength={500}
             autoFocus
-            accessibilityLabel="Reason"
+            accessibilityLabel={tr("Reason")}
           />
           {!!error && <Text style={styles.error}>{error}</Text>}
           <View style={styles.sheetButtons}>

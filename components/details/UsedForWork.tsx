@@ -5,8 +5,8 @@ import { serverMessage } from '@/utils/serverMessage';
 import { usedForRows, workInput, type WorkPick } from '@/utils/usageWork';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { toast } from 'sonner-native';
+import { Text, toast, tr } from '@/i18n/native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 // "Used for" on the material popup (payments plan, Step 19): how much went to each work, and the part
 // with no work chosen. The missing work can be added from here. It never changes the quantity or the cost.
@@ -41,7 +41,7 @@ const UsedForWork: React.FC<Props> = ({ projectId, unit, variants, pastWorks, on
                 </View>
             ))}
             {missing.length > 0 && !!projectId && (
-                <TouchableOpacity onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel="Add the missing work">
+                <TouchableOpacity onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={tr("Add the missing work")}>
                     <Text style={styles.link}>Add the missing work</Text>
                 </TouchableOpacity>
             )}
@@ -75,7 +75,7 @@ const AddWork: React.FC<{ projectId: string; variants: UsedVariant[]; pastWorks:
             <View style={styles.sheet}>
                 <View style={styles.sheetHead}>
                     <Text style={styles.sheetTitle}>What work was this for?</Text>
-                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close"><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
+                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close")}><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
                 </View>
                 <ScrollView contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
                     <UsageWorkPicker works={choices.works} state={choices.state} value={pick} onChange={setPick} pastNames={pastWorks} />

@@ -25,18 +25,16 @@ import { Colors, themed } from '@/constants/theme';
 import { useScheme } from '@/components/ThemeRoot';
 import { Image as ExpoImage } from 'expo-image';
 import * as Haptics from 'expo-haptics';
+import { Alert, Text, TextInput, tr } from '@/i18n/native';
 import {
-    Alert,
     Platform,
     Pressable,
     RefreshControl,
     ScrollView,
     StatusBar,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import axios from 'axios';
@@ -547,8 +545,6 @@ const Index: React.FC = () => {
                     id: proj._id ?? '',
                     name: proj.name,
                     sectionData: JSON.stringify(secs),
-                    // Lets the details screen draw its header straight away
-                    coverImage: (proj.images ?? []).filter(Boolean)[0] ?? '',
                     address: proj.address ?? '',
                 }
             });
@@ -623,7 +619,6 @@ const Index: React.FC = () => {
                                     id: project._id ?? '',
                                     name: project.name,
                                     sectionData: JSON.stringify(sections),
-                                    coverImage: (project.images ?? []).filter(Boolean)[0] ?? '',
                                     address: project.address ?? '',
                                     contractorId: contractor._id,
                                     contractorType: contractor.contractType,
@@ -872,9 +867,9 @@ const Index: React.FC = () => {
                             style={({ pressed }) => [homeStyles.notifButton, pressed && homeStyles.notifButtonPressed]}
                             onPress={openWarnings}
                             accessibilityRole="button"
-                            accessibilityLabel={urgentPayments.count > 0
+                            accessibilityLabel={tr(urgentPayments.count > 0
                                 ? `Notifications, ${urgentPayments.count} urgent payment${urgentPayments.count === 1 ? '' : 's'}`
-                                : 'Notifications'}
+                                : 'Notifications')}
                         >
                             <Ionicons name="notifications-outline" size={22} color={Colors.textPrimary} />
                             {urgentPayments.count > 0 && (
@@ -889,7 +884,7 @@ const Index: React.FC = () => {
                             style={({ pressed }) => [homeStyles.avatarButton, pressed && homeStyles.avatarButtonPressed]}
                             onPress={() => router.push('/(tabs)/profile' as any)}
                             accessibilityRole="button"
-                            accessibilityLabel="Profile"
+                            accessibilityLabel={tr("Profile")}
                         >
                             <Ionicons name="person" size={20} color={Colors.primaryText} />
                         </Pressable>
@@ -939,10 +934,10 @@ const Index: React.FC = () => {
                         returnKeyType="search"
                         autoCorrect={false}
                         autoCapitalize="none"
-                        accessibilityLabel="Search projects"
+                        accessibilityLabel={tr("Search projects")}
                     />
                     {search.length > 0 && (
-                        <Pressable onPress={() => setSearch('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
+                        <Pressable onPress={() => setSearch('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr("Clear search")}>
                             <Ionicons name="close-circle" size={18} color={Colors.textTertiary} />
                         </Pressable>
                     )}
@@ -952,7 +947,7 @@ const Index: React.FC = () => {
                         style={({ pressed }) => [homeStyles.filterButton, pressed && homeStyles.filterButtonPressed]}
                         hitSlop={6}
                         accessibilityRole="button"
-                        accessibilityLabel={`Filter projects, showing ${filterLabel}`}
+                        accessibilityLabel={tr(`Filter projects, showing ${filterLabel}`)}
                     >
                         <Ionicons name="options-outline" size={22} color={Colors.textPrimary} />
                         {statusFilter !== 'active' && <View style={homeStyles.filterDot} />}
@@ -980,7 +975,7 @@ const Index: React.FC = () => {
                                     ]}
                                     accessibilityRole="button"
                                     accessibilityState={{ selected }}
-                                    accessibilityLabel={`${f.label}, ${filterCounts[f.key]} projects`}
+                                    accessibilityLabel={tr(`${f.label}, ${filterCounts[f.key]} projects`)}
                                 >
                                     <Ionicons name={f.icon} size={15} color={selected ? Colors.textInverse : Colors.textSecondary} />
                                     <Text style={[homeStyles.quickChipText, selected && homeStyles.quickChipTextSelected]}>
@@ -1003,7 +998,7 @@ const Index: React.FC = () => {
                             onPress={() => setBannerCollapsed(prev => !prev)}
                             accessibilityRole="button"
                             accessibilityState={{ expanded: !bannerCollapsed }}
-                            accessibilityLabel={`${urgentPayments.count} urgent pending payment${urgentPayments.count === 1 ? '' : 's'}`}
+                            accessibilityLabel={tr(`${urgentPayments.count} urgent pending payment${urgentPayments.count === 1 ? '' : 's'}`)}
                         >
                             <View style={homeStyles.urgentIcon}>
                                 <Ionicons name="time-outline" size={18} color={Colors.warningText} />
@@ -1023,7 +1018,7 @@ const Index: React.FC = () => {
                                 style={({ pressed }) => [homeStyles.urgentBody, pressed && { opacity: 0.85 }]}
                                 onPress={openWarnings}
                                 accessibilityRole="button"
-                                accessibilityLabel="Review urgent payments"
+                                accessibilityLabel={tr("Review urgent payments")}
                             >
                                 <View style={homeStyles.urgentAmountBlock}>
                                     <Text style={homeStyles.urgentAmount} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
@@ -1044,7 +1039,7 @@ const Index: React.FC = () => {
                                 style={({ pressed }) => [homeStyles.urgentLink, pressed && { opacity: 0.7 }]}
                                 onPress={() => router.push('/payments' as any)}
                                 accessibilityRole="button"
-                                accessibilityLabel="Open Payments"
+                                accessibilityLabel={tr("Open Payments")}
                             >
                                 <Ionicons name="wallet-outline" size={15} color={Colors.warningText} />
                                 <Text style={homeStyles.urgentLinkText}>Open Payments: what you owe, what was paid</Text>

@@ -1,7 +1,8 @@
 import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text, tr } from '@/i18n/native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type ProjectFilter = 'active' | 'ongoing' | 'upcoming' | 'completed' | 'all';
@@ -27,7 +28,7 @@ const ProjectFilterSheet: React.FC<Props> = ({ visible, value, counts, onSelect,
     const insets = useSafeAreaInsets();
     return (
         <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-            <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close filters" />
+            <Pressable style={styles.backdrop} onPress={onClose} accessibilityRole="button" accessibilityLabel={tr("Close filters")} />
             <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
                 <View style={styles.handle} />
                 <Text style={styles.title} accessibilityRole="header">Show projects</Text>
@@ -40,7 +41,7 @@ const ProjectFilterSheet: React.FC<Props> = ({ visible, value, counts, onSelect,
                             style={({ pressed }) => [styles.row, selected && styles.rowSelected, pressed && !selected && styles.rowPressed]}
                             accessibilityRole="radio"
                             accessibilityState={{ selected }}
-                            accessibilityLabel={`${f.label}, ${counts[f.key]} projects`}
+                            accessibilityLabel={tr(`${f.label}, ${counts[f.key]} projects`)}
                         >
                             <View style={[styles.iconTile, selected && styles.iconTileSelected]}>
                                 <Ionicons name={f.icon} size={18} color={selected ? Colors.onPrimary : Colors.textSecondary} />

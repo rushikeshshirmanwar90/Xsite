@@ -10,7 +10,8 @@ import {
 } from '@/utils/contractWork';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, tr } from '@/i18n/native';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 // "Works and rates" (payments plan, Step 17): each work has its own quantity and rate, and the
 // total is the sum. The server works out the real amounts; the numbers here are what is typed.
@@ -31,7 +32,7 @@ const WorkItemsEditor: React.FC<Props> = ({ rows, onChange, remembered = {}, err
     };
 
     return (
-        <View accessibilityLabel="Works and rates">
+        <View accessibilityLabel={tr("Works and rates")}>
             <Text style={styles.heading}>WORKS AND RATES</Text>
             {rows.map((r, i) => {
                 const fixed = r.unit === 'fixed';
@@ -45,9 +46,9 @@ const WorkItemsEditor: React.FC<Props> = ({ rows, onChange, remembered = {}, err
                                 onChangeText={(name) => set(i, { name })}
                                 placeholder="Work, e.g. Slab"
                                 placeholderTextColor={Colors.textTertiary}
-                                accessibilityLabel={`Work ${i + 1} name`}
+                                accessibilityLabel={tr(`Work ${i + 1} name`)}
                             />
-                            <TouchableOpacity onPress={() => onChange(rows.filter((_, n) => n !== i))} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Remove ${r.name || 'work'}`}>
+                            <TouchableOpacity onPress={() => onChange(rows.filter((_, n) => n !== i))} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr(`Remove ${r.name || 'work'}`)}>
                                 <Ionicons name="trash-outline" size={20} color={Colors.errorText} />
                             </TouchableOpacity>
                         </View>
@@ -73,7 +74,7 @@ const WorkItemsEditor: React.FC<Props> = ({ rows, onChange, remembered = {}, err
                                     keyboardType="decimal-pad"
                                     placeholder="Qty"
                                     placeholderTextColor={Colors.textTertiary}
-                                    accessibilityLabel={`${r.name || 'Work'} planned quantity in ${r.unit}`}
+                                    accessibilityLabel={tr(`${r.name || 'Work'} planned quantity in ${r.unit}`)}
                                 />
                             )}
                             <Text style={styles.times}>{fixed ? '₹' : `${r.unit} × ₹`}</Text>
@@ -84,7 +85,7 @@ const WorkItemsEditor: React.FC<Props> = ({ rows, onChange, remembered = {}, err
                                 keyboardType="decimal-pad"
                                 placeholder={fixed ? 'Amount' : 'Rate'}
                                 placeholderTextColor={Colors.textTertiary}
-                                accessibilityLabel={fixed ? `${r.name || 'Work'} amount in rupees` : `${r.name || 'Work'} rate per ${r.unit} in rupees`}
+                                accessibilityLabel={tr(fixed ? `${r.name || 'Work'} amount in rupees` : `${r.name || 'Work'} rate per ${r.unit} in rupees`)}
                             />
                             <Text style={styles.amount}>{moneyText(rowAmountPaise(r)) || '₹0'}</Text>
                         </View>
@@ -98,11 +99,11 @@ const WorkItemsEditor: React.FC<Props> = ({ rows, onChange, remembered = {}, err
             })}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
                 {COMMON_WORKS.filter((w) => !rows.some((r) => r.name.trim().toLowerCase() === w.toLowerCase())).map((w) => (
-                    <TouchableOpacity key={w} style={styles.addChip} onPress={() => add(w)} accessibilityRole="button" accessibilityLabel={`Add ${w}`}>
+                    <TouchableOpacity key={w} style={styles.addChip} onPress={() => add(w)} accessibilityRole="button" accessibilityLabel={tr(`Add ${w}`)}>
                         <Text style={styles.addChipText}>+ {w}</Text>
                     </TouchableOpacity>
                 ))}
-                <TouchableOpacity style={styles.addChip} onPress={() => add()} accessibilityRole="button" accessibilityLabel="Add another work">
+                <TouchableOpacity style={styles.addChip} onPress={() => add()} accessibilityRole="button" accessibilityLabel={tr("Add another work")}>
                     <Text style={styles.addChipText}>+ Other work</Text>
                 </TouchableOpacity>
             </ScrollView>

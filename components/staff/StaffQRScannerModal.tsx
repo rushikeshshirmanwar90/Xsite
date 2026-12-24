@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { Alert, Text, toast } from '@/i18n/native';
 import {
   View,
-  Text,
   StyleSheet,
   Modal,
   TouchableOpacity,
-  Alert,
   ActivityIndicator,
   Dimensions,
 } from 'react-native';
@@ -15,7 +14,6 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { X } from 'lucide-react-native';
 import apiClient from '@/utils/axiosConfig';
 import { domain } from '@/lib/domain';
-import { toast } from 'sonner-native';
 import { Colors, themed } from '@/constants/theme';
 
 interface StaffQRScannerModalProps {

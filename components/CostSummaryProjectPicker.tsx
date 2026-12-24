@@ -2,6 +2,7 @@ import { Colors, themed } from '@/constants/theme';
 import { Project } from '@/types/project';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo, useState } from 'react';
+import { rawText, Text, TextInput, tr } from '@/i18n/native';
 import {
     FlatList,
     KeyboardAvoidingView,
@@ -9,8 +10,6 @@ import {
     Platform,
     Pressable,
     StyleSheet,
-    Text,
-    TextInput,
     View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -98,15 +97,15 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
             onPress={() => handleSelect(item)}
             accessibilityRole="button"
-            accessibilityLabel={`${item.name}${item.isCompleted ? ', completed' : ''}. ${selectHint}`}
+            accessibilityLabel={tr(`${item.name}${item.isCompleted ? ', completed' : ''}. ${selectHint}`)}
         >
             <View style={styles.rowIcon}>
                 <Ionicons name="business-outline" size={19} color={Colors.primaryText} />
             </View>
             <View style={styles.rowText}>
-                <Text style={styles.rowName} numberOfLines={1}>{item.name}</Text>
+                <Text style={styles.rowName} numberOfLines={1}>{rawText(item.name)}</Text>
                 {!!item.address && (
-                    <Text style={styles.rowAddress} numberOfLines={1}>{item.address}</Text>
+                    <Text style={styles.rowAddress} numberOfLines={1}>{rawText(item.address)}</Text>
                 )}
             </View>
             {item.isCompleted && (
@@ -132,7 +131,7 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
                     style={StyleSheet.absoluteFill}
                     onPress={handleClose}
                     accessibilityRole="button"
-                    accessibilityLabel="Close project list"
+                    accessibilityLabel={tr("Close project list")}
                 />
 
                 <KeyboardAvoidingView
@@ -153,7 +152,7 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
                                 onPress={handleClose}
                                 hitSlop={8}
                                 accessibilityRole="button"
-                                accessibilityLabel="Close"
+                                accessibilityLabel={tr("Close")}
                             >
                                 <Ionicons name="close" size={20} color={Colors.textSecondary} />
                             </Pressable>
@@ -168,8 +167,8 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
                                         topAction.onPress();
                                     }}
                                     accessibilityRole="button"
-                                    accessibilityLabel={topAction.label}
-                                    accessibilityHint={topAction.subtitle}
+                                    accessibilityLabel={tr(topAction.label)}
+                                    accessibilityHint={tr(topAction.subtitle)}
                                 >
                                     <View style={styles.topActionIcon}>
                                         <Ionicons name={topAction.icon} size={19} color={Colors.onPrimary} />
@@ -199,7 +198,7 @@ const CostSummaryProjectPicker: React.FC<CostSummaryProjectPickerProps> = ({
                                     autoCapitalize="none"
                                     returnKeyType="search"
                                     clearButtonMode="while-editing"
-                                    accessibilityLabel="Search projects"
+                                    accessibilityLabel={tr("Search projects")}
                                 />
                             </View>
                         )}

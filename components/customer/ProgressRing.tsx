@@ -1,6 +1,7 @@
 import { Colors, themed } from '@/constants/theme'
 import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, tr } from '@/i18n/native';
+import { StyleSheet, View } from 'react-native'
 import Svg, { Circle } from 'react-native-svg'
 
 // Circular construction progress. `value` null → "not started" dash.
@@ -29,7 +30,7 @@ const ProgressRing = ({
       style={{ width: size, height: size }}
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={value == null ? 'Progress not started' : `${pct} percent complete`}
+      accessibilityLabel={tr(value == null ? 'Progress not started' : `${pct} percent complete`)}
       accessibilityValue={{ min: 0, max: 100, now: pct }}
     >
       <Svg width={size} height={size}>

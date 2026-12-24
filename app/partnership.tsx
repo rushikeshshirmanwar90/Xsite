@@ -24,19 +24,17 @@ import { invalidateProjectPartnership, useProjectPartnership } from '@/hooks/use
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, rawText, Text, toast, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
-    Alert,
     Pressable,
     RefreshControl,
     ScrollView,
     StatusBar,
     StyleSheet,
-    Text,
     View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 
 // One project's partnership: who the partners are, how much each has put in
 // (into the pool, and by paying project costs themselves), the pool balance,
@@ -325,7 +323,7 @@ export default function PartnershipScreen() {
                 }
             >
                 <View style={styles.heading}>
-                    <Text style={styles.title} accessibilityRole="header">{projectName}</Text>
+                    <Text style={styles.title} accessibilityRole="header">{rawText(projectName)}</Text>
                     <Text style={styles.subtitle}>
                         {activeCount} {activeCount === 1 ? 'partner' : 'partners'} · Started {formatDate(partnership.createdAt)}
                     </Text>
@@ -343,7 +341,7 @@ export default function PartnershipScreen() {
                 {/* Who has put in how much */}
                 <View style={styles.card}>
                     <Text style={styles.cardLabel}>Put in by partners</Text>
-                    <Text style={styles.bigAmount} accessibilityLabel={`Put in by partners, ${formatRupees(totals?.invested ?? 0)}`}>
+                    <Text style={styles.bigAmount} accessibilityLabel={tr(`Put in by partners, ${formatRupees(totals?.invested ?? 0)}`)}>
                         {formatRupees(totals?.invested ?? 0)}
                     </Text>
                     {(totals?.invested ?? 0) > 0 && (
@@ -355,10 +353,10 @@ export default function PartnershipScreen() {
                                         key={p.partnerId}
                                         style={styles.legendItem}
                                         accessible
-                                        accessibilityLabel={`${p.name}, ${p.sharePercent} percent`}
+                                        accessibilityLabel={tr(`${p.name}, ${p.sharePercent} percent`)}
                                     >
                                         <View style={[styles.legendDot, { backgroundColor: colorFor(p.partnerId) }]} />
-                                        <Text style={styles.legendName} numberOfLines={1}>{p.name}</Text>
+                                        <Text style={styles.legendName} numberOfLines={1}>{rawText(p.name)}</Text>
                                         <Text style={styles.legendPercent}>{p.sharePercent}%</Text>
                                     </View>
                                 ))}
@@ -470,7 +468,7 @@ export default function PartnershipScreen() {
                     onPress={() => router.back()}
                     style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
                     accessibilityRole="button"
-                    accessibilityLabel="Back"
+                    accessibilityLabel={tr("Back")}
                 >
                     <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                 </Pressable>
@@ -480,7 +478,7 @@ export default function PartnershipScreen() {
                         onPress={handleMorePress}
                         style={({ pressed }) => [styles.iconButton, pressed && styles.iconButtonPressed]}
                         accessibilityRole="button"
-                        accessibilityLabel="More options"
+                        accessibilityLabel={tr("More options")}
                     >
                         <Ionicons name="ellipsis-horizontal" size={22} color={Colors.textPrimary} />
                     </Pressable>
@@ -580,7 +578,7 @@ const PartnerCard = ({
                     <Text style={styles.avatarText} allowFontScaling={false}>{partnerInitials(partner.name)}</Text>
                 </View>
                 <View style={styles.partnerNameBlock}>
-                    <Text style={styles.partnerName} numberOfLines={1}>{partner.name}</Text>
+                    <Text style={styles.partnerName} numberOfLines={1}>{rawText(partner.name)}</Text>
                     {tags.length > 0 ? <Text style={styles.partnerTags}>{tags.join(' · ')}</Text> : null}
                 </View>
                 <View style={styles.partnerTotals}>
@@ -607,7 +605,7 @@ const PartnerCard = ({
                     onPress={onRemove}
                     style={({ pressed }) => [styles.removeButton, pressed && styles.removeButtonPressed]}
                     accessibilityRole="button"
-                    accessibilityLabel={`Remove ${partner.name} from the partnership`}
+                    accessibilityLabel={tr(`Remove ${partner.name} from the partnership`)}
                 >
                     <Text style={styles.removeText}>Remove from Partnership</Text>
                 </Pressable>
@@ -642,8 +640,8 @@ const TransactionRow = ({
             disabled={!onPress}
             style={({ pressed }) => [styles.txRow, showDivider && styles.txDivider, pressed && !!onPress && styles.txPressed]}
             accessibilityRole={onPress ? 'button' : undefined}
-            accessibilityLabel={`${transactionTitle(t)}, ${detail}, ${amount}`}
-            accessibilityHint={onPress ? 'Shows options for this entry' : undefined}
+            accessibilityLabel={tr(`${transactionTitle(t)}, ${detail}, ${amount}`)}
+            accessibilityHint={tr(onPress ? 'Shows options for this entry' : undefined)}
         >
             <View style={[styles.txIcon, isContribution ? styles.txIconIn : styles.txIconOut]}>
                 <Ionicons

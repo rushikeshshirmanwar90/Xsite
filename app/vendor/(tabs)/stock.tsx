@@ -22,21 +22,18 @@ import { Ionicons } from '@expo/vector-icons'
 import * as DocumentPicker from 'expo-document-picker'
 import { useFocusEffect, useRouter } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Alert, rawText, Text, TextInput, toast, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Modal,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 
@@ -304,7 +301,7 @@ export default function VendorStock() {
           onPress={() => setAddMenu(true)}
           style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
           accessibilityRole="button"
-          accessibilityLabel="Add products"
+          accessibilityLabel={tr("Add products")}
           hitSlop={6}
         >
           <Ionicons name="add" size={20} color={Colors.onPrimary} />
@@ -331,10 +328,10 @@ export default function VendorStock() {
               style={styles.searchInput}
               returnKeyType="search"
               autoCorrect={false}
-              accessibilityLabel="Search products"
+              accessibilityLabel={tr("Search products")}
             />
             {!!query && (
-              <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityLabel="Clear search" accessibilityRole="button">
+              <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityLabel={tr("Clear search")} accessibilityRole="button">
                 <Ionicons name="close-circle" size={18} color={Colors.textTertiary} />
               </Pressable>
             )}
@@ -352,7 +349,7 @@ export default function VendorStock() {
                   style={[styles.segmentItem, active && styles.segmentActive]}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: active }}
-                  accessibilityLabel={`${f.label}, ${n} ${n === 1 ? 'product' : 'products'}`}
+                  accessibilityLabel={tr(`${f.label}, ${n} ${n === 1 ? 'product' : 'products'}`)}
                 >
                   <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{f.label}</Text>
                   {n > 0 && (
@@ -385,12 +382,12 @@ export default function VendorStock() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     accessibilityLabel={
-                      c.name ? `${c.name}: ${c.available} in stock, ${c.low} low, ${c.out} out of stock` : `All categories, ${n} products`
+                      tr(c.name ? `${c.name}: ${c.available} in stock, ${c.low} low, ${c.out} out of stock` : `All categories, ${n} products`)
                     }
                   >
                     {!!alert && <View style={[styles.dot, { backgroundColor: alert.solid }]} />}
                     <Text style={[styles.chipText, active && styles.chipTextActive]} numberOfLines={1}>
-                      {c.name ?? 'All categories'}
+                      {rawText(c.name) ?? 'All categories'}
                     </Text>
                     <Text style={[styles.chipCount, active && styles.chipCountActive]}>{n}</Text>
                   </Pressable>
@@ -405,7 +402,7 @@ export default function VendorStock() {
               {category ? ` in ${category}` : ''}
             </Text>
             {(!!category || status !== 'in_stock' || !!query) && (
-              <Pressable onPress={clearFilters} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear search and filters">
+              <Pressable onPress={clearFilters} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Clear search and filters")}>
                 <Text style={styles.clearText}>Clear filters</Text>
               </Pressable>
             )}
@@ -417,7 +414,7 @@ export default function VendorStock() {
               onPress={() => setStatus('out')}
               style={({ pressed }) => [styles.hiddenNote, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel={`${outTotal} products at 0 stock are hidden from this list and from builders. Show them`}
+              accessibilityLabel={tr(`${outTotal} products at 0 stock are hidden from this list and from builders. Show them`)}
             >
               <Ionicons name="eye-off-outline" size={16} color={Colors.textSecondary} />
               <Text style={styles.hiddenNoteText}>
@@ -448,12 +445,12 @@ export default function VendorStock() {
         onPress={() => router.push(vendorProductHref(item._id))}
         style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
         accessibilityRole="button"
-        accessibilityLabel={`${item.name}. ${formatQty(item.qtyFree)} ${item.unit} available. Opens details`}
+        accessibilityLabel={tr(`${item.name}. ${formatQty(item.qtyFree)} ${item.unit} available. Opens details`)}
       >
         <View style={styles.rowTop}>
           <View style={styles.rowMain}>
             <Text style={styles.rowName} numberOfLines={2}>
-              {item.name}
+              {rawText(item.name)}
             </Text>
             {!!sub && (
               <Text style={styles.rowSub} numberOfLines={1}>
@@ -483,7 +480,7 @@ export default function VendorStock() {
               onPress={() => setSheet({ product: item, mode: 'remove' })}
               style={({ pressed }) => [styles.stepper, pressed && styles.stepperPressed]}
               accessibilityRole="button"
-              accessibilityLabel={`Remove stock of ${item.name}`}
+              accessibilityLabel={tr(`Remove stock of ${item.name}`)}
               hitSlop={4}
             >
               <Ionicons name="remove" size={20} color={Colors.primaryText} />
@@ -492,7 +489,7 @@ export default function VendorStock() {
               onPress={() => setSheet({ product: item, mode: 'add' })}
               style={({ pressed }) => [styles.stepper, styles.stepperAdd, pressed && styles.stepperAddPressed]}
               accessibilityRole="button"
-              accessibilityLabel={`Add stock of ${item.name}`}
+              accessibilityLabel={tr(`Add stock of ${item.name}`)}
               hitSlop={4}
             >
               <Ionicons name="add" size={20} color={Colors.onPrimary} />
@@ -638,7 +635,7 @@ function AddMenu({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={styles.menuWrap}>
-        <Pressable style={styles.menuScrim} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
+        <Pressable style={styles.menuScrim} onPress={onClose} accessibilityLabel={tr("Close")} accessibilityRole="button" />
         <View style={[styles.menu, { paddingBottom: insets.bottom + Spacing.md }]}>
           <View style={styles.handle} />
           <Text style={styles.menuTitle}>Add products</Text>
@@ -648,7 +645,7 @@ function AddMenu({
               onPress={item.onPress}
               style={({ pressed }) => [styles.menuItem, pressed && styles.rowPressed]}
               accessibilityRole="button"
-              accessibilityLabel={`${item.title}. ${item.text}`}
+              accessibilityLabel={tr(`${item.title}. ${item.text}`)}
             >
               <View style={styles.menuIcon}>
                 <Ionicons name={item.icon} size={22} color={Colors.primaryText} />

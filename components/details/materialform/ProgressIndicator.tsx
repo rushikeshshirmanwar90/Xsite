@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
+import { Text } from '@/i18n/native';
+import { StyleSheet, TextStyle, View, ViewStyle } from 'react-native';
 import { Colors, themed } from '@/constants/theme';
 
 interface ProgressIndicatorProps {

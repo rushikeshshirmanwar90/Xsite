@@ -3,7 +3,8 @@ import { relativeTime } from '@/services/customerService'
 import type { CustomerStage, PhaseStatus } from '@/types/customer'
 import { Ionicons } from '@expo/vector-icons'
 import React, { useState } from 'react'
-import { LayoutAnimation, Platform, Pressable, StyleSheet, Text, UIManager, View } from 'react-native'
+import { rawText, Text, tr } from '@/i18n/native';
+import { LayoutAnimation, Platform, Pressable, StyleSheet, UIManager, View } from 'react-native'
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true)
@@ -83,10 +84,10 @@ const StageRow = ({
           style={({ pressed }) => [styles.stageHeader, pressed && { opacity: 0.7 }]}
           accessibilityRole={hasPhases ? 'button' : 'text'}
           accessibilityState={hasPhases ? { expanded } : undefined}
-          accessibilityLabel={`${stage.name}, ${look.label}, ${stage.progress} percent${
+          accessibilityLabel={tr(`${stage.name}, ${look.label}, ${stage.progress} percent${
             stage.currentPhase ? `, now ${stage.currentPhase}` : ''
-          }`}
-          accessibilityHint={hasPhases ? (expanded ? 'Hides the work steps' : 'Shows the work steps') : undefined}
+          }`)}
+          accessibilityHint={tr(hasPhases ? (expanded ? 'Hides the work steps' : 'Shows the work steps') : undefined)}
         >
           <View style={styles.stageTitleRow}>
             <Text style={styles.stageName} numberOfLines={2}>{stage.name}</Text>
@@ -118,10 +119,10 @@ const StageRow = ({
                   key={`${p.order}-${p.name}-${i}`}
                   style={[styles.phase, i > 0 && styles.phaseDivider]}
                   accessible
-                  accessibilityLabel={`${p.name}, ${pl.label}, ${p.progress} percent`}
+                  accessibilityLabel={tr(`${p.name}, ${pl.label}, ${p.progress} percent`)}
                 >
                   <View style={styles.phaseTop}>
-                    <Text style={styles.phaseName} numberOfLines={2}>{p.name}</Text>
+                    <Text style={styles.phaseName} numberOfLines={2}>{rawText(p.name)}</Text>
                     <Text style={styles.phasePct}>{p.progress}%</Text>
                   </View>
                   <Bar value={p.progress} color={pl.bar} height={4} />

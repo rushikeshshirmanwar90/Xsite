@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Alert, Text, toast, tr } from '@/i18n/native';
 import {
-  Alert,
   Animated,
   Dimensions,
   Easing,
@@ -9,16 +9,14 @@ import {
   PanResponder,
   Platform,
   StyleSheet,
-  Text,
   TextStyle,
   TouchableOpacity,
   View,
-  ViewStyle
+  ViewStyle,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 import AddMaterialsStep from './AddMaterialsStep';
 import MaterialPhotoStep from './MaterialPhotoStep';
 import { MATERIAL_TEMPLATES } from './constants';
@@ -1262,9 +1260,9 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                       }
                     ]}
                   >
-                    {swipeProgress > 0.7 ? 'Release to Submit!' : 
+                    {tr(swipeProgress > 0.7 ? 'Release to Submit!' : 
                      swipeProgress > 0.3 ? 'Keep Swiping...' : 
-                     'Swipe to Add Materials'}
+                     'Swipe to Add Materials')}
                   </Animated.Text>
                 </View>
 
@@ -1392,7 +1390,7 @@ const MaterialFormModal: React.FC<MaterialFormModalProps> = ({
                         }
                       ]}
                     >
-                      Swipe to Add Materials
+                      {tr('Swipe to Add Materials')}
                     </Animated.Text>
                   </View>
                 </View>

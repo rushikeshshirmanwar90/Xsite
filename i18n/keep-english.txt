@@ -1,0 +1,60 @@
+ID: {0}
+Push Token:
+{0}, {1} PDF
+PDF
+Debug Client Fetch
+Client ID: {0} Check console for detailed logs.
+Retry Fetch
+Client {0}1
+Client {0}1{1}
+SMS
+98XXXXXXXX
+A symbol: @ $ ! % * ? &
+EX
+Exponentor
+{0} {1} × {2} + {3}% GST
+UPI
+YYYY-MM-DD
+Xsite
+No materials have been used, no equipment costs incurred, and no labor costs recorded in this section yet. Check the console logs for detailed debugging information about why expenses might not be showing.
+Debug Info: Section ID: {0} Section Name: {1} Mini-Sections: {2} Equipment: {3} Building Labor: {4} Total Expense: ₹{5} ⚠️ This section has no expenses. Materials/labor may be assigned to different sections. Check console for section ID mismatch details.
+Debug Info: Sections: {0} Materials Imported: ₹{1} Materials Used: ₹{2} Materials Available (Remaining): ₹{3} Labor: ₹{4} Equipment: ₹{5} Total Expenses: ₹{6}{7}{8}{9} Sections with expenses: {10}
+Core infrastructure development
+User interface redesign
+Backend optimization
+OPC 53 Grade cement for foundation concrete
+Fe 500 grade steel rods for reinforcement
+River sand for concrete mixing
+Foundation waterproofing treatment
+{0}updated {1}
+xsite v{0}
+Parameter validation failed: {0}
+Both batch and single material APIs failed. Please try again.
+Failed to show delete confirmation
+ProjectId: {0} | SectionId: {1}
+ProjectId: {0} | SectionId: Missing
+ProjectId: Missing | SectionId: {0}
+ProjectId: Missing | SectionId: Missing
+{0} laborers{1}
+{0} unit{1}
+Pending invoice #INV-4092 for 200 bags Ambuja Cement and 2 Tons TMT Bars.
+JCB Digger rental for 3 full shifts including fuel surcharge.
+UPI {0}
+WhatsApp
+Excel
+GST
+GSTIN
+27ABCDE1234F1Z5
+UPI ID
+GST %
+{0} km
+shopname@okhdfcbank
+IFSC
+HDFC0001234
+saria, sariya
+otp
+Shree Cement Traders
+Ravi Patil
+Plot 12, MIDC Road
+Nanded
+15 km

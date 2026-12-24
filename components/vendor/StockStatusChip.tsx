@@ -2,7 +2,8 @@ import { Colors, Radius, Type, themed } from '@/constants/theme'
 import type { StockStatus } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Text } from '@/i18n/native';
+import { StyleSheet, View } from 'react-native'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 

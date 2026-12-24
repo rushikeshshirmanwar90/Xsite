@@ -5,7 +5,8 @@ import { customerErrorMessage, getMyUpdates } from '@/services/customerService'
 import type { CustomerUpdate } from '@/types/customer'
 import { Ionicons } from '@expo/vector-icons'
 import React, { useEffect, useState } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Text, tr } from '@/i18n/native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 
@@ -77,13 +78,13 @@ const UpdatesSection = ({
           }}
           style={styles.retryBtn}
           accessibilityRole="button"
-          accessibilityLabel="Try loading the updates again"
+          accessibilityLabel={tr("Try loading the updates again")}
         >
           <Text style={styles.retryText}>Retry</Text>
         </Pressable>
       </View>
     ) : (
-      <ActivityIndicator style={{ marginVertical: Spacing.lg }} color={Colors.primaryText} accessibilityLabel="Loading updates" />
+      <ActivityIndicator style={{ marginVertical: Spacing.lg }} color={Colors.primaryText} accessibilityLabel={tr("Loading updates")} />
     )
   }
 

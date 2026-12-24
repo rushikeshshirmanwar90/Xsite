@@ -1,10 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import { rawText, Text } from '@/i18n/native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { UnifiedActivity } from '../hooks/useUnifiedActivities';
 import { Colors, themed } from '@/constants/theme';
@@ -143,7 +139,7 @@ const UnifiedActivityCard: React.FC<UnifiedActivityCardProps> = ({
           <View style={styles.locationContainer}>
             <Ionicons name="location-outline" size={14} color={Colors.textSecondary} />
             <Text style={styles.locationText} numberOfLines={1}>
-              {activity.projectName}
+              {rawText(activity.projectName)}
               {activity.sectionName && ` → ${activity.sectionName}`}
               {activity.miniSectionName && ` → ${activity.miniSectionName}`}
             </Text>

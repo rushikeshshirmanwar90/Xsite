@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
+import { Text } from '@/i18n/native';
+import { View, StyleSheet, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLicenseCheck } from '@/hooks/useLicenseCheck';
 import { useAuth } from '@/contexts/AuthContext';

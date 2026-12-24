@@ -3,11 +3,11 @@ import { Project } from '@/types/project';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, Pressable, View, Alert, Modal, FlatList } from 'react-native';
+import { Alert, rawText, Text, toast, tr } from '@/i18n/native';
+import { StyleSheet, Pressable, View, Modal, FlatList } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import apiClient from '@/utils/axiosConfig';
-import { toast } from 'sonner-native';
 import { PROJECT_STATUS_LABEL, projectStatus } from '@/utils/projectStatus';
 
 // Photo area width : height
@@ -268,8 +268,8 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onViewDetails, userT
                 onPress={handleOpen}
                 onLayout={(e) => setCardWidth(e.nativeEvent.layout.width)}
                 accessibilityRole="button"
-                accessibilityLabel={`${project.name}${project.address ? `, ${project.address}` : ''}, ${statusLabel}, ${compactCurrency(totalExpenses)} spent, ${percentLabel} of budget`}
-                accessibilityHint={isBlocked ? 'Shows why this project is blocked' : 'Opens the project'}
+                accessibilityLabel={tr(`${project.name}${project.address ? `, ${project.address}` : ''}, ${statusLabel}, ${compactCurrency(totalExpenses)} spent, ${percentLabel} of budget`)}
+                accessibilityHint={tr(isBlocked ? 'Shows why this project is blocked' : 'Opens the project')}
             >
                 <View style={styles.media}>
                     {photos.length > 0 && cardWidth > 0 ? (
@@ -312,7 +312,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onViewDetails, userT
                             <Text style={styles.statusChipText} numberOfLines={1}>{statusLabel}</Text>
                         </View>
                         {projectPinned && userType === 'admin' && (
-                            <View style={[styles.statusChip, styles.pinChip]} accessibilityLabel="Pinned">
+                            <View style={[styles.statusChip, styles.pinChip]} accessibilityLabel={tr("Pinned")}>
                                 <Ionicons name="bookmark" size={12} color="#FFFFFF" />
                             </View>
                         )}
@@ -324,11 +324,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onViewDetails, userT
                 <View style={styles.body}>
                     <View style={styles.titleRow}>
                         <View style={styles.titleBlock}>
-                            <Text style={styles.title} numberOfLines={2}>{project.name}</Text>
+                            <Text style={styles.title} numberOfLines={2}>{rawText(project.name)}</Text>
                             {!!project.address && (
                                 <View style={styles.metaLine}>
                                     <Ionicons name="location-outline" size={16} color={Colors.textSecondary} />
-                                    <Text style={styles.metaText} numberOfLines={1}>{project.address}</Text>
+                                    <Text style={styles.metaText} numberOfLines={1}>{rawText(project.address)}</Text>
                                 </View>
                             )}
                         </View>
@@ -395,7 +395,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onViewDetails, userT
                     onPress={() => setShowOptionsMenu(true)}
                     hitSlop={6}
                     accessibilityRole="button"
-                    accessibilityLabel={`More actions for ${project.name}`}
+                    accessibilityLabel={tr(`More actions for ${project.name}`)}
                 >
                     <Ionicons name="ellipsis-horizontal" size={18} color="#14202E" />
                 </Pressable>
@@ -413,11 +413,11 @@ const ProjectCard: React.FC<ProjectCardProps> = ({ project, onViewDetails, userT
                     <Pressable
                         style={styles.optionsOverlay}
                         onPress={() => setShowOptionsMenu(false)}
-                        accessibilityLabel="Close actions"
+                        accessibilityLabel={tr("Close actions")}
                     >
                         <Pressable style={[styles.optionsSheet, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
                             <View style={styles.sheetGrabber} />
-                            <Text style={styles.sheetTitle} numberOfLines={1}>{project.name}</Text>
+                            <Text style={styles.sheetTitle} numberOfLines={1}>{rawText(project.name)}</Text>
 
                             <View style={styles.sheetGroup}>
                                 <Pressable

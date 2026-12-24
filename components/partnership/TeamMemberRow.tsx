@@ -2,7 +2,8 @@ import { Colors, themed } from '@/constants/theme';
 import { TeamMember, teamMemberName } from '@/functions/partnership';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { rawText, Text, tr } from '@/i18n/native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { partnerInitials } from './partnerStyle';
 
 // One selectable person from the business's team, for choosing partners
@@ -36,13 +37,13 @@ const TeamMemberRow: React.FC<TeamMemberRowProps> = ({ member, selected, mode, c
             style={({ pressed }) => [styles.row, showDivider && styles.rowDivider, pressed && styles.rowPressed]}
             accessibilityRole={mode === 'checkbox' ? 'checkbox' : 'radio'}
             accessibilityState={{ checked: selected }}
-            accessibilityLabel={[name, detail].filter(Boolean).join(', ')}
+            accessibilityLabel={tr([name, detail].filter(Boolean).join(', '))}
         >
             <View style={[styles.avatar, { backgroundColor: color }]}>
                 <Text style={styles.avatarText} allowFontScaling={false}>{partnerInitials(name)}</Text>
             </View>
             <View style={styles.text}>
-                <Text style={styles.name} numberOfLines={1}>{name}</Text>
+                <Text style={styles.name} numberOfLines={1}>{rawText(name)}</Text>
                 {detail ? <Text style={styles.detail} numberOfLines={1}>{detail}</Text> : null}
             </View>
             <Ionicons name={icon} size={22} color={selected ? Colors.primaryText : Colors.textSecondary} />

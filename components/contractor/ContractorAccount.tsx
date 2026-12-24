@@ -11,8 +11,8 @@ import { contractorPaymentBody, type SheetInput } from '@/utils/recordPayment';
 import { PAYMENT_UNKNOWN_MESSAGE, isNoAnswer, serverMessage } from '@/utils/serverMessage';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { toast } from 'sonner-native';
+import { Alert, rawText, Text, TextInput, toast, tr, typedText } from '@/i18n/native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 // The contractor's account (payments plan, Steps 17 and 18, Screen 3): why an amount is due, the works
 // with their rates and progress, the work bills and the payments. The owner (or a partner) approves
@@ -150,7 +150,7 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
             <View style={[side, { gap: 12 }]}>
             {/* Compact summary: the figures that matter in three rows; the breakdown opens on request */}
             <View style={styles.summary}>
-                <View style={styles.summaryRow} accessible accessibilityLabel={`Due now ${moneyText(s.dueNow) || '₹0'}, paid ${moneyText(s.paid) || '₹0'}, approved ${moneyText(s.approved) || '₹0'}`}>
+                <View style={styles.summaryRow} accessible accessibilityLabel={tr(`Due now ${moneyText(s.dueNow) || '₹0'}, paid ${moneyText(s.paid) || '₹0'}, approved ${moneyText(s.approved) || '₹0'}`)}>
                     <View style={{ flex: 1.3 }}>
                         <Text style={styles.statLabel}>Due now</Text>
                         <Text style={[styles.statDue, s.dueNow === 0 && { color: Colors.successText }]} numberOfLines={1} adjustsFontSizeToFit>{moneyText(s.dueNow) || '₹0'}</Text>
@@ -164,10 +164,10 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
                         <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{moneyText(s.approved) || '₹0'}</Text>
                     </View>
                 </View>
-                <View style={styles.track} accessibilityRole="progressbar" accessibilityLabel="Work approved out of the contract" accessibilityValue={{ min: 0, max: 100, now: done }}>
+                <View style={styles.track} accessibilityRole="progressbar" accessibilityLabel={tr("Work approved out of the contract")} accessibilityValue={{ min: 0, max: 100, now: done }}>
                     <View style={[styles.fill, { width: `${done}%` }]} />
                 </View>
-                <TouchableOpacity style={styles.detailsToggle} onPress={() => setDetails(!details)} accessibilityRole="button" accessibilityState={{ expanded: details }} accessibilityLabel="Show how the due amount is worked out">
+                <TouchableOpacity style={styles.detailsToggle} onPress={() => setDetails(!details)} accessibilityRole="button" accessibilityState={{ expanded: details }} accessibilityLabel={tr("Show how the due amount is worked out")}>
                     <Text style={[styles.muted, { flex: 1 }]} numberOfLines={1}>{completed ? 'Completed  |  ' : ''}{done}% of {moneyText(s.contract) || '₹0'} approved</Text>
                     <Text style={styles.link}>{details ? 'Hide' : 'Details'}</Text>
                     <Ionicons name={details ? 'chevron-up' : 'chevron-down'} size={14} color={Colors.primaryText} />
@@ -236,7 +236,7 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
                     {s.works.filter((w) => w.isActive).map((w, n) => (
                         <View key={w.id} style={[styles.item, n > 0 && styles.divider]}>
                             <View style={styles.line}>
-                                <Text style={[styles.bold, { flex: 1 }]} numberOfLines={1}>{w.name}</Text>
+                                <Text style={[styles.bold, { flex: 1 }]} numberOfLines={1}>{rawText(w.name)}</Text>
                                 <Text style={styles.lineValue}>{moneyText(w.amount)}</Text>
                             </View>
                             <View style={styles.line}>
@@ -253,7 +253,7 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
                                 </Text>
                             )}
                             {owner && !completed && (
-                                <TouchableOpacity style={styles.rowLink} onPress={() => setChanging(w)} hitSlop={{ top: 6, bottom: 6 }} accessibilityRole="button" accessibilityLabel={`Change ${w.name}`}><Text style={styles.link}>Change rate or quantity</Text></TouchableOpacity>
+                                <TouchableOpacity style={styles.rowLink} onPress={() => setChanging(w)} hitSlop={{ top: 6, bottom: 6 }} accessibilityRole="button" accessibilityLabel={tr(`Change ${w.name}`)}><Text style={styles.link}>Change rate or quantity</Text></TouchableOpacity>
                             )}
                         </View>
                     ))}
@@ -287,17 +287,17 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
                                 </View>
                                 {b.items.map((i, k) => (
                                     <Text key={k} style={styles.muted}>
-                                        {i.name}: {moneyText(i.amount)}{i.unit === 'fixed' ? '' : ` (${qty(i.qty ?? 0)} ${i.unit})`}
+                                        {rawText(i.name)}: {moneyText(i.amount)}{i.unit === 'fixed' ? '' : ` (${qty(i.qty ?? 0)} ${i.unit})`}
                                         {i.sentAmount !== undefined && i.sentAmount !== i.amount ? `, sent ${moneyText(i.sentAmount)}` : ''}
                                     </Text>
                                 ))}
                                 {b.sentTotal !== undefined && b.sentTotal !== b.total && b.status !== 'submitted' && b.status !== 'rejected' && (
                                     <Text style={styles.muted}>Sent {moneyText(b.sentTotal)}, approved {moneyText(b.total)}</Text>
                                 )}
-                                {!!b.note && <Text style={styles.muted}>{b.note}</Text>}
+                                {!!b.note && <Text style={styles.muted}>{rawText(b.note)}</Text>}
                                 {b.status === 'rejected' && !!b.rejectReason && <Text style={styles.error}>Rejected: {b.rejectReason}</Text>}
                                 {owner && b.status === 'submitted' && (
-                                    <TouchableOpacity style={[styles.secondary, { flex: 0, marginTop: 6 }]} onPress={() => setAnswering(b)} accessibilityRole="button" accessibilityLabel="Approve or reject this bill">
+                                    <TouchableOpacity style={[styles.secondary, { flex: 0, marginTop: 6 }]} onPress={() => setAnswering(b)} accessibilityRole="button" accessibilityLabel={tr("Approve or reject this bill")}>
                                         <Text style={styles.secondaryText}>Approve or reject</Text>
                                     </TouchableOpacity>
                                 )}
@@ -338,7 +338,7 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
                 <RecordPaymentSheet
                     visible={paying}
                     payeeName={contractorName}
-                    subtitle={siteName}
+                    subtitle={typedText(siteName)}
                     duePaise={s.dueNow}
                     projectId={projectId}
                     allowAboveDue={paymentType === 'advance'}
@@ -409,26 +409,26 @@ const AnswerBillDialog: React.FC<{ bill: WorkBill; contractId: string; works: Co
             <View style={styles.sheet}>
                 <View style={styles.line}>
                     <Text style={styles.title}>Work bill {moneyText(bill.total)}</Text>
-                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close"><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
+                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close")}><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
                 </View>
                 <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
                     <Text style={styles.muted}>Check the work. You can correct the amount; both numbers are kept.</Text>
                     {bill.items.map((i) => (
                         <View key={String(i.workItemId)} style={styles.work}>
-                            <Text style={styles.bold}>{i.name}</Text>
+                            <Text style={styles.bold}>{rawText(i.name)}</Text>
                             <Text style={styles.muted}>Sent {moneyText(i.amount)}{i.unit === 'fixed' ? '' : ` (${qty(i.qty ?? 0)} ${i.unit})`}</Text>
                             <TextInput
                                 style={styles.input}
                                 value={typed[String(i.workItemId)]}
                                 onChangeText={(t) => setTyped((p) => ({ ...p, [String(i.workItemId)]: t.replace(/[^0-9.,]/g, '') }))}
                                 keyboardType="decimal-pad"
-                                accessibilityLabel={`Approved amount in rupees for ${i.name}`}
+                                accessibilityLabel={tr(`Approved amount in rupees for ${i.name}`)}
                             />
                         </View>
                     ))}
-                    <TextInput style={styles.input} value={planReason} onChangeText={setPlanReason} placeholder="Only if above the plan: why" placeholderTextColor={Colors.textTertiary} accessibilityLabel="Reason for going above the plan" />
+                    <TextInput style={styles.input} value={planReason} onChangeText={setPlanReason} placeholder="Only if above the plan: why" placeholderTextColor={Colors.textTertiary} accessibilityLabel={tr("Reason for going above the plan")} />
                     <TouchableOpacity style={[styles.primary, busy && { opacity: 0.6 }]} onPress={() => act('approve')} disabled={busy} accessibilityRole="button"><Text style={styles.primaryText}>Approve</Text></TouchableOpacity>
-                    <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder="To reject: why" placeholderTextColor={Colors.textTertiary} accessibilityLabel="Reason for rejecting" />
+                    <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder="To reject: why" placeholderTextColor={Colors.textTertiary} accessibilityLabel={tr("Reason for rejecting")} />
                     <TouchableOpacity style={[styles.secondary, busy && { opacity: 0.6 }]} onPress={() => act('reject')} disabled={busy} accessibilityRole="button"><Text style={styles.secondaryText}>Reject</Text></TouchableOpacity>
                     {!!error && <Text style={styles.error}>{error}</Text>}
                 </ScrollView>
@@ -479,11 +479,11 @@ const ChangeWorkDialog: React.FC<{ target: ContractSummary['works'][number] | 'n
             <View style={styles.sheet}>
                 <View style={styles.line}>
                     <Text style={styles.title}>{fresh ? 'Add work' : `Change ${w!.name}`}</Text>
-                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close"><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
+                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close")}><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
                 </View>
                 {fresh && (
                     <>
-                        <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Work, e.g. Painting" placeholderTextColor={Colors.textTertiary} accessibilityLabel="Work name" />
+                        <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Work, e.g. Painting" placeholderTextColor={Colors.textTertiary} accessibilityLabel={tr("Work name")} />
                         <View style={styles.chips}>
                             {UNITS.map((u) => (
                                 <TouchableOpacity key={u.key} style={[styles.chip, unit === u.key && styles.chipActive]} onPress={() => setUnit(u.key)} accessibilityRole="radio" accessibilityState={{ checked: unit === u.key }}>
@@ -493,9 +493,9 @@ const ChangeWorkDialog: React.FC<{ target: ContractSummary['works'][number] | 'n
                         </View>
                     </>
                 )}
-                {!fixed && <TextInput style={styles.input} value={qtyText} onChangeText={(t) => setQtyText(t.replace(/[^0-9.,]/g, ''))} keyboardType="decimal-pad" placeholder="Planned quantity" placeholderTextColor={Colors.textTertiary} accessibilityLabel="Planned quantity" />}
-                <TextInput style={styles.input} value={rateText} onChangeText={(t) => setRateText(t.replace(/[^0-9.,]/g, ''))} keyboardType="decimal-pad" placeholder={fixed ? 'Amount (₹)' : 'Rate (₹ per unit)'} placeholderTextColor={Colors.textTertiary} accessibilityLabel={fixed ? 'Amount in rupees' : 'Rate in rupees'} />
-                <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder="Why (needed after the first bill)" placeholderTextColor={Colors.textTertiary} accessibilityLabel="Reason" />
+                {!fixed && <TextInput style={styles.input} value={qtyText} onChangeText={(t) => setQtyText(t.replace(/[^0-9.,]/g, ''))} keyboardType="decimal-pad" placeholder="Planned quantity" placeholderTextColor={Colors.textTertiary} accessibilityLabel={tr("Planned quantity")} />}
+                <TextInput style={styles.input} value={rateText} onChangeText={(t) => setRateText(t.replace(/[^0-9.,]/g, ''))} keyboardType="decimal-pad" placeholder={fixed ? 'Amount (₹)' : 'Rate (₹ per unit)'} placeholderTextColor={Colors.textTertiary} accessibilityLabel={tr(fixed ? 'Amount in rupees' : 'Rate in rupees')} />
+                <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder="Why (needed after the first bill)" placeholderTextColor={Colors.textTertiary} accessibilityLabel={tr("Reason")} />
                 <Text style={styles.muted}>Bills already sent keep the old rate.</Text>
                 {!!error && <Text style={styles.error}>{error}</Text>}
                 <TouchableOpacity style={[styles.primary, busy && { opacity: 0.6 }]} onPress={save} disabled={busy} accessibilityRole="button"><Text style={styles.primaryText}>Save</Text></TouchableOpacity>
@@ -538,13 +538,13 @@ const SettleDialog: React.FC<{ contractId: string; summary: ContractSummary; onC
             <View style={styles.sheet}>
                 <View style={styles.line}>
                     <Text style={styles.title}>Final settlement</Text>
-                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close"><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
+                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close")}><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
                 </View>
                 <Text style={styles.muted}>1. Give back the security money{summary.held > 0 ? ` (${moneyText(summary.held)})` : ''}.</Text>
                 <TouchableOpacity style={[styles.secondary, busy && { opacity: 0.6 }]} onPress={() => run({ action: 'release' })} disabled={busy} accessibilityRole="button"><Text style={styles.secondaryText}>Give back security money</Text></TouchableOpacity>
                 <Text style={styles.muted}>2. Pay what is due ({moneyText(summary.dueNow + summary.held) || '₹0'} with the security money). Work not billed is closed: it is not owed.</Text>
                 <Text style={styles.muted}>3. Complete. To close a balance without paying it, give a reason (owner or admin).</Text>
-                <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder="Reason, only to close a balance" placeholderTextColor={Colors.textTertiary} accessibilityLabel="Reason to close a balance" />
+                <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder="Reason, only to close a balance" placeholderTextColor={Colors.textTertiary} accessibilityLabel={tr("Reason to close a balance")} />
                 <TouchableOpacity style={[styles.primary, busy && { opacity: 0.6 }]} onPress={() => run({ action: 'complete', closeReason: reason.trim() || undefined })} disabled={busy} accessibilityRole="button"><Text style={styles.primaryText}>Complete the contract</Text></TouchableOpacity>
                 {!!message && <Text style={styles.muted}>{message}</Text>}
             </View>

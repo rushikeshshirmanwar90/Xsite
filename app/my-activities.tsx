@@ -5,14 +5,14 @@ import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { rawText, Text } from '@/i18n/native';
 import {
     RefreshControl,
     ScrollView,
     StatusBar,
     StyleSheet,
-    Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, themed } from '@/constants/theme';
@@ -278,7 +278,7 @@ const MyActivitiesScreen: React.FC = () => {
                         {getUserDisplayName()}
                     </Text>
                     {user.role && <Text style={styles.userRole}>{user.role}</Text>}
-                    {user.email && <Text style={styles.userEmail}>{user.email}</Text>}
+                    {user.email && <Text style={styles.userEmail}>{rawText(user.email)}</Text>}
                 </View>
                 <View style={styles.activityCount}>
                     <Text style={styles.activityCountNumber}>{activities.length}</Text>
@@ -376,7 +376,7 @@ const MyActivitiesScreen: React.FC = () => {
                                                 
                                                 {activity.projectName && (
                                                     <Text style={styles.projectName}>
-                                                        📁 {activity.projectName}
+                                                        📁 {rawText(activity.projectName)}
                                                     </Text>
                                                 )}
                                             </View>

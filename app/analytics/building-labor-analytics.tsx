@@ -6,14 +6,14 @@ import { formatCurrency } from '@/utils/analytics';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { rawText, Text } from '@/i18n/native';
 import {
     ActivityIndicator,
     Animated,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, themed } from '@/constants/theme';
@@ -172,9 +172,9 @@ const BuildingLaborAnalytics: React.FC = () => {
 
         {/* Breadcrumb */}
         <View style={styles.breadcrumb}>
-          <Text style={styles.breadcrumbText}>{projectName}</Text>
+          <Text style={styles.breadcrumbText}>{rawText(projectName)}</Text>
           <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
-          <Text style={styles.breadcrumbText}>{sectionName}</Text>
+          <Text style={styles.breadcrumbText}>{rawText(sectionName)}</Text>
           <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
           <Text style={styles.breadcrumbText}>General Building Labor</Text>
         </View>
@@ -269,7 +269,7 @@ const BuildingLaborAnalytics: React.FC = () => {
                   {labor.notes && (
                     <View style={styles.notesContainer}>
                       <Text style={styles.notesLabel}>Notes:</Text>
-                      <Text style={styles.notesText}>{labor.notes}</Text>
+                      <Text style={styles.notesText}>{rawText(labor.notes)}</Text>
                     </View>
                   )}
 

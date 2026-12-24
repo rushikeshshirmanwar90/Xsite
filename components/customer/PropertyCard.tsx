@@ -4,7 +4,8 @@ import type { OwnedProperty } from '@/types/customer'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { rawText, Text, tr } from '@/i18n/native';
+import { Pressable, StyleSheet, View } from 'react-native'
 import ProgressRing from './ProgressRing'
 
 type Tone = { label: string; fg: string; bg: string; icon: keyof typeof Ionicons.glyphMap }
@@ -38,10 +39,10 @@ const PropertyCard = ({ property, onPress }: { property: OwnedProperty; onPress:
       android_ripple={{ color: Colors.primaryLight }}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       accessibilityRole="button"
-      accessibilityLabel={`${title}, ${property.project.name}. ${tone.label}${
+      accessibilityLabel={tr(`${title}, ${property.project.name}. ${tone.label}${
         progress.overallProgress != null ? `, ${progress.overallProgress} percent` : ''
-      }${stages ? `. ${stages}` : ''}`}
-      accessibilityHint="Opens construction progress and updates"
+      }${stages ? `. ${stages}` : ''}`)}
+      accessibilityHint={tr("Opens construction progress and updates")}
     >
       <View style={styles.coverWrap}>
         {cover ? (
@@ -49,7 +50,7 @@ const PropertyCard = ({ property, onPress }: { property: OwnedProperty; onPress:
         ) : (
           <View style={[styles.cover, styles.coverPlaceholder]}>
             <Ionicons name={property.kind === 'flat' ? 'business-outline' : 'home-outline'} size={40} color={Colors.primaryText} />
-            <Text style={styles.placeholderText} numberOfLines={1}>{property.project.name}</Text>
+            <Text style={styles.placeholderText} numberOfLines={1}>{rawText(property.project.name)}</Text>
           </View>
         )}
         <View style={styles.chipRow} pointerEvents="none">
@@ -62,7 +63,7 @@ const PropertyCard = ({ property, onPress }: { property: OwnedProperty; onPress:
 
       <View style={styles.body}>
         <View style={styles.textCol}>
-          <Text style={styles.project} numberOfLines={1}>{property.project.name}</Text>
+          <Text style={styles.project} numberOfLines={1}>{rawText(property.project.name)}</Text>
           <Text style={styles.title} numberOfLines={1}>{title}</Text>
           <Text style={styles.subtitle} numberOfLines={2}>{propertySubtitle(property)}</Text>
         </View>

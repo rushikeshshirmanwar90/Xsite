@@ -69,8 +69,15 @@ apiClient.interceptors.request.use(
     if (authToken) {
       config.headers.Authorization = `Bearer ${authToken}`;
     }
-    config.headers['X-App-Version'] = '1.0.0';
-    config.headers['X-Platform'] = 'mobile';
+    if (typeof document === 'undefined') {
+      config.headers['X-App-Version'] = '1.0.0';
+      config.headers['X-Platform'] = 'mobile';
+    } else {
+      // Browsers refuse the whole request if it has a header the API's CORS list doesn't name
+      delete config.headers['Cache-Control'];
+      delete config.headers['Pragma'];
+      delete config.headers['Expires'];
+    }
 
     return config;
   },

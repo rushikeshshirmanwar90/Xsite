@@ -2,12 +2,8 @@
 import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import {
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+import { rawText, Text, tr } from '@/i18n/native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 
 interface Admin {
@@ -38,7 +34,7 @@ const AdminCard: React.FC<AdminCardProps> = ({ admin, onPress }) => {
 
             <View style={styles.info}>
                 <View style={styles.nameRow}>
-                    <Text style={styles.name} numberOfLines={1}>{fullName}</Text>
+                    <Text style={styles.name} numberOfLines={1}>{rawText(fullName)}</Text>
                     <View style={styles.badge}>
                         <Ionicons name="shield-checkmark" size={12} color={Colors.primaryText} />
                         <Text style={styles.badgeText}>Admin</Text>
@@ -50,7 +46,7 @@ const AdminCard: React.FC<AdminCardProps> = ({ admin, onPress }) => {
                 </View>
                 <View style={styles.metaItem}>
                     <Ionicons name="mail-outline" size={13} color={Colors.textSecondary} />
-                    <Text style={styles.metaText} numberOfLines={1}>{admin.email}</Text>
+                    <Text style={styles.metaText} numberOfLines={1}>{rawText(admin.email)}</Text>
                 </View>
             </View>
 
@@ -60,7 +56,7 @@ const AdminCard: React.FC<AdminCardProps> = ({ admin, onPress }) => {
 
     if (!onPress) {
         return (
-            <View style={styles.card} accessible accessibilityLabel={`${fullName}, admin, ${admin.phoneNumber}, ${admin.email}`}>
+            <View style={styles.card} accessible accessibilityLabel={tr(`${fullName}, admin, ${admin.phoneNumber}, ${admin.email}`)}>
                 {content}
             </View>
         );
@@ -72,7 +68,7 @@ const AdminCard: React.FC<AdminCardProps> = ({ admin, onPress }) => {
             onPress={onPress}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel={`${fullName}, admin`}
+            accessibilityLabel={tr(`${fullName}, admin`)}
         >
             {content}
         </TouchableOpacity>

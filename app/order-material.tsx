@@ -26,6 +26,7 @@ import { formatPrice } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { rawText, Text, TextInput, toast, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
   FlatList,
@@ -35,12 +36,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 // Order material for a project (Xsite-Vendor-Plan.md step 21): find products
 // from shops that deliver to the site, compare one item across shops, fill a
@@ -233,14 +231,14 @@ export default function OrderMaterialScreen() {
         title="Order material"
         fallback={'/(tabs)' as Href}
         right={
-          <Pressable onPress={() => router.push(ordersHref(projectId))} hitSlop={8} accessibilityRole="button" accessibilityLabel="My orders">
+          <Pressable onPress={() => router.push(ordersHref(projectId))} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("My orders")}>
             <Ionicons name="receipt-outline" size={24} color={Colors.primaryText} />
           </Pressable>
         }
       />
       <View style={styles.top}>
         <Text style={orderStyles.muted} numberOfLines={1}>
-          {params.projectName ?? site?.name ?? 'Project'}
+          {rawText(params.projectName) ?? rawText(site?.name) ?? 'Project'}
           {site ? (site.pinned ? ' · shops that deliver to the site' : ` · shops in ${site.city ?? 'your city'}`) : ''}
         </Text>
         {site && !site.pinned && (
@@ -257,10 +255,10 @@ export default function OrderMaterialScreen() {
             placeholderTextColor={Colors.textTertiary}
             style={styles.searchInput}
             returnKeyType="search"
-            accessibilityLabel="Search materials"
+            accessibilityLabel={tr("Search materials")}
           />
           {!!query && (
-            <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityLabel="Clear search">
+            <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityLabel={tr("Clear search")}>
               <Ionicons name="close-circle" size={18} color={Colors.textTertiary} />
             </Pressable>
           )}
@@ -278,9 +276,9 @@ export default function OrderMaterialScreen() {
             </Pressable>
           ))}
           {!!shopFilter && tab === 'products' && (
-            <Pressable onPress={() => setShopFilter(null)} style={styles.shopChip} accessibilityRole="button" accessibilityLabel={`Showing ${shopFilter.shopName} only. Tap to show all shops`}>
+            <Pressable onPress={() => setShopFilter(null)} style={styles.shopChip} accessibilityRole="button" accessibilityLabel={tr(`Showing ${shopFilter.shopName} only. Tap to show all shops`)}>
               <Text style={styles.shopChipText} numberOfLines={1}>
-                {shopFilter.shopName}
+                {rawText(shopFilter.shopName)}
               </Text>
               <Ionicons name="close" size={14} color={Colors.onPrimary} />
             </Pressable>
@@ -499,11 +497,11 @@ function ProductCard({
       onPress={onOpen}
       style={({ pressed }) => [styles.card, !!inCart && styles.cardInCart, pressed && styles.pressed]}
       accessibilityRole="button"
-      accessibilityLabel={`${p.name}, ${formatPrice(p.price.withGst)} per ${p.unit}, from ${p.shopName}. ${inCartLabel ? `${inCartLabel} in the cart. Change quantity` : 'See details'}`}
+      accessibilityLabel={tr(`${p.name}, ${formatPrice(p.price.withGst)} per ${p.unit}, from ${p.shopName}. ${inCartLabel ? `${inCartLabel} in the cart. Change quantity` : 'See details'}`)}
     >
       <View style={styles.cardTop}>
         <View style={styles.flex}>
-          <Text style={styles.name}>{p.name}</Text>
+          <Text style={styles.name}>{rawText(p.name)}</Text>
           {!!detail && <Text style={orderStyles.muted}>{detail}</Text>}
         </View>
         <StockStatusChip status={p.availability} compact />
@@ -515,20 +513,20 @@ function ProductCard({
       <View style={styles.shopRow}>
         {p.isFavourite && <Ionicons name="star" size={14} color={Colors.warning} />}
         <Text style={styles.shopName} numberOfLines={1}>
-          {p.shopName}
+          {rawText(p.shopName)}
         </Text>
         {p.ratingCount > 0 && <Text style={orderStyles.muted}>★ {p.ratingAvg.toFixed(1)}</Text>}
         {!!distance && <Text style={orderStyles.muted}>· {distance}</Text>}
       </View>
       <View style={styles.cardButtons}>
         {!!onCompare && (
-          <Pressable onPress={onCompare} style={styles.ghost} accessibilityRole="button" accessibilityLabel={`Compare ${p.name} across shops`}>
+          <Pressable onPress={onCompare} style={styles.ghost} accessibilityRole="button" accessibilityLabel={tr(`Compare ${p.name} across shops`)}>
             <Ionicons name="swap-horizontal" size={16} color={Colors.primaryText} />
             <Text style={styles.ghostText}>Compare</Text>
           </Pressable>
         )}
         {inCartLabel ? (
-          <Pressable onPress={onOpen} style={styles.inCart} accessibilityRole="button" accessibilityLabel={`${inCartLabel} in the cart. Change quantity`}>
+          <Pressable onPress={onOpen} style={styles.inCart} accessibilityRole="button" accessibilityLabel={tr(`${inCartLabel} in the cart. Change quantity`)}>
             <Ionicons name="checkmark-circle" size={16} color={Colors.successText} />
             <Text style={styles.inCartText}>{inCartLabel}</Text>
             <Ionicons name="pencil" size={13} color={Colors.successText} />
@@ -539,7 +537,7 @@ function ProductCard({
             disabled={out}
             style={[styles.add, out && styles.addDone]}
             accessibilityRole="button"
-            accessibilityLabel={out ? `${p.name} is out of stock` : `Add ${p.name}. Choose quantity`}
+            accessibilityLabel={tr(out ? `${p.name} is out of stock` : `Add ${p.name}. Choose quantity`)}
           >
             <Ionicons name={out ? 'close-circle-outline' : 'add'} size={16} color={out ? Colors.textSecondary : Colors.onPrimary} />
             <Text style={[styles.addText, out && styles.addTextDone]}>{out ? 'Out of stock' : 'Add'}</Text>
@@ -563,13 +561,13 @@ function ShopCard({ vendor: v, onPress, onReport }: { vendor: NearbyVendor; onPr
       onPress={onPress}
       style={({ pressed }) => [styles.card, v.connection !== 'connected' && styles.cardMuted, pressed && styles.pressed]}
       accessibilityRole="button"
-      accessibilityLabel={`${v.shopName}. ${v.connection === 'connected' ? 'Show its products' : v.connection === 'requested' ? 'Connection pending, waiting for the shop' : 'Not connected. Send a request to order'}`}
+      accessibilityLabel={tr(`${v.shopName}. ${v.connection === 'connected' ? 'Show its products' : v.connection === 'requested' ? 'Connection pending, waiting for the shop' : 'Not connected. Send a request to order'}`)}
     >
       <View style={styles.cardTop}>
-        <Text style={[styles.name, styles.flex]}>{v.shopName}</Text>
+        <Text style={[styles.name, styles.flex]}>{rawText(v.shopName)}</Text>
         <ConnectionPill connection={v.connection} />
-        {v.isFavourite && <Ionicons name="star" size={16} color={Colors.warning} accessibilityLabel="Favourite" />}
-        <Pressable onPress={onReport} hitSlop={10} accessibilityRole="button" accessibilityLabel={`Report ${v.shopName}`}>
+        {v.isFavourite && <Ionicons name="star" size={16} color={Colors.warning} accessibilityLabel={tr("Favourite")} />}
+        <Pressable onPress={onReport} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr(`Report ${v.shopName}`)}>
           <Ionicons name="flag-outline" size={18} color={Colors.textTertiary} />
         </Pressable>
       </View>
@@ -615,13 +613,13 @@ function CartBar({ count, shopName, total, onPress }: { count: number; shopName:
   const insets = useSafeAreaInsets()
   return (
     <View style={[styles.cartBar, { paddingBottom: insets.bottom + Spacing.sm }]}>
-      <Pressable onPress={onPress} style={({ pressed }) => [styles.cartButton, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={`Review order: ${count} items from ${shopName}, about ${formatPrice(total)}`}>
+      <Pressable onPress={onPress} style={({ pressed }) => [styles.cartButton, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={tr(`Review order: ${count} items from ${shopName}, about ${formatPrice(total)}`)}>
         <View style={styles.flex}>
           <Text style={styles.cartTitle}>
             {count} {count === 1 ? 'item' : 'items'} · {formatPrice(total)}
           </Text>
           <Text style={styles.cartShop} numberOfLines={1}>
-            from {shopName}
+            from {rawText(shopName)}
           </Text>
         </View>
         <Text style={styles.cartTitle}>Review</Text>
@@ -654,9 +652,9 @@ function CompareSheet({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.sheetWrap}>
-        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={tr("Close")} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.md }]}>
-          <Text style={styles.sheetTitle}>{product.name}</Text>
+          <Text style={styles.sheetTitle}>{rawText(product.name)}</Text>
           <Text style={orderStyles.muted}>Price per {product.unit} with GST at shops that deliver here. Cheapest first.</Text>
           {error ? (
             <Text style={orderStyles.error}>{error}</Text>
@@ -667,7 +665,7 @@ function CompareSheet({
               {offers.map((o) => (
                 <View key={o.productId} style={styles.offer}>
                   <View style={styles.flex}>
-                    <Text style={styles.shopName}>{o.shopName}</Text>
+                    <Text style={styles.shopName}>{rawText(o.shopName)}</Text>
                     <Text style={orderStyles.muted}>
                       {[distanceLabel(o.distanceKm), o.deliveryCharge > 0 ? `delivery ${formatPrice(o.deliveryCharge)}` : 'free delivery'].filter(Boolean).join(' · ')}
                     </Text>
@@ -681,7 +679,7 @@ function CompareSheet({
                     disabled={o.availability === 'out'}
                     style={[styles.add, o.availability === 'out' && styles.addDone]}
                     accessibilityRole="button"
-                    accessibilityLabel={`Add from ${o.shopName}`}
+                    accessibilityLabel={tr(`Add from ${o.shopName}`)}
                   >
                     <Ionicons name="add" size={16} color={o.availability === 'out' ? Colors.textSecondary : Colors.onPrimary} />
                   </Pressable>
@@ -746,19 +744,19 @@ function ReviewSheet({
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.safe, { paddingTop: Platform.OS === 'android' ? insets.top : 0 }]}>
         <View style={styles.reviewHead}>
           <Text style={styles.sheetTitle}>Review order</Text>
-          <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close">
+          <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close")}>
             <Ionicons name="close" size={26} color={Colors.textSecondary} />
           </Pressable>
         </View>
         <ScrollView contentContainerStyle={styles.reviewBody} keyboardShouldPersistTaps="handled">
           <Text style={orderStyles.muted}>
-            From {cart.shopName}
+            From {rawText(cart.shopName)}
             {forLabel ? ` · for ${forLabel}` : ''}
           </Text>
           {cart.lines.map((l) => (
             <View key={l.product.productId} style={styles.line}>
               <View style={styles.flex}>
-                <Text style={styles.name}>{l.product.name}</Text>
+                <Text style={styles.name}>{rawText(l.product.name)}</Text>
                 <Text style={orderStyles.muted}>
                   {formatPrice(l.product.price.withGst)} / {l.product.unit} incl. GST
                 </Text>
@@ -774,11 +772,11 @@ function ReviewSheet({
                   keyboardType="decimal-pad"
                   style={styles.qtyInput}
                   maxLength={8}
-                  accessibilityLabel={`Quantity of ${l.product.name} in ${l.product.unit}`}
+                  accessibilityLabel={tr(`Quantity of ${l.product.name} in ${l.product.unit}`)}
                 />
                 <Text style={orderStyles.muted}>{l.product.unit}</Text>
               </View>
-              <Pressable onPress={() => onRemove(l.product.productId)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Remove ${l.product.name}`}>
+              <Pressable onPress={() => onRemove(l.product.productId)} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr(`Remove ${l.product.name}`)}>
                 <Ionicons name="trash-outline" size={20} color={Colors.errorText} />
               </Pressable>
             </View>
@@ -801,7 +799,7 @@ function ReviewSheet({
           </View>
           {short > 0 && (
             <Text style={styles.warn}>
-              {cart.shopName} takes orders from {formatPrice(cart.minOrderValue)}. Add {formatPrice(short)} more.
+              {rawText(cart.shopName)} takes orders from {formatPrice(cart.minOrderValue)}. Add {formatPrice(short)} more.
             </Text>
           )}
 
@@ -825,7 +823,7 @@ function ReviewSheet({
                   onPress={() => setPickingDate(true)}
                   style={[styles.dateChip, custom && styles.dateChipActive]}
                   accessibilityRole="button"
-                  accessibilityLabel={custom ? `Needed by ${requiredBy}. Change date` : 'Pick a date'}
+                  accessibilityLabel={tr(custom ? `Needed by ${requiredBy}. Change date` : 'Pick a date')}
                 >
                   <Text style={[styles.dateText, custom && styles.dateTextActive]}>
                     {custom ? new Date(`${requiredBy}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : 'Pick a date'}
@@ -854,7 +852,7 @@ function ReviewSheet({
             style={[orderStyles.input, styles.noteInput]}
             multiline
             maxLength={500}
-            accessibilityLabel="Note for the shop"
+            accessibilityLabel={tr("Note for the shop")}
           />
           {!!error && <Text style={orderStyles.error}>{error}</Text>}
         </ScrollView>

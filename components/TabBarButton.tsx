@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import React, { useEffect } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, {
@@ -62,7 +63,7 @@ const TabBarButton = ({
                 style={styles.tabBarItem}
             >
                 <Animated.Text style={[{ color: color, fontSize: 12 }, animatedTextStyle]}>
-                    {label}
+                    {tr(label)}
                 </Animated.Text>
             </Pressable>
         );
@@ -80,7 +81,7 @@ const TabBarButton = ({
                 })}
             </Animated.View>
             <Animated.Text style={[{ color: color, fontSize: 12 }, animatedTextStyle]}>
-                {label}
+                {tr(label)}
             </Animated.Text>
         </Pressable>
     );

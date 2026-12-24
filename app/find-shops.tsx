@@ -10,7 +10,8 @@ import { isStaff } from '@/hooks/useUser'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useRouter, type Href } from 'expo-router'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { rawText, Text, TextInput, tr } from '@/i18n/native';
+import { ActivityIndicator, FlatList, Keyboard, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 // Builder: Find a shop (opened from the Vendors tab). Search live shops by name,
@@ -105,7 +106,7 @@ export default function FindShopsScreen() {
             autoCorrect={false}
             returnKeyType="search"
             onSubmitEditing={() => Keyboard.dismiss()}
-            accessibilityLabel="Search shops"
+            accessibilityLabel={tr("Search shops")}
           />
           {searching ? (
             <ActivityIndicator color={Colors.primary} />
@@ -120,7 +121,7 @@ export default function FindShopsScreen() {
                 }}
                 hitSlop={10}
                 accessibilityRole="button"
-                accessibilityLabel="Clear search"
+                accessibilityLabel={tr("Clear search")}
               >
                 <Ionicons name="close-circle" size={20} color={Colors.textTertiary} />
               </Pressable>
@@ -237,8 +238,8 @@ function ShopResult({
         onPress={onOpen}
         style={({ pressed }) => [styles.cardBody, pressed && styles.pressed]}
         accessibilityRole="button"
-        accessibilityLabel={`${s.shopName}. ${address}. ${s.connection === 'connected' ? 'Connected' : s.connection === 'requested' ? 'Connection pending' : ''}`}
-        accessibilityHint="Opens the shop"
+        accessibilityLabel={tr(`${s.shopName}. ${address}. ${s.connection === 'connected' ? 'Connected' : s.connection === 'requested' ? 'Connection pending' : ''}`)}
+        accessibilityHint={tr("Opens the shop")}
       >
         <View style={styles.cardTop}>
           <View style={styles.avatar}>
@@ -246,7 +247,7 @@ function ShopResult({
           </View>
           <View style={styles.flex}>
             <Text style={styles.shopName} numberOfLines={2}>
-              {s.shopName}
+              {rawText(s.shopName)}
             </Text>
             {!!s.ownerName && <Text style={styles.meta}>{[s.ownerName, rating].filter(Boolean).join(' · ')}</Text>}
           </View>
@@ -256,7 +257,7 @@ function ShopResult({
         {!!address && (
           <View style={styles.addressRow}>
             <Ionicons name="location-outline" size={16} color={Colors.textSecondary} />
-            <Text style={styles.address}>{address}</Text>
+            <Text style={styles.address}>{rawText(address)}</Text>
           </View>
         )}
 

@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
+import { Alert, Text, TextInput } from '@/i18n/native';
 import {
-    Alert,
     Dimensions,
     Modal,
     StyleSheet,
-    Text,
-    TextInput,
     TextStyle,
     TouchableOpacity,
     View,

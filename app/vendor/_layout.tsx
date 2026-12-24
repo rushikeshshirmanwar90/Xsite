@@ -1,3 +1,4 @@
+import { schemeScreenLayout } from '@/components/ThemeRoot'
 import { CUSTOMER_HOME } from '@/constants/customerRoutes'
 import { useAuth } from '@/contexts/AuthContext'
 import { Redirect, Stack } from 'expo-router'
@@ -16,5 +17,5 @@ export default function VendorLayout() {
   }
   // Signed-out visitors are sent to log in by AppNavigator (after auth finishes loading)
 
-  return <Stack screenOptions={{ headerShown: false }} />
+  return <Stack screenOptions={{ headerShown: false }} screenLayout={schemeScreenLayout} />
 }

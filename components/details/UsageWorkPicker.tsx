@@ -3,7 +3,8 @@ import { fetchWorkChoices } from '@/functions/contractWork';
 import { cleanOther, sameChoice, suggestOther, toggleChoice, OTHER_MAX, type WorkChoice, type WorkPick } from '@/utils/usageWork';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { rawText, Text, TextInput, tr } from '@/i18n/native';
+import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 // "What work is this for?" (payments plan, Step 19, Screen 5). Optional: nothing has to be chosen.
 // The contractor works of the section come from the server with names only, never a rate or an amount.
@@ -59,12 +60,12 @@ const UsageWorkPicker: React.FC<Props> = ({ works, state, value, onChange, pastN
                                 onPress={() => { setOtherOpen(false); onChange(toggleChoice(chosen, w) ? { kind: 'contract', choice: w } : null); }}
                                 accessibilityRole="radio"
                                 accessibilityState={{ checked: selected }}
-                                accessibilityLabel={`${w.name}, ${w.contractorName}`}
+                                accessibilityLabel={tr(`${w.name}, ${w.contractorName}`)}
                             >
                                 <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={20} color={selected ? Colors.primaryText : Colors.textTertiary} />
                                 <View style={{ flex: 1 }}>
-                                    <Text style={styles.name}>{w.name}</Text>
-                                    {!!w.contractorName && <Text style={styles.muted}>{w.contractorName}</Text>}
+                                    <Text style={styles.name}>{rawText(w.name)}</Text>
+                                    {!!w.contractorName && <Text style={styles.muted}>{rawText(w.contractorName)}</Text>}
                                 </View>
                             </TouchableOpacity>
                         );
@@ -91,12 +92,12 @@ const UsageWorkPicker: React.FC<Props> = ({ works, state, value, onChange, pastN
                         placeholder="Type the work"
                         placeholderTextColor={Colors.textTertiary}
                         maxLength={OTHER_MAX}
-                        accessibilityLabel="Other work"
+                        accessibilityLabel={tr("Other work")}
                     />
                     {suggestions.length > 0 && (
                         <View style={styles.chips}>
                             {suggestions.map((s) => (
-                                <TouchableOpacity key={s} style={styles.chip} onPress={() => onChange({ kind: 'other', name: s })} accessibilityRole="button" accessibilityLabel={`Use ${s}`}>
+                                <TouchableOpacity key={s} style={styles.chip} onPress={() => onChange({ kind: 'other', name: s })} accessibilityRole="button" accessibilityLabel={tr(`Use ${s}`)}>
                                     <Text style={styles.chipText}>{s}</Text>
                                 </TouchableOpacity>
                             ))}

@@ -24,6 +24,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useState } from 'react'
+import { rawText, Text, TextInput, toast, tr, typedText } from '@/i18n/native';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -34,12 +35,9 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 // One material order, for the builder (Xsite-Vendor-Plan.md steps 19-21, 24, 25):
 // where it is, call the shop or driver, cancel before dispatch, approve a staff
@@ -145,7 +143,7 @@ export default function BuilderOrderScreen() {
         {s === 'partially_received' && <Text style={styles.info}>Part of the order arrived. The shop will send the rest or close the order.</Text>}
         {!!order.closedReason && <Text style={styles.info}>{order.closedReason}</Text>}
 
-        <Card title={order.vendor?.shopName ?? 'Shop'}>
+        <Card title={typedText(order.vendor?.shopName) ?? 'Shop'}>
           <Text style={orderStyles.muted}>
             {[order.projectName, order.vendor?.city].filter(Boolean).join(' · ')}
             {order.requiredBy ? ` · needed by ${formatOrderDate(order.requiredBy)}` : ''}
@@ -172,14 +170,14 @@ export default function BuilderOrderScreen() {
               {owed > 0 ? ` · ${formatPrice(owed)} to pay` : ''}
             </Text>
           )}
-          {!!order.note && <Text style={styles.note}>Note: {order.note}</Text>}
+          {!!order.note && <Text style={styles.note}>Note: {rawText(order.note)}</Text>}
         </Card>
 
         {!!order.deliveryProof?.images?.length && (
           <Card title="Delivery photos">
             <View style={styles.photos}>
               {order.deliveryProof.images.map((img) => (
-                <Image key={img.url} source={{ uri: img.url }} style={styles.photo} contentFit="cover" accessibilityLabel="Delivery photo" />
+                <Image key={img.url} source={{ uri: img.url }} style={styles.photo} contentFit="cover" accessibilityLabel={tr("Delivery photo")} />
               ))}
             </View>
           </Card>
@@ -302,7 +300,7 @@ function SheetModal({ title, children, footer, onClose }: { title: string; child
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.safe, { paddingTop: Platform.OS === 'android' ? insets.top : 0 }]}>
         <View style={styles.sheetHead}>
           <Text style={styles.sheetTitle}>{title}</Text>
-          <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close">
+          <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close")}>
             <Ionicons name="close" size={26} color={Colors.textSecondary} />
           </Pressable>
         </View>
@@ -426,7 +424,7 @@ function ReceiveSheet({ order, onClose, onDone }: { order: BuilderOrder; onClose
       {lines.map((i) => (
         <View key={i.productId} style={styles.receiveRow}>
           <View style={styles.flex}>
-            <Text style={styles.itemName}>{i.name}</Text>
+            <Text style={styles.itemName}>{rawText(i.name)}</Text>
             <Text style={orderStyles.muted}>
               {i.qtyDelivered > 0 ? `${i.qtyDelivered} received earlier · ` : ''}expected {i.qty - i.qtyDelivered} {i.unit}
             </Text>
@@ -437,7 +435,7 @@ function ReceiveSheet({ order, onClose, onDone }: { order: BuilderOrder; onClose
             keyboardType="decimal-pad"
             style={styles.qtyInput}
             maxLength={8}
-            accessibilityLabel={`${i.name} received, in ${i.unit}`}
+            accessibilityLabel={tr(`${i.name} received, in ${i.unit}`)}
           />
           <Text style={styles.unit}>{i.unit}</Text>
         </View>
@@ -446,10 +444,10 @@ function ReceiveSheet({ order, onClose, onDone }: { order: BuilderOrder; onClose
       <Text style={orderStyles.label}>Material photos</Text>
       <View style={styles.photos}>
         {photos.map((p) => (
-          <Image key={p.url} source={{ uri: p.localUri ?? p.url }} style={styles.photo} contentFit="cover" accessibilityLabel="Material photo" />
+          <Image key={p.url} source={{ uri: p.localUri ?? p.url }} style={styles.photo} contentFit="cover" accessibilityLabel={tr("Material photo")} />
         ))}
         {photos.length < 5 && !uploading && (
-          <Pressable onPress={addPhoto} style={[styles.photo, styles.addPhoto]} accessibilityRole="button" accessibilityLabel="Photograph the material">
+          <Pressable onPress={addPhoto} style={[styles.photo, styles.addPhoto]} accessibilityRole="button" accessibilityLabel={tr("Photograph the material")}>
             <Ionicons name="camera-outline" size={24} color={Colors.primaryText} />
           </Pressable>
         )}
@@ -458,7 +456,7 @@ function ReceiveSheet({ order, onClose, onDone }: { order: BuilderOrder; onClose
       <Text style={orderStyles.label}>Bill</Text>
       <View style={styles.photos}>
         {bills.map((b) => (
-          <Image key={b.url} source={{ uri: b.localUri ?? b.url }} style={styles.photo} contentFit="cover" accessibilityLabel="Bill photo" />
+          <Image key={b.url} source={{ uri: b.localUri ?? b.url }} style={styles.photo} contentFit="cover" accessibilityLabel={tr("Bill photo")} />
         ))}
         {uploading ? (
           <View style={[styles.photo, styles.addPhoto]}>
@@ -466,17 +464,17 @@ function ReceiveSheet({ order, onClose, onDone }: { order: BuilderOrder; onClose
           </View>
         ) : (
           <>
-            <Pressable onPress={() => addBill('camera')} style={[styles.photo, styles.addPhoto]} accessibilityRole="button" accessibilityLabel="Photograph the bill">
+            <Pressable onPress={() => addBill('camera')} style={[styles.photo, styles.addPhoto]} accessibilityRole="button" accessibilityLabel={tr("Photograph the bill")}>
               <Ionicons name="camera-outline" size={24} color={Colors.primaryText} />
             </Pressable>
-            <Pressable onPress={() => addBill('library')} style={[styles.photo, styles.addPhoto]} accessibilityRole="button" accessibilityLabel="Choose a bill photo">
+            <Pressable onPress={() => addBill('library')} style={[styles.photo, styles.addPhoto]} accessibilityRole="button" accessibilityLabel={tr("Choose a bill photo")}>
               <Ionicons name="images-outline" size={24} color={Colors.primaryText} />
             </Pressable>
           </>
         )}
       </View>
 
-      <Text style={orderStyles.label}>Payment to {order.vendor?.shopName ?? 'the shop'}</Text>
+      <Text style={orderStyles.label}>Payment to {rawText(order.vendor?.shopName) ?? 'the shop'}</Text>
       <View style={styles.options}>
         {payOptions.map((p) => (
           <Pressable
@@ -500,7 +498,7 @@ function ReceiveSheet({ order, onClose, onDone }: { order: BuilderOrder; onClose
             placeholder={`Up to ${formatPrice(order.totals.grand - order.payment.amountPaid)}`}
             placeholderTextColor={Colors.textTertiary}
             style={orderStyles.input}
-            accessibilityLabel="Amount paid in rupees"
+            accessibilityLabel={tr("Amount paid in rupees")}
           />
         </>
       )}
@@ -531,7 +529,7 @@ function ReceiveSheet({ order, onClose, onDone }: { order: BuilderOrder; onClose
         placeholderTextColor={Colors.textTertiary}
         style={orderStyles.input}
         maxLength={60}
-        accessibilityLabel="Received by"
+        accessibilityLabel={tr("Received by")}
       />
       {!!error && <Text style={orderStyles.error}>{error}</Text>}
     </SheetModal>
@@ -561,7 +559,7 @@ function RateSheet({
           onPress={() => set(v)}
           style={[styles.option, value === v && styles.optionActive]}
           accessibilityRole="radio"
-          accessibilityLabel={`${label}: ${v ? 'Yes' : 'No'}`}
+          accessibilityLabel={tr(`${label}: ${v ? 'Yes' : 'No'}`)}
           accessibilityState={{ checked: value === v }}
         >
           <Text style={[styles.optionText, value === v && styles.optionTextActive]}>{v ? 'Yes' : 'No'}</Text>
@@ -584,7 +582,7 @@ function RateSheet({
       <Text style={orderStyles.muted}>Other builders see the average. Your name isn&apos;t shown.</Text>
       <View style={styles.stars}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <Pressable key={n} onPress={() => setRating(n)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`} accessibilityState={{ selected: rating === n }}>
+          <Pressable key={n} onPress={() => setRating(n)} hitSlop={6} accessibilityRole="button" accessibilityLabel={tr(`${n} star${n > 1 ? 's' : ''}`)} accessibilityState={{ selected: rating === n }}>
             <Ionicons name={n <= rating ? 'star' : 'star-outline'} size={36} color={Colors.warning} />
           </Pressable>
         ))}
@@ -602,7 +600,7 @@ function RateSheet({
         style={[orderStyles.input, styles.comment]}
         multiline
         maxLength={1000}
-        accessibilityLabel="Comment"
+        accessibilityLabel={tr("Comment")}
       />
       {!!error && <Text style={orderStyles.error}>{error}</Text>}
     </SheetModal>

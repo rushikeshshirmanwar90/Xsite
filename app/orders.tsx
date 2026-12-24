@@ -8,7 +8,8 @@ import { formatPrice } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter, type Href } from 'expo-router'
 import React, { useCallback, useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native'
+import { rawText, Text, tr } from '@/i18n/native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 // The company's material orders (Xsite-Vendor-Plan.md step 21), optionally for
@@ -113,11 +114,11 @@ export default function OrdersScreen() {
               onPress={() => router.push(orderHref(o._id))}
               style={({ pressed }) => [styles.row, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel={`${o.orderNo}, ${o.vendor?.shopName ?? 'Shop'}, ${formatPrice(o.totals.grand)}`}
+              accessibilityLabel={tr(`${o.orderNo}, ${o.vendor?.shopName ?? 'Shop'}, ${formatPrice(o.totals.grand)}`)}
             >
               <View style={styles.rowTop}>
                 <Text style={styles.shop} numberOfLines={1}>
-                  {o.vendor?.shopName ?? 'Shop'}
+                  {rawText(o.vendor?.shopName) ?? 'Shop'}
                 </Text>
                 <Text style={styles.amount}>{formatPrice(o.totals.grand)}</Text>
               </View>
@@ -131,7 +132,7 @@ export default function OrdersScreen() {
                   {o.orderNo} · {formatOrderDate(o.createdAt)}
                 </Text>
               </View>
-              {o.status === 'requested' && !!o.placedByName && <Text style={styles.meta}>Asked by {o.placedByName}</Text>}
+              {o.status === 'requested' && !!o.placedByName && <Text style={styles.meta}>Asked by {rawText(o.placedByName)}</Text>}
             </Pressable>
           )}
         />

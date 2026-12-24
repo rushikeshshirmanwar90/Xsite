@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import React, { useEffect, useRef, useState } from 'react';
+import { Text, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
   FlatList,
@@ -11,7 +12,6 @@ import {
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
 } from 'react-native';
@@ -99,7 +99,7 @@ const PhotoViewer: React.FC<PhotoViewerProps> = ({ visible, images, initialIndex
               showsVerticalScrollIndicator={false}
               bouncesZoom
             >
-              <Pressable onPress={() => setChrome((c) => !c)} style={{ width, height }} accessibilityRole="image" accessibilityLabel="Project photo">
+              <Pressable onPress={() => setChrome((c) => !c)} style={{ width, height }} accessibilityRole="image" accessibilityLabel={tr("Project photo")}>
                 <Image
                   source={{ uri: item }}
                   style={{ width, height }}
@@ -130,7 +130,7 @@ const PhotoViewer: React.FC<PhotoViewerProps> = ({ visible, images, initialIndex
                 {images.length > 1 ? `  ${index + 1} / ${images.length}` : ''}
               </Text>
             </View>
-            <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close photos">
+            <Pressable onPress={onClose} style={styles.closeBtn} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr("Close photos")}>
               <Ionicons name="close" size={24} color="#FFFFFF" />
             </Pressable>
           </View>

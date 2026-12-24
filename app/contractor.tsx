@@ -5,14 +5,13 @@ import { showsAmount } from '@/utils/countOnly';
 import { Ionicons } from '@expo/vector-icons';
 import { ContractorListSkeleton } from '@/components/ContractorCardSkeleton';
 import React, { useEffect, useState } from 'react';
+import { Alert, rawText, Text, toast, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Modal,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
   Platform,
@@ -25,6 +24,7 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import apiClient from '@/utils/axiosConfig';
 import { ContractorFormModal } from '@/components/details/ContractorFormModal';
+import { listPlaces, type Place } from '@/utils/buildings';
 import { worksTableHTML } from '@/utils/contractorReport';
 import RecordPaymentSheet, { type SheetResult } from '@/components/payments/RecordPaymentSheet';
 import { contractorPaymentBody, type SheetInput } from '@/utils/recordPayment';
@@ -55,6 +55,19 @@ export default function ContractorScreen() {
   const clientId = (params.clientId as string) || '';
   const sectionId = (params.sectionId as string) || '';
   const sectionName = (params.sectionName as string) || '';
+
+  const sectionsParam = (params.sections as string) || '';
+
+  // The list covers the whole project; a building is chosen in the form, for a new contract
+  const [places, setPlaces] = useState<Place[]>(sectionId ? [{ id: sectionId, name: sectionName }] : []);
+  useEffect(() => {
+    if (!sectionsParam) return;
+    let alive = true;
+    listPlaces(JSON.parse(sectionsParam))
+      .then((list) => alive && setPlaces(list))
+      .catch(() => alive && toast.error("Couldn't load the buildings. Go back and try again."));
+    return () => { alive = false; };
+  }, [sectionsParam]);
 
   const [contractors, setContractors] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -396,16 +409,16 @@ export default function ContractorScreen() {
                 </Text>
               </View>
               <Text style={cStyles.contractMeta} numberOfLines={1}>
-                {name}{item.paymentSchedule ? `  ·  ${item.paymentSchedule}` : ''}
+                {rawText(name)}{item.paymentSchedule ? `  ·  ${item.paymentSchedule}` : ''}
               </Text>
             </View>
           </View>
           {canManage && (
             <View style={cStyles.actionIcons}>
-              <TouchableOpacity onPress={() => handleEditContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Edit contract">
+              <TouchableOpacity onPress={() => handleEditContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={tr("Edit contract")}>
                 <Ionicons name="pencil-outline" size={17} color={Colors.textTertiary} />
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => handleDeleteContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel="Delete contract">
+              <TouchableOpacity onPress={() => handleDeleteContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={tr("Delete contract")}>
                 <Ionicons name="trash-outline" size={17} color={Colors.textTertiary} />
               </TouchableOpacity>
             </View>
@@ -415,7 +428,7 @@ export default function ContractorScreen() {
         {/* Amounts are shown only to those allowed to see them: then no amount at all, never ₹0 */}
         {amountsHidden ? null : sm ? (<>
         {/* A contract with works: what is due first, then how far the work is */}
-        <View accessible accessibilityLabel={`Due now ${formatCurrency(sm.dueNow / 100)}`}>
+        <View accessible accessibilityLabel={tr(`Due now ${formatCurrency(sm.dueNow / 100)}`)}>
           <Text style={cStyles.statLabel}>Due now</Text>
           <Text style={[cStyles.dueHero, sm.dueNow <= 0 && { color: Colors.successText }]}>{formatCurrency(sm.dueNow / 100)}</Text>
         </View>
@@ -809,18 +822,20 @@ export default function ContractorScreen() {
         }}
         projectId={projectId}
         clientId={clientId}
-        sectionId={sectionId || undefined}
+        places={places}
+        defaultPlaceId={sectionId || undefined}
         contractorToEdit={contractorToEdit}
-        onSuccess={async () => {
+        onSuccess={async (place) => {
           await fetchContractors();
-          if (!contractorToEdit) {
+          // Labour is recorded per building, so a whole-project contract stays on this list
+          if (!contractorToEdit && place) {
             router.push({
               pathname: '/labor',
               params: {
                 projectId,
                 projectName,
-                sectionId,
-                sectionName,
+                sectionId: place.id,
+                sectionName: place.name,
               }
             });
           }
@@ -958,7 +973,7 @@ export default function ContractorScreen() {
                           <Text style={mStyles.paymentType}>{item.paymentType || 'payment'}</Text>
                           <Text style={mStyles.rowDate}>{formatDate(item.paymentDate)}</Text>
                         </View>
-                        {item.notes ? <Text style={mStyles.rowNote} numberOfLines={1}>{item.notes}</Text> : null}
+                        {item.notes ? <Text style={mStyles.rowNote} numberOfLines={1}>{rawText(item.notes)}</Text> : null}
                       </View>
                       <Text style={mStyles.rowAmount}>{formatCurrency(item.amount)}</Text>
                     </View>
@@ -1111,7 +1126,7 @@ export default function ContractorScreen() {
                         </View>
                       </View>
                       <Text style={pickerStyles.contractorMeta}>
-                        {name} · {formatCurrency(c.totalAmount || 0)} budget
+                        {rawText(name)} · {formatCurrency(c.totalAmount || 0)} budget
                         {outstanding > 0 ? ` · ₹${formatCurrency(outstanding)} due` : ' · Settled'}
                       </Text>
                     </View>

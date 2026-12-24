@@ -5,6 +5,7 @@ import { mapsLink } from '@/functions/vendor'
 import { getCurrentLocationWithStatus, openLocationSettings } from '@/utils/locationPhoto'
 import { Ionicons } from '@expo/vector-icons'
 import React, { useState } from 'react'
+import { rawText, Text, TextInput, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,8 +14,6 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -108,12 +107,12 @@ function Sheet({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
+        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={tr("Close")} accessibilityRole="button" />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.md }]}>
           <View style={styles.handle} />
           <Text style={styles.title}>Pin the site location</Text>
           <Text style={styles.subtitle}>
-            So we can show shops that deliver to {project.name}. You only do this once for the project.
+            So we can show shops that deliver to {rawText(project.name)}. You only do this once for the project.
           </Text>
 
           <Pressable
@@ -121,7 +120,7 @@ function Sheet({
             disabled={locating || saving}
             style={({ pressed }) => [styles.option, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityHint="Uses your phone's location. Best when you are at the site."
+            accessibilityHint={tr("Uses your phone's location. Best when you are at the site.")}
           >
             <View style={styles.optionIcon}>
               {locating ? <ActivityIndicator color={Colors.primary} /> : <Ionicons name="locate" size={22} color={Colors.primaryText} />}
@@ -141,7 +140,7 @@ function Sheet({
             placeholderTextColor={Colors.textTertiary}
             autoCapitalize="none"
             autoCorrect={false}
-            accessibilityLabel="Google Maps link or coordinates"
+            accessibilityLabel={tr("Google Maps link or coordinates")}
           />
 
           {!!error && (

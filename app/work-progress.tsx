@@ -10,9 +10,9 @@ import { currentPhase, sectionPct, slabPct } from '@/utils/workProgress'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { rawText, Text, toast, tr } from '@/i18n/native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 type Row = { slab: Section; tracker: ConstructionTracker | null }
 
@@ -95,7 +95,7 @@ export default function WorkProgress() {
     return (
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
         <View style={styles.summary}>
-          <Text style={styles.sectionName}>{sectionName}</Text>
+          <Text style={styles.sectionName}>{rawText(sectionName)}</Text>
           <Text style={styles.total}>{total}%</Text>
           <ProgressBar value={total} status={total >= 100 ? 'COMPLETED' : 'IN_PROGRESS'} />
           <Text style={styles.muted}>
@@ -111,11 +111,11 @@ export default function WorkProgress() {
               router.push({ pathname: '/slab-progress', params: { projectId, projectName, sectionId, sectionName, slabId: row.slab._id } })
             }
             accessibilityRole="button"
-            accessibilityLabel={`${row.slab.name}, ${phaseName}, ${pct} percent`}
+            accessibilityLabel={tr(`${row.slab.name}, ${phaseName}, ${pct} percent`)}
           >
             <View style={styles.cardTop}>
               <View style={styles.cardText}>
-                <Text style={styles.slabName} numberOfLines={1}>{row.slab.name}</Text>
+                <Text style={styles.slabName} numberOfLines={1}>{rawText(row.slab.name)}</Text>
                 <Text style={styles.muted} numberOfLines={1}>{phaseName}</Text>
               </View>
               <Text style={styles.pct}>{pct}%</Text>

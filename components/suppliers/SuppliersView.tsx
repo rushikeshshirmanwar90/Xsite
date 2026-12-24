@@ -22,9 +22,9 @@ import { moneyText, type PayeeRow } from '@/utils/payments'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import React, { useCallback, useMemo, useState } from 'react'
+import { Alert, rawText, Text, TextInput, tr } from '@/i18n/native';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Linking,
   Modal,
@@ -34,8 +34,6 @@ import {
   ScrollView,
   Share,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -214,8 +212,8 @@ export default function SuppliersView() {
             disabled={!clientId}
             style={({ pressed }) => [styles.invitePill, pressed && styles.invitePillPressed]}
             accessibilityRole="button"
-            accessibilityLabel="Invite a supplier"
-            accessibilityHint="Ask a supplier you already buy from to join Xsite"
+            accessibilityLabel={tr("Invite a supplier")}
+            accessibilityHint={tr("Ask a supplier you already buy from to join Xsite")}
             hitSlop={6}
           >
             <Ionicons name="person-add" size={16} color={Colors.primaryText} />
@@ -228,8 +226,8 @@ export default function SuppliersView() {
           onPress={() => router.push(FIND_SHOPS)}
           style={({ pressed }) => [styles.findBar, pressed && styles.pressed]}
           accessibilityRole="search"
-          accessibilityLabel="Find a shop by name or area"
-          accessibilityHint="Search shops on Xsite and send them a request"
+          accessibilityLabel={tr("Find a shop by name or area")}
+          accessibilityHint={tr("Search shops on Xsite and send them a request")}
         >
           <Ionicons name="search" size={20} color={Colors.textSecondary} />
           <Text style={styles.findText}>Find a shop by name or area</Text>
@@ -243,8 +241,8 @@ export default function SuppliersView() {
             onPress={() => orderMaterial.open()}
             style={({ pressed }) => [styles.actionTile, styles.orderTile, pressed && styles.orderTilePressed]}
             accessibilityRole="button"
-            accessibilityLabel="Order material"
-            accessibilityHint="Choose a site, compare prices from your shops and order"
+            accessibilityLabel={tr("Order material")}
+            accessibilityHint={tr("Choose a site, compare prices from your shops and order")}
           >
             <View style={styles.tileTop}>
               <View style={[styles.tileIcon, styles.orderTileIcon]}>
@@ -262,10 +260,10 @@ export default function SuppliersView() {
             onPress={() => router.push(ORDERS)}
             style={({ pressed }) => [styles.actionTile, styles.myOrdersTile, pressed && styles.myOrdersTilePressed]}
             accessibilityRole="button"
-            accessibilityLabel={`My orders${
+            accessibilityLabel={tr(`My orders${
               orderCounts ? `. ${orderCounts.approval} to approve, ${orderCounts.open} open, ${orderCounts.onTheWay} on the way` : ''
-            }`}
-            accessibilityHint="Every material order, to approve, track and receive"
+            }`)}
+            accessibilityHint={tr("Every material order, to approve, track and receive")}
           >
             <View style={styles.tileTop}>
               <View style={[styles.tileIcon, styles.myOrdersIcon]}>
@@ -301,8 +299,8 @@ export default function SuppliersView() {
             onPress={() => router.push('/you-owe' as never)}
             style={({ pressed }) => [styles.owedCard, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel={owed.total > 0 ? `You owe ${moneyText(owed.total)}` : 'All vendors paid'}
-            accessibilityHint="Shows whom you owe, and how much"
+            accessibilityLabel={tr(owed.total > 0 ? `You owe ${moneyText(owed.total)}` : 'All vendors paid')}
+            accessibilityHint={tr("Shows whom you owe, and how much")}
           >
             <View style={[styles.owedIcon, owed.total > 0 ? styles.owedIconDue : styles.owedIconClear]}>
               <Ionicons name={owed.total > 0 ? 'wallet-outline' : 'checkmark-done'} size={22} color={owed.total > 0 ? Colors.errorText : Colors.successText} />
@@ -387,14 +385,14 @@ export default function SuppliersView() {
                   onPress={() => router.push(`/payee/${p.id}` as never)}
                   style={({ pressed }) => [styles.row, index < others.length - 1 && styles.rowDivider, pressed && styles.pressed]}
                   accessibilityRole="button"
-                  accessibilityLabel={`${p.name}${p.balance.due > 0 ? `, ${moneyText(p.balance.due)} to pay` : ''}`}
-                  accessibilityHint="Opens the account"
+                  accessibilityLabel={tr(`${p.name}${p.balance.due > 0 ? `, ${moneyText(p.balance.due)} to pay` : ''}`)}
+                  accessibilityHint={tr("Opens the account")}
                 >
                   <View style={styles.avatar}>
                     <Ionicons name="person-outline" size={18} color={Colors.primaryText} />
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.name} numberOfLines={1}>{p.name}</Text>
+                    <Text style={styles.name} numberOfLines={1}>{rawText(p.name)}</Text>
                     {!!p.phone && <Text style={styles.meta} numberOfLines={1}>{p.phone}</Text>}
                   </View>
                   {p.balance.due > 0 && (
@@ -416,12 +414,12 @@ export default function SuppliersView() {
                 <View key={i._id} style={[styles.row, index < invites.length - 1 && styles.rowDivider]}>
                   <Ionicons name="hourglass-outline" size={20} color={Colors.textTertiary} />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.name} numberOfLines={1}>{i.name}</Text>
+                    <Text style={styles.name} numberOfLines={1}>{rawText(i.name)}</Text>
                     <Text style={styles.meta} numberOfLines={1}>
                       {[i.phone, i.email].filter(Boolean).join(' · ')} · invited {new Date(i.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                     </Text>
                   </View>
-                  <Pressable onPress={() => cancelInvite(i)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Cancel the invite to ${i.name}`}>
+                  <Pressable onPress={() => cancelInvite(i)} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr(`Cancel the invite to ${i.name}`)}>
                     <Ionicons name="close-circle-outline" size={24} color={Colors.textTertiary} />
                   </Pressable>
                 </View>
@@ -506,15 +504,15 @@ function SupplierRow({
       onLongPress={() => onMenu(s)}
       style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && styles.pressed]}
       accessibilityRole="button"
-      accessibilityLabel={`${s.shopName}${s.due > 0 ? `, ${formatPrice(s.due)} to pay` : ''}${s.available ? '' : ', not taking orders right now'}${s.connection === 'requested' ? ', request sent' : s.connection === 'declined' ? ', request not accepted' : s.connection === 'none' ? ', not connected' : ''}`}
-      accessibilityHint="Opens orders and payments. Long press to call or block"
+      accessibilityLabel={tr(`${s.shopName}${s.due > 0 ? `, ${formatPrice(s.due)} to pay` : ''}${s.available ? '' : ', not taking orders right now'}${s.connection === 'requested' ? ', request sent' : s.connection === 'declined' ? ', request not accepted' : s.connection === 'none' ? ', not connected' : ''}`)}
+      accessibilityHint={tr("Opens orders and payments. Long press to call or block")}
     >
       <View style={[styles.avatar, !s.available && styles.avatarMuted]}>
         <Ionicons name="storefront" size={18} color={s.available ? Colors.primaryText : Colors.textTertiary} />
       </View>
       <View style={{ flex: 1 }}>
         <View style={styles.nameRow}>
-          <Text style={[styles.name, { flexShrink: 1 }]} numberOfLines={1}>{s.shopName}</Text>
+          <Text style={[styles.name, { flexShrink: 1 }]} numberOfLines={1}>{rawText(s.shopName)}</Text>
           <View style={styles.badge}><Text style={styles.badgeText}>On Xsite</Text></View>
         </View>
         {!!details.length && <Text style={styles.meta} numberOfLines={1}>{details.join(' · ')}</Text>}
@@ -541,7 +539,7 @@ function SupplierRow({
           style={styles.star}
           accessibilityRole="button"
           accessibilityState={{ selected: s.isFavourite }}
-          accessibilityLabel={s.isFavourite ? `Remove ${s.shopName} from favourites` : `Add ${s.shopName} to favourites`}
+          accessibilityLabel={tr(s.isFavourite ? `Remove ${s.shopName} from favourites` : `Add ${s.shopName} to favourites`)}
         >
           <Ionicons name={s.isFavourite ? 'star' : 'star-outline'} size={24} color={s.isFavourite ? Colors.warning : Colors.textTertiary} />
         </Pressable>
@@ -595,7 +593,7 @@ function InviteSheet({ clientId, onClose, onDone }: { clientId: string; onClose:
   return (
     <Modal visible transparent animationType="slide" onRequestClose={outcome ? onDone : onClose} statusBarTranslucent>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Pressable style={styles.scrim} onPress={outcome ? onDone : onClose} accessibilityLabel="Close" accessibilityRole="button" />
+        <Pressable style={styles.scrim} onPress={outcome ? onDone : onClose} accessibilityLabel={tr("Close")} accessibilityRole="button" />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.md }]}>
           <View style={styles.handle} />
           {outcome ? (
@@ -672,7 +670,7 @@ function Field({
         value={value}
         onChangeText={onChange}
         placeholderTextColor={Colors.textTertiary}
-        accessibilityLabel={label}
+        accessibilityLabel={tr(label)}
         {...input}
       />
       {!!error && <Text style={styles.error}>{error}</Text>}

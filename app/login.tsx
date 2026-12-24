@@ -1,3 +1,5 @@
+'use no memo'; // tr() must run again when the language changes
+
 import Loading from '@/components/Loading';
 import {
     AUTH_FORM_MAX_WIDTH,
@@ -13,6 +15,8 @@ import {
     signalError,
     signalSuccess,
 } from '@/components/auth/AuthUI';
+import { LanguagePicker } from '@/components/LanguagePicker';
+import { useLanguage } from '@/i18n';
 import CustomTextInput from '@/components/common/CustomTextInput';
 import { Colors, themed } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
@@ -22,24 +26,23 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
+import { Alert, Text, toast, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
-    Alert,
     BackHandler,
     KeyboardAvoidingView,
     Platform,
     ScrollView,
     StyleSheet,
-    Text,
-    View
+    View,
 } from 'react-native';
 import Animated, { FadeIn, FadeInRight } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 
 type Step = 'email' | 'otp' | 'password';
 
 export default function LoginScreen() {
+    useLanguage();
     const router = useRouter();
     const { checkAuthStatus } = useAuth();
     const scrollViewRef = useRef<ScrollView>(null);
@@ -653,6 +656,7 @@ export default function LoginScreen() {
                     >
                         <View style={styles.content}>
                             <BrandMark />
+                            {currentStep === 'email' && <LanguagePicker style={styles.language} />}
                             {/* Each step fades in; forward steps also slide from the trailing side */}
                             <Animated.View
                                 key={currentStep}
@@ -701,7 +705,7 @@ export default function LoginScreen() {
                     accessible
                     accessibilityViewIsModal
                     accessibilityRole="progressbar"
-                    accessibilityLabel="Logging in"
+                    accessibilityLabel={tr("Logging in")}
                 >
                     <ActivityIndicator size="large" color={Colors.primaryText} />
                     <Text style={styles.navigatingText}>Logging in…</Text>
@@ -733,6 +737,9 @@ const styles = themed(() => (StyleSheet.create({
         width: '100%',
         maxWidth: AUTH_FORM_MAX_WIDTH,
         alignSelf: 'center',
+    },
+    language: {
+        marginTop: 24,
     },
     form: {
         gap: 20,

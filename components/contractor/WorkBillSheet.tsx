@@ -6,8 +6,17 @@ import { keepRequestId, todayYmd } from '@/utils/recordPayment';
 import { PAYMENT_UNKNOWN_MESSAGE, isNoAnswer, serverMessage } from '@/utils/serverMessage';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useRef, useState } from 'react';
+import { rawText, Text, TextInput, tr } from '@/i18n/native';
 import {
-    ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View,
+    ActivityIndicator,
+    KeyboardAvoidingView,
+    Modal,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    TouchableOpacity,
+    View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -78,9 +87,9 @@ const Sheet: React.FC<Props> = ({ contractId, contractorName, siteName, works, c
                 <View style={styles.head}>
                     <View style={{ flex: 1 }}>
                         <Text style={styles.title}>New work bill</Text>
-                        <Text style={styles.muted}>{contractorName}{siteName ? ` | ${siteName}` : ''}</Text>
+                        <Text style={styles.muted}>{rawText(contractorName)}{siteName ? ` | ${siteName}` : ''}</Text>
                     </View>
-                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close">
+                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close")}>
                         <Ionicons name="close" size={26} color={Colors.textSecondary} />
                     </Pressable>
                 </View>
@@ -90,7 +99,7 @@ const Sheet: React.FC<Props> = ({ contractId, contractorName, siteName, works, c
                         const line = lines.find((l) => l.id === w.id);
                         return (
                             <View key={w.id} style={styles.work}>
-                                <Text style={styles.workName}>{w.name}  <Text style={styles.muted}>{fixed ? `fixed ${moneyText(w.amount)}` : `${moneyText(w.rate)} per ${w.unit}`}</Text></Text>
+                                <Text style={styles.workName}>{rawText(w.name)}  <Text style={styles.muted}>{fixed ? `fixed ${moneyText(w.amount)}` : `${moneyText(w.rate)} per ${w.unit}`}</Text></Text>
                                 <View style={styles.inputLine}>
                                     <Text style={styles.muted}>Amount ₹</Text>
                                     <TextInput
@@ -100,7 +109,7 @@ const Sheet: React.FC<Props> = ({ contractId, contractorName, siteName, works, c
                                         keyboardType="decimal-pad"
                                         placeholder="0"
                                         placeholderTextColor={Colors.textTertiary}
-                                        accessibilityLabel={`${w.name} amount in rupees`}
+                                        accessibilityLabel={tr(`${w.name} amount in rupees`)}
                                     />
                                     {!fixed && !!line && <Text style={styles.muted}>= {qtyText(line.qty)} {w.unit}</Text>}
                                 </View>
@@ -113,13 +122,13 @@ const Sheet: React.FC<Props> = ({ contractId, contractorName, siteName, works, c
                     {over && canOverPlan && (
                         <View style={styles.work}>
                             <Text style={styles.warn}>More than the plan. The plan and the contract total go up. Say why:</Text>
-                            <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder="Extra work, 2nd floor" placeholderTextColor={Colors.textTertiary} accessibilityLabel="Reason for going above the plan" />
+                            <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder="Extra work, 2nd floor" placeholderTextColor={Colors.textTertiary} accessibilityLabel={tr("Reason for going above the plan")} />
                         </View>
                     )}
                     <Text style={styles.label}>Date of the work</Text>
-                    <TextInput style={styles.input} value={date} onChangeText={(t) => setDate(t.replace(/[^0-9-]/g, '').slice(0, 10))} placeholder="YYYY-MM-DD" placeholderTextColor={Colors.textTertiary} accessibilityLabel="Date of the work, year-month-day" />
+                    <TextInput style={styles.input} value={date} onChangeText={(t) => setDate(t.replace(/[^0-9-]/g, '').slice(0, 10))} placeholder="YYYY-MM-DD" placeholderTextColor={Colors.textTertiary} accessibilityLabel={tr("Date of the work, year-month-day")} />
                     <Text style={styles.label}>Where / note</Text>
-                    <TextInput style={styles.input} value={note} onChangeText={setNote} placeholder="Ground floor" placeholderTextColor={Colors.textTertiary} maxLength={500} accessibilityLabel="Where or note" />
+                    <TextInput style={styles.input} value={note} onChangeText={setNote} placeholder="Ground floor" placeholderTextColor={Colors.textTertiary} maxLength={500} accessibilityLabel={tr("Where or note")} />
                     {!!error && <Text style={styles.error}>{error}</Text>}
                 </ScrollView>
                 <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
@@ -127,7 +136,7 @@ const Sheet: React.FC<Props> = ({ contractId, contractorName, siteName, works, c
                         <Text style={styles.workName}>Total</Text>
                         <Text style={styles.total}>{moneyText(total) || '₹0'}</Text>
                     </View>
-                    <TouchableOpacity style={[styles.send, saving && { opacity: 0.6 }]} onPress={save} disabled={saving} accessibilityRole="button" accessibilityLabel="Send for approval">
+                    <TouchableOpacity style={[styles.send, saving && { opacity: 0.6 }]} onPress={save} disabled={saving} accessibilityRole="button" accessibilityLabel={tr("Send for approval")}>
                         {saving ? <ActivityIndicator color={Colors.onPrimary} /> : <Text style={styles.sendText}>Send for approval</Text>}
                     </TouchableOpacity>
                 </View>

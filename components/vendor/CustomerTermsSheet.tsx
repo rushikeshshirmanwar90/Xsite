@@ -4,7 +4,8 @@ import { updateCustomerTerms } from '@/functions/suppliers'
 import { formatPrice, fromPaise, toPaise } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import React, { useState } from 'react'
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Alert, rawText, Text, TextInput, tr } from '@/i18n/native';
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 // Credit terms and block for one builder (Xsite-Vendor-Plan.md step 14), opened
@@ -91,10 +92,10 @@ function TermsSheetBody({
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
+        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={tr("Close")} accessibilityRole="button" />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.md }]}>
           <View style={styles.handle} />
-          <Text style={styles.sheetTitle} numberOfLines={2}>{c.name}</Text>
+          <Text style={styles.sheetTitle} numberOfLines={2}>{rawText(c.name)}</Text>
           <Text style={styles.sheetSubtitle}>
             {c.orderCount ? `${c.orderCount} order${c.orderCount === 1 ? '' : 's'} · ${formatPrice(c.totalValue ?? 0)}` : 'No orders yet'}
             {c.firstOrderAt ? ` · since ${formatDate(c.firstOrderAt)}` : ''}
@@ -105,7 +106,7 @@ function TermsSheetBody({
               style={({ pressed }) => [styles.call, pressed && styles.pressed]}
               onPress={() => Linking.openURL(`tel:${c.phone}`)}
               accessibilityRole="button"
-              accessibilityLabel={`Call ${c.name}`}
+              accessibilityLabel={tr(`Call ${c.name}`)}
             >
               <Ionicons name="call-outline" size={18} color={Colors.primaryText} />
               <Text style={styles.callText}>Call {c.phone}</Text>
@@ -125,7 +126,7 @@ function TermsSheetBody({
               placeholder="0 = no credit"
               placeholderTextColor={Colors.textTertiary}
               keyboardType="numeric"
-              accessibilityLabel="Credit limit in rupees"
+              accessibilityLabel={tr("Credit limit in rupees")}
             />
           </View>
           {!!limitError && <Text style={styles.error}>{limitError}</Text>}

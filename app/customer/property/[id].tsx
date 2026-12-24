@@ -20,13 +20,14 @@ import type { OwnedProperty, SectionProgress } from '@/types/customer'
 import { Ionicons } from '@expo/vector-icons'
 import { router, useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useEffect, useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { rawText, Text, tr } from '@/i18n/native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 
 const Fact = ({ icon, label, value }: { icon: IoniconName; label: string; value: string }) => (
-  <View style={styles.fact} accessible accessibilityLabel={`${label}: ${value}`}>
+  <View style={styles.fact} accessible accessibilityLabel={tr(`${label}: ${value}`)}>
     <Ionicons name={icon} size={18} color={Colors.primaryText} />
     <Text style={styles.factValue} numberOfLines={1}>{value}</Text>
     <Text style={styles.factLabel}>{label}</Text>
@@ -122,7 +123,7 @@ export default function CustomerPropertyScreen() {
       >
         {!property && !error ? (
           /* Page-shaped skeleton */
-          <View accessible accessibilityLabel="Loading your home" accessibilityState={{ busy: true }}>
+          <View accessible accessibilityLabel={tr("Loading your home")} accessibilityState={{ busy: true }}>
             <Bone w="100%" h={240} r={0} />
             <View style={styles.inner}>
               <View style={[styles.factsRow, { marginTop: Spacing.md }]}>
@@ -151,7 +152,7 @@ export default function CustomerPropertyScreen() {
           <>
             {/* Hero */}
             <PhotoHero images={photos} height={240} fallbackIcon={isFlat ? 'business-outline' : 'home-outline'}>
-              <Text style={[styles.heroOverline, { color: txt.sub }]} numberOfLines={1}>{property.project.name}</Text>
+              <Text style={[styles.heroOverline, { color: txt.sub }]} numberOfLines={1}>{rawText(property.project.name)}</Text>
               <Text style={[styles.heroTitle, { color: txt.title }]} numberOfLines={1} accessibilityRole="header">{title}</Text>
               <Text style={[styles.heroSub, { color: txt.sub }]} numberOfLines={2}>{propertySubtitle(property)}</Text>
             </PhotoHero>
@@ -207,7 +208,7 @@ export default function CustomerPropertyScreen() {
                     <PhaseTimeline key={stages.sectionId} stages={stages.stages} />
                   </View>
                 ) : !stages && !stagesError ? (
-                  <View style={[styles.timelineWrap, { gap: Spacing.md }]} accessible accessibilityLabel="Loading work stages">
+                  <View style={[styles.timelineWrap, { gap: Spacing.md }]} accessible accessibilityLabel={tr("Loading work stages")}>
                     {[0, 1, 2].map((i) => (
                       <View key={i} style={{ flexDirection: 'row', gap: Spacing.md, alignItems: 'center' }}>
                         <Bone w={24} h={24} r={12} />
@@ -229,7 +230,7 @@ export default function CustomerPropertyScreen() {
                       }}
                       style={({ pressed }) => [styles.retryBtn, pressed && { opacity: 0.7 }]}
                       accessibilityRole="button"
-                      accessibilityLabel="Try loading the work stages again"
+                      accessibilityLabel={tr("Try loading the work stages again")}
                     >
                       <Text style={styles.retryText}>Retry</Text>
                     </Pressable>
@@ -282,14 +283,14 @@ export default function CustomerPropertyScreen() {
                 android_ripple={{ color: Colors.primaryLight }}
                 onPress={() => router.push(customerProjectHref(property.project.id))}
                 accessibilityRole="button"
-                accessibilityLabel={`About ${property.project.name}`}
-                accessibilityHint="Opens project details and builder contact"
+                accessibilityLabel={tr(`About ${property.project.name}`)}
+                accessibilityHint={tr("Opens project details and builder contact")}
               >
                 <View style={styles.linkIcon}>
                   <Ionicons name="business" size={20} color={Colors.primaryText} />
                 </View>
                 <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={styles.linkTitle} numberOfLines={1}>About {property.project.name}</Text>
+                  <Text style={styles.linkTitle} numberOfLines={1}>About {rawText(property.project.name)}</Text>
                   <Text style={styles.linkText} numberOfLines={1}>
                     {placeLine(property.project) || 'Project details and builder contact'}
                   </Text>

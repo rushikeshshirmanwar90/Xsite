@@ -6,7 +6,8 @@ import { formatPrice, formatQty } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import React, { useState } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { rawText, Text, TextInput, tr } from '@/i18n/native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 // The sheet behind a product's Add button on Order material. Shows everything
@@ -145,25 +146,25 @@ function Sheet({ product: p, inCart, otherShopInCart, onClose, onConfirm, onRemo
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.wrap}>
-        <Pressable style={styles.scrim} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
+        <Pressable style={styles.scrim} onPress={onClose} accessibilityRole="button" accessibilityLabel={tr("Close")} />
         <View style={styles.sheet}>
           <View style={styles.grabber} />
           <View style={styles.head}>
             <View style={styles.thumb}>
               {p.image ? (
-                <Image source={{ uri: p.image }} style={styles.thumbImage} contentFit="cover" accessibilityLabel={`Photo of ${p.name}`} />
+                <Image source={{ uri: p.image }} style={styles.thumbImage} contentFit="cover" accessibilityLabel={tr(`Photo of ${p.name}`)} />
               ) : (
                 <Ionicons name="cube-outline" size={30} color={Colors.primaryText} />
               )}
             </View>
             <View style={styles.flex}>
               <Text style={styles.title} accessibilityRole="header" numberOfLines={2}>
-                {p.name}
+                {rawText(p.name)}
               </Text>
               {!!detail && <Text style={styles.detail}>{detail}</Text>}
               {!!category && <Text style={styles.category}>{category}</Text>}
             </View>
-            <Pressable onPress={onClose} hitSlop={10} style={styles.close} accessibilityRole="button" accessibilityLabel="Close">
+            <Pressable onPress={onClose} hitSlop={10} style={styles.close} accessibilityRole="button" accessibilityLabel={tr("Close")}>
               <Ionicons name="close" size={20} color={Colors.textSecondary} />
             </Pressable>
           </View>
@@ -218,7 +219,7 @@ function Sheet({ product: p, inCart, otherShopInCart, onClose, onConfirm, onRemo
                     <View style={styles.shopNameRow}>
                       {p.isFavourite && <Ionicons name="star" size={13} color={Colors.warning} />}
                       <Text style={styles.shopName} numberOfLines={1}>
-                        {p.shopName}
+                        {rawText(p.shopName)}
                       </Text>
                     </View>
                     {shopFacts.length > 0 && <Text style={styles.muted}>{shopFacts.join(' · ')}</Text>}
@@ -245,7 +246,7 @@ function Sheet({ product: p, inCart, otherShopInCart, onClose, onConfirm, onRemo
                     disabled={!Number.isFinite(qty) || qty <= 0}
                     style={({ pressed }) => [styles.stepButton, pressed && styles.pressed, (!Number.isFinite(qty) || qty <= 0) && styles.stepDisabled]}
                     accessibilityRole="button"
-                    accessibilityLabel="Less"
+                    accessibilityLabel={tr("Less")}
                   >
                     <Ionicons name="remove" size={22} color={Colors.textPrimary} />
                   </Pressable>
@@ -264,7 +265,7 @@ function Sheet({ product: p, inCart, otherShopInCart, onClose, onConfirm, onRemo
                       selectTextOnFocus
                       returnKeyType="done"
                       onSubmitEditing={confirm}
-                      accessibilityLabel={`Quantity in ${p.unit}`}
+                      accessibilityLabel={tr(`Quantity in ${p.unit}`)}
                     />
                     <Text style={styles.qtyUnit}>{p.unit}</Text>
                   </View>
@@ -272,7 +273,7 @@ function Sheet({ product: p, inCart, otherShopInCart, onClose, onConfirm, onRemo
                     onPress={() => step(1)}
                     style={({ pressed }) => [styles.stepButton, styles.stepPlus, pressed && styles.pressed]}
                     accessibilityRole="button"
-                    accessibilityLabel="More"
+                    accessibilityLabel={tr("More")}
                   >
                     <Ionicons name="add" size={22} color={Colors.onPrimary} />
                   </Pressable>
@@ -290,7 +291,7 @@ function Sheet({ product: p, inCart, otherShopInCart, onClose, onConfirm, onRemo
                         style={[styles.preset, active && styles.presetActive]}
                         accessibilityRole="button"
                         accessibilityState={{ selected: active }}
-                        accessibilityLabel={qtyWithUnit(n, p.unit)}
+                        accessibilityLabel={tr(qtyWithUnit(n, p.unit))}
                       >
                         <Text style={[styles.presetText, active && styles.presetTextActive]}>{formatQty(n)}</Text>
                       </Pressable>
@@ -313,7 +314,7 @@ function Sheet({ product: p, inCart, otherShopInCart, onClose, onConfirm, onRemo
                 {gst > 0 && <Text style={styles.costNote}>Includes {formatPrice(gst)} GST</Text>}
                 {p.minOrderValue > 0 && total < p.minOrderValue && (
                   <Text style={styles.costWarn}>
-                    {p.shopName} needs an order of at least {formatPrice(p.minOrderValue)}. You can add more items before you place it.
+                    {rawText(p.shopName)} needs an order of at least {formatPrice(p.minOrderValue)}. You can add more items before you place it.
                   </Text>
                 )}
                 <Text style={styles.costNote}>Delivery is added once per order. The shop&apos;s price when you place the order is used.</Text>
@@ -332,7 +333,7 @@ function Sheet({ product: p, inCart, otherShopInCart, onClose, onConfirm, onRemo
 
           <View style={[styles.foot, { paddingBottom: insets.bottom + Spacing.sm }]}>
             {!!inCart && !!onRemove && (
-              <Pressable onPress={() => onRemove(p)} style={styles.remove} accessibilityRole="button" accessibilityLabel={`Remove ${p.name} from the cart`}>
+              <Pressable onPress={() => onRemove(p)} style={styles.remove} accessibilityRole="button" accessibilityLabel={tr(`Remove ${p.name} from the cart`)}>
                 <Ionicons name="trash-outline" size={20} color={Colors.errorText} />
               </Pressable>
             )}
@@ -341,7 +342,7 @@ function Sheet({ product: p, inCart, otherShopInCart, onClose, onConfirm, onRemo
               disabled={out}
               style={({ pressed }) => [styles.primary, out && styles.primaryDisabled, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel={actionLabel}
+              accessibilityLabel={tr(actionLabel)}
             >
               <Ionicons name={out ? 'close-circle-outline' : inCart ? 'checkmark' : 'cart'} size={18} color={out ? Colors.textSecondary : Colors.onPrimary} />
               <Text style={[styles.primaryText, out && styles.primaryTextDisabled]} numberOfLines={1}>

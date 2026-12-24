@@ -13,7 +13,8 @@ import {
 } from '@/utils/materialPurchases';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { rawText, Text, tr } from '@/i18n/native';
+import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 interface MaterialVendorsProps {
     projectId?: string;
@@ -97,7 +98,7 @@ const MaterialVendors: React.FC<MaterialVendorsProps> = ({ projectId, material, 
                 <View style={styles.stateRow}>
                     <Ionicons name="alert-circle-outline" size={16} color={Colors.errorText} />
                     <Text style={[styles.stateText, { color: Colors.errorText }]} numberOfLines={2}>{error}</Text>
-                    <TouchableOpacity onPress={load} accessibilityRole="button" accessibilityLabel="Retry loading vendors" hitSlop={8}>
+                    <TouchableOpacity onPress={load} accessibilityRole="button" accessibilityLabel={tr("Retry loading vendors")} hitSlop={8}>
                         <Text style={styles.link}>Retry</Text>
                     </TouchableOpacity>
                 </View>
@@ -123,10 +124,10 @@ const MaterialVendors: React.FC<MaterialVendorsProps> = ({ projectId, material, 
                         onPress={() => onOpenAll(vendor.notRecorded ? null : vendor.name)}
                         activeOpacity={0.7}
                         accessibilityRole="button"
-                        accessibilityLabel={`${vendor.name}, see purchases`}
+                        accessibilityLabel={tr(`${vendor.name}, see purchases`)}
                     >
                         <View style={styles.vendorTop}>
-                            <Text style={styles.vendorName} numberOfLines={1}>{vendor.name}</Text>
+                            <Text style={styles.vendorName} numberOfLines={1}>{rawText(vendor.name)}</Text>
                             {showAmounts && !!rupeesText(vendor.amount) && <Text style={styles.vendorAmount}>{rupeesText(vendor.amount)}</Text>}
                         </View>
                         <View style={styles.vendorTop}>
@@ -150,7 +151,7 @@ const MaterialVendors: React.FC<MaterialVendorsProps> = ({ projectId, material, 
                                     activeOpacity={0.7}
                                     hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                                     accessibilityRole="button"
-                                    accessibilityLabel={`Pay ${vendor.name}`}
+                                    accessibilityLabel={tr(`Pay ${vendor.name}`)}
                                 >
                                     <Ionicons name="card-outline" size={14} color={Colors.primaryText} />
                                     <Text style={styles.payButtonText}>Pay</Text>

@@ -9,8 +9,8 @@ import {
     reassignTransaction,
 } from '@/functions/partnership';
 import React, { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { toast } from 'sonner-native';
+import { Text, toast } from '@/i18n/native';
+import { StyleSheet, View } from 'react-native';
 import PaidByPicker from './PaidByPicker';
 import PartnershipSheet from './PartnershipSheet';
 

@@ -3,8 +3,8 @@ import { AddProjectModalProps, StaffMembers } from '@/types/staff';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
 
+import { Alert, rawText, Text, TextInput } from '@/i18n/native';
 import {
-    Alert,
     Animated,
     Dimensions,
     KeyboardAvoidingView,
@@ -12,10 +12,8 @@ import {
     Platform,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { Colors, themed } from '@/constants/theme';
 
@@ -823,7 +821,7 @@ const AddProjectModal: React.FC<AddProjectModalProps> = ({ visible, onClose, onA
                                                             </Text>
                                                         </View>
                                                         <View style={styles.staffTextBlock}>
-                                                            <Text style={styles.staffName} numberOfLines={1}>{staff.fullName}</Text>
+                                                            <Text style={styles.staffName} numberOfLines={1}>{rawText(staff.fullName)}</Text>
                                                             <View style={styles.staffStatusRow}>
                                                                 <View style={[styles.staffStatusDot, { backgroundColor: selected ? Colors.primary : Colors.success }]} />
                                                                 <Text style={styles.staffStatusText}>{selected ? 'Assigned' : 'Available'}</Text>

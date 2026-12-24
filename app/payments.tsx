@@ -39,16 +39,14 @@ import { exportPayments } from '@/utils/paymentsReport';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, rawText, Text, TextInput, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
-    Alert,
     FlatList,
     Pressable,
     RefreshControl,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
@@ -246,7 +244,7 @@ export default function PaymentsScreen() {
         return (
             <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
                 <View style={styles.topBar}>
-                    <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
+                    <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel={tr("Back")}>
                         <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                     </Pressable>
                     <Text style={styles.topTitle}>Payments</Text>
@@ -263,14 +261,14 @@ export default function PaymentsScreen() {
     const header = (
         <View>
             <View style={styles.siteRow}>
-                <TouchableOpacity style={styles.siteChip} onPress={openPicker} accessibilityRole="button" accessibilityLabel={`Site: ${site.name}. Change site`}>
+                <TouchableOpacity style={styles.siteChip} onPress={openPicker} accessibilityRole="button" accessibilityLabel={tr(`Site: ${site.name}. Change site`)}>
                     <Ionicons name="business-outline" size={15} color={Colors.primaryText} />
-                    <Text style={styles.siteChipText} numberOfLines={1}>{site.name}</Text>
+                    <Text style={styles.siteChipText} numberOfLines={1}>{rawText(site.name)}</Text>
                     <Ionicons name="chevron-down" size={14} color={Colors.primaryText} />
                 </TouchableOpacity>
             </View>
 
-            <View style={styles.oweCard} accessible accessibilityLabel={`You owe ${moneyText(overview?.owe)}`}>
+            <View style={styles.oweCard} accessible accessibilityLabel={tr(`You owe ${moneyText(overview?.owe)}`)}>
                 <Text style={styles.oweLabel}>YOU OWE</Text>
                 <Text style={styles.oweAmount}>{overview ? moneyText(overview.owe) : '…'}</Text>
                 {!!overview && (
@@ -293,7 +291,7 @@ export default function PaymentsScreen() {
                         accessibilityRole="tab"
                         accessibilityState={{ selected: tab === t.key }}
                     >
-                        <Text style={[styles.tabText, tab === t.key && styles.tabTextOn]}>{t.title}</Text>
+                        <Text style={[styles.tabText, tab === t.key && styles.tabTextOn]}>{rawText(t.title)}</Text>
                     </TouchableOpacity>
                 ))}
             </ScrollView>
@@ -328,7 +326,7 @@ export default function PaymentsScreen() {
                     placeholder={tab === 'vendors' ? 'Search vendors' : 'Search contractors'}
                     placeholderTextColor={Colors.textTertiary}
                     autoCorrect={false}
-                    accessibilityLabel="Search"
+                    accessibilityLabel={tr("Search")}
                 />
             )}
 
@@ -342,11 +340,11 @@ export default function PaymentsScreen() {
                         <ActivityIndicator size="small" color={Colors.primaryText} />
                     ) : (
                         <>
-                            <TouchableOpacity style={styles.exportButton} onPress={() => doExport('pdf')} accessibilityRole="button" accessibilityLabel="Download as PDF">
+                            <TouchableOpacity style={styles.exportButton} onPress={() => doExport('pdf')} accessibilityRole="button" accessibilityLabel={tr("Download as PDF")}>
                                 <Ionicons name="document-text-outline" size={15} color={Colors.primaryText} />
                                 <Text style={styles.exportText}>PDF</Text>
                             </TouchableOpacity>
-                            <TouchableOpacity style={styles.exportButton} onPress={() => doExport('xlsx')} accessibilityRole="button" accessibilityLabel="Download as Excel">
+                            <TouchableOpacity style={styles.exportButton} onPress={() => doExport('xlsx')} accessibilityRole="button" accessibilityLabel={tr("Download as Excel")}>
                                 <Ionicons name="grid-outline" size={15} color={Colors.primaryText} />
                                 <Text style={styles.exportText}>Excel</Text>
                             </TouchableOpacity>
@@ -365,7 +363,7 @@ export default function PaymentsScreen() {
         <View style={styles.stateBox}>
             <Ionicons name="alert-circle-outline" size={26} color={Colors.errorText} />
             <Text style={styles.emptyBody}>{noClient ? 'Missing company information. Sign in again.' : error}</Text>
-            <TouchableOpacity onPress={() => setAttempt((n) => n + 1)} accessibilityRole="button" accessibilityLabel="Try again">
+            <TouchableOpacity onPress={() => setAttempt((n) => n + 1)} accessibilityRole="button" accessibilityLabel={tr("Try again")}>
                 <Text style={styles.link}>Try again</Text>
             </TouchableOpacity>
         </View>
@@ -381,7 +379,7 @@ export default function PaymentsScreen() {
     return (
         <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
             <View style={styles.topBar}>
-                <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
+                <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel={tr("Back")}>
                     <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                 </Pressable>
                 <Text style={styles.topTitle} accessibilityRole="header">Payments</Text>
@@ -417,9 +415,9 @@ export default function PaymentsScreen() {
                         );
                     }
                     return (
-                        <View style={styles.costRow} accessible accessibilityLabel={`${item.cost.title}, ${moneyText(item.cost.amount)}`}>
+                        <View style={styles.costRow} accessible accessibilityLabel={tr(`${item.cost.title}, ${moneyText(item.cost.amount)}`)}>
                             <View style={{ flex: 1 }}>
-                                <Text style={styles.costTitle} numberOfLines={1}>{item.cost.title}</Text>
+                                <Text style={styles.costTitle} numberOfLines={1}>{rawText(item.cost.title)}</Text>
                                 <Text style={styles.costMeta}>{item.cost.kind === 'equipment' ? 'Equipment' : 'Other cost'} · {shortDate(item.cost.date)} · paid when entered</Text>
                             </View>
                             <Text style={styles.costAmount}>{moneyText(item.cost.amount)}</Text>

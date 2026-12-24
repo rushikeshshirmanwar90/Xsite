@@ -10,6 +10,7 @@ import apiClient from '@/utils/axiosConfig';
 import { contractAmountsHidden } from '@/utils/contractAccess';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
+import { rawText, Text, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
     Animated,
@@ -20,9 +21,8 @@ import {
     RefreshControl,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -1072,19 +1072,19 @@ const NotificationPage: React.FC = () => {
                                 {activity.projectName && (
                                     <View style={styles.projectInfoItem}>
                                         <Ionicons name="folder-outline" size={14} color={Colors.textSecondary} />
-                                        <Text style={styles.projectInfoText}>{activity.projectName}</Text>
+                                        <Text style={styles.projectInfoText}>{rawText(activity.projectName)}</Text>
                                     </View>
                                 )}
                                 {activity.sectionName && (
                                     <View style={styles.projectInfoItem}>
                                         <Ionicons name="layers-outline" size={14} color={Colors.textSecondary} />
-                                        <Text style={styles.projectInfoText}>{activity.sectionName}</Text>
+                                        <Text style={styles.projectInfoText}>{rawText(activity.sectionName)}</Text>
                                     </View>
                                 )}
                                 {activity.miniSectionName && (
                                     <View style={styles.projectInfoItem}>
                                         <Ionicons name="grid-outline" size={14} color={Colors.textSecondary} />
-                                        <Text style={styles.projectInfoText}>{activity.miniSectionName}</Text>
+                                        <Text style={styles.projectInfoText}>{rawText(activity.miniSectionName)}</Text>
                                     </View>
                                 )}
                             </View>
@@ -1105,7 +1105,7 @@ const NotificationPage: React.FC = () => {
                                             </View>
                                             <View style={styles.materialDetails}>
                                                 <Text style={styles.materialName}>
-                                                    {entry.type || entry.name}
+                                                    {entry.type || rawText(entry.name)}
                                                 </Text>
                                                 <Text style={styles.materialQuantity}>
                                                     {isLaborActivity
@@ -1167,7 +1167,7 @@ const NotificationPage: React.FC = () => {
                                         {displayUser.fullName.charAt(0).toUpperCase()}
                                     </Text>
                                 </View>
-                                <Text style={styles.userName}>{displayUser.fullName}</Text>
+                                <Text style={styles.userName}>{rawText(displayUser.fullName)}</Text>
                             </View>
                         </View>
                     </View>
@@ -1222,19 +1222,19 @@ const NotificationPage: React.FC = () => {
                                 {activity.projectName && (
                                     <View style={styles.projectInfoItem}>
                                         <Ionicons name="folder-outline" size={14} color={Colors.textSecondary} />
-                                        <Text style={styles.projectInfoText}>{activity.projectName}</Text>
+                                        <Text style={styles.projectInfoText}>{rawText(activity.projectName)}</Text>
                                     </View>
                                 )}
                                 {activity.sectionName && (
                                     <View style={styles.projectInfoItem}>
                                         <Ionicons name="layers-outline" size={14} color={Colors.textSecondary} />
-                                        <Text style={styles.projectInfoText}>{activity.sectionName}</Text>
+                                        <Text style={styles.projectInfoText}>{rawText(activity.sectionName)}</Text>
                                     </View>
                                 )}
                                 {activity.miniSectionName && (
                                     <View style={styles.projectInfoItem}>
                                         <Ionicons name="grid-outline" size={14} color={Colors.textSecondary} />
-                                        <Text style={styles.projectInfoText}>{activity.miniSectionName}</Text>
+                                        <Text style={styles.projectInfoText}>{rawText(activity.miniSectionName)}</Text>
                                     </View>
                                 )}
                             </View>
@@ -1293,7 +1293,7 @@ const NotificationPage: React.FC = () => {
                                         {displayUser.fullName.charAt(0).toUpperCase()}
                                     </Text>
                                 </View>
-                                <Text style={styles.userName}>{displayUser.fullName}</Text>
+                                <Text style={styles.userName}>{rawText(displayUser.fullName)}</Text>
                             </View>
                         </View>
                     </View>
@@ -1311,7 +1311,7 @@ const NotificationPage: React.FC = () => {
                 onPress={orderId ? () => router.push(orderHref(String(orderId))) : undefined}
                 style={({ pressed }) => [styles.activityItemNew, pressed && styles.activityItemPressedNew]}
                 accessibilityRole={orderId ? 'button' : undefined}
-                accessibilityLabel={orderId ? `${activity.description}. Opens order ${orderNo ?? ''}` : undefined}
+                accessibilityLabel={tr(orderId ? `${activity.description}. Opens order ${orderNo ?? ''}` : undefined)}
             >
                 <View style={[styles.iconContainerNew, { backgroundColor: `${icon.color}1A` }]}>
                     <Ionicons name={icon.name as any} size={22} color={icon.color} />
@@ -1348,7 +1348,7 @@ const NotificationPage: React.FC = () => {
                                     {displayUser.fullName.charAt(0).toUpperCase()}
                                 </Text>
                             </View>
-                            <Text style={styles.userNameNew}>{displayUser.fullName}</Text>
+                            <Text style={styles.userNameNew}>{rawText(displayUser.fullName)}</Text>
                         </View>
                         <Text style={styles.activityTimeNew}>{formatTimeAgo(activity.createdAt)}</Text>
                     </View>
@@ -1428,19 +1428,19 @@ const NotificationPage: React.FC = () => {
                             {activity.projectName && (
                                 <View style={styles.projectInfoItem}>
                                     <Ionicons name="folder-outline" size={14} color={Colors.textSecondary} />
-                                    <Text style={styles.projectInfoText}>{activity.projectName}</Text>
+                                    <Text style={styles.projectInfoText}>{rawText(activity.projectName)}</Text>
                                 </View>
                             )}
                             {activity.sectionName && (
                                 <View style={styles.projectInfoItem}>
                                     <Ionicons name="layers-outline" size={14} color={Colors.textSecondary} />
-                                    <Text style={styles.projectInfoText}>{activity.sectionName}</Text>
+                                    <Text style={styles.projectInfoText}>{rawText(activity.sectionName)}</Text>
                                 </View>
                             )}
                             {activity.miniSectionName && (
                                 <View style={styles.projectInfoItem}>
                                     <Ionicons name="grid-outline" size={14} color={Colors.textSecondary} />
-                                    <Text style={styles.projectInfoText}>{activity.miniSectionName}</Text>
+                                    <Text style={styles.projectInfoText}>{rawText(activity.miniSectionName)}</Text>
                                 </View>
                             )}
                         </View>
@@ -1453,14 +1453,14 @@ const NotificationPage: React.FC = () => {
                                 <View style={styles.transferProject}>
                                     <Ionicons name="folder" size={16} color={Colors.primaryText} />
                                     <Text style={styles.transferProjectName}>
-                                        {activity.transferDetails.fromProject.name}
+                                        {rawText(activity.transferDetails.fromProject.name)}
                                     </Text>
                                 </View>
                                 <Ionicons name="arrow-forward" size={16} color={Colors.textSecondary} />
                                 <View style={styles.transferProject}>
                                     <Ionicons name="folder" size={16} color={Colors.successText} />
                                     <Text style={styles.transferProjectName}>
-                                        {activity.transferDetails.toProject.name}
+                                        {rawText(activity.transferDetails.toProject.name)}
                                     </Text>
                                 </View>
                             </View>
@@ -1473,7 +1473,7 @@ const NotificationPage: React.FC = () => {
                             <View style={styles.contractorInfoItem}>
                                 <Ionicons name="person-outline" size={14} color={Colors.primaryText} />
                                 <Text style={styles.contractorLabel}>Contractor:</Text>
-                                <Text style={styles.contractorName}>{activity.contractor_name}</Text>
+                                <Text style={styles.contractorName}>{rawText(activity.contractor_name)}</Text>
                             </View>
                         </View>
                     )}
@@ -1494,7 +1494,7 @@ const NotificationPage: React.FC = () => {
                                         />
                                     </View>
                                     <View style={styles.materialDetails}>
-                                        <Text style={styles.materialName}>{material.name}</Text>
+                                        <Text style={styles.materialName}>{rawText(material.name)}</Text>
                                         <Text style={styles.materialQuantity}>
                                             {material.qnt} {material.unit}
                                             {material.cost > 0 && (
@@ -1571,7 +1571,7 @@ const NotificationPage: React.FC = () => {
                                     {displayUser.fullName.charAt(0).toUpperCase()}
                                 </Text>
                             </View>
-                            <Text style={styles.userName}>{displayUser.fullName}</Text>
+                            <Text style={styles.userName}>{rawText(displayUser.fullName)}</Text>
                         </View>
                     </View>
                 </View>
@@ -1608,19 +1608,19 @@ const NotificationPage: React.FC = () => {
                             {activity.projectName && (
                                 <View style={styles.projectInfoItem}>
                                     <Ionicons name="folder-outline" size={14} color={Colors.textSecondary} />
-                                    <Text style={styles.projectInfoText}>{activity.projectName}</Text>
+                                    <Text style={styles.projectInfoText}>{rawText(activity.projectName)}</Text>
                                 </View>
                             )}
                             {activity.sectionName && (
                                 <View style={styles.projectInfoItem}>
                                     <Ionicons name="layers-outline" size={14} color={Colors.textSecondary} />
-                                    <Text style={styles.projectInfoText}>{activity.sectionName}</Text>
+                                    <Text style={styles.projectInfoText}>{rawText(activity.sectionName)}</Text>
                                 </View>
                             )}
                             {activity.miniSectionName && (
                                 <View style={styles.projectInfoItem}>
                                     <Ionicons name="grid-outline" size={14} color={Colors.textSecondary} />
-                                    <Text style={styles.projectInfoText}>{activity.miniSectionName}</Text>
+                                    <Text style={styles.projectInfoText}>{rawText(activity.miniSectionName)}</Text>
                                 </View>
                             )}
                         </View>
@@ -1638,7 +1638,7 @@ const NotificationPage: React.FC = () => {
                                     />
                                 </View>
                                 <View style={styles.materialDetails}>
-                                    <Text style={styles.materialName}>{cost.name}</Text>
+                                    <Text style={styles.materialName}>{rawText(cost.name)}</Text>
                                     <Text style={styles.materialQuantity}>
                                         {cost.quantity} {cost.unit}
                                         {cost.totalCost > 0 && (
@@ -1683,7 +1683,7 @@ const NotificationPage: React.FC = () => {
                                     {displayUser.fullName.charAt(0).toUpperCase()}
                                 </Text>
                             </View>
-                            <Text style={styles.userName}>{displayUser.fullName}</Text>
+                            <Text style={styles.userName}>{rawText(displayUser.fullName)}</Text>
                         </View>
                     </View>
                 </View>
@@ -2462,7 +2462,7 @@ const NotificationPage: React.FC = () => {
         <SafeAreaView style={styles.container}>
             {/* Header */}
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
+                <TouchableOpacity onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel={tr("Back")}>
                     <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
                 </TouchableOpacity>
                 <View style={styles.headerContent}>
@@ -2483,7 +2483,7 @@ const NotificationPage: React.FC = () => {
                                 disabled={isGeneratingReport}
                                 style={styles.vendorFilterButton}
                                 accessibilityRole="button"
-                                accessibilityLabel="Generate vendor report"
+                                accessibilityLabel={tr("Generate vendor report")}
                                 accessibilityState={{ busy: isGeneratingReport }}
                             >
                                 {isGeneratingReport ? (
@@ -2498,7 +2498,7 @@ const NotificationPage: React.FC = () => {
                             onPress={() => setShowVendorModal(true)}
                             style={[styles.vendorFilterButton, selectedVendors.length > 0 && styles.vendorFilterButtonActive]}
                             accessibilityRole="button"
-                            accessibilityLabel={selectedVendors.length > 0 ? `Vendor filter, ${selectedVendors.length} selected` : 'Filter by vendor'}
+                            accessibilityLabel={tr(selectedVendors.length > 0 ? `Vendor filter, ${selectedVendors.length} selected` : 'Filter by vendor')}
                         >
                             <Ionicons
                                 name={selectedVendors.length > 0 ? 'funnel' : 'funnel-outline'}
@@ -2534,7 +2534,7 @@ const NotificationPage: React.FC = () => {
                                     onPress={() => selectMode(seg.payments)}
                                     accessibilityRole="tab"
                                     accessibilityState={{ selected }}
-                                    accessibilityLabel={seg.count > 0 ? `${seg.label}, ${seg.count} pending` : seg.label}
+                                    accessibilityLabel={tr(seg.count > 0 ? `${seg.label}, ${seg.count} pending` : seg.label)}
                                 >
                                     <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{seg.label}</Text>
                                     {seg.count > 0 && (
@@ -2590,7 +2590,7 @@ const NotificationPage: React.FC = () => {
                                     hitSlop={{ top: 6, bottom: 6 }}
                                     accessibilityRole="button"
                                     accessibilityState={{ selected }}
-                                    accessibilityLabel={`Materials, ${filter.label}`}
+                                    accessibilityLabel={tr(`Materials, ${filter.label}`)}
                                 >
                                     <Text style={[styles.subChipText, selected && styles.subChipTextSelected]}>{filter.label}</Text>
                                 </Pressable>
@@ -2624,7 +2624,7 @@ const NotificationPage: React.FC = () => {
                                 onPress={handlePreviousDay}
                                 disabled={!hasPrevDate || loading}
                                 accessibilityRole="button"
-                                accessibilityLabel="Previous day"
+                                accessibilityLabel={tr("Previous day")}
                                 accessibilityState={{ disabled: !hasPrevDate || loading }}
                             >
                                 <Ionicons name="chevron-back" size={22} color={(!hasPrevDate || loading) ? Colors.textTertiary : Colors.textPrimary} />
@@ -2635,8 +2635,8 @@ const NotificationPage: React.FC = () => {
                                 onPress={handleDatePickerOpen}
                                 activeOpacity={0.6}
                                 accessibilityRole="button"
-                                accessibilityLabel={`${formatDateHeader(currentDate)}, ${loading ? 'loading' : activityCountLabel}`}
-                                accessibilityHint="Choose another day"
+                                accessibilityLabel={tr(`${formatDateHeader(currentDate)}, ${loading ? 'loading' : activityCountLabel}`)}
+                                accessibilityHint={tr("Choose another day")}
                             >
                                 <View style={styles.dayStepTitleRow}>
                                     <Text style={styles.dayStepTitle} numberOfLines={1}>{formatDateHeader(currentDate)}</Text>
@@ -2652,7 +2652,7 @@ const NotificationPage: React.FC = () => {
                                 onPress={handleNextDay}
                                 disabled={!hasNextDate || loading}
                                 accessibilityRole="button"
-                                accessibilityLabel="Next day"
+                                accessibilityLabel={tr("Next day")}
                                 accessibilityState={{ disabled: !hasNextDate || loading }}
                             >
                                 <Ionicons name="chevron-forward" size={22} color={(!hasNextDate || loading) ? Colors.textTertiary : Colors.textPrimary} />
@@ -2701,7 +2701,7 @@ const NotificationPage: React.FC = () => {
                             style={styles.openPaymentsLink}
                             onPress={() => router.push('/payments' as any)}
                             accessibilityRole="button"
-                            accessibilityLabel="Open Payments"
+                            accessibilityLabel={tr("Open Payments")}
                         >
                             <Ionicons name="wallet-outline" size={16} color={Colors.primaryText} />
                             <Text style={styles.openPaymentsLinkText}>Open Payments: what you owe, what was paid</Text>
@@ -2729,8 +2729,8 @@ const NotificationPage: React.FC = () => {
                                             activeOpacity={0.8}
                                             accessibilityRole="button"
                                             accessibilityState={{ selected }}
-                                            accessibilityLabel={`${tile.label}, ₹${tile.amount.toLocaleString('en-IN')}, ${tile.count} pending`}
-                                            accessibilityHint={selected ? 'Shows all payments' : `Shows only ${tile.label.toLowerCase()}`}
+                                            accessibilityLabel={tr(`${tile.label}, ₹${tile.amount.toLocaleString('en-IN')}, ${tile.count} pending`)}
+                                            accessibilityHint={tr(selected ? 'Shows all payments' : `Shows only ${tile.label.toLowerCase()}`)}
                                         >
                                             <View style={styles.warningGridLabelRow}>
                                                 <Text style={[styles.warningGridLabel, selected && styles.warningGridLabelActive]}>{tile.label}</Text>
@@ -2769,7 +2769,7 @@ const NotificationPage: React.FC = () => {
                                             activeOpacity={0.7}
                                             accessibilityRole="button"
                                             accessibilityState={{ expanded: !isCollapsed }}
-                                            accessibilityLabel={`${group.label}, ${group.items.length} ${group.items.length === 1 ? 'item' : 'items'}${group.totalAmount > 0 ? `, ₹${group.totalAmount.toLocaleString('en-IN')} due` : ''}`}
+                                            accessibilityLabel={tr(`${group.label}, ${group.items.length} ${group.items.length === 1 ? 'item' : 'items'}${group.totalAmount > 0 ? `, ₹${group.totalAmount.toLocaleString('en-IN')} due` : ''}`)}
                                         >
                                             <View style={styles.warningCategoryHeaderTitleRow}>
                                                 <View style={styles.warningCategoryIconBg}>
@@ -2821,7 +2821,7 @@ const NotificationPage: React.FC = () => {
                                                                     <View style={styles.paymentPayeeAvatar}>
                                                                         <Text style={styles.paymentPayeeAvatarText}>{vendorInitial}</Text>
                                                                     </View>
-                                                                    <Text style={styles.paymentPayeeName} numberOfLines={1}>{item.vendorName}</Text>
+                                                                    <Text style={styles.paymentPayeeName} numberOfLines={1}>{rawText(item.vendorName)}</Text>
                                                                 </View>
 
                                                                 {(item.projectName || item.sectionName || item.dueDate) && (
@@ -2829,13 +2829,13 @@ const NotificationPage: React.FC = () => {
                                                                         {item.projectName ? (
                                                                             <View style={styles.projectInfoItem}>
                                                                                 <Ionicons name="folder-outline" size={14} color={Colors.textSecondary} />
-                                                                                <Text style={styles.projectInfoText}>{item.projectName}</Text>
+                                                                                <Text style={styles.projectInfoText}>{rawText(item.projectName)}</Text>
                                                                             </View>
                                                                         ) : null}
                                                                         {item.sectionName ? (
                                                                             <View style={styles.projectInfoItem}>
                                                                                 <Ionicons name="layers-outline" size={14} color={Colors.textSecondary} />
-                                                                                <Text style={styles.projectInfoText}>{item.sectionName}</Text>
+                                                                                <Text style={styles.projectInfoText}>{rawText(item.sectionName)}</Text>
                                                                             </View>
                                                                         ) : null}
                                                                         {item.dueDate ? (
@@ -2892,7 +2892,7 @@ const NotificationPage: React.FC = () => {
                                                                         onPress={() => setSelectedWarningModal(item)}
                                                                         activeOpacity={0.8}
                                                                         accessibilityRole="button"
-                                                                        accessibilityLabel={`Details for ${item.title}`}
+                                                                        accessibilityLabel={tr(`Details for ${item.title}`)}
                                                                     >
                                                                         <Text style={styles.warningActionSecondaryBtnText}>Details</Text>
                                                                     </TouchableOpacity>
@@ -3073,7 +3073,7 @@ const NotificationPage: React.FC = () => {
                                 onPress={() => setShowVendorModal(false)}
                                 style={styles.sheetCloseButton}
                                 accessibilityRole="button"
-                                accessibilityLabel="Close"
+                                accessibilityLabel={tr("Close")}
                             >
                                 <Ionicons name="close" size={24} color={Colors.textSecondary} />
                             </TouchableOpacity>
@@ -3229,7 +3229,7 @@ const NotificationPage: React.FC = () => {
                                 onPress={() => setSelectedWarningModal(null)}
                                 style={styles.sheetCloseButton}
                                 accessibilityRole="button"
-                                accessibilityLabel="Close"
+                                accessibilityLabel={tr("Close")}
                             >
                                 <Ionicons name="close" size={20} color={Colors.textSecondary} />
                             </TouchableOpacity>
@@ -3253,16 +3253,16 @@ const NotificationPage: React.FC = () => {
                                 <View style={styles.warningModalDetailBox}>
                                     <View style={styles.warningModalDetailRow}>
                                         <Text style={styles.warningModalDetailLabel}>Pay To</Text>
-                                        <Text style={styles.warningModalDetailVal}>{selectedWarningModal.vendorName}</Text>
+                                        <Text style={styles.warningModalDetailVal}>{rawText(selectedWarningModal.vendorName)}</Text>
                                     </View>
                                     <View style={styles.warningModalDetailRow}>
                                         <Text style={styles.warningModalDetailLabel}>Project</Text>
-                                        <Text style={styles.warningModalDetailVal}>{selectedWarningModal.projectName}</Text>
+                                        <Text style={styles.warningModalDetailVal}>{rawText(selectedWarningModal.projectName)}</Text>
                                     </View>
                                     {selectedWarningModal.sectionName && (
                                         <View style={styles.warningModalDetailRow}>
                                             <Text style={styles.warningModalDetailLabel}>Section</Text>
-                                            <Text style={styles.warningModalDetailVal}>{selectedWarningModal.sectionName}</Text>
+                                            <Text style={styles.warningModalDetailVal}>{rawText(selectedWarningModal.sectionName)}</Text>
                                         </View>
                                     )}
                                     {selectedWarningModal.dueDate && (

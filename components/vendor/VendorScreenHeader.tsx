@@ -3,7 +3,8 @@ import { VENDOR_HOME } from '@/constants/vendorRoutes'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter, type Href } from 'expo-router'
 import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Text, tr } from '@/i18n/native';
+import { Pressable, StyleSheet, View } from 'react-native'
 
 // Back button + title for screens opened on top of the tabs. fallback is where
 // Back goes when there is nothing to go back to (the vendor Home by default).
@@ -23,7 +24,7 @@ export default function VendorScreenHeader({
         onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback))}
         style={({ pressed }) => [styles.back, pressed && styles.pressed]}
         accessibilityRole="button"
-        accessibilityLabel="Back"
+        accessibilityLabel={tr("Back")}
         hitSlop={8}
       >
         <Ionicons name="chevron-back" size={26} color={Colors.primaryText} />

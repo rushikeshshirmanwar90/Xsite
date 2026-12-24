@@ -8,14 +8,14 @@ import { formatCurrency } from '@/utils/analytics';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
+import { rawText, Text } from '@/i18n/native';
 import {
     ActivityIndicator,
     Animated,
     ScrollView,
     StyleSheet,
-    Text,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Colors, themed } from '@/constants/theme';
@@ -235,6 +235,7 @@ const MaterialsAnalytics: React.FC = () => {
   const materialLegendData: LegendItem[] = materialPieData.map((item, index) => ({
     key: item.key,
     name: item.name,
+    typed: true,
     value: item.formattedBudget,
     percentage: item.percentage,
     color: colors[index % colors.length].primary,
@@ -344,7 +345,7 @@ const MaterialsAnalytics: React.FC = () => {
               <Ionicons name="arrow-back" size={24} color={Colors.primaryText} />
             </TouchableOpacity>
             <View style={styles.projectInfo}>
-              <Text style={styles.projectName}>{miniSectionName}</Text>
+              <Text style={styles.projectName}>{rawText(miniSectionName)}</Text>
               <Text style={styles.projectSubtitle}>Materials Used</Text>
             </View>
           </View>
@@ -352,11 +353,11 @@ const MaterialsAnalytics: React.FC = () => {
 
         {/* Breadcrumb */}
         <View style={styles.breadcrumb}>
-          <Text style={styles.breadcrumbText}>{projectName}</Text>
+          <Text style={styles.breadcrumbText}>{rawText(projectName)}</Text>
           <Ionicons name="chevron-forward" size={14} color={Colors.textTertiary} />
-          <Text style={styles.breadcrumbText}>{sectionName}</Text>
+          <Text style={styles.breadcrumbText}>{rawText(sectionName)}</Text>
           <Ionicons name="chevron-forward" size={14} color={Colors.textTertiary} />
-          <Text style={styles.breadcrumbTextActive}>{miniSectionName}</Text>
+          <Text style={styles.breadcrumbTextActive}>{rawText(miniSectionName)}</Text>
         </View>
 
         {/* Total Expense Card */}
@@ -440,7 +441,7 @@ const MaterialsAnalytics: React.FC = () => {
                         />
                       </View>
                       <View style={styles.materialInfo}>
-                        <Text style={styles.materialName}>{material.name}</Text>
+                        <Text style={styles.materialName}>{rawText(material.name)}</Text>
                         <Text style={styles.materialQuantity}>
                           {material.qnt} {material.unit}
                         </Text>
@@ -517,7 +518,7 @@ const MaterialsAnalytics: React.FC = () => {
                       {labor.notes && (
                         <View style={styles.notesContainer}>
                           <Text style={styles.notesTitle}>Notes:</Text>
-                          <Text style={styles.notesText}>{labor.notes}</Text>
+                          <Text style={styles.notesText}>{rawText(labor.notes)}</Text>
                         </View>
                       )}
 

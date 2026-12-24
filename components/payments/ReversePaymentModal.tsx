@@ -1,6 +1,7 @@
 import { Colors, themed } from '@/constants/theme';
 import React, { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { rawText, Text, TextInput, tr } from '@/i18n/native';
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
 
 interface Props {
     visible: boolean;
@@ -23,11 +24,11 @@ const ReverseDialog: React.FC<Props> = ({ amountText, payeeName, busy, error, on
     return (
         <Modal visible transparent animationType="fade" onRequestClose={onCancel}>
             <KeyboardAvoidingView style={styles.backdrop} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-                <Pressable style={StyleSheet.absoluteFill} onPress={busy ? undefined : onCancel} accessibilityLabel="Close" />
+                <Pressable style={StyleSheet.absoluteFill} onPress={busy ? undefined : onCancel} accessibilityLabel={tr("Close")} />
                 <View style={styles.card}>
                     <Text style={styles.title}>Reverse this payment?</Text>
                     <Text style={styles.body}>
-                        {amountText} paid to {payeeName} is undone: the bills it paid are due again. Both entries stay in the list.
+                        {amountText} paid to {rawText(payeeName)} is undone: the bills it paid are due again. Both entries stay in the list.
                     </Text>
                     <TextInput
                         style={styles.input}
@@ -38,7 +39,7 @@ const ReverseDialog: React.FC<Props> = ({ amountText, payeeName, busy, error, on
                         multiline
                         maxLength={300}
                         editable={!busy}
-                        accessibilityLabel="Reason for the reversal"
+                        accessibilityLabel={tr("Reason for the reversal")}
                     />
                     {!!error && <Text style={styles.error}>{error}</Text>}
                     <View style={styles.buttons}>
@@ -50,7 +51,7 @@ const ReverseDialog: React.FC<Props> = ({ amountText, payeeName, busy, error, on
                             disabled={!ready}
                             style={[styles.confirm, !ready && { opacity: 0.5 }]}
                             accessibilityRole="button"
-                            accessibilityLabel="Reverse payment"
+                            accessibilityLabel={tr("Reverse payment")}
                         >
                             {busy ? <ActivityIndicator size="small" color={Colors.onPrimary} /> : <Text style={styles.confirmText}>Reverse</Text>}
                         </TouchableOpacity>

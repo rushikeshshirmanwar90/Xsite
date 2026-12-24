@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useRef } from 'react';
-import { ScrollView, StyleSheet, Text, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { Text } from '@/i18n/native';
+import { ScrollView, StyleSheet, TextStyle, TouchableOpacity, View, ViewStyle } from 'react-native';
 import AddedMaterialsList from './AddedMaterialsList';
 import MaterialDetailsForm from './MaterialDetailsForm';
 import MaterialSpecifications from './MaterialSpecifications';

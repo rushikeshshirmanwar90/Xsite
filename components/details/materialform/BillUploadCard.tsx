@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Alert, Text, toast } from '@/i18n/native';
 import {
   ActivityIndicator,
-  Alert,
   Dimensions,
   Image,
   Linking,
@@ -9,7 +9,6 @@ import {
   Platform,
   StatusBar,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -17,7 +16,6 @@ import * as Haptics from 'expo-haptics';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, type FlashMode, useCameraPermissions } from 'expo-camera';
-import { toast } from 'sonner-native';
 import BillViewerModal from '@/components/common/BillViewerModal';
 import {
   BillImage,

@@ -9,18 +9,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Skeleton } from 'moti/skeleton';
 import React, { useEffect, useState } from 'react';
+import { rawText, Text, toast, tr } from '@/i18n/native';
 import {
   Linking,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 type IoniconName = keyof typeof Ionicons.glyphMap;
@@ -105,7 +104,7 @@ const SectionHeading: React.FC<{ title: string; trailing?: string }> = ({ title,
 );
 
 const DetailsSkeleton: React.FC = () => (
-  <View accessible accessibilityLabel="Loading contractor details">
+  <View accessible accessibilityLabel={tr("Loading contractor details")}>
     <Skeleton.Group show>
       <View style={styles.card}>
         <Skeleton colors={SKELETON_COLORS} width={110} height={26} radius={13} />
@@ -328,7 +327,7 @@ const ContractorDetails = () => {
             style={styles.progressTrack}
             accessible
             accessibilityRole="progressbar"
-            accessibilityLabel="Contract paid"
+            accessibilityLabel={tr("Contract paid")}
             accessibilityValue={{ min: 0, max: 100, now: Math.round(paidPct) }}
           >
             <View
@@ -424,7 +423,7 @@ const ContractorDetails = () => {
                   style={({ pressed }) => [styles.linkRow, pressed && styles.pressedFade]}
                   onPress={() => openLink(`tel:${phone}`, "Couldn't start a call on this device.")}
                   accessibilityRole="button"
-                  accessibilityLabel={`Call ${name}, ${phone}`}
+                  accessibilityLabel={tr(`Call ${name}, ${phone}`)}
                 >
                   <View style={styles.linkIcon}><Ionicons name="call-outline" size={18} color={Colors.primaryText} /></View>
                   <Text style={styles.linkText} numberOfLines={1}>{phone}</Text>
@@ -436,10 +435,10 @@ const ContractorDetails = () => {
                   style={({ pressed }) => [styles.linkRow, !!phone && styles.rowDivider, pressed && styles.pressedFade]}
                   onPress={() => openLink(`mailto:${email}`, "Couldn't open an email app on this device.")}
                   accessibilityRole="button"
-                  accessibilityLabel={`Email ${name}, ${email}`}
+                  accessibilityLabel={tr(`Email ${name}, ${email}`)}
                 >
                   <View style={styles.linkIcon}><Ionicons name="mail-outline" size={18} color={Colors.primaryText} /></View>
-                  <Text style={styles.linkText} numberOfLines={1}>{email}</Text>
+                  <Text style={styles.linkText} numberOfLines={1}>{rawText(email)}</Text>
                   <Text style={styles.linkAction}>Email</Text>
                 </Pressable>
               ) : null}
@@ -465,12 +464,12 @@ const ContractorDetails = () => {
                   key={p._id || `${p.paymentDate}-${i}`}
                   style={[styles.paymentRow, largeText && styles.infoRowStacked, i > 0 && styles.rowDivider]}
                   accessible
-                  accessibilityLabel={`${typeLabel}, ${fmtCurrency(p.amount)}${date ? `, ${date}` : ''}${p.notes ? `, ${p.notes}` : ''}`}
+                  accessibilityLabel={tr(`${typeLabel}, ${fmtCurrency(p.amount)}${date ? `, ${date}` : ''}${p.notes ? `, ${p.notes}` : ''}`)}
                 >
                   <View style={styles.paymentText}>
                     <Text style={styles.paymentType}>{typeLabel}</Text>
                     {date ? <Text style={styles.paymentMeta}>{date}</Text> : null}
-                    {p.notes ? <Text style={styles.paymentNotes} numberOfLines={3}>{p.notes}</Text> : null}
+                    {p.notes ? <Text style={styles.paymentNotes} numberOfLines={3}>{rawText(p.notes)}</Text> : null}
                   </View>
                   <Text style={styles.paymentAmount}>{fmtCurrency(p.amount)}</Text>
                 </View>
@@ -492,13 +491,13 @@ const ContractorDetails = () => {
           style={({ pressed }) => [styles.backBtn, pressed && styles.backBtnPressed]}
           hitSlop={4}
           accessibilityRole="button"
-          accessibilityLabel="Back"
+          accessibilityLabel={tr("Back")}
         >
           <Ionicons name="arrow-back" size={22} color={Colors.textSecondary} />
         </Pressable>
         <View style={styles.headerText}>
-          <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">{name}</Text>
-          <Text style={styles.headerSubtitle} numberOfLines={1}>Contractor · {projectName}</Text>
+          <Text style={styles.headerTitle} numberOfLines={1} accessibilityRole="header">{rawText(name)}</Text>
+          <Text style={styles.headerSubtitle} numberOfLines={1}>Contractor · {rawText(projectName)}</Text>
         </View>
       </View>
 

@@ -4,9 +4,9 @@ import apiClient from '@/utils/axiosConfig';
 import { router, useLocalSearchParams } from 'expo-router';
 import { customerUpdateNewHref } from '@/constants/customerRoutes';
 import React, { useEffect, useState } from 'react';
-import { Alert, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, rawText, Text, TextInput, toast, tr } from '@/i18n/native';
+import { Modal, Platform, RefreshControl, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 import { Colors, themed } from '@/constants/theme';
 import LinkCustomerModal, { type LinkCustomerTarget } from '@/components/customer/LinkCustomerModal';
 import { isStaff, useUser } from '@/hooks/useUser';
@@ -631,7 +631,7 @@ const BuildingFloorsPage = () => {
                     </TouchableOpacity>
                     <View style={styles.headerInfo}>
                         <Text style={styles.headerTitle}>Building Floors</Text>
-                        <Text style={styles.headerSubtitle}>{buildingName}</Text>
+                        <Text style={styles.headerSubtitle}>{rawText(buildingName)}</Text>
                     </View>
                 </View>
                 <TouchableOpacity
@@ -686,7 +686,7 @@ const BuildingFloorsPage = () => {
                                 <View style={styles.floorCardHeader}>
                                     <View style={styles.floorInfo}>
                                         <Text style={styles.floorName}>
-                                            {floor.floorName || `Floor ${floor.floorNumber}`}
+                                            {rawText(floor.floorName) || `Floor ${floor.floorNumber}`}
                                         </Text>
                                         <Text style={styles.floorType}>{floor.floorType}</Text>
                                     </View>
@@ -700,7 +700,7 @@ const BuildingFloorsPage = () => {
                                 <View style={styles.floorCardBody}>
                                     <View style={styles.floorDetails}>
                                         <Text style={styles.floorDescription} numberOfLines={2}>
-                                            {floor.description || 'No description available'}
+                                            {rawText(floor.description) || 'No description available'}
                                         </Text>
                                     </View>
 
@@ -861,7 +861,7 @@ const BuildingFloorsPage = () => {
                     <View style={[styles.modalContent, { width: '98%', maxWidth: 550, height: '90%' }]}>
                         <View style={styles.modalHeader}>
                             <Text style={styles.modalTitle}>
-                                Units - {selectedFloor?.floorName || `Floor ${selectedFloor?.floorNumber}`}
+                                Units - {rawText(selectedFloor?.floorName) || `Floor ${selectedFloor?.floorNumber}`}
                             </Text>
                             <TouchableOpacity
                                 onPress={() => {
@@ -928,7 +928,7 @@ const BuildingFloorsPage = () => {
                                             <Text style={styles.unitArea}>{unit.area} sq ft</Text>
                                             {unit.customerInfo?.name && (
                                                 <Text style={styles.customerInfo}>
-                                                    Customer: {unit.customerInfo.name}
+                                                    Customer: {rawText(unit.customerInfo.name)}
                                                 </Text>
                                             )}
                                             {!!unit.customerInfo?.customerId && (
@@ -939,7 +939,7 @@ const BuildingFloorsPage = () => {
                                             )}
                                             {unit.description && (
                                                 <Text style={styles.unitDescription} numberOfLines={2}>
-                                                    {unit.description}
+                                                    {rawText(unit.description)}
                                                 </Text>
                                             )}
                                             
@@ -950,7 +950,7 @@ const BuildingFloorsPage = () => {
                                                         style={styles.sendUpdateButton}
                                                         onPress={() => handleSendUpdate(unit)}
                                                         accessibilityRole="button"
-                                                        accessibilityLabel={`Send an update to the owner of flat ${unit.unitNumber}`}
+                                                        accessibilityLabel={tr(`Send an update to the owner of flat ${unit.unitNumber}`)}
                                                     >
                                                         <Ionicons name="paper-plane-outline" size={14} color="#0369A1" />
                                                         <Text style={styles.sendUpdateText}>Send update</Text>
@@ -961,7 +961,7 @@ const BuildingFloorsPage = () => {
                                                         <TouchableOpacity
                                                             style={styles.unlinkCustomerButton}
                                                             onPress={() => handleUnlinkCustomer(unit)}
-                                                            accessibilityLabel={`Unlink customer from flat ${unit.unitNumber}`}
+                                                            accessibilityLabel={tr(`Unlink customer from flat ${unit.unitNumber}`)}
                                                         >
                                                             <Ionicons name="person-remove-outline" size={14} color="#B45309" />
                                                             <Text style={styles.unlinkCustomerText}>Unlink</Text>
@@ -970,7 +970,7 @@ const BuildingFloorsPage = () => {
                                                         <TouchableOpacity
                                                             style={styles.linkCustomerButton}
                                                             onPress={() => handleLinkCustomer(unit)}
-                                                            accessibilityLabel={`Link customer to flat ${unit.unitNumber}`}
+                                                            accessibilityLabel={tr(`Link customer to flat ${unit.unitNumber}`)}
                                                         >
                                                             <Ionicons name="person-add-outline" size={14} color="#2563EB" />
                                                             <Text style={styles.linkCustomerText}>Link customer</Text>

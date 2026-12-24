@@ -1,7 +1,8 @@
 import { Colors, Radius, Spacing, Type, themed } from '@/constants/theme'
 import { Ionicons } from '@expo/vector-icons'
 import React, { useRef, useState } from 'react'
-import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Text, tr } from '@/i18n/native';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, View } from 'react-native'
 import { PanGestureHandler, State } from 'react-native-gesture-handler'
 
 export type SlabStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'ON_HOLD' | 'COMPLETED'
@@ -55,7 +56,7 @@ export const PercentButtons = ({
           disabled={disabled}
           accessibilityRole="button"
           accessibilityState={{ selected, disabled }}
-          accessibilityLabel={`Set ${name} to ${pct} percent`}
+          accessibilityLabel={tr(`Set ${name} to ${pct} percent`)}
         >
           <Text style={[styles.percentText, selected && styles.percentTextSelected]}>{pct}%</Text>
         </Pressable>
@@ -125,7 +126,7 @@ export const SlideToConfirm = ({ label, color, onConfirm }: { label: string; col
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       accessible
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={tr(label)}
       // Screen readers can't drag, so activating the control confirms
       onAccessibilityTap={onConfirm}
     >

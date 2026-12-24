@@ -10,9 +10,9 @@ import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { router, useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useEffect, useState } from 'react'
-import { Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { rawText, Text, toast, tr, typedText } from '@/i18n/native';
+import { Linking, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
 
@@ -93,7 +93,7 @@ export default function CustomerProjectScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <CustomerHeader title={project?.name || 'Project'} />
+      <CustomerHeader title={typedText(project?.name) || 'Project'} />
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={
@@ -101,7 +101,7 @@ export default function CustomerProjectScreen() {
         }
       >
         {!project && !error ? (
-          <View accessible accessibilityLabel="Loading the project" accessibilityState={{ busy: true }}>
+          <View accessible accessibilityLabel={tr("Loading the project")} accessibilityState={{ busy: true }}>
             <Bone w="100%" h={260} r={0} />
             <View style={styles.inner}>
               <Bone w="100%" h={96} r={Radius.xl} style={{ marginTop: Spacing.md }} />
@@ -132,7 +132,7 @@ export default function CustomerProjectScreen() {
                 <Text style={[styles.statusText, { color: status.fg }]}>{status.label}</Text>
               </View>
               <Text style={[styles.heroTitle, { color: txt.title }]} numberOfLines={2} accessibilityRole="header">
-                {project.name}
+                {rawText(project.name)}
               </Text>
             </PhotoHero>
 
@@ -144,8 +144,8 @@ export default function CustomerProjectScreen() {
                   style={({ pressed }) => [styles.card, styles.placeRow, pressed && { opacity: 0.85 }]}
                   android_ripple={{ color: Colors.primaryLight }}
                   accessibilityRole="link"
-                  accessibilityLabel={`Location: ${place}`}
-                  accessibilityHint="Opens maps"
+                  accessibilityLabel={tr(`Location: ${place}`)}
+                  accessibilityHint={tr("Opens maps")}
                 >
                   <View style={styles.iconTile}>
                     <Ionicons name="location" size={20} color={Colors.primaryText} />
@@ -179,7 +179,7 @@ export default function CustomerProjectScreen() {
                       </View>
                     )}
                     {buildings === 0 && rowHouses === 0 && (
-                      <Text style={styles.cardText}>Across every stage of {project.name}.</Text>
+                      <Text style={styles.cardText}>Across every stage of {rawText(project.name)}.</Text>
                     )}
                   </View>
                 </View>
@@ -197,7 +197,7 @@ export default function CustomerProjectScreen() {
                         if (!aboutOpen && !aboutLong && e.nativeEvent.lines.length >= ABOUT_LINES) setAboutLong(true)
                       }}
                     >
-                      {project.description}
+                      {rawText(project.description)}
                     </Text>
                     {aboutLong && (
                       <Pressable onPress={() => setAboutOpen((v) => !v)} style={styles.moreBtn} hitSlop={8} accessibilityRole="button">
@@ -221,12 +221,12 @@ export default function CustomerProjectScreen() {
                         key={`${s.name}-${i}`}
                         style={[styles.sectionRow, i > 0 && styles.sectionDivider]}
                         accessible
-                        accessibilityLabel={`${s.name}, ${s.kindLabel}`}
+                        accessibilityLabel={tr(`${s.name}, ${s.kindLabel}`)}
                       >
                         <View style={styles.iconTileSm}>
                           <Ionicons name={sectionIcon(s.type)} size={16} color={Colors.primaryText} />
                         </View>
-                        <Text style={styles.sectionName} numberOfLines={1}>{s.name}</Text>
+                        <Text style={styles.sectionName} numberOfLines={1}>{rawText(s.name)}</Text>
                         <View style={styles.kindChip}>
                           <Text style={styles.kindText}>{s.kindLabel}</Text>
                         </View>
@@ -243,14 +243,14 @@ export default function CustomerProjectScreen() {
                   <View style={styles.card}>
                     <View style={styles.builderRow}>
                       {project.builder.logo ? (
-                        <Image source={{ uri: project.builder.logo }} style={styles.logo} contentFit="contain" accessibilityLabel={`${project.builder.name} logo`} />
+                        <Image source={{ uri: project.builder.logo }} style={styles.logo} contentFit="contain" accessibilityLabel={tr(`${project.builder.name} logo`)} />
                       ) : (
                         <View style={[styles.logo, styles.logoFallback]}>
                           <Text style={styles.logoInitial}>{project.builder.name.charAt(0).toUpperCase()}</Text>
                         </View>
                       )}
                       <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={styles.cardTitle} numberOfLines={1}>{project.builder.name}</Text>
+                        <Text style={styles.cardTitle} numberOfLines={1}>{rawText(project.builder.name)}</Text>
                         <Text style={styles.cardText}>Questions about your home, payments or documents? Get in touch.</Text>
                       </View>
                     </View>
@@ -261,7 +261,7 @@ export default function CustomerProjectScreen() {
                             style={({ pressed }) => [styles.contactBtn, styles.contactPrimary, pressed && { opacity: 0.85 }]}
                             onPress={() => openLink(`tel:${project.builder!.phoneNumber}`, "Couldn't open the phone app")}
                             accessibilityRole="button"
-                            accessibilityLabel={`Call ${project.builder.name}`}
+                            accessibilityLabel={tr(`Call ${project.builder.name}`)}
                           >
                             <Ionicons name="call" size={16} color={Colors.onPrimary} />
                             <Text style={[styles.contactText, { color: Colors.onPrimary }]}>Call</Text>
@@ -272,7 +272,7 @@ export default function CustomerProjectScreen() {
                             style={({ pressed }) => [styles.contactBtn, pressed && { opacity: 0.85 }]}
                             onPress={() => openLink(`mailto:${project.builder!.email}`, "Couldn't open the mail app")}
                             accessibilityRole="button"
-                            accessibilityLabel={`Email ${project.builder.name}`}
+                            accessibilityLabel={tr(`Email ${project.builder.name}`)}
                           >
                             <Ionicons name="mail-outline" size={16} color={Colors.primaryText} />
                             <Text style={styles.contactText}>Email</Text>

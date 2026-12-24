@@ -8,7 +8,8 @@ import { serverMessage } from '@/utils/serverMessage';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { rawText, Text, tr } from '@/i18n/native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Opened from "You owe" on the Vendors tab: from whom, and how much. Tapping a row opens that vendor to pay.
@@ -51,7 +52,7 @@ export default function YouOweScreen() {
     return (
         <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
             <View style={styles.topBar}>
-                <Pressable onPress={() => router.back()} style={styles.back} accessibilityRole="button" accessibilityLabel="Back">
+                <Pressable onPress={() => router.back()} style={styles.back} accessibilityRole="button" accessibilityLabel={tr("Back")}>
                     <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                 </Pressable>
                 <Text style={styles.title} accessibilityRole="header">You owe</Text>
@@ -91,13 +92,13 @@ export default function YouOweScreen() {
                             style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}
                             onPress={() => router.push(item.href as never)}
                             accessibilityRole="button"
-                            accessibilityLabel={`${item.name}, ${moneyText(item.due)} to pay`}
+                            accessibilityLabel={tr(`${item.name}, ${moneyText(item.due)} to pay`)}
                         >
                             <View style={styles.icon}>
                                 <Ionicons name={item.shop ? 'storefront-outline' : 'person-outline'} size={18} color={Colors.primaryText} />
                             </View>
                             <View style={{ flex: 1, gap: 2 }}>
-                                <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
+                                <Text style={styles.name} numberOfLines={1}>{rawText(item.name)}</Text>
                                 <Text style={[styles.muted, item.overdue > 0 && { color: Colors.errorText }]}>
                                     {item.overdue > 0 ? `${moneyText(item.overdue)} overdue` : item.shop ? 'Shop on Xsite' : 'Vendor'}
                                 </Text>

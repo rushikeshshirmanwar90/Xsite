@@ -20,7 +20,8 @@ import { formatPrice, formatQty } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import { useFocusEffect, useRouter, type Href } from 'expo-router'
 import React, { useCallback, useState } from 'react'
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { rawText, Text, tr } from '@/i18n/native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 type IoniconName = keyof typeof Ionicons.glyphMap
@@ -192,7 +193,7 @@ export default function VendorHome() {
           <View style={styles.flex}>
             <Text style={styles.greeting}>{greeting()}</Text>
             <Text style={styles.shopName} accessibilityRole="header" numberOfLines={1}>
-              {shopName}
+              {rawText(shopName)}
             </Text>
             {!!(user?.ownerName || city) && (
               <Text style={styles.owner} numberOfLines={1}>
@@ -205,7 +206,7 @@ export default function VendorHome() {
             style={[styles.statusPill, isLive ? styles.statusLive : styles.statusSetup]}
             hitSlop={6}
             accessibilityRole="button"
-            accessibilityLabel={isLive ? 'Your shop is live. Open profile' : 'Your shop is not live yet. Open profile'}
+            accessibilityLabel={tr(isLive ? 'Your shop is live. Open profile' : 'Your shop is not live yet. Open profile')}
           >
             <View style={[styles.statusDot, { backgroundColor: isLive ? Colors.success : Colors.warning }]} />
             <Text style={[styles.statusText, { color: isLive ? Colors.successText : Colors.warningText }]}>{isLive ? 'Live' : 'Not live'}</Text>
@@ -224,7 +225,7 @@ export default function VendorHome() {
               onPress={() => router.push(VENDOR_ORDERS)}
               style={({ pressed }) => [styles.heroStat, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel={`${summary?.orders.new ?? 0} new orders. Open orders`}
+              accessibilityLabel={tr(`${summary?.orders.new ?? 0} new orders. Open orders`)}
             >
               <Text style={styles.heroStatValue}>{summary?.orders.new ?? '–'}</Text>
               <Text style={styles.heroStatLabel}>New orders</Text>
@@ -234,7 +235,7 @@ export default function VendorHome() {
               onPress={() => router.push(VENDOR_ORDERS)}
               style={({ pressed }) => [styles.heroStat, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel={`${summary?.orders.toDispatch ?? 0} orders to dispatch. Open orders`}
+              accessibilityLabel={tr(`${summary?.orders.toDispatch ?? 0} orders to dispatch. Open orders`)}
             >
               <Text style={styles.heroStatValue}>{summary?.orders.toDispatch ?? '–'}</Text>
               <Text style={styles.heroStatLabel}>To dispatch</Text>
@@ -244,7 +245,7 @@ export default function VendorHome() {
               onPress={() => router.push(VENDOR_STOCK)}
               style={({ pressed }) => [styles.heroStat, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel={`${stock?.products ?? 0} products. Open stock`}
+              accessibilityLabel={tr(`${stock?.products ?? 0} products. Open stock`)}
             >
               <Text style={styles.heroStatValue}>{stock?.products ?? '–'}</Text>
               <Text style={styles.heroStatLabel}>Products</Text>
@@ -275,7 +276,7 @@ export default function VendorHome() {
                   onPress={() => router.push(t.href)}
                   style={({ pressed }) => [styles.todoRow, i > 0 && styles.divider, pressed && styles.rowPressed]}
                   accessibilityRole="button"
-                  accessibilityLabel={`${t.title}. ${t.body}`}
+                  accessibilityLabel={tr(`${t.title}. ${t.body}`)}
                 >
                   <View style={[styles.todoIcon, TONE_BG[t.tone]()]}>
                     <Ionicons name={t.icon} size={18} color={TONE_FG[t.tone]()} />
@@ -309,7 +310,7 @@ export default function VendorHome() {
               onPress={() => router.push(a.href)}
               style={({ pressed }) => [styles.action, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel={a.label}
+              accessibilityLabel={tr(a.label)}
             >
               <View style={styles.actionIcon}>
                 <Ionicons name={a.icon} size={22} color={Colors.primaryText} />
@@ -342,7 +343,7 @@ export default function VendorHome() {
                   key={item.label}
                   style={[styles.checkRow, i > 0 && styles.divider]}
                   accessible
-                  accessibilityLabel={`${item.label}: ${item.done ? 'done' : 'not done yet'}`}
+                  accessibilityLabel={tr(`${item.label}: ${item.done ? 'done' : 'not done yet'}`)}
                 >
                   <Ionicons name={item.icon} size={20} color={Colors.textSecondary} />
                   <Text style={[styles.checkLabel, !item.done && styles.checkLabelTodo]}>{item.label}</Text>
@@ -368,7 +369,7 @@ export default function VendorHome() {
               onPress={() => router.push(VENDOR_STOCK)}
               style={({ pressed }) => [styles.card, styles.stockCard, pressed && styles.pressed]}
               accessibilityRole="button"
-              accessibilityLabel={`${stock.available} in stock, ${stock.low} low, ${stock.out} out of stock. Open stock`}
+              accessibilityLabel={tr(`${stock.available} in stock, ${stock.low} low, ${stock.out} out of stock. Open stock`)}
             >
               <View style={styles.stockBar}>
                 {stock.available > 0 && <View style={[styles.stockSeg, { flex: stock.available, backgroundColor: Colors.success }]} />}
@@ -402,11 +403,11 @@ export default function VendorHome() {
                   onPress={() => router.push(vendorProductHref(p._id))}
                   style={({ pressed }) => [styles.listRow, i > 0 && styles.divider, pressed && styles.rowPressed]}
                   accessibilityRole="button"
-                  accessibilityLabel={`${p.name}: ${formatQty(p.qtyFree)} ${p.unit} left`}
+                  accessibilityLabel={tr(`${p.name}: ${formatQty(p.qtyFree)} ${p.unit} left`)}
                 >
                   <View style={styles.flex}>
                     <Text style={styles.listName} numberOfLines={1}>
-                      {p.name}
+                      {rawText(p.name)}
                     </Text>
                     <Text style={styles.listSub}>
                       <Text style={styles.listQty}>
@@ -442,12 +443,12 @@ export default function VendorHome() {
                   onPress={() => router.push(vendorOrderHref(o._id))}
                   style={({ pressed }) => [styles.orderRow, i > 0 && styles.divider, pressed && styles.rowPressed]}
                   accessibilityRole="button"
-                  accessibilityLabel={`${o.orderNo}, ${o.builder.name}, ${VENDOR_STATUS_LABEL[o.status]}, ${formatPrice(o.totals.grand)}`}
+                  accessibilityLabel={tr(`${o.orderNo}, ${o.builder.name}, ${VENDOR_STATUS_LABEL[o.status]}, ${formatPrice(o.totals.grand)}`)}
                 >
                   <View style={styles.flex}>
                     <View style={styles.orderTop}>
                       <Text style={styles.orderName} numberOfLines={1}>
-                        {o.builder.name}
+                        {rawText(o.builder.name)}
                       </Text>
                       <Text style={styles.orderTotal}>{formatPrice(o.totals.grand)}</Text>
                     </View>
@@ -483,7 +484,7 @@ export default function VendorHome() {
             <Text style={styles.heading} accessibilityRole="header">
               What builders see
             </Text>
-            <Pressable onPress={() => router.push(VENDOR_EDIT_SHOP)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Edit shop details">
+            <Pressable onPress={() => router.push(VENDOR_EDIT_SHOP)} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Edit shop details")}>
               <Text style={styles.link}>Edit</Text>
             </Pressable>
           </View>
@@ -494,7 +495,7 @@ export default function VendorHome() {
               </View>
               <View style={styles.flex}>
                 <Text style={styles.previewName} numberOfLines={1}>
-                  {shopName}
+                  {rawText(shopName)}
                 </Text>
                 {!!city && <Text style={styles.muted}>{city}</Text>}
               </View>

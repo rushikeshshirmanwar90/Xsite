@@ -2,7 +2,8 @@ import { Colors, Radius, Spacing, Type, themed } from '@/constants/theme'
 import { formatPrice, formatQty, oneUnit } from '@/functions/vendorStock'
 import { Ionicons } from '@expo/vector-icons'
 import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, tr } from '@/i18n/native';
+import { StyleSheet, View } from 'react-native'
 
 // Totals worked out from the per-unit prices as they're typed (Add stock, Add
 // product). The vendor enters cost and selling price per unit; this shows what
@@ -40,7 +41,7 @@ export default function PriceTotals({ qty, unit, buy, sell, gstRate, inclGst }: 
   const percent = profit !== null && cost ? Math.round((profit / cost) * 1000) / 10 : null
 
   return (
-    <View style={styles.card} accessibilityLabel="Totals">
+    <View style={styles.card} accessibilityLabel={tr("Totals")}>
       {cost !== null && (
         <Line
           label={lot ? 'Total cost' : `Cost per ${per}`}

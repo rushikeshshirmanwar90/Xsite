@@ -18,20 +18,18 @@ import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import { type Href, router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useRef, useState } from 'react'
+import { Alert, rawText, Text, toast, tr } from '@/i18n/native';
 import {
   AccessibilityInfo,
   ActivityIndicator,
-  Alert,
   FlatList,
   Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 const STAFF_HOME = '/(tabs)' as Href
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || ''
@@ -84,7 +82,7 @@ const UpdateItem = ({
             key={`${img.url}-${i}`}
             onPress={() => setViewer(i)}
             accessibilityRole="imagebutton"
-            accessibilityLabel={`Photo ${i + 1} of ${item.images.length}. Opens full screen`}
+            accessibilityLabel={tr(`Photo ${i + 1} of ${item.images.length}. Opens full screen`)}
           >
             <Image source={{ uri: img.url }} style={styles.photo} contentFit="cover" transition={120} cachePolicy="memory-disk" />
           </Pressable>
@@ -94,7 +92,7 @@ const UpdateItem = ({
 
     <View style={styles.footerRow}>
       <Text style={styles.meta} numberOfLines={1}>
-        {item.postedBy.name || 'Someone'} ({roleLabel(item.postedBy.role)}) · {relativeTime(item.createdAt) || ''}
+        {rawText(item.postedBy.name) || 'Someone'} ({roleLabel(item.postedBy.role)}) · {relativeTime(item.createdAt) || ''}
       </Text>
       {item.canDelete && (
         <Pressable
@@ -102,7 +100,7 @@ const UpdateItem = ({
           disabled={deleting}
           style={({ pressed }) => [styles.deleteBtn, pressed && { opacity: 0.7 }]}
           accessibilityRole="button"
-          accessibilityLabel={`Delete update ${item.title}`}
+          accessibilityLabel={tr(`Delete update ${item.title}`)}
           accessibilityState={{ busy: deleting }}
         >
           {deleting ? <ActivityIndicator size="small" color={Colors.errorText} /> : <Ionicons name="trash-outline" size={18} color={Colors.errorText} />}
@@ -198,7 +196,7 @@ export default function CustomerUpdateHistoryScreen() {
             setItems((prev) => (prev || []).filter((x) => x._id !== u._id))
             setTotal((t) => Math.max(0, t - 1))
             toast.success(msg)
-            AccessibilityInfo.announceForAccessibility?.('Update deleted')
+            AccessibilityInfo.announceForAccessibility?.(tr('Update deleted'))
           } catch (e) {
             toast.error(updateErrorMessage(e, "Couldn't delete the update"))
           } finally {
@@ -215,7 +213,7 @@ export default function CustomerUpdateHistoryScreen() {
       style={styles.headerBtn}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel="New update"
+      accessibilityLabel={tr("New update")}
     >
       <Ionicons name="add" size={26} color={Colors.primaryText} />
     </Pressable>
@@ -225,7 +223,7 @@ export default function CustomerUpdateHistoryScreen() {
     <SafeAreaView style={styles.safe} edges={['top']}>
       <CustomerHeader title={sectionName ? `Sent · ${sectionName}` : 'Sent updates'} fallback={STAFF_HOME} right={newButton} />
       {items === null && !error ? (
-        <View style={[styles.list, { gap: Spacing.md }]} accessible accessibilityLabel="Loading sent updates" accessibilityState={{ busy: true }}>
+        <View style={[styles.list, { gap: Spacing.md }]} accessible accessibilityLabel={tr("Loading sent updates")} accessibilityState={{ busy: true }}>
           <UpdateCardSkeleton />
           <UpdateCardSkeleton />
         </View>

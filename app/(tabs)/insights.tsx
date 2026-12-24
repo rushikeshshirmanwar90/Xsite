@@ -7,7 +7,8 @@ import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { useLocalSearchParams } from 'expo-router'
 import React, { useState } from 'react'
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Text, tr } from '@/i18n/native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 // Insights tab: Analytics (cost analysis and project phases) and Reports (open or
@@ -74,7 +75,7 @@ export default function InsightsTab() {
                   style={({ pressed }) => [styles.segmentItem, pressed && !active && styles.segmentPressed]}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: active }}
-                  accessibilityLabel={p.label}
+                  accessibilityLabel={tr(p.label)}
                 >
                   <View style={styles.segmentLabel}>
                     <Ionicons name={active ? p.iconActive : p.icon} size={18} color={active ? Colors.primaryText : Colors.textSecondary} />

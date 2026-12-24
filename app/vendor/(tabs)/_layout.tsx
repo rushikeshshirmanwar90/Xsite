@@ -1,3 +1,5 @@
+import { schemeScreenLayout } from '@/components/ThemeRoot'
+import { useLanguage } from '@/i18n'
 import { FloatingTabBar } from '@/components/FloatingTabBar'
 import { Colors } from '@/constants/theme'
 import { listVendorOrders } from '@/functions/orders'
@@ -68,11 +70,13 @@ function useRequestCount() {
 }
 
 export default function VendorTabLayout() {
+  const language = useLanguage()
   const newOrders = useNewOrderCount()
   const requests = useRequestCount()
   return (
     <Tabs
-      tabBar={(props) => <FloatingTabBar {...props} />}
+      tabBar={(props) => <FloatingTabBar key={language} {...props} />}
+      screenLayout={schemeScreenLayout}
       screenOptions={{
         headerShown: false,
         // Screens run behind the floating bar; each adds useTabBarSpace() bottom padding

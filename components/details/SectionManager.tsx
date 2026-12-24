@@ -3,8 +3,8 @@ import { useSimpleNotifications } from '@/hooks/useSimpleNotifications';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import React, { useEffect, useState } from 'react';
-import { Alert, Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { toast } from 'sonner-native';
+import { Alert, Text, TextInput, toast } from '@/i18n/native';
+import { Modal, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { logMiniSectionCreated, logMiniSectionUpdated, logMiniSectionDeleted } from '@/utils/activityLogger';
 import { Colors, themed } from '@/constants/theme';
 

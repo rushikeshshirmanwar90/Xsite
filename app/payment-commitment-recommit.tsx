@@ -1,15 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { rawText, Text, toast } from '@/i18n/native';
+import { ActivityIndicator, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
-import { toast } from 'sonner-native';
 import apiClient from '@/utils/axiosConfig';
 import CommitmentDateModal from '@/components/common/CommitmentDateModal';
 import { Colors, themed } from '@/constants/theme';
@@ -84,7 +78,7 @@ export default function PaymentCommitmentRecommitScreen() {
         </View>
 
         <Text style={styles.title}>{entityLabel}</Text>
-        {!!projectName && <Text style={styles.subtitle}>{projectName}</Text>}
+        {!!projectName && <Text style={styles.subtitle}>{rawText(projectName)}</Text>}
 
         <View style={styles.amountCard}>
           <Text style={styles.amountLabel}>Amount due</Text>

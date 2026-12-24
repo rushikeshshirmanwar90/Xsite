@@ -2,7 +2,8 @@ import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Animated, Image, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from 'react-native';
+import { Alert, rawText, Text, TextInput, tr, typedText } from '@/i18n/native';
+import { Animated, Image, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import BillViewerModal from '@/components/common/BillViewerModal';
 import apiClient from '@/utils/axiosConfig';
 import PaymentStep, { PaymentStatus } from '@/components/details/materialform/PaymentStep';
@@ -999,7 +1000,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                     <Ionicons name={material.icon} size={18} color={material.color} />
                                 </View>
                                 <View style={styles.materialTitleInfo}>
-                                    <Text style={styles.materialNameText}>{material.name}</Text>
+                                    <Text style={styles.materialNameText}>{rawText(material.name)}</Text>
 
                                     {/* Meta row — mini-section, variant count. Available tab only; vendor and
                                         spec details (brand, grade, weight, type, color, etc.) now live in the
@@ -1048,7 +1049,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 <Text style={styles.statsListLabel}>Remaining Material</Text>
                                 <View style={styles.statValueWithIcon}>
                                     {isLowStock && (
-                                        <Ionicons name="warning" size={13} color={Colors.errorText} style={styles.statAlertIcon} accessibilityLabel="Low stock" />
+                                        <Ionicons name="warning" size={13} color={Colors.errorText} style={styles.statAlertIcon} accessibilityLabel={tr("Low stock")} />
                                     )}
                                     <Text style={[styles.statsListValue, isLowStock && styles.statValueAlert]}>
                                         {remainingQty} {material.unit}
@@ -1093,7 +1094,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                         activeOpacity={0.7}
                                         hitSlop={{ top: 6, bottom: 6 }}
                                         accessibilityRole="button"
-                                        accessibilityLabel={`Pay vendor for ${material.name}`}
+                                        accessibilityLabel={tr(`Pay vendor for ${material.name}`)}
                                     >
                                         <Ionicons name="card-outline" size={16} color={paymentCfg.color} />
                                         <Text style={[styles.doPaymentButtonText, { color: paymentCfg.color }]} numberOfLines={1}>Pay</Text>
@@ -1156,7 +1157,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                     <Ionicons name={material.icon} size={24} color={material.color} />
                                 </View>
                                 <View style={{ flex: 1 }}>
-                                    <Text style={detailStyles.title}>{material.name}</Text>
+                                    <Text style={detailStyles.title}>{rawText(material.name)}</Text>
                                 </View>
                                 <TouchableOpacity style={detailStyles.closeBtn} onPress={() => setShowDetailPopup(false)}>
                                     <Ionicons name="close" size={20} color={Colors.textSecondary} />
@@ -1537,7 +1538,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 <Ionicons name={material.icon} size={32} color={material.color} />
                             </View>
                             <View style={styles.usageMaterialDetails}>
-                                <Text style={styles.usageMaterialName}>{material.name}</Text>
+                                <Text style={styles.usageMaterialName}>{rawText(material.name)}</Text>
                                 {selectedVariant && (
                                     <Text style={styles.usageMaterialSpecs}>
                                         {formatSpecs(selectedVariant.specs)}
@@ -1623,7 +1624,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
 
                     <ScrollView style={styles.modalContent}>
                         <Text style={styles.modalSubtitle}>
-                            Choose the project to transfer {material.name} to:
+                            Choose the project to transfer {rawText(material.name)} to:
                         </Text>
                         
                         {loadingProjects ? (
@@ -1644,9 +1645,9 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                             <Ionicons name="folder" size={24} color={Colors.primaryText} />
                                         </View>
                                         <View style={styles.projectDetails}>
-                                            <Text style={styles.projectName}>{project.name}</Text>
+                                            <Text style={styles.projectName}>{rawText(project.name)}</Text>
                                             {project.description && (
-                                                <Text style={styles.projectDescription}>{project.description}</Text>
+                                                <Text style={styles.projectDescription}>{rawText(project.description)}</Text>
                                             )}
                                         </View>
                                     </View>
@@ -1693,7 +1694,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                             <View style={styles.transferDetails}>
                                 <View style={styles.transferRow}>
                                     <Text style={styles.transferLabel}>Material:</Text>
-                                    <Text style={styles.transferValue}>{material.name}</Text>
+                                    <Text style={styles.transferValue}>{rawText(material.name)}</Text>
                                 </View>
                                 
                                 {selectedTransferVariant && (
@@ -1714,7 +1715,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 
                                 <View style={styles.transferRow}>
                                     <Text style={styles.transferLabel}>To Project:</Text>
-                                    <Text style={styles.transferValue}>{selectedProject?.name}</Text>
+                                    <Text style={styles.transferValue}>{rawText(selectedProject?.name)}</Text>
                                 </View>
                             </View>
                         </View>
@@ -1779,7 +1780,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
             <RecordPaymentSheet
                 visible={showPaymentModal}
                 payeeName={payTarget?.name ?? 'Vendor'}
-                subtitle={material.name}
+                subtitle={typedText(material.name)}
                 duePaise={Math.round(payDue * 100)}
                 projectId={currentProjectId}
                 submit={submitPayment}
@@ -1876,7 +1877,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 <Ionicons name={material.icon} size={32} color={material.color} />
                             </View>
                             <View style={styles.usageMaterialDetails}>
-                                <Text style={styles.usageMaterialName}>{material.name}</Text>
+                                <Text style={styles.usageMaterialName}>{rawText(material.name)}</Text>
                                 {selectedStockVariant && (
                                     <Text style={styles.usageMaterialSpecs}>
                                         {formatSpecs(selectedStockVariant.specs)}
@@ -2042,7 +2043,7 @@ const MaterialCardEnhanced: React.FC<MaterialCardEnhancedProps> = ({
                                 <Ionicons name={material.icon} size={32} color={material.color} />
                             </View>
                             <View style={styles.usageMaterialDetails}>
-                                <Text style={styles.usageMaterialName}>{material.name}</Text>
+                                <Text style={styles.usageMaterialName}>{rawText(material.name)}</Text>
                                 <Text style={styles.usageMaterialAvailable}>
                                     Current Stock: {selectedEditVariant?.quantity || 0} {material.unit}
                                 </Text>

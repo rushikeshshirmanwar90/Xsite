@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
+import { Text } from '@/i18n/native';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,

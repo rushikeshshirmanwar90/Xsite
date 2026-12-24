@@ -11,17 +11,16 @@ import apiClient from '@/utils/axiosConfig';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
+import { Text, toast } from '@/i18n/native';
 import {
   Animated,
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 import { Colors, themed } from '@/constants/theme';
 
 const OtherCostPage = () => {

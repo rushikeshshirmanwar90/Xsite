@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import React, { useEffect, useRef, useState } from 'react';
+import { rawText, Text, TextInput } from '@/i18n/native';
 import {
     Animated,
     Dimensions,
@@ -9,10 +10,8 @@ import {
     PanResponder,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
-    View
+    View,
 } from 'react-native';
 import apiClient from '@/utils/axiosConfig';
 import { getClientId } from '@/functions/clientId';
@@ -865,7 +864,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                                                 <Text style={[
                                                                     styles.sectionItemName,
                                                                     isSelected && styles.sectionItemNameSelected
-                                                                ]}>{section.name}</Text>
+                                                                ]}>{rawText(section.name)}</Text>
                                                                 <Text style={styles.sectionItemHelper}>
                                                                     {isSelected ? 'Selected work area' : 'Tap to select this area'}
                                                                 </Text>
@@ -898,7 +897,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                             <View style={{ gap: 8, paddingBottom: 24 }}>
                                 <Text style={styles.label}>What work is this for? <Text style={styles.labelHelper}>Optional</Text></Text>
                                 <Text style={styles.labelHelper}>
-                                    {miniSections.find(m => m._id === selectedMiniSectionId)?.name ?? ''}
+                                    {rawText(miniSections.find(m => m._id === selectedMiniSectionId)?.name) ?? ''}
                                 </Text>
                                 <UsageWorkPicker
                                     works={workChoices.works}
@@ -919,8 +918,8 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                             Select Materials <Text style={styles.required}>*</Text>
                                         </Text>
                                         <Text style={styles.currentAreaText} numberOfLines={1}>
-                                            Area: {availableMiniSections.find(s => s._id === selectedMiniSectionId)?.name || 
-                                                  miniSections.find(s => s._id === selectedMiniSectionId)?.name || 'None'}
+                                            Area: {rawText(availableMiniSections.find(s => s._id === selectedMiniSectionId)?.name) || 
+                                                  rawText(miniSections.find(s => s._id === selectedMiniSectionId)?.name) || 'None'}
                                         </Text>
                                         <Text style={styles.multiSelectHelper}>
                                             Tap multiple materials to select them
@@ -994,7 +993,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                                             </View>
                                                             <View style={styles.materialItemInfo}>
                                                                 <View style={styles.materialNameRow}>
-                                                                    <Text style={styles.materialItemName}>{material.name}</Text>
+                                                                    <Text style={styles.materialItemName}>{rawText(material.name)}</Text>
                                                                     {(() => {
                                                                         const differingSpecs = getDifferingSpecs(material);
                                                                         if (differingSpecs) {
@@ -1066,7 +1065,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                                         <View style={[styles.previewIconBadge, { backgroundColor: material.color + '20' }]}>
                                                             <Ionicons name={material.icon} size={14} color={material.color} />
                                                         </View>
-                                                        <Text style={styles.previewItemName}>{material.name}</Text>
+                                                        <Text style={styles.previewItemName}>{rawText(material.name)}</Text>
                                                         <Text style={styles.previewItemUnit}>({material.unit})</Text>
                                                         <Ionicons name="close-circle" size={16} color={Colors.errorText} style={styles.previewRemoveIcon} />
                                                     </TouchableOpacity>
@@ -1093,8 +1092,8 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                         <Text style={styles.sectionInfoTitle}>Using materials in:</Text>
                                     </View>
                                     <Text style={styles.sectionInfoName}>
-                                        {availableMiniSections.find(s => s._id === selectedMiniSectionId)?.name || 
-                                         miniSections.find(s => s._id === selectedMiniSectionId)?.name || 
+                                        {rawText(availableMiniSections.find(s => s._id === selectedMiniSectionId)?.name) || 
+                                         rawText(miniSections.find(s => s._id === selectedMiniSectionId)?.name) || 
                                          'Unknown Section'}
                                     </Text>
                                 </View>
@@ -1149,7 +1148,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                                                 <Ionicons name={material.icon} size={20} color={material.color} />
                                                             </View>
                                                             <View style={styles.quantityCardInfo}>
-                                                                <Text style={styles.quantityCardName}>{material.name}</Text>
+                                                                <Text style={styles.quantityCardName}>{rawText(material.name)}</Text>
                                                                 <Text style={styles.quantityCardAvailable}>
                                                                     {material.quantity} {material.unit} available
                                                                 </Text>
@@ -1261,7 +1260,7 @@ const MaterialUsageForm: React.FC<MaterialUsageFormProps> = ({
                                         </TouchableOpacity>
                                         {workMode === 'each' && Object.keys(selectedMaterials).map((materialId) => (
                                             <View key={materialId} style={{ gap: 6, marginBottom: 12 }}>
-                                                <Text style={styles.label}>{allAvailableMaterials.find(m => m._id === materialId)?.name ?? 'Material'}</Text>
+                                                <Text style={styles.label}>{rawText(allAvailableMaterials.find(m => m._id === materialId)?.name) ?? 'Material'}</Text>
                                                 <UsageWorkPicker
                                                     works={workChoices.works}
                                                     state={workChoices.state}

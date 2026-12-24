@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { rawText, Text, tr } from '@/i18n/native';
 import {
   AccessibilityInfo,
   Modal,
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -174,7 +174,7 @@ const ProgressBar: React.FC<{ still: boolean }> = ({ still }) => {
       style={bar.track}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       accessibilityRole="progressbar"
-      accessibilityLabel="Creating report"
+      accessibilityLabel={tr("Creating report")}
       accessibilityState={{ busy: true }}
     >
       {width > 0 && <Animated.View style={[bar.fill, { width: seg }, style]} />}
@@ -227,10 +227,10 @@ const ReportSheet: React.FC<Props> = ({
     if (!visible) return;
     if (phase === 'ready') {
       if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      AccessibilityInfo.announceForAccessibility('Report ready');
+      AccessibilityInfo.announceForAccessibility(tr('Report ready'));
     } else if (phase === 'error') {
       if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-      AccessibilityInfo.announceForAccessibility(`Couldn't create the report. ${errorMessage ?? ''}`);
+      AccessibilityInfo.announceForAccessibility(tr(`Couldn't create the report. ${errorMessage ?? ''}`));
     }
   }, [visible, phase, errorMessage]);
 
@@ -256,7 +256,7 @@ const ReportSheet: React.FC<Props> = ({
                 <WorkingArt still={still} />
                 <Text style={sheet.title} accessibilityRole="header">Creating your report</Text>
                 <Text style={sheet.subtitle}>
-                  {categoryLabel} · {projectName}
+                  {categoryLabel} · {rawText(projectName)}
                   {itemSummary ? ` · ${itemSummary}` : ''}
                 </Text>
                 <View style={sheet.progress}>
@@ -267,7 +267,7 @@ const ReportSheet: React.FC<Props> = ({
                     style={sheet.stage}
                     accessibilityLiveRegion="polite"
                   >
-                    {STAGE_TEXT[stage]}
+                    {tr(STAGE_TEXT[stage])}
                   </Animated.Text>
                 </View>
                 <Button label="Cancel" kind="plain" onPress={onCancel} />
@@ -278,7 +278,7 @@ const ReportSheet: React.FC<Props> = ({
                 <Text style={sheet.title} accessibilityRole="header">Report ready</Text>
                 <Text style={sheet.subtitle}>Saved on this phone. Open it now or send it to someone.</Text>
 
-                <View style={sheet.file} accessible accessibilityLabel={`${report.fileName}, ${fmtSize(report.sizeBytes)} PDF`}>
+                <View style={sheet.file} accessible accessibilityLabel={tr(`${report.fileName}, ${fmtSize(report.sizeBytes)} PDF`)}>
                   <View style={sheet.fileTile}>
                     <Ionicons name="document-text" size={22} color={Colors.errorText} />
                     <Text style={sheet.fileTileText}>PDF</Text>

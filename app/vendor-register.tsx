@@ -33,6 +33,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useRef, useState } from 'react';
+import { Text, TextInput, toast, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
     BackHandler,
@@ -42,13 +43,10 @@ import {
     Pressable,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     View,
 } from 'react-native';
 import Animated, { FadeIn, FadeInLeft, FadeInRight } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 
 // Shop owner (vendor) sign-up: Xsite-Vendor-Plan.md step 5.
 // Three short form pages, then the same email code and password steps as log in.
@@ -187,6 +185,8 @@ export default function VendorRegisterScreen() {
                 return;
             }
             go('location');
+        } catch {
+            setFieldError('email', "Couldn't check this email. Try again.");
         } finally {
             setLoading(false);
         }
@@ -498,7 +498,7 @@ export default function VendorRegisterScreen() {
 
             {/* Map location */}
             {location ? (
-                <View style={styles.locationCard} accessible accessibilityLabel={`Shop location: ${location.label || 'set'}`}>
+                <View style={styles.locationCard} accessible accessibilityLabel={tr(`Shop location: ${location.label || 'set'}`)}>
                     <View style={styles.locationIcon}>
                         <Ionicons name="location" size={20} color={Colors.onPrimary} />
                     </View>
@@ -517,7 +517,7 @@ export default function VendorRegisterScreen() {
                                 onPress={() => Linking.openURL(mapsLink(location.latitude, location.longitude)).catch(() => {})}
                                 hitSlop={8}
                                 accessibilityRole="link"
-                                accessibilityLabel="Check the pin on the map"
+                                accessibilityLabel={tr("Check the pin on the map")}
                             >
                                 <Text style={styles.locationLink}>Check on map</Text>
                             </Pressable>
@@ -615,7 +615,7 @@ export default function VendorRegisterScreen() {
                     onPress={() => setStatePickerOpen(true)}
                     style={({ pressed }) => [styles.selectField, !!errors['address.state'] && styles.selectFieldError, pressed && styles.pressed]}
                     accessibilityRole="button"
-                    accessibilityLabel={stateName ? `State: ${stateName}. Change` : 'Choose state'}
+                    accessibilityLabel={tr(stateName ? `State: ${stateName}. Change` : 'Choose state')}
                 >
                     <Text style={[styles.selectText, !stateName && styles.selectPlaceholder]}>{stateName || 'Choose state'}</Text>
                     <Ionicons name="chevron-down" size={18} color={Colors.textSecondary} />
@@ -636,7 +636,7 @@ export default function VendorRegisterScreen() {
                                 style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.pressed]}
                                 accessibilityRole="radio"
                                 accessibilityState={{ checked: selected }}
-                                accessibilityLabel={`${km} kilometres`}
+                                accessibilityLabel={tr(`${km} kilometres`)}
                             >
                                 <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{km} km</Text>
                             </Pressable>
@@ -789,7 +789,7 @@ export default function VendorRegisterScreen() {
                                     hitSlop={8}
                                     style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
                                     accessibilityRole="button"
-                                    accessibilityLabel={step === 'shop' ? 'Back to log in' : 'Back'}
+                                    accessibilityLabel={tr(step === 'shop' ? 'Back to log in' : 'Back')}
                                 >
                                     <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                                 </Pressable>
@@ -797,7 +797,7 @@ export default function VendorRegisterScreen() {
                             </View>
 
                             {formIndex >= 0 && (
-                                <View style={styles.progress} accessible accessibilityLabel={`Step ${formIndex + 1} of 3`}>
+                                <View style={styles.progress} accessible accessibilityLabel={tr(`Step ${formIndex + 1} of 3`)}>
                                     <Text style={styles.progressText}>Step {formIndex + 1} of 3</Text>
                                     <View style={styles.progressTrack}>
                                         {FORM_STEPS.map((s, i) => (
@@ -838,7 +838,7 @@ export default function VendorRegisterScreen() {
             />
 
             {isNavigating && (
-                <View style={styles.navigatingOverlay} accessible accessibilityViewIsModal accessibilityRole="progressbar" accessibilityLabel="Opening your shop">
+                <View style={styles.navigatingOverlay} accessible accessibilityViewIsModal accessibilityRole="progressbar" accessibilityLabel={tr("Opening your shop")}>
                     <ActivityIndicator size="large" color={Colors.primaryText} />
                     <Text style={styles.navigatingText}>Opening your shop…</Text>
                 </View>

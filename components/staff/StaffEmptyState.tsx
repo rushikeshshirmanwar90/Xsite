@@ -2,12 +2,8 @@
 import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import {
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-} from 'react-native';
+import { Text } from '@/i18n/native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 
 
 interface StaffEmptyStateProps {

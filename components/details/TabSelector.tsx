@@ -3,7 +3,8 @@ import { styles } from '@/style/details';
 import { Ionicons } from '@expo/vector-icons';
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Text, TouchableOpacity, View } from 'react-native';
+import { Text } from '@/i18n/native';
+import { Animated, Easing, TouchableOpacity, View } from 'react-native';
 
 interface TabSelectorProps {
     activeTab: 'imported' | 'used';

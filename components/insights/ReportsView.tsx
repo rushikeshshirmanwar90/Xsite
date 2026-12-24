@@ -16,21 +16,18 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useFocusEffect, useNavigation, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, rawText, Text, TextInput, toast, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
-    Alert,
     BackHandler,
     Platform,
     Pressable,
     RefreshControl,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 
 type IoniconName = keyof typeof Ionicons.glyphMap;
 type ReportKey =
@@ -330,8 +327,8 @@ const ReportsScreen: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =
                                     disabled && styles.rowDisabled,
                                 ]}
                                 accessibilityRole="button"
-                                accessibilityLabel={`${item.title}. ${item.description}`}
-                                accessibilityHint={item.kind === 'download' ? 'Creates the file and opens the share sheet' : undefined}
+                                accessibilityLabel={tr(`${item.title}. ${item.description}`)}
+                                accessibilityHint={tr(item.kind === 'download' ? 'Creates the file and opens the share sheet' : undefined)}
                                 accessibilityState={{ busy: isBusy, disabled: !!busy }}
                             >
                                 <View style={[styles.rowIcon, { backgroundColor: item.tint.bg }]}>
@@ -403,10 +400,10 @@ const ReportsScreen: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =
                         placeholderTextColor={Colors.textSecondary}
                         autoCorrect={false}
                         returnKeyType="search"
-                        accessibilityLabel="Search projects"
+                        accessibilityLabel={tr("Search projects")}
                     />
                     {query.length > 0 && (
-                        <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
+                        <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr("Clear search")}>
                             <Ionicons name="close-circle" size={18} color={Colors.textSecondary} />
                         </Pressable>
                     )}
@@ -429,14 +426,14 @@ const ReportsScreen: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =
                                         onPress={() => chooseProject(p)}
                                         style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
                                         accessibilityRole="button"
-                                        accessibilityLabel={`${p.name}, ${PROJECT_STATUS_LABEL[status]}`}
-                                        accessibilityHint="Shows this project's reports"
+                                        accessibilityLabel={tr(`${p.name}, ${PROJECT_STATUS_LABEL[status]}`)}
+                                        accessibilityHint={tr("Shows this project's reports")}
                                     >
                                         <View style={[styles.rowIcon, { backgroundColor: Colors.primaryLight }]}>
                                             <Ionicons name="business-outline" size={20} color={Colors.primaryText} />
                                         </View>
                                         <View style={styles.rowText}>
-                                            <Text style={styles.rowTitle} numberOfLines={1}>{p.name}</Text>
+                                            <Text style={styles.rowTitle} numberOfLines={1}>{rawText(p.name)}</Text>
                                             <View style={styles.metaRow}>
                                                 <View style={[styles.statusChip, statusChipStyle(status)]}>
                                                     <Text style={[styles.statusText, { color: statusColor(status) }]}>
@@ -444,7 +441,7 @@ const ReportsScreen: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =
                                                     </Text>
                                                 </View>
                                                 {!!p.address && (
-                                                    <Text style={styles.metaText} numberOfLines={1}>{p.address}</Text>
+                                                    <Text style={styles.metaText} numberOfLines={1}>{rawText(p.address)}</Text>
                                                 )}
                                             </View>
                                         </View>
@@ -473,16 +470,16 @@ const ReportsScreen: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =
                 disabled={!!busy}
                 style={({ pressed }) => [styles.projectCard, pressed && styles.rowPressed]}
                 accessibilityRole="button"
-                accessibilityLabel={`Reports for ${p.name}`}
-                accessibilityHint="Choose another project"
+                accessibilityLabel={tr(`Reports for ${p.name}`)}
+                accessibilityHint={tr("Choose another project")}
             >
                 <View style={styles.projectIcon}>
                     <Ionicons name="business" size={22} color={Colors.onPrimary} />
                 </View>
                 <View style={styles.rowText}>
                     <Text style={styles.projectLabel}>Reports for</Text>
-                    <Text style={styles.projectName} numberOfLines={1}>{p.name}</Text>
-                    {!!p.address && <Text style={styles.projectAddress} numberOfLines={1}>{p.address}</Text>}
+                    <Text style={styles.projectName} numberOfLines={1}>{rawText(p.name)}</Text>
+                    {!!p.address && <Text style={styles.projectAddress} numberOfLines={1}>{rawText(p.address)}</Text>}
                 </View>
                 {projects.length > 1 && (
                     <View style={styles.changePill}>
@@ -541,7 +538,7 @@ const ReportsScreen: React.FC<{ embedded?: boolean }> = ({ embedded = false }) =
                         hitSlop={8}
                         style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}
                         accessibilityRole="button"
-                        accessibilityLabel="Back to projects"
+                        accessibilityLabel={tr("Back to projects")}
                     >
                         <Ionicons name="chevron-back" size={22} color={Colors.primaryText} />
                         <Text style={styles.backText}>Projects</Text>

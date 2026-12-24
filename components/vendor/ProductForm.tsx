@@ -15,7 +15,8 @@ import {
   type ProductUnit,
 } from '@/functions/vendorStock'
 import React from 'react'
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native'
+import { Text, tr } from '@/i18n/native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native'
 
 // The product fields, shared by "Add product" and the product detail screen
 // (Xsite-Vendor-Plan.md step 12). Values are kept as text while typing and
@@ -161,7 +162,7 @@ const Chips = <T extends string | number>({
   format?: (o: T) => string
   label: string
 }) => (
-  <View style={styles.chips} accessibilityLabel={label}>
+  <View style={styles.chips} accessibilityLabel={tr(label)}>
     {options.map((o) => {
       const active = o === value
       return (
@@ -171,7 +172,7 @@ const Chips = <T extends string | number>({
           style={[styles.chip, active && styles.chipActive]}
           accessibilityRole="radio"
           accessibilityState={{ selected: active }}
-          accessibilityLabel={`${label}: ${format(o)}`}
+          accessibilityLabel={tr(`${label}: ${format(o)}`)}
         >
           <Text style={[styles.chipText, active && styles.chipTextActive]}>{format(o)}</Text>
         </Pressable>
@@ -255,7 +256,7 @@ export default function ProductForm({
             value={values.inclGst}
             onValueChange={(inclGst) => onChange({ inclGst })}
             trackColor={{ true: Colors.primary, false: Colors.fillStrong }}
-            accessibilityLabel="Selling price already includes GST"
+            accessibilityLabel={tr("Selling price already includes GST")}
           />
         </View>
       </View>

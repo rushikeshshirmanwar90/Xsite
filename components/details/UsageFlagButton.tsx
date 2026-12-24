@@ -1,3 +1,4 @@
+import { tr } from '@/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, TouchableOpacity } from 'react-native';
@@ -111,7 +112,7 @@ const UsageFlagButton: React.FC<UsageFlagButtonProps> = ({
           color={Colors.orangeText}
         />
         <Animated.Text numberOfLines={1} style={[styles.label, { opacity: contentOpacity }]}>
-          Add Usage
+          {tr('Add Usage')}
         </Animated.Text>
         {/* Solid amber button keeps the "Material Used" identity */}
         <Animated.View style={[styles.iconBtn, { opacity: contentOpacity }]}>

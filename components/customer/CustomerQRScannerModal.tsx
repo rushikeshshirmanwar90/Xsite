@@ -11,7 +11,8 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import React, { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Text, tr } from '@/i18n/native';
+import { ActivityIndicator, Linking, Modal, Pressable, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 interface Props {
@@ -99,7 +100,7 @@ const CustomerQRScannerModal: React.FC<Props> = ({ visible, onClose, onFound }) 
       <View style={styles.root}>
         {renderBody()}
         <SafeAreaView style={styles.top} edges={['top']}>
-          <Pressable onPress={onClose} style={styles.close} accessibilityRole="button" accessibilityLabel="Close scanner">
+          <Pressable onPress={onClose} style={styles.close} accessibilityRole="button" accessibilityLabel={tr("Close scanner")}>
             <Ionicons name="close" size={26} color={Colors.onPrimary} />
           </Pressable>
           <Text style={styles.title}>Scan customer QR</Text>

@@ -1,7 +1,12 @@
+'use no memo'; // tr() must run again when the language changes
+
 import { AUTH_FORM_MAX_WIDTH, AUTH_GUTTER, AuthButton, BlueprintBackdrop } from '@/components/auth/AuthUI';
+import { LanguagePicker } from '@/components/LanguagePicker';
+import { useLanguage } from '@/i18n';
 import { Colors, themed } from '@/constants/theme';
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
+import { Text, tr } from '@/i18n/native';
 import {
     AccessibilityInfo,
     Animated,
@@ -13,7 +18,6 @@ import {
     ScrollView,
     StatusBar,
     StyleSheet,
-    Text,
     useWindowDimensions,
     View,
 } from 'react-native';
@@ -73,6 +77,7 @@ interface OnboardingScreenProps {
 }
 
 const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
+    useLanguage();
     const { width } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const pagerRef = useRef<FlatList<Page>>(null);
@@ -111,7 +116,7 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
         const next = Math.round(event.nativeEvent.contentOffset.x / width);
         if (next !== index && next >= 0 && next < PAGES.length) {
             setIndex(next);
-            AccessibilityInfo.announceForAccessibility(`Page ${next + 1} of ${PAGES.length}: ${PAGES[next].title}`);
+            AccessibilityInfo.announceForAccessibility(tr(`Page ${next + 1} of ${PAGES.length}: ${PAGES[next].title}`));
         }
     };
 
@@ -133,13 +138,14 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
             >
                 {/* Skip — keeps its space on the last page so nothing shifts */}
                 <View style={styles.topBar}>
+                    <LanguagePicker style={styles.language} />
                     {!isLast && (
                         <Pressable
                             onPress={onComplete}
                             hitSlop={8}
                             style={({ pressed }) => [styles.skip, pressed && styles.skipPressed]}
                             accessibilityRole="button"
-                            accessibilityLabel="Skip introduction"
+                            accessibilityLabel={tr("Skip introduction")}
                         >
                             <Text style={styles.skipText}>Skip</Text>
                         </Pressable>
@@ -156,7 +162,7 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
                                 resizeMode="contain"
                                 accessibilityIgnoresInvertColors
                                 accessible
-                                accessibilityLabel="Xsite"
+                                accessibilityLabel={tr("Xsite")}
                                 accessibilityRole="image"
                             />
                             <Text style={styles.wordmark} accessibilityElementsHidden importantForAccessibility="no">
@@ -216,7 +222,7 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ onComplete }) => {
                         style={styles.dots}
                         accessible
                         accessibilityRole="text"
-                        accessibilityLabel={`Page ${index + 1} of ${PAGES.length}`}
+                        accessibilityLabel={tr(`Page ${index + 1} of ${PAGES.length}`)}
                     >
                         {PAGES.map((page, i) => {
                             const range = [(i - 1) * width, i * width, (i + 1) * width];
@@ -265,9 +271,13 @@ const styles = themed(() => (StyleSheet.create({
     topBar: {
         height: 52,
         flexDirection: 'row',
-        justifyContent: 'flex-end',
+        justifyContent: 'space-between',
         alignItems: 'center',
-        paddingHorizontal: AUTH_GUTTER - 12,
+        paddingLeft: AUTH_GUTTER,
+        paddingRight: AUTH_GUTTER - 12,
+    },
+    language: {
+        flexShrink: 1,
     },
     skip: {
         minHeight: 44,

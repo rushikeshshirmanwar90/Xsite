@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text } from '@/i18n/native';
+import { View, TouchableOpacity, StyleSheet } from 'react-native';
 import { Colors, themed } from '@/constants/theme';
 
 interface State {

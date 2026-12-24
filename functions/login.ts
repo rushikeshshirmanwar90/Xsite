@@ -94,8 +94,8 @@ export const confirmMail = async (email: string): Promise<{ verified: boolean; i
       return { verified: false, isUser: false, userType: "" };
     }
     
-    // Other errors (network, server errors, etc.)
-    return { verified: false, isUser: false, userType: "" };
+    // Couldn't reach the server, or it failed: that says nothing about the account
+    throw error;
   }
 };
 

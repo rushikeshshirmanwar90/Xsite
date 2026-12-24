@@ -1,15 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState, useRef } from 'react';
+import { Alert, rawText, Text, TextInput } from '@/i18n/native';
 import {
-  Alert,
   Animated,
   Dimensions,
   Easing,
   Modal,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
   ActivityIndicator,
@@ -22,14 +20,19 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import WorkItemsEditor from '@/components/contractor/WorkItemsEditor';
 import { editorBody, rememberRate, validateEditor, parseRupeesToPaise, type EditorRow } from '@/utils/contractWork';
 import { newRequestId } from '@/utils/payments';
+import type { Place } from '@/utils/buildings';
 
 interface ContractorFormModalProps {
   visible: boolean;
   onClose: () => void;
   projectId: string;
   clientId: string;
-  sectionId?: string;
-  onSuccess?: () => void;
+  /** The project's buildings; with none, a contract covers the whole project */
+  places: Place[];
+  /** Building chosen before the form opened, if any */
+  defaultPlaceId?: string;
+  /** Gets the building of a new contract, or null for the whole project */
+  onSuccess?: (place: Place | null) => void;
   contractorToEdit?: any;
 }
 
@@ -60,7 +63,8 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
   onClose,
   projectId,
   clientId,
-  sectionId,
+  places,
+  defaultPlaceId,
   onSuccess,
   contractorToEdit,
 }) => {
@@ -72,7 +76,8 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
   // Step 17: a new contract lists its works, each with its own rate; the last rate used for a work is remembered
   const [rows, setRows] = useState<EditorRow[]>([]);
   const [rowsError, setRowsError] = useState<string | null>(null);
-  const [wholeProject, setWholeProject] = useState(!sectionId);
+  // Where the contract applies: a building's id, 'project', or '' until the user chooses
+  const [where, setWhere] = useState('');
   const [remembered, setRemembered] = useState<Record<string, number>>({});
   const requestId = useRef(newRequestId('contract'));
   // A contract that already has rates is changed in its Rates tab, not here
@@ -106,7 +111,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
         setAmount('');
         setRows([{ name: '', unit: 'sqft', qtyText: '', rateText: '' }]);
         setRowsError(null);
-        setWholeProject(!sectionId);
+        setWhere(defaultPlaceId || '');
         setPaymentSchedule('weekly');
       }
       AsyncStorage.getItem('contractor_last_rates').then((v) => v && setRemembered(JSON.parse(v))).catch(() => undefined);
@@ -186,11 +191,16 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
       const problem = validateEditor(rows);
       setRowsError(problem);
       if (problem) return;
+      if (places.length > 0 && !where) {
+        Alert.alert('Required', 'Choose a building or the whole project.');
+        return;
+      }
     } else if (!hasRates && (!amount || isNaN(Number(amount)) || Number(amount) <= 0)) {
       Alert.alert('Invalid Amount', 'Please enter a valid contract amount.');
       return;
     }
 
+    const place = places.find((p) => p.id === where) ?? null;
     try {
       setSubmitting(true);
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -208,8 +218,8 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
       } else {
         const payload = {
           projectId,
-          sectionId: !wholeProject && sectionId ? sectionId : undefined,
-          sectionIds: !wholeProject && sectionId ? [sectionId] : [],
+          sectionId: place?.id,
+          sectionIds: place ? [place.id] : [],
           staffId: selectedStaffId,
           contractType: selectedCategory.trim(),
           workItems: editorBody(rows),
@@ -232,7 +242,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         Alert.alert('Success', contractorToEdit ? 'Contractor updated successfully!' : 'Contractor assigned successfully!');
         if (onSuccess) {
-          onSuccess();
+          onSuccess(place);
         }
         onClose();
       } else {
@@ -350,7 +360,7 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
                       >
                         <View>
                           <Text style={styles.staffNameText}>
-                            {staff.firstName} {staff.lastName}
+                            {rawText(staff.firstName)} {rawText(staff.lastName)}
                           </Text>
                           <Text style={styles.staffMetaText}>{staff.role} • {staff.phoneNumber}</Text>
                         </View>
@@ -421,19 +431,19 @@ export const ContractorFormModal: React.FC<ContractorFormModalProps> = ({
             {!contractorToEdit ? (
               <>
                 <WorkItemsEditor rows={rows} onChange={(r) => { setRows(r); setRowsError(null); }} remembered={remembered} error={rowsError} />
-                {!!sectionId && (
+                {places.length > 0 && (
                   <>
                     <Text style={styles.inputLabel}>WHERE</Text>
-                    <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
-                      {[{ whole: false, label: 'This section' }, { whole: true, label: 'Whole project' }].map((o) => (
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+                      {[{ id: 'project', name: '' }, ...places].map((o) => (
                         <TouchableOpacity
-                          key={o.label}
-                          onPress={() => setWholeProject(o.whole)}
-                          style={{ borderWidth: 1, borderColor: wholeProject === o.whole ? Colors.primaryText : Colors.border, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6 }}
+                          key={o.id}
+                          onPress={() => setWhere(o.id)}
+                          style={{ borderWidth: 1, borderColor: where === o.id ? Colors.primaryText : Colors.border, borderRadius: 14, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' }}
                           accessibilityRole="radio"
-                          accessibilityState={{ checked: wholeProject === o.whole }}
+                          accessibilityState={{ checked: where === o.id }}
                         >
-                          <Text style={{ color: wholeProject === o.whole ? Colors.primaryText : Colors.textSecondary, fontWeight: '600', fontSize: 13 }}>{o.label}</Text>
+                          <Text style={{ color: where === o.id ? Colors.primaryText : Colors.textSecondary, fontWeight: '600', fontSize: 13 }}>{o.id === 'project' ? 'Whole project' : rawText(o.name)}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>

@@ -19,9 +19,9 @@ import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useState } from 'react'
+import { Alert, rawText, Text, TextInput, toast, tr, typedText } from '@/i18n/native';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Linking,
   Modal,
@@ -31,12 +31,9 @@ import {
   ScrollView,
   StyleSheet,
   Switch,
-  Text,
-  TextInput,
   View,
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 // One order, for the shop (Xsite-Vendor-Plan.md step 22): what to send, where,
 // who to call, and the next step: accept or reject, pack, dispatch with the
@@ -148,8 +145,8 @@ export default function VendorOrderScreen() {
           </View>
         )}
 
-        <Card title={order.builder.name}>
-          {!!order.projectName && <Text style={orderStyles.muted}>Project: {order.projectName}</Text>}
+        <Card title={typedText(order.builder.name)}>
+          {!!order.projectName && <Text style={orderStyles.muted}>Project: {rawText(order.projectName)}</Text>}
           {!!address && (
             <Text style={styles.address}>
               {[address.line, address.city, address.state, address.pincode].filter(Boolean).join(', ')}
@@ -173,7 +170,7 @@ export default function VendorOrderScreen() {
         <Card title="Items">
           <ItemLines items={order.items} showDelivered={['partially_received', 'received'].includes(order.status)} />
           <Totals totals={order.totals} />
-          {!!order.note && <Text style={styles.note}>Note: {order.note}</Text>}
+          {!!order.note && <Text style={styles.note}>Note: {rawText(order.note)}</Text>}
         </Card>
 
         {!!order.dispatchInfo?.driverPhone && (
@@ -184,7 +181,7 @@ export default function VendorOrderScreen() {
             {!!order.deliveryProof?.images?.length && (
               <View style={styles.photos}>
                 {order.deliveryProof.images.map((img) => (
-                  <Image key={img.url} source={{ uri: img.url }} style={styles.photo} contentFit="cover" accessibilityLabel="Delivery photo" />
+                  <Image key={img.url} source={{ uri: img.url }} style={styles.photo} contentFit="cover" accessibilityLabel={tr("Delivery photo")} />
                 ))}
               </View>
             )}
@@ -242,7 +239,7 @@ export default function VendorOrderScreen() {
       >
         <View style={styles.switchRow}>
           <Text style={styles.body}>Put the undelivered items back in my stock</Text>
-          <Switch value={restock} onValueChange={setRestock} accessibilityLabel="Put the undelivered items back in my stock" />
+          <Switch value={restock} onValueChange={setRestock} accessibilityLabel={tr("Put the undelivered items back in my stock")} />
         </View>
       </ReasonSheet>
       {sheet === 'dispatch' && <DispatchSheet onClose={() => setSheet(null)} onSubmit={(info) => run('dispatch', info)} />}
@@ -267,7 +264,7 @@ function SheetFrame({ title, hint, children, onClose }: { title: string; hint: s
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.sheetWrap}>
-        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel="Close" />
+        <Pressable style={styles.scrim} onPress={onClose} accessibilityLabel={tr("Close")} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + Spacing.md }]}>
           <Text style={styles.sheetTitle}>{title}</Text>
           <Text style={orderStyles.muted}>{hint}</Text>
@@ -310,7 +307,7 @@ function DispatchSheet({ onClose, onSubmit }: { onClose: () => void; onSubmit: (
         placeholderTextColor={Colors.textTertiary}
         style={orderStyles.input}
         autoFocus
-        accessibilityLabel="Driver's mobile number"
+        accessibilityLabel={tr("Driver's mobile number")}
       />
       <Text style={orderStyles.label}>Driver&apos;s name</Text>
       <TextInput
@@ -320,7 +317,7 @@ function DispatchSheet({ onClose, onSubmit }: { onClose: () => void; onSubmit: (
         placeholderTextColor={Colors.textTertiary}
         style={orderStyles.input}
         maxLength={60}
-        accessibilityLabel="Driver's name"
+        accessibilityLabel={tr("Driver's name")}
       />
       <Text style={orderStyles.label}>Vehicle number</Text>
       <TextInput
@@ -331,7 +328,7 @@ function DispatchSheet({ onClose, onSubmit }: { onClose: () => void; onSubmit: (
         placeholderTextColor={Colors.textTertiary}
         style={orderStyles.input}
         maxLength={15}
-        accessibilityLabel="Vehicle number"
+        accessibilityLabel={tr("Vehicle number")}
       />
       {!!error && <Text style={orderStyles.error}>{error}</Text>}
       <View style={styles.sheetButtons}>
@@ -395,10 +392,10 @@ function DeliverSheet({
     <SheetFrame title="Mark delivered" hint="A photo of the unloaded material helps if there's a question later. It's optional." onClose={onClose}>
       <View style={styles.photos}>
         {photos.map((p) => (
-          <Image key={p.url} source={{ uri: p.url }} style={styles.photo} contentFit="cover" accessibilityLabel="Delivery photo" />
+          <Image key={p.url} source={{ uri: p.url }} style={styles.photo} contentFit="cover" accessibilityLabel={tr("Delivery photo")} />
         ))}
         {photos.length < 5 && (
-          <Pressable onPress={addPhoto} style={[styles.photo, styles.addPhoto]} disabled={uploading} accessibilityRole="button" accessibilityLabel="Add a delivery photo">
+          <Pressable onPress={addPhoto} style={[styles.photo, styles.addPhoto]} disabled={uploading} accessibilityRole="button" accessibilityLabel={tr("Add a delivery photo")}>
             {uploading ? <ActivityIndicator color={Colors.primary} /> : <Ionicons name="camera-outline" size={26} color={Colors.primaryText} />}
           </Pressable>
         )}
@@ -411,7 +408,7 @@ function DeliverSheet({
         placeholderTextColor={Colors.textTertiary}
         style={orderStyles.input}
         maxLength={60}
-        accessibilityLabel="Received by"
+        accessibilityLabel={tr("Received by")}
       />
       {!!error && <Text style={orderStyles.error}>{error}</Text>}
       <View style={styles.sheetButtons}>

@@ -17,6 +17,7 @@ import { getMyPartnerId } from '@/hooks/useProjectPartnership';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
+import { rawText, Text, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
     Pressable,
@@ -24,7 +25,6 @@ import {
     ScrollView,
     StatusBar,
     StyleSheet,
-    Text,
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -186,11 +186,11 @@ export default function PartnershipsScreen() {
                                     onPress={() => openProject(row)}
                                     style={({ pressed }) => [styles.row, index > 0 && styles.rowDivider, pressed && styles.rowPressed]}
                                     accessibilityRole="button"
-                                    accessibilityLabel={`${row.projectName}, no partners yet`}
-                                    accessibilityHint="Opens the project to start a partnership"
+                                    accessibilityLabel={tr(`${row.projectName}, no partners yet`)}
+                                    accessibilityHint={tr("Opens the project to start a partnership")}
                                 >
                                     <Ionicons name="business-outline" size={20} color={Colors.textSecondary} />
-                                    <Text style={styles.rowTitle} numberOfLines={1}>{row.projectName}</Text>
+                                    <Text style={styles.rowTitle} numberOfLines={1}>{rawText(row.projectName)}</Text>
                                     <Text style={styles.rowAction}>Start</Text>
                                     <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
                                 </Pressable>
@@ -210,7 +210,7 @@ export default function PartnershipsScreen() {
                     onPress={() => router.back()}
                     style={({ pressed }) => [styles.backButton, pressed && styles.backButtonPressed]}
                     accessibilityRole="button"
-                    accessibilityLabel="Back"
+                    accessibilityLabel={tr("Back")}
                 >
                     <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                 </Pressable>
@@ -255,15 +255,15 @@ const PartnershipCard = ({
             onPress={onPress}
             style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
             accessibilityRole="button"
-            accessibilityLabel={[
+            accessibilityLabel={tr([
                 row.projectName,
                 closed ? 'closed' : null,
                 `partners ${names}`,
                 ...stats.map((s) => `${s.label} ${s.value}`),
-            ].filter(Boolean).join(', ')}
+            ].filter(Boolean).join(', '))}
         >
             <View style={styles.cardHeader}>
-                <Text style={styles.cardTitle} numberOfLines={1}>{row.projectName}</Text>
+                <Text style={styles.cardTitle} numberOfLines={1}>{rawText(row.projectName)}</Text>
                 {closed && (
                     <View style={styles.closedTag}>
                         <Text style={styles.closedTagText}>Closed</Text>

@@ -27,23 +27,20 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Sharing from 'expo-sharing';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
+import { Alert, rawText, Text, TextInput, toast, tr, typedText } from '@/i18n/native';
 import {
     ActionSheetIOS,
     ActivityIndicator,
-    Alert,
     Linking,
     Modal,
     Platform,
     Pressable,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { toast } from 'sonner-native';
 
 // One vendor's account (payments plan, Step 14): what is due, by site, the materials bought,
 // the bills and the payments. Call, WhatsApp, UPI and a statement to share. The owner or an
@@ -149,7 +146,7 @@ export default function PayeeAccountScreen() {
             if (options[i] === 'Join with another vendor') setMerging(true);
             else if (options[i] === 'Rename') askEdit();
         };
-        if (Platform.OS === 'ios') ActionSheetIOS.showActionSheetWithOptions({ options, cancelButtonIndex: options.length - 1 }, run);
+        if (Platform.OS === 'ios') ActionSheetIOS.showActionSheetWithOptions({ options: options.map((o) => tr(o)), cancelButtonIndex: options.length - 1 }, run);
         else setMerging(true);
     };
 
@@ -160,12 +157,12 @@ export default function PayeeAccountScreen() {
     return (
         <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
             <View style={styles.topBar}>
-                <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back">
+                <Pressable onPress={() => router.back()} style={styles.backButton} accessibilityRole="button" accessibilityLabel={tr("Back")}>
                     <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
                 </Pressable>
-                <Text style={styles.topTitle} numberOfLines={1} accessibilityRole="header">{account?.payee.name ?? 'Vendor'}</Text>
+                <Text style={styles.topTitle} numberOfLines={1} accessibilityRole="header">{rawText(account?.payee.name) ?? 'Vendor'}</Text>
                 {admin && !!account && (
-                    <Pressable onPress={menu} hitSlop={8} accessibilityRole="button" accessibilityLabel="More">
+                    <Pressable onPress={menu} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("More")}>
                         <Ionicons name="ellipsis-horizontal" size={22} color={Colors.textPrimary} />
                     </Pressable>
                 )}
@@ -176,7 +173,7 @@ export default function PayeeAccountScreen() {
                 <View style={styles.centered}>
                     <Ionicons name="alert-circle-outline" size={26} color={Colors.errorText} />
                     <Text style={styles.body}>{error}</Text>
-                    <TouchableOpacity onPress={load} accessibilityRole="button" accessibilityLabel="Try again"><Text style={styles.link}>Try again</Text></TouchableOpacity>
+                    <TouchableOpacity onPress={load} accessibilityRole="button" accessibilityLabel={tr("Try again")}><Text style={styles.link}>Try again</Text></TouchableOpacity>
                 </View>
             )}
 
@@ -201,7 +198,7 @@ export default function PayeeAccountScreen() {
                         {!!account.payee.upiId && <Text style={styles.meta}>UPI {account.payee.upiId}</Text>}
 
                         {account.payTargets.length > 0 && (
-                            <TouchableOpacity style={styles.pay} onPress={startPay} accessibilityRole="button" accessibilityLabel="Record a payment">
+                            <TouchableOpacity style={styles.pay} onPress={startPay} accessibilityRole="button" accessibilityLabel={tr("Record a payment")}>
                                 <Text style={styles.payText}>Record payment</Text>
                             </TouchableOpacity>
                         )}
@@ -217,7 +214,7 @@ export default function PayeeAccountScreen() {
                         <Section title="BY SITE">
                             {account.dueBySite.map((s) => (
                                 <View key={s.projectId} style={styles.line}>
-                                    <Text style={styles.lineName} numberOfLines={1}>{s.projectName ?? 'Site'}</Text>
+                                    <Text style={styles.lineName} numberOfLines={1}>{rawText(s.projectName) ?? 'Site'}</Text>
                                     <Text style={[styles.lineAmount, s.due === 0 && { color: Colors.successText }]}>{s.due > 0 ? `${moneyText(s.due)} due` : 'Settled'}</Text>
                                 </View>
                             ))}
@@ -241,7 +238,7 @@ export default function PayeeAccountScreen() {
                             <View key={b.id} style={styles.line}>
                                 <View style={{ flex: 1 }}>
                                     <Text style={styles.lineName} numberOfLines={1}>{b.billNo ? `Bill ${b.billNo}` : b.kind} · {shortDate(b.billDate, true)}</Text>
-                                    <Text style={styles.meta} numberOfLines={1}>{b.projectName ?? ''}{b.status === 'void' ? ' · cancelled' : ''}</Text>
+                                    <Text style={styles.meta} numberOfLines={1}>{rawText(b.projectName) ?? ''}{b.status === 'void' ? ' · cancelled' : ''}</Text>
                                 </View>
                                 <View style={{ alignItems: 'flex-end' }}>
                                     <Text style={styles.lineAmount}>{moneyText(b.total)}</Text>
@@ -254,7 +251,7 @@ export default function PayeeAccountScreen() {
                     <Section title={`PAYMENTS (${account.payments.total})`}>
                         {account.payments.items.length === 0 && <Text style={styles.meta}>No payments yet.</Text>}
                         {account.payments.items.map((p) => (
-                            <TouchableOpacity key={p.id} style={styles.line} onPress={() => router.push(`/payment/${p.id}` as never)} accessibilityRole="button" accessibilityLabel={`Open payment of ${moneyText(p.amount)}`}>
+                            <TouchableOpacity key={p.id} style={styles.line} onPress={() => router.push(`/payment/${p.id}` as never)} accessibilityRole="button" accessibilityLabel={tr(`Open payment of ${moneyText(p.amount)}`)}>
                                 <Text style={[styles.meta, { flex: 1 }]} numberOfLines={1}>{paymentLine(p)}</Text>
                                 <Text style={[styles.lineAmount, (p.reversed || p.isReversal) && styles.struck]}>{p.isReversal ? '-' : ''}{moneyText(p.amount)}</Text>
                             </TouchableOpacity>
@@ -270,7 +267,7 @@ export default function PayeeAccountScreen() {
                         <Text style={styles.dialogTitle}>Pay for which site?</Text>
                         {account?.payTargets.map((t) => (
                             <TouchableOpacity key={t.projectId} style={styles.line} onPress={() => { setChoosingSite(false); setPaying(t); }} accessibilityRole="button">
-                                <Text style={styles.lineName}>{t.projectName ?? 'Site'}</Text>
+                                <Text style={styles.lineName}>{rawText(t.projectName) ?? 'Site'}</Text>
                                 <Text style={styles.lineAmount}>{moneyText(t.due)}</Text>
                             </TouchableOpacity>
                         ))}
@@ -282,7 +279,7 @@ export default function PayeeAccountScreen() {
                 <RecordPaymentSheet
                     visible
                     payeeName={account.payee.name}
-                    subtitle={paying.projectName}
+                    subtitle={typedText(paying.projectName)}
                     duePaise={paying.due}
                     projectId={paying.projectId}
                     bills={siteBills.map((b) => ({ id: b.id, label: b.billNo ? `Bill ${b.billNo}` : b.kind, due: b.due, date: b.billDate }))}
@@ -327,7 +324,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 );
 
 const Action = ({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) => (
-    <TouchableOpacity style={styles.action} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+    <TouchableOpacity style={styles.action} onPress={onPress} accessibilityRole="button" accessibilityLabel={tr(label)}>
         <Ionicons name={icon} size={20} color={Colors.primaryText} />
         <Text style={styles.actionText}>{label}</Text>
     </TouchableOpacity>
@@ -387,18 +384,18 @@ const MergeDialog = ({ selfId, selfName, onClose, onDone }: { selfId: string; se
             <SafeAreaView style={styles.container}>
                 <View style={styles.topBar}>
                     <Text style={styles.topTitle}>Join with another vendor</Text>
-                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close"><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
+                    <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close")}><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
                 </View>
                 <View style={{ paddingHorizontal: 16, gap: 8 }}>
                     <Text style={styles.meta}>Same vendor saved twice? Pick the one to keep.</Text>
-                    <TextInput value={query} onChangeText={setQuery} placeholder="Search vendors" placeholderTextColor={Colors.textTertiary} style={styles.input} accessibilityLabel="Search vendors" />
+                    <TextInput value={query} onChangeText={setQuery} placeholder="Search vendors" placeholderTextColor={Colors.textTertiary} style={styles.input} accessibilityLabel={tr("Search vendors")} />
                     {!!error && <Text style={styles.errorText}>{error}</Text>}
                 </View>
                 {!vendors && !error && <ActivityIndicator style={{ marginTop: 24 }} color={Colors.primaryText} />}
                 <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
                     {list.map((v) => (
-                        <TouchableOpacity key={v.id} style={styles.line} disabled={busy} onPress={() => choose(v)} accessibilityRole="button" accessibilityLabel={`Join into ${v.name}`}>
-                            <Text style={styles.lineName}>{v.name}</Text>
+                        <TouchableOpacity key={v.id} style={styles.line} disabled={busy} onPress={() => choose(v)} accessibilityRole="button" accessibilityLabel={tr(`Join into ${v.name}`)}>
+                            <Text style={styles.lineName}>{rawText(v.name)}</Text>
                             <Text style={styles.meta}>{v.balance.due > 0 ? `${moneyText(v.balance.due)} due` : ''}</Text>
                         </TouchableOpacity>
                     ))}

@@ -5,7 +5,8 @@ import { Section } from '@/types/details';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Text, Pressable, View, Modal, StyleSheet } from 'react-native';
+import { Text, tr } from '@/i18n/native';
+import { Pressable, View, Modal, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface HeaderProps {
@@ -141,7 +142,7 @@ const Header: React.FC<HeaderProps> = ({
                     onPress={() => router.back()}
                     style={({ pressed }) => [styles.backButton, pressed && menuStyles.iconButtonPressed]}
                     accessibilityRole="button"
-                    accessibilityLabel="Back"
+                    accessibilityLabel={tr("Back")}
                 >
                     <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
                 </Pressable>
@@ -152,12 +153,12 @@ const Header: React.FC<HeaderProps> = ({
                             {pathParts.map((part, i) => (
                                 <React.Fragment key={`${part}-${i}`}>
                                     {i > 0 && <Ionicons name="chevron-forward" size={12} color={Colors.textTertiary} style={styles.breadcrumbSeparator} />}
-                                    <Text style={styles.breadcrumbText} numberOfLines={1}>{part}</Text>
+                                    <Text style={styles.breadcrumbText} numberOfLines={1} translate={part !== projectName}>{part}</Text>
                                 </React.Fragment>
                             ))}
                         </View>
                     )}
-                    <Text style={styles.breadcrumbTextActive} numberOfLines={1} accessibilityRole="header">
+                    <Text style={styles.breadcrumbTextActive} numberOfLines={1} accessibilityRole="header" translate={!!subtitle || title !== projectName}>
                         {title}
                     </Text>
                 </View>
@@ -174,7 +175,7 @@ const Header: React.FC<HeaderProps> = ({
                             onPress={onAddContractor}
                             disabled={isAddingContractor}
                             accessibilityRole="button"
-                            accessibilityLabel="Add contractor"
+                            accessibilityLabel={tr("Add contractor")}
                         >
                             {isAddingContractor ? (
                                 <Ionicons name="sync" size={18} color={Colors.onPrimary} />
@@ -195,7 +196,7 @@ const Header: React.FC<HeaderProps> = ({
                             onPress={onReportPress}
                             disabled={isGeneratingReport}
                             accessibilityRole="button"
-                            accessibilityLabel={isGeneratingReport ? 'Generating report' : 'Generate report'}
+                            accessibilityLabel={tr(isGeneratingReport ? 'Generating report' : 'Generate report')}
                         >
                             {isGeneratingReport ? (
                                 <Ionicons name="sync" size={18} color={Colors.primaryText} />
@@ -211,7 +212,7 @@ const Header: React.FC<HeaderProps> = ({
                             style={({ pressed }) => [menuStyles.menuButton, pressed && menuStyles.iconButtonPressed]}
                             onPress={() => setShowMenu(true)}
                             accessibilityRole="button"
-                            accessibilityLabel="More actions"
+                            accessibilityLabel={tr("More actions")}
                         >
                             <Ionicons name="ellipsis-horizontal" size={20} color={Colors.textPrimary} />
                         </Pressable>
@@ -230,7 +231,7 @@ const Header: React.FC<HeaderProps> = ({
                 <Pressable
                     style={menuStyles.modalOverlay}
                     onPress={() => setShowMenu(false)}
-                    accessibilityLabel="Close actions"
+                    accessibilityLabel={tr("Close actions")}
                 >
                     <Pressable style={[menuStyles.sheet, { paddingBottom: Math.max(insets.bottom, 12) + 8 }]}>
                         <View style={menuStyles.grabber} />

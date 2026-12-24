@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, rawText, Text, toast } from '@/i18n/native';
 import {
   ActivityIndicator,
-  Alert,
   Dimensions,
   Image,
   Linking,
@@ -10,7 +10,6 @@ import {
   ScrollView,
   StatusBar,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -19,7 +18,6 @@ import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import { CameraView, type FlashMode, useCameraPermissions } from 'expo-camera';
 import ViewShot, { captureRef, type ViewShotRef } from 'react-native-view-shot';
-import { toast } from 'sonner-native';
 import BillViewerModal from '@/components/common/BillViewerModal';
 import { sharedStyles } from './styles';
 import {
@@ -678,7 +676,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                       <View style={styles.photoProjectRow}>
                         <Ionicons name="business" size={13} color={Colors.warningText} />
                         <Text style={styles.photoProjectText} numberOfLines={1}>
-                          {img.location.projectName}
+                          {rawText(img.location.projectName)}
                         </Text>
                       </View>
                     ) : null}
@@ -687,7 +685,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                     <View style={styles.photoLocationRow}>
                       <Ionicons name="location-sharp" size={14} color={Colors.errorText} style={{ marginTop: 1 }} />
                       <Text style={styles.photoAddressText} numberOfLines={2}>
-                        {img.location?.address || 'Site Location Stamped'}
+                        {rawText(img.location?.address) || 'Site Location Stamped'}
                       </Text>
                     </View>
 
@@ -891,7 +889,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                         color={liveLocation ? Colors.successText : Colors.warning}
                       />
                       <Text style={styles.liveLocationLabel} numberOfLines={1}>
-                        {projectName || 'CONSTRUCTION SITE'}
+                        {rawText(projectName) || 'CONSTRUCTION SITE'}
                       </Text>
                     </View>
 
@@ -911,7 +909,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                   {liveLocation ? (
                     <>
                       <Text style={styles.liveAddressText} numberOfLines={2}>
-                        {liveLocation.address}
+                        {rawText(liveLocation.address)}
                       </Text>
                       <View style={styles.liveMetaRow}>
                         <Text style={styles.liveCoordsText}>
@@ -1029,7 +1027,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                           <View style={styles.watermarkProjectGroup}>
                             <Ionicons name="business" size={13} color={Colors.warningText} />
                             <Text style={styles.watermarkProjectText} numberOfLines={1}>
-                              {projectName || 'SITE RECORD'}
+                              {rawText(projectName) || 'SITE RECORD'}
                             </Text>
                           </View>
                           <View style={styles.watermarkVerifiedPill}>
@@ -1046,7 +1044,7 @@ export const MaterialPhotoStep: React.FC<MaterialPhotoStepProps> = ({
                             style={{ marginTop: 1 }}
                           />
                           <Text style={styles.watermarkAddressText} numberOfLines={2}>
-                            {capturedPreview.location?.address || 'Site Location Coordinates Recorded'}
+                            {rawText(capturedPreview.location?.address) || 'Site Location Coordinates Recorded'}
                           </Text>
                         </View>
 

@@ -19,22 +19,19 @@ import { Image } from 'expo-image'
 import * as ImagePicker from 'expo-image-picker'
 import { type Href, router, useLocalSearchParams, useNavigation } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Alert, rawText, Text, TextInput, toast, tr } from '@/i18n/native';
 import {
   AccessibilityInfo,
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { toast } from 'sonner-native'
 
 type Photo = {
   key: string
@@ -233,7 +230,7 @@ export default function NewCustomerUpdateScreen() {
       })
       sentRef.current = true
       toast.success(`Sent to ${sentTo}`)
-      AccessibilityInfo.announceForAccessibility?.(`Update sent to ${sentTo}`)
+      AccessibilityInfo.announceForAccessibility?.(tr(`Update sent to ${sentTo}`))
       if (router.canGoBack()) router.back()
       else router.replace(customerUpdateHistoryHref({ sectionId: info.sectionId, sectionName }))
     } catch (e) {
@@ -248,7 +245,7 @@ export default function NewCustomerUpdateScreen() {
       onPress={() => router.push(customerUpdateHistoryHref({ sectionId: info.sectionId, sectionName }))}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel="Sent updates"
+      accessibilityLabel={tr("Sent updates")}
       style={styles.headerBtn}
     >
       <Ionicons name="time-outline" size={22} color={Colors.textPrimary} />
@@ -269,7 +266,7 @@ export default function NewCustomerUpdateScreen() {
               </Pressable>
             </>
           ) : (
-            <ActivityIndicator style={{ marginTop: Spacing.xxl }} color={Colors.primaryText} accessibilityLabel="Loading" />
+            <ActivityIndicator style={{ marginTop: Spacing.xxl }} color={Colors.primaryText} accessibilityLabel={tr("Loading")} />
           )}
         </View>
       </SafeAreaView>
@@ -302,7 +299,7 @@ export default function NewCustomerUpdateScreen() {
       <CustomerHeader title="Update to Customer" fallback={STAFF_HOME} right={historyButton} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-          <Text style={styles.context}>{info.projectName} · {sectionName}</Text>
+          <Text style={styles.context}>{rawText(info.projectName)} · {rawText(sectionName)}</Text>
 
           {/* 1. Send to */}
           <View style={styles.stepRow}><View style={styles.stepBadge}><Text style={styles.stepNum}>1</Text></View><Text style={styles.stepTitle} accessibilityRole="header">Send to</Text></View>
@@ -310,8 +307,8 @@ export default function NewCustomerUpdateScreen() {
             <View style={[styles.card, styles.row]}>
               <View style={styles.iconBubble}><Ionicons name="home-outline" size={18} color={Colors.primaryText} /></View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.rowTitle}>{info.owners[0]?.name}</Text>
-                <Text style={styles.rowSub}>Owner of {sectionName}</Text>
+                <Text style={styles.rowTitle}>{rawText(info.owners[0]?.name)}</Text>
+                <Text style={styles.rowSub}>Owner of {rawText(sectionName)}</Text>
               </View>
             </View>
           ) : (
@@ -328,7 +325,7 @@ export default function NewCustomerUpdateScreen() {
                     style={({ pressed }) => [styles.row, styles.option, i > 0 && styles.divider, pressed && { opacity: 0.7 }]}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: selected }}
-                    accessibilityLabel={`${opt.title}. ${opt.sub}`}
+                    accessibilityLabel={tr(`${opt.title}. ${opt.sub}`)}
                   >
                     <View style={styles.iconBubble}><Ionicons name={opt.icon} size={18} color={Colors.primaryText} /></View>
                     <View style={{ flex: 1 }}>
@@ -358,11 +355,11 @@ export default function NewCustomerUpdateScreen() {
                     style={({ pressed }) => [styles.row, styles.flatRow, i > 0 && styles.divider, pressed && { opacity: 0.7 }]}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: selected }}
-                    accessibilityLabel={`Flat ${o.unitNumber}, ${o.name}`}
+                    accessibilityLabel={tr(`Flat ${o.unitNumber}, ${o.name}`)}
                   >
                     <View style={styles.flatBadge}><Text style={styles.flatBadgeText}>{o.unitNumber}</Text></View>
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.rowTitle} numberOfLines={1}>{o.name}</Text>
+                      <Text style={styles.rowTitle} numberOfLines={1}>{rawText(o.name)}</Text>
                       {o.floorNumber != null && <Text style={styles.rowSub}>{floorShort(o.floorNumber)}</Text>}
                     </View>
                     <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={22} color={selected ? Colors.primary : Colors.textTertiary} />
@@ -386,7 +383,7 @@ export default function NewCustomerUpdateScreen() {
                   style={StyleSheet.absoluteFill}
                   accessibilityRole={p.status === 'failed' ? 'button' : 'image'}
                   accessibilityLabel={
-                    p.status === 'failed' ? `Photo ${idx + 1} failed to upload. Tap to retry` : p.status === 'uploading' ? `Photo ${idx + 1} uploading` : `Photo ${idx + 1}`
+                    tr(p.status === 'failed' ? `Photo ${idx + 1} failed to upload. Tap to retry` : p.status === 'uploading' ? `Photo ${idx + 1} uploading` : `Photo ${idx + 1}`)
                   }
                 >
                   <Image source={{ uri: p.localUri }} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -413,7 +410,7 @@ export default function NewCustomerUpdateScreen() {
                   style={styles.removeBtn}
                   hitSlop={10}
                   accessibilityRole="button"
-                  accessibilityLabel={`Remove photo ${idx + 1}`}
+                  accessibilityLabel={tr(`Remove photo ${idx + 1}`)}
                 >
                   <Ionicons name="close" size={14} color={Colors.onPrimary} />
                 </Pressable>
@@ -421,11 +418,11 @@ export default function NewCustomerUpdateScreen() {
             ))}
             {photos.length < MAX_UPDATE_PHOTOS && (
               <>
-                <Pressable style={({ pressed }) => [styles.photoTile, styles.addTile, { width: tile, height: tile }, pressed && { opacity: 0.7 }]} onPress={pickFromCamera} accessibilityRole="button" accessibilityLabel="Take a photo">
+                <Pressable style={({ pressed }) => [styles.photoTile, styles.addTile, { width: tile, height: tile }, pressed && { opacity: 0.7 }]} onPress={pickFromCamera} accessibilityRole="button" accessibilityLabel={tr("Take a photo")}>
                   <Ionicons name="camera-outline" size={24} color={Colors.primaryText} />
                   <Text style={styles.addTileText}>Camera</Text>
                 </Pressable>
-                <Pressable style={({ pressed }) => [styles.photoTile, styles.addTile, { width: tile, height: tile }, pressed && { opacity: 0.7 }]} onPress={pickFromGallery} accessibilityRole="button" accessibilityLabel="Choose photos from the gallery">
+                <Pressable style={({ pressed }) => [styles.photoTile, styles.addTile, { width: tile, height: tile }, pressed && { opacity: 0.7 }]} onPress={pickFromGallery} accessibilityRole="button" accessibilityLabel={tr("Choose photos from the gallery")}>
                   <Ionicons name="images-outline" size={24} color={Colors.primaryText} />
                   <Text style={styles.addTileText}>Gallery</Text>
                 </Pressable>
@@ -447,7 +444,7 @@ export default function NewCustomerUpdateScreen() {
             maxLength={MAX_TITLE}
             style={[styles.input, !!titleError && styles.inputError]}
             accessibilityLabelledBy="titleLabel"
-            accessibilityLabel="Title"
+            accessibilityLabel={tr("Title")}
             returnKeyType="next"
           />
           {!!titleError && <Text style={styles.inlineError}>{titleError}</Text>}
@@ -465,7 +462,7 @@ export default function NewCustomerUpdateScreen() {
             multiline
             textAlignVertical="top"
             style={[styles.input, styles.textArea]}
-            accessibilityLabel="Message, optional"
+            accessibilityLabel={tr("Message, optional")}
           />
 
           {info.phaseNames.length > 0 && (
@@ -518,7 +515,7 @@ export default function NewCustomerUpdateScreen() {
             style={({ pressed }) => [styles.sendBtn, !canSend && styles.sendBtnDisabled, pressed && canSend && { opacity: 0.85 }]}
             accessibilityRole="button"
             accessibilityState={{ disabled: !canSend, busy: sending }}
-            accessibilityLabel={`Send to ${recipientLabel}`}
+            accessibilityLabel={tr(`Send to ${recipientLabel}`)}
           >
             {sending ? <ActivityIndicator color={Colors.onPrimary} /> : <Ionicons name="paper-plane" size={18} color={Colors.onPrimary} />}
             <Text style={styles.sendText} numberOfLines={1}>

@@ -5,7 +5,8 @@ import type { CustomerUpdate } from '@/types/customer'
 import { Ionicons } from '@expo/vector-icons'
 import { Image } from 'expo-image'
 import React, { useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { rawText, Text, tr, typedText } from '@/i18n/native';
+import { Pressable, StyleSheet, View } from 'react-native'
 
 const MESSAGE_LINES = 4
 
@@ -39,11 +40,11 @@ const UpdateCard = ({
           disabled={!onPressProperty}
           style={({ pressed }) => [styles.propertyRow, pressed && { opacity: 0.7 }]}
           accessibilityRole={onPressProperty ? 'link' : 'text'}
-          accessibilityLabel={`${update.property.label}, ${update.projectName}`}
+          accessibilityLabel={tr(`${update.property.label}, ${update.projectName}`)}
         >
           <Ionicons name={update.sectionKind === 'house' ? 'home-outline' : 'business-outline'} size={14} color={Colors.textSecondary} />
           <Text style={styles.propertyText} numberOfLines={1}>
-            {update.property.label} · {update.projectName}
+            {update.property.label} · {rawText(update.projectName)}
           </Text>
           {!!onPressProperty && <Ionicons name="chevron-forward" size={14} color={Colors.textTertiary} />}
         </Pressable>
@@ -65,7 +66,7 @@ const UpdateCard = ({
         </View>
       )}
 
-      <Text style={styles.title}>{update.title}</Text>
+      <Text style={styles.title}>{rawText(update.title)}</Text>
 
       {!!update.message && (
         <>
@@ -96,7 +97,7 @@ const UpdateCard = ({
                 onPress={() => setViewerIndex(i)}
                 style={[styles.photoWrap, tiles.length === 1 && styles.photoSingle]}
                 accessibilityRole="imagebutton"
-                accessibilityLabel={isLast ? `Photo ${i + 1}, and ${extra} more. Open photos` : `Open photo ${i + 1} of ${imgs.length}`}
+                accessibilityLabel={tr(isLast ? `Photo ${i + 1}, and ${extra} more. Open photos` : `Open photo ${i + 1} of ${imgs.length}`)}
               >
                 <Image source={{ uri: img.url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
                 {isLast && (
@@ -121,7 +122,7 @@ const UpdateCard = ({
           startIndex={viewerIndex ?? 0}
           visible={viewerIndex !== null}
           onClose={() => setViewerIndex(null)}
-          caption={update.title}
+          caption={typedText(update.title)}
         />
       )}
     </View>

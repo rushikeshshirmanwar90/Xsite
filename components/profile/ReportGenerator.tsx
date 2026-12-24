@@ -5,16 +5,14 @@ import { getClientId } from '@/functions/clientId';
 import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import React, { useState, useEffect, useRef } from 'react';
+import { Alert, rawText, Text, TextInput } from '@/i18n/native';
 import {
-    Alert,
     Modal,
     StyleSheet,
-    Text,
     TouchableOpacity,
     View,
     ActivityIndicator,
     ScrollView,
-    TextInput
 } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { PDFReportGenerator } from '@/utils/pdfReportGenerator';
@@ -1017,7 +1015,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                                         styles.projectButtonLabel,
                                                         selectedProjectId === project._id && styles.projectButtonLabelActive
                                                     ]}>
-                                                        {project.name}
+                                                        {rawText(project.name)}
                                                     </Text>
                                                     <Text style={styles.projectButtonDescription}>
                                                         Created: {new Date(project.createdAt).toLocaleDateString()}
@@ -1108,7 +1106,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                                         styles.sectionButtonLabel,
                                                         selectedSections.includes(section.sectionId || section._id) && styles.sectionButtonLabelActive
                                                     ]}>
-                                                        {section.name}
+                                                        {rawText(section.name)}
                                                     </Text>
                                                     {section.miniSections && section.miniSections.length > 0 && (
                                                         <Text style={styles.sectionButtonDescription}>
@@ -1168,7 +1166,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                         <Text style={styles.previewLabel}>Project:</Text>
                                         <Text style={styles.previewValue}>
                                             {selectedProjectId ? 
-                                             projects.find(p => p._id === selectedProjectId)?.name || 'Selected Project' :
+                                             rawText(projects.find(p => p._id === selectedProjectId)?.name) || 'Selected Project' :
                                              'No project selected'}
                                         </Text>
                                     </View>
@@ -1183,7 +1181,7 @@ const ReportGenerator: React.FC<ReportGeneratorProps> = ({
                                     <View style={styles.previewRow}>
                                         <Text style={styles.previewLabel}>Company:</Text>
                                         <Text style={styles.previewValue}>
-                                            {clientData?.companyName || userData?.company || 'N/A'}
+                                            {rawText(clientData?.companyName) || userData?.company || 'N/A'}
                                         </Text>
                                     </View>
                                 </View>

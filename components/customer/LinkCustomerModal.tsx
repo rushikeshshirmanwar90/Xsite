@@ -2,6 +2,7 @@
 // Owner/admin form: give a flat's or house's buyer access to the customer app (customerlogin.md §4.4).
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
+import { Text, TextInput, toast, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
     KeyboardAvoidingView,
@@ -9,12 +10,9 @@ import {
     Platform,
     ScrollView,
     StyleSheet,
-    Text,
-    TextInput,
     TouchableOpacity,
     View,
 } from 'react-native';
-import { toast } from 'sonner-native';
 import { Colors, themed } from '@/constants/theme';
 import { linkCustomer, linkErrorMessage } from '@/services/customerLinkService';
 
@@ -123,7 +121,7 @@ const LinkCustomerModal: React.FC<Props> = ({ target, onClose, onLinked }) => {
                 }}
                 editable={!saving}
                 placeholderTextColor={Colors.textTertiary}
-                accessibilityLabel={label}
+                accessibilityLabel={tr(label)}
                 {...extra}
             />
             {!!errors[key] && <Text style={styles.errorText}>{errors[key]}</Text>}
@@ -142,7 +140,7 @@ const LinkCustomerModal: React.FC<Props> = ({ target, onClose, onLinked }) => {
                             <Text style={styles.title}>Link customer</Text>
                             {!!target && <Text style={styles.subtitle}>{target.label}</Text>}
                         </View>
-                        <TouchableOpacity onPress={onClose} style={styles.close} accessibilityLabel="Close">
+                        <TouchableOpacity onPress={onClose} style={styles.close} accessibilityLabel={tr("Close")}>
                             <Ionicons name="close" size={22} color={Colors.textSecondary} />
                         </TouchableOpacity>
                     </View>

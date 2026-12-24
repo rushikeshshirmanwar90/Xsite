@@ -2,7 +2,8 @@ import { Colors, Radius, themed } from '@/constants/theme';
 import { formatRupees, PaidBy, Partnership } from '@/functions/partnership';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Text, tr } from '@/i18n/native';
+import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { partnerColor, partnerInitials } from './partnerStyle';
 
 // "Paid By" on every payment form of a project that has a partnership: one of
@@ -72,7 +73,7 @@ const PaidByPicker: React.FC<PaidByPickerProps> = ({
             <View
                 style={[styles.group, !!error && styles.groupError]}
                 accessibilityRole="radiogroup"
-                accessibilityLabel={label}
+                accessibilityLabel={tr(label)}
             >
                 {options.map((option, index) => {
                     const selected = isSamePaidBy(value, option.paidBy);
@@ -87,7 +88,7 @@ const PaidByPicker: React.FC<PaidByPickerProps> = ({
                             ]}
                             accessibilityRole="radio"
                             accessibilityState={{ checked: selected }}
-                            accessibilityLabel={[option.title, option.detail].filter(Boolean).join(', ')}
+                            accessibilityLabel={tr([option.title, option.detail].filter(Boolean).join(', '))}
                         >
                             {option.initials ? (
                                 <View style={[styles.avatar, { backgroundColor: option.color }]}>

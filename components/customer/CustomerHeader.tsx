@@ -3,7 +3,8 @@ import { Colors, Spacing, themed } from '@/constants/theme'
 import { Ionicons } from '@expo/vector-icons'
 import { type Href, router } from 'expo-router'
 import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Text, tr } from '@/i18n/native';
+import { Pressable, StyleSheet, View } from 'react-native'
 
 // Back button + title for pushed screens (customer property/project; admin Customers).
 // `fallback` is where Back goes when there's no history (e.g. opened from a notification).
@@ -23,7 +24,7 @@ const CustomerHeader = ({
       style={styles.back}
       hitSlop={8}
       accessibilityRole="button"
-      accessibilityLabel="Back"
+      accessibilityLabel={tr("Back")}
     >
       <Ionicons name="chevron-back" size={24} color={Colors.textPrimary} />
     </Pressable>

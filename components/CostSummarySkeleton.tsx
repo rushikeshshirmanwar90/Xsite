@@ -1,4 +1,5 @@
 import React from 'react';
+import { tr } from '@/i18n/native';
 import { StyleSheet, View } from 'react-native';
 import { Skeleton } from 'moti/skeleton';
 import { SKELETON_COLORS } from '@/components/common/skeletonTheme';
@@ -10,7 +11,7 @@ import { Colors, themed } from '@/constants/theme';
 // rows (icon tile, label and count, amount).
 const CostSummarySkeleton: React.FC = () => {
   return (
-    <View accessible accessibilityLabel="Loading cost summary">
+    <View accessible accessibilityLabel={tr("Loading cost summary")}>
       <Skeleton.Group show>
         <View style={styles.heroCard}>
           <Skeleton colors={SKELETON_COLORS} width={90} height={14} />

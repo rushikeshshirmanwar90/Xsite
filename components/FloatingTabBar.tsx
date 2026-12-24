@@ -10,7 +10,8 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import type { BottomTabBarProps } from 'expo-router/build/layouts/Tabs';
 import React, { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Text, tr } from '@/i18n/native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 export { TAB_BAR_FAB_SIZE, TAB_BAR_HEIGHT, TAB_BAR_SIDE, tabBarBottom, useTabBarSpace } from '@/components/tabBarMetrics';
@@ -61,7 +62,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
       onLongPress={opts.onLongPress}
       accessibilityRole={opts.role ?? 'tab'}
       accessibilityState={opts.role === 'button' ? { expanded: opts.focused } : { selected: opts.focused }}
-      accessibilityLabel={opts.accessibilityLabel}
+      accessibilityLabel={tr(opts.accessibilityLabel)}
       style={({ pressed }) => [styles.item, pressed && !opts.focused && styles.itemPressed]}
     >
       <View style={[styles.iconTile, opts.focused && styles.iconTileActive]}>
@@ -99,7 +100,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
                   onLongPress={onLongPress}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: current?.key === route.key }}
-                  accessibilityLabel={options.tabBarAccessibilityLabel ?? label}
+                  accessibilityLabel={tr(options.tabBarAccessibilityLabel ?? label)}
                   style={styles.item}
                 >
                   <View style={styles.addSpacer} />
@@ -119,7 +120,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
               icon: options.tabBarIcon?.({ focused, color, size: 21 }),
               onPress: () => pressRoute(route.key, current?.key === route.key),
               onLongPress,
-              accessibilityLabel: (options.tabBarAccessibilityLabel ?? label) + (options.tabBarBadge !== undefined ? `, ${options.tabBarBadge} new` : ''),
+              accessibilityLabel: tr((options.tabBarAccessibilityLabel ?? label) + (options.tabBarBadge !== undefined ? `, ${options.tabBarBadge} new` : '')),
               badge: options.tabBarBadge,
             });
           })}
@@ -131,7 +132,7 @@ export function FloatingTabBar({ state, descriptors, emitter, navigateToTab, ins
           <Pressable
             onPress={() => pressRoute(addRoute.key, current?.key === addRoute.key)}
             accessibilityRole="button"
-            accessibilityLabel={descriptors[addRoute.key].options.tabBarAccessibilityLabel ?? 'Add'}
+            accessibilityLabel={tr(descriptors[addRoute.key].options.tabBarAccessibilityLabel ?? 'Add')}
             style={({ pressed }) => [
               styles.fab,
               { left: addSlot.x + addSlot.width / 2 - TAB_BAR_FAB_SIZE / 2 },

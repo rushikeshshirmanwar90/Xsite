@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { tr } from '@/i18n/native';
 import { View, ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Colors } from '@/constants/theme';
+import { loadLanguage } from '@/i18n';
 import OnboardingScreen from './OnboardingScreen';
 
 interface OnboardingWrapperProps {
@@ -24,7 +26,8 @@ const OnboardingWrapper: React.FC<OnboardingWrapperProps> = ({ children }) => {
         try {
             const [hasSeenValue, versionValue] = await Promise.all([
                 AsyncStorage.getItem(ONBOARDING_KEY),
-                AsyncStorage.getItem(ONBOARDING_VERSION_KEY)
+                AsyncStorage.getItem(ONBOARDING_VERSION_KEY),
+                loadLanguage(),
             ]);
             
             const hasSeen = hasSeenValue === 'true';
@@ -75,7 +78,7 @@ const OnboardingWrapper: React.FC<OnboardingWrapperProps> = ({ children }) => {
                 alignItems: 'center',
                 backgroundColor: Colors.background,
             }}>
-                <ActivityIndicator size="large" color={Colors.primaryText} accessibilityLabel="Loading" />
+                <ActivityIndicator size="large" color={Colors.primaryText} accessibilityLabel={tr("Loading")} />
             </View>
         );
     }

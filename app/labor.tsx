@@ -16,10 +16,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useFocusEffect } from 'expo-router';
 import ContractorAccount from '@/components/contractor/ContractorAccount';
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, TouchableOpacity, View, Modal, Platform } from 'react-native';
+import { rawText, Text, toast, tr } from '@/i18n/native';
+import { Animated, ScrollView, StyleSheet, TouchableOpacity, View, Modal, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PanGestureHandler, State, GestureHandlerRootView } from 'react-native-gesture-handler';
-import { toast } from 'sonner-native';
 import { useSimpleNotifications } from '@/hooks/useSimpleNotifications';
 import { useAuth } from '@/contexts/AuthContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -117,7 +117,7 @@ const SwipeableMiniSection = ({
                                 }}
                                 numberOfLines={1}
                             >
-                                {section.name}
+                                {rawText(section.name)}
                             </Text>
                             <Text style={{
                                 fontSize: 14,
@@ -1049,7 +1049,7 @@ const LaborPage = () => {
                 }}
                 activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel={`Filter by mini-section: ${getSelectedSectionName()}`}
+                accessibilityLabel={tr(`Filter by mini-section: ${getSelectedSectionName()}`)}
             >
                 <Ionicons name="filter-outline" size={16} color={Colors.textSecondary} style={{ marginRight: 8 }} />
                 <Text style={sectionSelectorStyles.sectionSelectorButtonText} numberOfLines={1}>
@@ -1248,7 +1248,7 @@ const LaborPage = () => {
                                         </View>
                                         <View style={{ flex: 1 }}>
                                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                                                <Text style={contractorProgressStyles.staffName}>{staffName}</Text>
+                                                <Text style={contractorProgressStyles.staffName}>{rawText(staffName)}</Text>
                                                 {allCompleted && (
                                                     <View style={[contractorProgressStyles.statusBadge, contractorProgressStyles.statusCompleted]}>
                                                         <Text style={[contractorProgressStyles.statusText, contractorProgressStyles.statusTextCompleted]}>
