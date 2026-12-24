@@ -7,9 +7,7 @@ import { fetchMaterialStockRows as fetchSharedMaterialStockRows } from '@/utils/
 
 import { useScheme } from '@/components/ThemeRoot';
 import { useProjectPartnership } from '@/hooks/useProjectPartnership';
-import { orderMaterialHref, ordersHref } from '@/constants/orderRoutes';
 import { isAdmin, isStaff, StaffUser, useUser } from '@/hooks/useUser';
-import { customerUpdateNewHref } from '@/constants/customerRoutes';
 import LinkCustomerModal, { type LinkCustomerTarget } from '@/components/customer/LinkCustomerModal';
 import { linkErrorMessage, unlinkCustomer } from '@/services/customerLinkService';
 import { Ionicons } from '@expo/vector-icons';
@@ -36,20 +34,17 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-type ActionKey = 'material' | 'workProgress' | 'contractor' | 'equipmentCost' | 'otherCost' | 'watchman' | 'customerUpdate';
+type ActionKey = 'material' | 'addMaterial' | 'contractor' | 'watchman' | 'equipmentCost' | 'otherCost' | 'workProgress';
 
 const ACTION_CONFIG: Record<ActionKey, { icon: React.ComponentProps<typeof Ionicons>['name']; color: string; bg: string; label: string }> = themed(() => ({
-  material: { icon: 'construct', color: Colors.warningText, bg: Colors.warningLight, label: 'Add Usage' },
+  material: { icon: 'construct', color: Colors.warningText, bg: Colors.warningLight, label: 'Add Material Usage' },
+  addMaterial: { icon: 'cube', color: Colors.tealText, bg: Colors.tealLight, label: 'Add Material' },
   workProgress: { icon: 'trending-up', color: Colors.purpleText, bg: Colors.purpleLight, label: 'Work Progress' },
   contractor: { icon: 'people', color: Colors.successText, bg: Colors.successLight, label: 'Contractor' },
   equipmentCost: { icon: 'hardware-chip', color: Colors.primaryText, bg: Colors.primaryLight, label: 'Equipment Cost' },
   otherCost: { icon: 'cash', color: Colors.errorText, bg: Colors.errorLight, label: 'Other Cost' },
   watchman: { icon: 'shield', color: Colors.textPrimary, bg: Colors.fill, label: 'Watchman' },
-  customerUpdate: { icon: 'paper-plane', color: Colors.tealText, bg: Colors.tealLight, label: 'Update to Customer' },
 }));
-
-// Sections whose buyers can receive "Update to Customer" (apartment buildings; houses in row-house mode)
-const isBuildingType = (type?: string) => ['building', 'buildings'].includes((type || '').trim().toLowerCase());
 
 const REPORT_SUB_OPTIONS = themed(() => ([
   { key: 'materialAnalysis', icon: 'cube-outline', color: Colors.purpleText, bg: Colors.background, label: 'Material Analysis Report', desc: 'Stock levels, costs & usage breakdown' },
@@ -592,12 +587,6 @@ const ProjectSections = () => {
     );
   };
 
-  const goToCustomerUpdate = (section: ProjectSection) =>
-    router.push(customerUpdateNewHref({
-      sectionId: section.sectionId || section._id,
-      sectionName: section.name,
-    }));
-
   const houseLink = (section: ProjectSection) => {
     if (!canLinkCustomers) return undefined;
     const owner = (section as HouseSection).ownerInfo;
@@ -635,28 +624,27 @@ const ProjectSections = () => {
   };
 
   // ── Actions ─────────────────────────────────────────────────────────────────
+  // In the order they show in the grid
   const actions: ActionKey[] = [
-    // Same people for both: progress used to live inside Material Used
-    ...(hasPermission('addMaterialUsage') ? (['material', 'workProgress'] as const) : []),
+    ...(hasPermission('addMaterialUsage') ? (['material'] as const) : []),
+    ...(hasPermission('addMaterial') ? (['addMaterial'] as const) : []),
     ...(hasPermission('contractor') ? (['contractor'] as const) : []),
+    ...(hasPermission('addOtherCost') ? (['watchman'] as const) : []),
     ...(hasPermission('addEquipmentCost') ? (['equipmentCost'] as const) : []),
-    ...(hasPermission('addOtherCost') ? (['otherCost', 'watchman'] as const) : []),
-    // Every login (owner, site engineer, supervisor, manager) can send buyers an update
-    'customerUpdate',
+    ...(hasPermission('addOtherCost') ? (['otherCost'] as const) : []),
+    // Same people as usage: progress used to live inside Material Used
+    ...(hasPermission('addMaterialUsage') ? (['workProgress'] as const) : []),
   ];
   const actionLabel = (action: ActionKey) => (action === 'contractor' ? contractorLabel : ACTION_CONFIG[action].label);
 
-  // Updates go to flat or house buyers, so "other" sections can't have one
-  const placesFor = (action: ActionKey) =>
-    action === 'customerUpdate' ? sections.filter((s) => isBuildingType(s.type) || isRowHouseType(s.type)) : sections;
-
   const handleAction = (action: ActionKey) => {
+    // Material is bought for the whole project, so it doesn't ask for a building
+    if (action === 'addMaterial') return goToProjectStock();
     if (action === 'otherCost') return goToOtherCost();
     if (action === 'watchman') return router.push({ pathname: '/watchman', params: { projectId: id as string, projectName: name as string } } as any);
     if (action === 'contractor' && !isContractorLogin) return goToContractors();
-    const places = placesFor(action);
     // Nothing to choose with a single building
-    if (places.length === 1) return pickPlace(action, places[0]);
+    if (sections.length === 1) return pickPlace(action, sections[0]);
     setPicker({ action });
   };
 
@@ -680,11 +668,10 @@ const ProjectSections = () => {
       case 'workProgress': return goToWorkProgress(section);
       case 'contractor': return goToOwnLabor(section);
       case 'equipmentCost': return goToEquipment(section);
-      case 'customerUpdate': return goToCustomerUpdate(section);
     }
   };
 
-  const pickerPlaces = !picker ? [] : picker.rowHouse ? houses : placesFor(picker.action);
+  const pickerPlaces = !picker ? [] : picker.rowHouse ? houses : sections;
 
   // ── Add section ─────────────────────────────────────────────────────────────
   const closeAddModal = () => {
@@ -959,50 +946,27 @@ const ProjectSections = () => {
         )}
 
         {/* What gets recorded; the ones kept per building ask for it after the tap */}
-        <View style={styles.actionGrid}>
-          {actions.map((action) => {
-            const cfg = ACTION_CONFIG[action];
-            return (
-              <TouchableOpacity key={action} style={styles.actionTile} activeOpacity={0.7} onPress={() => handleAction(action)} accessibilityRole="button">
-                <View style={[styles.actionIcon, { backgroundColor: cfg.bg }]}>
-                  <Ionicons name={cfg.icon} size={20} color={cfg.color} />
-                </View>
-                <Text style={styles.actionLabel} numberOfLines={2}>{actionLabel(action)}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {/* Material is bought for the whole project, so none of these ask for a building */}
-        {hasPermission('addMaterial') && (
-          <TouchableOpacity style={stockStyles.stockBtn} activeOpacity={0.85} onPress={goToProjectStock} accessibilityRole="button">
-            <Ionicons name="cube-outline" size={18} color={Colors.onPrimary} />
-            <Text style={stockStyles.stockBtnText}>Add / View Material</Text>
-          </TouchableOpacity>
-        )}
-        {/* Order from shops that deliver to the site (vendor plan step 21). Staff
-            without "Place orders" send it to their admin for approval. */}
-        {!!projectIdStr && (
-          <View style={stockStyles.orderRow}>
-            <TouchableOpacity
-              style={stockStyles.orderBtn}
-              activeOpacity={0.85}
-              onPress={() => router.push(orderMaterialHref({ projectId: projectIdStr, projectName: name as string }))}
-              accessibilityRole="button"
-            >
-              <Ionicons name="cart-outline" size={18} color={Colors.primaryText} />
-              <Text style={stockStyles.orderBtnText}>Order material</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={stockStyles.orderBtn}
-              activeOpacity={0.85}
-              onPress={() => router.push(ordersHref(projectIdStr))}
-              accessibilityRole="button"
-              accessibilityLabel={tr("Material orders for this project")}
-            >
-              <Ionicons name="receipt-outline" size={18} color={Colors.primaryText} />
-              <Text style={stockStyles.orderBtnText}>Orders</Text>
-            </TouchableOpacity>
+        {actions.length > 0 && (
+          <View style={styles.actionGrid}>
+            {actions.map((action, index) => {
+              const cfg = ACTION_CONFIG[action];
+              // An odd last button fills its row instead of leaving a gap
+              const isWide = actions.length % 2 === 1 && index === actions.length - 1;
+              return (
+                <Pressable
+                  key={action}
+                  style={({ pressed }) => [styles.actionTile, isWide && styles.actionTileWide, pressed && styles.actionTilePressed]}
+                  onPress={() => handleAction(action)}
+                  accessibilityRole="button"
+                >
+                  <View style={[styles.actionIcon, { backgroundColor: cfg.bg }]}>
+                    <Ionicons name={cfg.icon} size={24} color={cfg.color} />
+                  </View>
+                  <Text style={[styles.actionLabel, isWide && styles.actionLabelWide]}>{actionLabel(action)}</Text>
+                  {isWide && <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />}
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
@@ -1320,7 +1284,7 @@ const ProjectSections = () => {
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setPicker(null)} accessibilityLabel={tr('Close')} />
           <View style={[bpStyles.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}>
             <View style={bpStyles.header}>
-              {picker?.rowHouse && placesFor(picker.action).length > 1 && (
+              {picker?.rowHouse && sections.length > 1 && (
                 <TouchableOpacity style={styles.backBtn} onPress={() => setPicker({ action: picker.action })} accessibilityRole="button" accessibilityLabel={tr('Back')}>
                   <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
                 </TouchableOpacity>
@@ -1437,11 +1401,14 @@ const styles = themed(() => (StyleSheet.create({
   // Scroll
   scrollView: { flex: 1 },
 
-  // Action buttons, two in a row
-  actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 16 },
-  actionTile: { flexGrow: 1, flexBasis: '47%', flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 64, padding: 12, borderRadius: 16, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
-  actionIcon: { width: 38, height: 38, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
-  actionLabel: { flex: 1, fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
+  // Action buttons, two in a row. Height follows the label, so Hindi, Marathi and large text fit
+  actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 24 },
+  actionTile: { flexGrow: 1, flexBasis: '45%', gap: 12, minHeight: 112, padding: 16, borderRadius: 16, backgroundColor: Colors.surface, borderWidth: 1, borderColor: Colors.border },
+  actionTileWide: { flexBasis: '100%', flexDirection: 'row', alignItems: 'center', minHeight: 76 },
+  actionTilePressed: { backgroundColor: Colors.fill, borderColor: Colors.primaryBorder },
+  actionIcon: { width: 44, height: 44, borderRadius: 12, justifyContent: 'center', alignItems: 'center' },
+  actionLabel: { fontSize: 16, lineHeight: 22, fontWeight: '600', color: Colors.textPrimary },
+  actionLabelWide: { flex: 1 },
 
   // Buildings
   listHeading: { fontSize: 19, fontWeight: '700', color: Colors.textPrimary, letterSpacing: -0.4, marginBottom: 10 },
@@ -1606,14 +1573,6 @@ const popupStyles = themed(() => (StyleSheet.create({
   },
   itemLabel: { fontSize: 15, fontWeight: '600', color: Colors.textPrimary },
   itemDesc: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
-})));
-
-const stockStyles = themed(() => (StyleSheet.create({
-  stockBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, borderRadius: 16, marginBottom: 10, backgroundColor: Colors.primary },
-  stockBtnText: { fontSize: 15, fontWeight: '700', color: Colors.onPrimary },
-  orderRow: { flexDirection: 'row', gap: 10, marginBottom: 22 },
-  orderBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 12, minHeight: 48, borderRadius: 16, backgroundColor: Colors.primaryLight, borderWidth: 1, borderColor: Colors.primaryBorder },
-  orderBtnText: { fontSize: 14, fontWeight: '700', color: Colors.primaryText },
 })));
 
 export default ProjectSections;

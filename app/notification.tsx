@@ -1,13 +1,10 @@
 import { ActivityListSkeleton } from '@/components/notification/ActivityCardSkeleton';
 import { orderHref } from '@/constants/orderRoutes';
-import { useAuth } from '@/contexts/AuthContext';
 import { getClientId } from '@/functions/clientId';
-import { fetchActivePartnerProjectIds, useMyPartnerProjectIds } from '@/hooks/useProjectPartnership';
 import { domain } from '@/lib/domain';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import apiClient from '@/utils/axiosConfig';
-import { contractAmountsHidden } from '@/utils/contractAccess';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { rawText, Text, tr } from '@/i18n/native';
@@ -123,26 +120,8 @@ interface OtherCostActivity {
     date?: string;
 }
 
-type TabType = 'all' | 'project' | 'material' | 'labor' | 'other_cost' | 'warnings';
+type TabType = 'all' | 'project' | 'material' | 'labor' | 'other_cost';
 type MaterialSubTab = 'all' | 'imported' | 'used' | 'transferred';
-type WarningSubFilter = 'all' | 'contractor' | 'material_vendor' | 'labor' | 'equipment';
-
-interface WarningItem {
-    id: string;
-    title: string;
-    category: 'contractor' | 'material_vendor' | 'labor' | 'equipment' | 'other';
-    categoryLabel: string;
-    vendorName: string;
-    projectName: string;
-    sectionName?: string;
-    amount: number;
-    dueDate?: string;
-    createdAt?: string;
-    priority: 'high' | 'medium' | 'low';
-    status: 'pending' | 'overdue' | 'action_required' | 'paid';
-    description?: string;
-}
-
 
 const ACTIVITY_FILTERS: { key: TabType; label: string }[] = [
     { key: 'all', label: 'All' },
@@ -154,8 +133,7 @@ const ACTIVITY_FILTERS: { key: TabType; label: string }[] = [
 
 const ACTIVITY_TAB_KEYS: TabType[] = ACTIVITY_FILTERS.map(f => f.key);
 
-const isAllowedTab = (tab: string | undefined, canViewPayments: boolean): tab is TabType =>
-    !!tab && (ACTIVITY_TAB_KEYS.includes(tab as TabType) || (canViewPayments && tab === 'warnings'));
+const isActivityTab = (tab: string | undefined): tab is TabType => ACTIVITY_TAB_KEYS.includes(tab as TabType);
 
 const MATERIAL_FILTERS: { key: MaterialSubTab; label: string }[] = [
     { key: 'all', label: 'All' },
@@ -166,7 +144,7 @@ const MATERIAL_FILTERS: { key: MaterialSubTab; label: string }[] = [
 
 // Tinted badges — dark label on a light tint keeps every badge ≥4.5:1, where the old
 // solid fills with white uppercase text sat around 2–2.5:1.
-// Red is kept for payments that are urgent; using material is routine, so it stays neutral.
+// Using material is routine, so it stays neutral.
 const BADGE_TONES = themed(() => ({
     imported: { bg: Colors.successLight, fg: Colors.successText },
     used: { bg: Colors.fill, fg: Colors.textPrimary },
@@ -174,58 +152,19 @@ const BADGE_TONES = themed(() => ({
     labor: { bg: Colors.warningLight, fg: Colors.warningText },
     equipment: { bg: Colors.primaryLight, fg: Colors.primaryText },
     other: { bg: Colors.primaryLight, fg: Colors.primaryText },
-    paid: { bg: Colors.successLight, fg: Colors.successText },
-    urgent: { bg: Colors.errorLight, fg: Colors.errorText },
-    due: { bg: Colors.warningLight, fg: Colors.warningText },
 }));
-
-// One wording for a payment's state, shared by the card and the details sheet
-const getPaymentStatus = (item: WarningItem): { label: string; icon: string; tone: 'paid' | 'urgent' | 'due' } => {
-    if (item.status === 'paid') return { label: 'Paid', icon: 'checkmark-circle', tone: 'paid' };
-    if (item.priority === 'high') return { label: 'Urgent', icon: 'alert-circle', tone: 'urgent' };
-    return { label: 'Payment Due', icon: 'time', tone: 'due' };
-};
 
 const NotificationPage: React.FC = () => {
     console.log('🏗️ NotificationPage component rendering/re-rendering');
 
     const router = useRouter();
-    const { user } = useAuth();
-    const isStaff = !!user?.role;
-    const { partnerProjectIds } = useMyPartnerProjectIds();
-    const canViewPaymentsTab = !isStaff || partnerProjectIds.size > 0;
     const params = useLocalSearchParams<{ tab?: string }>();
-    const [selectedTab, setSelectedTab] = useState<TabType>(() =>
-        isAllowedTab(params?.tab, canViewPaymentsTab) ? params.tab : 'all'
-    );
-    const activeTab: TabType = !canViewPaymentsTab && selectedTab === 'warnings' ? 'all' : selectedTab;
-    const setActiveTab = (tab: TabType) => {
-        if (!canViewPaymentsTab && tab === 'warnings') return;
-        setSelectedTab(tab);
-    };
+    const [activeTab, setActiveTab] = useState<TabType>(() => (isActivityTab(params?.tab) ? params.tab : 'all'));
 
     useEffect(() => {
-        if (isAllowedTab(params?.tab, canViewPaymentsTab)) {
-            setSelectedTab(params.tab);
-        }
-    }, [params?.tab, canViewPaymentsTab]);
-    // Last activity filter, so leaving Payments returns to it
-    const lastActivityTabRef = useRef<TabType>(activeTab === 'warnings' ? 'all' : activeTab);
-    useEffect(() => {
-        if (activeTab !== 'warnings') lastActivityTabRef.current = activeTab;
-    }, [activeTab]);
+        if (isActivityTab(params?.tab)) setActiveTab(params.tab);
+    }, [params?.tab]);
     const [materialSubTab, setMaterialSubTab] = useState<MaterialSubTab>('all');
-    const [warningSubFilter, setWarningSubFilter] = useState<WarningSubFilter>('all');
-    const [paidWarningIds, setPaidWarningIds] = useState<string[]>([]);
-    const [selectedWarningModal, setSelectedWarningModal] = useState<WarningItem | null>(null);
-    const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
-
-    const toggleCategoryCollapse = (categoryKey: string) => {
-        setCollapsedCategories(prev => ({
-            ...prev,
-            [categoryKey]: !prev[categoryKey]
-        }));
-    };
     const [activitiesRaw, setActivitiesRaw] = useState<Activity[]>(() => {
         console.log('🎬 Initializing activities state to empty array');
         return [];
@@ -278,8 +217,6 @@ const NotificationPage: React.FC = () => {
     }, [activitiesRaw]);
     const [materialActivities, setMaterialActivities] = useState<MaterialActivity[]>([]);
     const [otherCostActivities, setOtherCostActivities] = useState<OtherCostActivity[]>([]);
-    const [paymentCommitments, setPaymentCommitments] = useState<any[]>([]);
-    const [contractorsList, setContractorsList] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -466,13 +403,8 @@ const NotificationPage: React.FC = () => {
             console.log('  - Material Activity:', `${domain}/api/materialActivity?${materialParams.toString()}`);
             console.log('  - Other Cost Activity:', `${domain}/api/otherCostActivity?${otherCostParams.toString()}`);
 
-            const resolvedPartnerIds = isStaff && user?._id
-                ? await fetchActivePartnerProjectIds(String(user._id))
-                : null;
-            const allowPaymentsFetch = !isStaff || (resolvedPartnerIds ? resolvedPartnerIds.size > 0 : false);
-
             // Fetch all activities in parallel with enhanced error handling
-            const [activityRes, materialActivityRes, otherCostActivityRes, paymentCommitmentRes, contractorRes] = await Promise.all([
+            const [activityRes, materialActivityRes, otherCostActivityRes] = await Promise.all([
                 apiClient.get(`/api/activity?${activityParams.toString()}`)
                     .catch((err) => {
                         console.error('❌ Activity API Error Details:', err);
@@ -488,20 +420,6 @@ const NotificationPage: React.FC = () => {
                         console.error('❌ Other Cost Activity API Error Details:', err);
                         return { data: { success: false, data: { dateGroups: [], hasMoreDates: false, nextDate: null } } };
                     }),
-                !allowPaymentsFetch
-                    ? Promise.resolve({ data: { success: true, data: [] } })
-                    : apiClient.get(`/api/payment-commitment?clientId=${clientId}`)
-                        .catch((err) => {
-                            console.log('ℹ️ Payment Commitment API:', err.message);
-                            return { data: { success: false, data: [] } };
-                        }),
-                !allowPaymentsFetch
-                    ? Promise.resolve({ data: { success: true, data: [] } })
-                    : apiClient.get(`/api/contractor?clientId=${clientId}`)
-                        .catch((err) => {
-                            console.log('ℹ️ Contractor List API:', err.message);
-                            return { data: { success: false, data: [] } };
-                        }),
             ]);
 
             console.log('\n--- API RESPONSES ---');
@@ -511,18 +429,6 @@ const NotificationPage: React.FC = () => {
             const activityData = activityRes.data as any;
             const materialData = materialActivityRes.data as any;
             const otherCostData = otherCostActivityRes.data as any;
-            const pcmData = paymentCommitmentRes.data as any;
-            const contractorApiData = contractorRes.data as any;
-
-            if (pcmData && pcmData.success !== false) {
-                const fetchedCommitments = Array.isArray(pcmData.data) ? pcmData.data : (Array.isArray(pcmData) ? pcmData : []);
-                setPaymentCommitments(fetchedCommitments);
-            }
-
-            if (contractorApiData && contractorApiData.success !== false) {
-                const fetchedContractors = Array.isArray(contractorApiData.data) ? contractorApiData.data : (Array.isArray(contractorApiData) ? contractorApiData : []);
-                setContractorsList(fetchedContractors);
-            }
 
             // Handle actual API response format - activities are returned directly
             const activityList = (activityData.success !== false)
@@ -907,9 +813,6 @@ const NotificationPage: React.FC = () => {
 
         setRefreshing(true);
         try {
-            if (isStaff && user?._id) {
-                await fetchActivePartnerProjectIds(String(user._id), { force: true });
-            }
             // For date mode, refresh current date
             await fetchActivities(false, false, currentDate);
         } finally {
@@ -1723,352 +1626,6 @@ const NotificationPage: React.FC = () => {
         return combined;
     };
 
-    // ⚠️ Warnings & Pending Payments Data Processing
-    const warningItems = React.useMemo(() => {
-        if (isStaff && partnerProjectIds.size === 0) return [];
-        const isAllowedProject = (projectIdValue: unknown) => {
-            if (!isStaff) return true;
-            const pid =
-                projectIdValue && typeof projectIdValue === 'object' && '_id' in (projectIdValue as any)
-                    ? String((projectIdValue as any)._id || '')
-                    : String(projectIdValue || '');
-            return Boolean(pid && partnerProjectIds.has(pid));
-        };
-
-        const list: WarningItem[] = [];
-        const processedKeys = new Set<string>();
-
-        // 1. Process explicit Payment Commitment records from backend API
-        if (Array.isArray(paymentCommitments)) {
-            paymentCommitments.forEach((pcm) => {
-                if (!isAllowedProject(pcm.projectId)) return;
-                if (pcm.status === 'resolved' && !paidWarningIds.includes(`pcm_${pcm._id}`)) return;
-
-                const isContractor = pcm.entityType === 'contractor';
-                const category: WarningItem['category'] = isContractor ? 'contractor' : 'material_vendor';
-                const categoryLabel = isContractor ? 'Contractor Payment Commitment' : 'Material Vendor Commitment';
-                const warnId = `pcm_${pcm._id}`;
-                processedKeys.add(warnId);
-
-                const dateStr = pcm.commitmentDate || pcm.dueDate;
-                let isUrgent = false;
-                let isOverdue = pcm.status === 'overdue';
-                let dueTimingText = '';
-
-                if (dateStr) {
-                    const dueTime = new Date(dateStr).getTime();
-                    if (!isNaN(dueTime)) {
-                        const now = new Date();
-                        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-                        const diffMs = dueTime - startOfToday;
-                        const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-
-                        if (diffDays < 0) {
-                            isOverdue = true;
-                            isUrgent = true;
-                            dueTimingText = 'overdue';
-                        } else if (diffDays === 0) {
-                            isUrgent = true;
-                            dueTimingText = 'due today';
-                        } else if (diffDays <= 3) {
-                            isUrgent = true;
-                            dueTimingText = `due in ${diffDays} day${diffDays === 1 ? '' : 's'}`;
-                        } else {
-                            isUrgent = false;
-                            dueTimingText = `due in ${diffDays} days`;
-                        }
-                    } else {
-                        isUrgent = true;
-                    }
-                } else {
-                    isUrgent = true;
-                }
-
-                const priority: WarningItem['priority'] = isUrgent ? 'high' : 'medium';
-                const formattedDueDate = pcm.commitmentDate ? new Date(pcm.commitmentDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : undefined;
-
-                list.push({
-                    id: warnId,
-                    title: pcm.entityLabel || (isContractor ? `Contractor Commitment: ${pcm.vendorName || 'Pending'}` : `Material Bill Commitment: ${pcm.vendorName || 'Pending'}`),
-                    category,
-                    categoryLabel,
-                    vendorName: pcm.vendorName || pcm.entityLabel || 'Vendor / Contractor',
-                    projectName: pcm.projectName || 'Project',
-                    amount: pcm.amountDue || pcm.totalCost || 0,
-                    dueDate: formattedDueDate,
-                    createdAt: pcm.createdAt || pcm.commitmentDate,
-                    priority,
-                    status: paidWarningIds.includes(warnId) ? 'paid' : isOverdue ? 'overdue' : 'pending',
-                    description: `Promised payment commitment of ₹${(pcm.amountDue || 0).toLocaleString('en-IN')}${formattedDueDate ? ` (${dueTimingText ? dueTimingText : `due on ${formattedDueDate}`})` : ''}.`
-                });
-            });
-        }
-
-        // 2. Process real Contractor records with unpaid balances from backend API
-        if (Array.isArray(contractorsList)) {
-            contractorsList.forEach((contractor) => {
-                if (!isAllowedProject(contractor.projectId)) return;
-                // No amounts for this user: no balance to warn about
-                if (contractAmountsHidden(contractor)) return;
-                const totalAmt = contractor.totalAmount || contractor.usedAmount || 0;
-                const paidAmt = contractor.totalPaid || 0;
-                const pendingBal = totalAmt - paidAmt;
-
-                if (pendingBal > 0) {
-                    const warnId = `cnt_${contractor._id}`;
-                    if (!processedKeys.has(warnId)) {
-                        processedKeys.add(warnId);
-                        const staffName = contractor.staffId
-                            ? `${contractor.staffId.firstName || ''} ${contractor.staffId.lastName || ''}`.trim()
-                            : 'Contractor';
-
-                        list.push({
-                            id: warnId,
-                            title: `Contractor Balance Pending: ${staffName}`,
-                            category: 'contractor',
-                            categoryLabel: 'Contractor Payment Pending',
-                            vendorName: staffName,
-                            projectName: 'Project Contractor',
-                            amount: pendingBal,
-                            createdAt: contractor.createdAt || new Date().toISOString(),
-                            priority: pendingBal > 50000 ? 'high' : 'medium',
-                            status: paidWarningIds.includes(warnId) ? 'paid' : 'pending',
-                            description: `Pending contract balance of ₹${pendingBal.toLocaleString('en-IN')} (Total: ₹${totalAmt.toLocaleString('en-IN')}, Paid: ₹${paidAmt.toLocaleString('en-IN')}).`
-                        });
-                    }
-                }
-            });
-        }
-
-        // 3. Process otherCostActivities from backend
-        if (Array.isArray(otherCostActivities)) {
-            otherCostActivities.forEach(oc => {
-                if (!isAllowedProject(oc.projectId)) return;
-                const pendingCosts = oc.otherCosts?.filter(item =>
-                    !item.status || item.status.toLowerCase().includes('pending') || item.status.toLowerCase().includes('unpaid')
-                ) || [];
-
-                const costsToProcess = pendingCosts.length > 0 ? pendingCosts : (oc.otherCosts || []);
-
-                costsToProcess.forEach((item, idx) => {
-                    const itemCat = (item.category || '').toLowerCase();
-                    const itemName = (item.name || '').toLowerCase();
-                    let category: WarningItem['category'] = 'other';
-                    let categoryLabel = 'Other Cost Pending';
-
-                    if (itemCat.includes('contractor') || itemName.includes('contractor')) {
-                        category = 'contractor';
-                        categoryLabel = 'Contractor Payment Pending';
-                    } else if (itemCat.includes('material') || itemCat.includes('vendor') || itemName.includes('vendor') || itemName.includes('material')) {
-                        category = 'material_vendor';
-                        categoryLabel = 'Material Vendor Payment Pending';
-                    } else if (itemCat.includes('labor') || itemCat.includes('labour') || itemCat.includes('wage') || itemName.includes('labor')) {
-                        category = 'labor';
-                        categoryLabel = 'Labor Wage Pending';
-                    } else if (itemCat.includes('equipment') || itemCat.includes('machinery') || itemCat.includes('tool') || itemName.includes('equipment')) {
-                        category = 'equipment';
-                        categoryLabel = 'Equipment Charge Pending';
-                    }
-
-                    const itemAmount = item.totalCost || (item.quantity * item.unitCost) || 0;
-                    const warnId = `oc_${oc._id}_${idx}`;
-
-                    if (!processedKeys.has(warnId)) {
-                        processedKeys.add(warnId);
-                        list.push({
-                            id: warnId,
-                            title: item.name ? `${categoryLabel}: ${item.name}` : categoryLabel,
-                            category,
-                            categoryLabel,
-                            vendorName: oc.user?.fullName || item.name || 'Contractor / Vendor',
-                            projectName: oc.projectName || 'Project',
-                            sectionName: oc.sectionName,
-                            amount: itemAmount,
-                            createdAt: oc.date || oc.createdAt,
-                            priority: itemAmount > 15000 ? 'high' : 'medium',
-                            status: paidWarningIds.includes(warnId) ? 'paid' : 'pending',
-                            description: `Pending balance for ${item.name || 'work'} (${item.quantity || 1} ${item.unit || 'unit'})`
-                        });
-                    }
-                });
-            });
-        }
-
-        // 4. Process materialActivities from backend
-        if (Array.isArray(materialActivities)) {
-            materialActivities.forEach((ma) => {
-                if (!isAllowedProject(ma.projectId)) return;
-                if (ma.contractor_name || (ma.materials && ma.materials.some(m => m.contractor_name || m.cost > 0))) {
-                    const totalMatCost = ma.materials ? ma.materials.reduce((sum, m) => sum + ((m.cost || 0) * (m.qnt || 1)), 0) : 0;
-                    const vendor = ma.contractor_name || ma.materials?.find(m => m.contractor_name)?.contractor_name || 'Material Supplier';
-                    const matNames = ma.materials?.map(m => m.name).join(', ') || 'Materials';
-                    const warnId = `mat_${ma._id}`;
-
-                    if (!processedKeys.has(warnId)) {
-                        processedKeys.add(warnId);
-                        list.push({
-                            id: warnId,
-                            title: `Material Vendor Payment Pending: ${vendor}`,
-                            category: 'material_vendor',
-                            categoryLabel: 'Material Vendor Payment Pending',
-                            vendorName: vendor,
-                            projectName: ma.projectName || 'Project',
-                            sectionName: ma.sectionName,
-                            amount: totalMatCost,
-                            createdAt: ma.date || ma.createdAt,
-                            priority: totalMatCost > 20000 ? 'high' : 'medium',
-                            status: paidWarningIds.includes(warnId) ? 'paid' : 'pending',
-                            description: `Pending payment for material batch containing: ${matNames}`
-                        });
-                    }
-                }
-            });
-        }
-
-        // Only add default static placeholders for admins when ZERO backend warning items exist
-        if (!isStaff && list.length === 0) {
-            const defaultWarnings: WarningItem[] = [
-                {
-                    id: 'def_contractor_1',
-                    title: 'Contractor Milestone Payment Pending',
-                    category: 'contractor',
-                    categoryLabel: 'Contractor Payment Pending',
-                    vendorName: 'Apex Civil Contractors',
-                    projectName: 'Site Phase 1',
-                    sectionName: 'Slab Construction',
-                    amount: 75000,
-                    createdAt: new Date().toISOString(),
-                    priority: 'high',
-                    status: paidWarningIds.includes('def_contractor_1') ? 'paid' : 'pending',
-                    description: '2nd Milestone Payment due for Slab 1 concrete pour & reinforcement work.'
-                },
-                {
-                    id: 'def_vendor_1',
-                    title: 'Material Vendor Bill Pending - Cement & TMT Steel',
-                    category: 'material_vendor',
-                    categoryLabel: 'Material Vendor Payment Pending',
-                    vendorName: 'Ambika Building Supplies',
-                    projectName: 'Main Tower',
-                    sectionName: 'Material Depot',
-                    amount: 45000,
-                    createdAt: new Date(Date.now() - 86400000).toISOString(),
-                    priority: 'high',
-                    status: paidWarningIds.includes('def_vendor_1') ? 'paid' : 'pending',
-                    description: 'Pending invoice #INV-4092 for 200 bags Ambuja Cement and 2 Tons TMT Bars.'
-                },
-                {
-                    id: 'def_labor_1',
-                    title: 'Weekly Labor Settlement Pending',
-                    category: 'labor',
-                    categoryLabel: 'Labor Wages Pending',
-                    vendorName: 'Site Supervisor (Ramesh Workers)',
-                    projectName: 'Site Phase 1',
-                    sectionName: 'Masonry & Plastering',
-                    amount: 18500,
-                    createdAt: new Date(Date.now() - 172800000).toISOString(),
-                    priority: 'medium',
-                    status: paidWarningIds.includes('def_labor_1') ? 'paid' : 'pending',
-                    description: 'Weekly wage settlement for 14 daily laborers working on Brickwork.'
-                },
-                {
-                    id: 'def_equipment_1',
-                    title: 'Equipment Operator Charges Pending',
-                    category: 'equipment',
-                    categoryLabel: 'Equipment Charge Pending',
-                    vendorName: 'Mahalaxmi Earthmovers',
-                    projectName: 'Site Phase 1',
-                    sectionName: 'Excavation',
-                    amount: 12000,
-                    createdAt: new Date(Date.now() - 259200000).toISOString(),
-                    priority: 'medium',
-                    status: paidWarningIds.includes('def_equipment_1') ? 'paid' : 'pending',
-                    description: 'JCB Digger rental for 3 full shifts including fuel surcharge.'
-                }
-            ];
-
-            defaultWarnings.forEach(def => {
-                list.push(def);
-            });
-        }
-
-        return list.sort((a, b) => {
-            if (a.status === 'paid' && b.status !== 'paid') return 1;
-            if (a.status !== 'paid' && b.status === 'paid') return -1;
-            if (a.priority === 'high' && b.priority !== 'high') return -1;
-            if (a.priority !== 'high' && b.priority === 'high') return 1;
-            return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
-        });
-    }, [paymentCommitments, contractorsList, otherCostActivities, materialActivities, paidWarningIds, isStaff, partnerProjectIds]);
-
-    const filteredWarningItems = React.useMemo(() => {
-        if (warningSubFilter === 'all') return warningItems;
-        return warningItems.filter(item => item.category === warningSubFilter);
-    }, [warningItems, warningSubFilter]);
-
-    const warningTotals = React.useMemo(() => {
-        const activeWarnings = warningItems.filter(item => item.status !== 'paid');
-        return {
-            totalCount: activeWarnings.length,
-            totalPendingAmount: activeWarnings.reduce((sum, item) => sum + (item.amount || 0), 0),
-            contractorCount: activeWarnings.filter(item => item.category === 'contractor').length,
-            contractorAmount: activeWarnings.filter(item => item.category === 'contractor').reduce((sum, item) => sum + (item.amount || 0), 0),
-            vendorCount: activeWarnings.filter(item => item.category === 'material_vendor').length,
-            vendorAmount: activeWarnings.filter(item => item.category === 'material_vendor').reduce((sum, item) => sum + (item.amount || 0), 0),
-            laborCount: activeWarnings.filter(item => item.category === 'labor').length,
-            laborAmount: activeWarnings.filter(item => item.category === 'labor').reduce((sum, item) => sum + (item.amount || 0), 0),
-            equipmentCount: activeWarnings.filter(item => item.category === 'equipment').length,
-            equipmentAmount: activeWarnings.filter(item => item.category === 'equipment').reduce((sum, item) => sum + (item.amount || 0), 0),
-        };
-    }, [warningItems]);
-
-    const groupedWarningItems = React.useMemo(() => {
-        const categoryMap: Record<string, { label: string; icon: string; items: WarningItem[]; totalAmount: number }> = {
-            contractor: { label: 'Contractors', icon: 'people-outline', items: [], totalAmount: 0 },
-            material_vendor: { label: 'Material Vendors', icon: 'storefront-outline', items: [], totalAmount: 0 },
-            labor: { label: 'Labor & Wages', icon: 'construct-outline', items: [], totalAmount: 0 },
-            equipment: { label: 'Equipment & Machinery', icon: 'car-outline', items: [], totalAmount: 0 },
-            other: { label: 'Other Pending', icon: 'alert-circle-outline', items: [], totalAmount: 0 },
-        };
-
-        filteredWarningItems.forEach(item => {
-            const catKey = item.category && categoryMap[item.category] ? item.category : 'other';
-            categoryMap[catKey].items.push(item);
-            if (item.status !== 'paid') {
-                categoryMap[catKey].totalAmount += item.amount || 0;
-            }
-        });
-
-        return Object.entries(categoryMap)
-            .filter(([_, group]) => group.items.length > 0)
-            .map(([key, group]) => ({
-                key,
-                ...group
-            }));
-    }, [filteredWarningItems]);
-
-    const toggleWarningPaidStatus = async (id: string) => {
-        const isCurrentlyPaid = paidWarningIds.includes(id);
-
-        setPaidWarningIds(prev =>
-            isCurrentlyPaid ? prev.filter(i => i !== id) : [...prev, id]
-        );
-
-        if (id.startsWith('pcm_')) {
-            const commitmentId = id.replace('pcm_', '');
-            try {
-                if (!isCurrentlyPaid) {
-                    await apiClient.patch('/api/payment-commitment', {
-                        commitmentId,
-                        action: 'resolve'
-                    });
-                    console.log('✅ Resolved PaymentCommitment on backend:', commitmentId);
-                }
-            } catch (err) {
-                console.error('Failed to resolve payment commitment on backend:', err);
-            }
-        }
-    };
-
     const getFilteredActivities = () => {
         console.log('🔍 getFilteredActivities called with activeTab:', activeTab);
         console.log('🔍 activities array length:', activities.length);
@@ -2146,22 +1703,6 @@ const NotificationPage: React.FC = () => {
                 }));
             }
             return [];
-        } else if (activeTab === 'warnings') {
-            return filteredWarningItems.map(item => ({
-                type: 'activity' as const,
-                data: {
-                    _id: item.id,
-                    user: { userId: '1', fullName: item.vendorName },
-                    projectName: item.projectName,
-                    sectionName: item.sectionName,
-                    activityType: 'warning',
-                    category: item.category,
-                    action: item.title,
-                    description: item.description || item.title,
-                    createdAt: item.createdAt || new Date().toISOString()
-                } as Activity,
-                timestamp: item.createdAt || new Date().toISOString()
-            }));
         }
         return [];
     };
@@ -2411,15 +1952,6 @@ const NotificationPage: React.FC = () => {
     const totalActivityCount = groupedActivities.reduce((sum, group) => sum + group.activities.length, 0);
     const activityCountLabel = `${totalActivityCount} ${totalActivityCount === 1 ? 'activity' : 'activities'}`;
 
-    // Activity (a log to read) and Payments (a list to act on) are separate modes.
-    // Switching back to Activity restores the filter that was last in use.
-    const isActivityMode = !canViewPaymentsTab || activeTab !== 'warnings';
-    const selectMode = (payments: boolean) => {
-        if (!canViewPaymentsTab && payments) return;
-        if (payments === !isActivityMode) return;
-        setActiveTab(payments ? 'warnings' : lastActivityTabRef.current);
-    };
-
     // Several days on screen (vendor filter, or "Show Earlier Days") need their own headings
     const showDateHeaders = selectedVendors.length > 0 || groupedActivities.length > 1;
 
@@ -2439,7 +1971,6 @@ const NotificationPage: React.FC = () => {
         labor: 'No labor',
         material: 'No material activity',
         other_cost: 'No other costs',
-        warnings: 'Nothing',
     } as Record<TabType, string>)[activeTab];
     const emptyDay = formatDateHeader(currentDate);
     const emptyTitle = selectedVendors.length > 0
@@ -2451,13 +1982,6 @@ const NotificationPage: React.FC = () => {
             ? 'Labor, materials and costs added today will show up here.'
             : 'Use the arrows above to check another day.';
 
-    const paymentTiles: { key: Exclude<WarningSubFilter, 'all'>; label: string; amount: number; count: number }[] = [
-        { key: 'contractor', label: 'Contractors', amount: warningTotals.contractorAmount, count: warningTotals.contractorCount },
-        { key: 'material_vendor', label: 'Vendors', amount: warningTotals.vendorAmount, count: warningTotals.vendorCount },
-        { key: 'labor', label: 'Labor', amount: warningTotals.laborAmount, count: warningTotals.laborCount },
-        { key: 'equipment', label: 'Equipment', amount: warningTotals.equipmentAmount, count: warningTotals.equipmentCount },
-    ];
-
     return (
         <SafeAreaView style={styles.container}>
             {/* Header */}
@@ -2467,110 +1991,73 @@ const NotificationPage: React.FC = () => {
                 </TouchableOpacity>
                 <View style={styles.headerContent}>
                     <Text style={styles.headerTitle} accessibilityRole="header">Activity</Text>
-                    {isActivityMode && selectedVendors.length > 0 && (
+                    {selectedVendors.length > 0 && (
                         <Text style={styles.headerSubtitle} numberOfLines={1}>
                             {selectedVendors.length} vendor{selectedVendors.length > 1 ? 's' : ''} · {activityCountLabel}
                         </Text>
                     )}
                 </View>
 
-                {/* Vendor filter and report only apply to the activity log, not to payments */}
-                {isActivityMode && (
-                    <View style={styles.headerActions}>
-                        {selectedVendors.length > 0 && (activeTab === 'material' || activeTab === 'all') && (
-                            <TouchableOpacity
-                                onPress={generateVendorReport}
-                                disabled={isGeneratingReport}
-                                style={styles.vendorFilterButton}
-                                accessibilityRole="button"
-                                accessibilityLabel={tr("Generate vendor report")}
-                                accessibilityState={{ busy: isGeneratingReport }}
-                            >
-                                {isGeneratingReport ? (
-                                    <ActivityIndicator size="small" color={Colors.primaryText} />
-                                ) : (
-                                    <Ionicons name="document-text-outline" size={20} color={Colors.primaryText} />
-                                )}
-                            </TouchableOpacity>
-                        )}
-
+                <View style={styles.headerActions}>
+                    {selectedVendors.length > 0 && (activeTab === 'material' || activeTab === 'all') && (
                         <TouchableOpacity
-                            onPress={() => setShowVendorModal(true)}
-                            style={[styles.vendorFilterButton, selectedVendors.length > 0 && styles.vendorFilterButtonActive]}
+                            onPress={generateVendorReport}
+                            disabled={isGeneratingReport}
+                            style={styles.vendorFilterButton}
                             accessibilityRole="button"
-                            accessibilityLabel={tr(selectedVendors.length > 0 ? `Vendor filter, ${selectedVendors.length} selected` : 'Filter by vendor')}
+                            accessibilityLabel={tr("Generate vendor report")}
+                            accessibilityState={{ busy: isGeneratingReport }}
                         >
-                            <Ionicons
-                                name={selectedVendors.length > 0 ? 'funnel' : 'funnel-outline'}
-                                size={20}
-                                color={selectedVendors.length > 0 ? '#FFFFFF' : Colors.primaryText}
-                            />
-                            {selectedVendors.length > 0 && (
-                                <View style={styles.vendorFilterBadge}>
-                                    <Text style={styles.vendorFilterBadgeText}>{selectedVendors.length}</Text>
-                                </View>
+                            {isGeneratingReport ? (
+                                <ActivityIndicator size="small" color={Colors.primaryText} />
+                            ) : (
+                                <Ionicons name="document-text-outline" size={20} color={Colors.primaryText} />
                             )}
                         </TouchableOpacity>
-                    </View>
-                )}
+                    )}
+
+                    <TouchableOpacity
+                        onPress={() => setShowVendorModal(true)}
+                        style={[styles.vendorFilterButton, selectedVendors.length > 0 && styles.vendorFilterButtonActive]}
+                        accessibilityRole="button"
+                        accessibilityLabel={tr(selectedVendors.length > 0 ? `Vendor filter, ${selectedVendors.length} selected` : 'Filter by vendor')}
+                    >
+                        <Ionicons
+                            name={selectedVendors.length > 0 ? 'funnel' : 'funnel-outline'}
+                            size={20}
+                            color={selectedVendors.length > 0 ? '#FFFFFF' : Colors.primaryText}
+                        />
+                        {selectedVendors.length > 0 && (
+                            <View style={styles.vendorFilterBadge}>
+                                <Text style={styles.vendorFilterBadgeText}>{selectedVendors.length}</Text>
+                            </View>
+                        )}
+                    </TouchableOpacity>
+                </View>
             </View>
 
-            {/* Activity / Payments switch, then the filters for whichever is showing.
-                Activity is a log to read; Payments is a list to act on, so they get a
-                switch of their own instead of sharing one strip of tabs. Non-partner staff
-                only see Activity; active staff partners see Payments for partnered projects only. */}
             <View style={styles.filterBar}>
-                {canViewPaymentsTab && (
-                    <View style={styles.segmented} accessibilityRole="tablist">
-                        {[
-                            { key: 'activity', label: 'Activity', payments: false, count: 0 },
-                            { key: 'payments', label: 'Payments', payments: true, count: warningTotals.totalCount },
-                        ].map(seg => {
-                            const selected = isActivityMode !== seg.payments;
-                            return (
-                                <Pressable
-                                    key={seg.key}
-                                    style={[styles.segment, selected && styles.segmentSelected]}
-                                    onPress={() => selectMode(seg.payments)}
-                                    accessibilityRole="tab"
-                                    accessibilityState={{ selected }}
-                                    accessibilityLabel={tr(seg.count > 0 ? `${seg.label}, ${seg.count} pending` : seg.label)}
-                                >
-                                    <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{seg.label}</Text>
-                                    {seg.count > 0 && (
-                                        <View style={styles.segmentBadge}>
-                                            <Text style={styles.segmentBadgeText}>{seg.count > 99 ? '99+' : seg.count}</Text>
-                                        </View>
-                                    )}
-                                </Pressable>
-                            );
-                        })}
-                    </View>
-                )}
-
-                {isActivityMode && (
-                    <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        contentContainerStyle={styles.chipRow}
-                        style={styles.chipScroll}
-                    >
-                        {ACTIVITY_FILTERS.map(filter => {
-                            const selected = activeTab === filter.key;
-                            return (
-                                <Pressable
-                                    key={filter.key}
-                                    style={[styles.chip, selected && styles.chipSelected]}
-                                    onPress={() => setActiveTab(filter.key)}
-                                    accessibilityRole="button"
-                                    accessibilityState={{ selected }}
-                                >
-                                    <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{filter.label}</Text>
-                                </Pressable>
-                            );
-                        })}
-                    </ScrollView>
-                )}
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.chipRow}
+                    style={styles.chipScroll}
+                >
+                    {ACTIVITY_FILTERS.map(filter => {
+                        const selected = activeTab === filter.key;
+                        return (
+                            <Pressable
+                                key={filter.key}
+                                style={[styles.chip, selected && styles.chipSelected]}
+                                onPress={() => setActiveTab(filter.key)}
+                                accessibilityRole="button"
+                                accessibilityState={{ selected }}
+                            >
+                                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{filter.label}</Text>
+                            </Pressable>
+                        );
+                    })}
+                </ScrollView>
 
                 {/* Materials narrow further — shown only once Materials is chosen */}
                 {activeTab === 'material' && (
@@ -2616,7 +2103,7 @@ const NotificationPage: React.FC = () => {
                 {/* Day stepper — the feed is read one site day at a time, so the day is the
                     page heading. It stays put while the next day loads; vendor filters span
                     every date, so it hides for them. */}
-                {isActivityMode && selectedVendors.length === 0 && (
+                {selectedVendors.length === 0 && (
                     <View style={styles.dayStepper}>
                         <View style={styles.dayStepperRow}>
                             <TouchableOpacity
@@ -2695,219 +2182,6 @@ const NotificationPage: React.FC = () => {
                             </View>
                         </View>
                     </>
-                ) : canViewPaymentsTab && activeTab === 'warnings' ? (
-                    <View style={styles.warningsContentContainer}>
-                        <TouchableOpacity
-                            style={styles.openPaymentsLink}
-                            onPress={() => router.push('/payments' as any)}
-                            accessibilityRole="button"
-                            accessibilityLabel={tr("Open Payments")}
-                        >
-                            <Ionicons name="wallet-outline" size={16} color={Colors.primaryText} />
-                            <Text style={styles.openPaymentsLinkText}>Open Payments: what you owe, what was paid</Text>
-                            <Ionicons name="chevron-forward" size={16} color={Colors.primaryText} />
-                        </TouchableOpacity>
-                        {/* Total due, with one tile per category. The tiles are the only
-                            filter for this list — tap one to narrow, tap it again for all. */}
-                        <View style={styles.warningSummaryCard}>
-                            <Text style={styles.warningTotalLabel}>Total Due</Text>
-                            <Text style={styles.warningTotalAmount} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-                                ₹{warningTotals.totalPendingAmount.toLocaleString('en-IN')}
-                            </Text>
-                            <Text style={styles.warningSummarySubtitle}>
-                                {warningTotals.totalCount} pending payment{warningTotals.totalCount === 1 ? '' : 's'}
-                            </Text>
-
-                            <View style={styles.warningGrid}>
-                                {paymentTiles.map(tile => {
-                                    const selected = warningSubFilter === tile.key;
-                                    return (
-                                        <TouchableOpacity
-                                            key={tile.key}
-                                            style={[styles.warningGridItem, selected && styles.warningGridItemActive]}
-                                            onPress={() => setWarningSubFilter(selected ? 'all' : tile.key)}
-                                            activeOpacity={0.8}
-                                            accessibilityRole="button"
-                                            accessibilityState={{ selected }}
-                                            accessibilityLabel={tr(`${tile.label}, ₹${tile.amount.toLocaleString('en-IN')}, ${tile.count} pending`)}
-                                            accessibilityHint={tr(selected ? 'Shows all payments' : `Shows only ${tile.label.toLowerCase()}`)}
-                                        >
-                                            <View style={styles.warningGridLabelRow}>
-                                                <Text style={[styles.warningGridLabel, selected && styles.warningGridLabelActive]}>{tile.label}</Text>
-                                                {selected && <Ionicons name="checkmark-circle" size={16} color={Colors.primaryText} />}
-                                            </View>
-                                            <Text style={styles.warningGridValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-                                                ₹{tile.amount.toLocaleString('en-IN')}
-                                            </Text>
-                                            <Text style={styles.warningGridCount}>{tile.count} pending</Text>
-                                        </TouchableOpacity>
-                                    );
-                                })}
-                            </View>
-                        </View>
-
-                        {filteredWarningItems.length === 0 ? (
-                            <View style={styles.emptyWarningContainer}>
-                                <View style={[styles.emptyIconBadge, { backgroundColor: Colors.successLight }]}>
-                                    <Ionicons name="checkmark-done-outline" size={30} color={Colors.successText} />
-                                </View>
-                                <Text style={styles.emptyWarningTitle}>All Paid Up</Text>
-                                <Text style={styles.emptyWarningSubtitle}>
-                                    {warningSubFilter === 'all'
-                                        ? 'No contractor, vendor, labor or equipment payments are waiting.'
-                                        : `Nothing is owed to ${paymentTiles.find(t => t.key === warningSubFilter)?.label.toLowerCase() ?? 'this category'}.`}
-                                </Text>
-                            </View>
-                        ) : (
-                            groupedWarningItems.map((group) => {
-                                const isCollapsed = !!collapsedCategories[group.key];
-                                return (
-                                    <View key={group.key} style={styles.warningCategorySection}>
-                                        <TouchableOpacity
-                                            style={styles.warningCategoryHeader}
-                                            onPress={() => toggleCategoryCollapse(group.key)}
-                                            activeOpacity={0.7}
-                                            accessibilityRole="button"
-                                            accessibilityState={{ expanded: !isCollapsed }}
-                                            accessibilityLabel={tr(`${group.label}, ${group.items.length} ${group.items.length === 1 ? 'item' : 'items'}${group.totalAmount > 0 ? `, ₹${group.totalAmount.toLocaleString('en-IN')} due` : ''}`)}
-                                        >
-                                            <View style={styles.warningCategoryHeaderTitleRow}>
-                                                <View style={styles.warningCategoryIconBg}>
-                                                    <Ionicons name={group.icon as any} size={18} color={Colors.primaryText} />
-                                                </View>
-                                                <Text style={styles.warningCategoryTitleText} numberOfLines={1}>{group.label}</Text>
-                                                <View style={styles.warningCategoryBadge}>
-                                                    <Text style={styles.warningCategoryBadgeText}>{group.items.length}</Text>
-                                                </View>
-                                            </View>
-                                            <View style={styles.warningCategoryHeaderRight}>
-                                                {group.totalAmount > 0 && (
-                                                    <Text style={styles.warningCategoryAmountText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
-                                                        ₹{group.totalAmount.toLocaleString('en-IN')}
-                                                    </Text>
-                                                )}
-                                                <Ionicons
-                                                    name={isCollapsed ? 'chevron-down' : 'chevron-up'}
-                                                    size={18}
-                                                    color={Colors.textSecondary}
-                                                />
-                                            </View>
-                                        </TouchableOpacity>
-
-                                        {!isCollapsed && (
-                                            <View style={styles.warningCardsGroup}>
-                                                {group.items.map((item) => {
-                                                    const isPaid = item.status === 'paid';
-                                                    const status = getPaymentStatus(item);
-                                                    const statusTone = BADGE_TONES[status.tone];
-                                                    const vendorInitial = (item.vendorName || '?').trim().charAt(0).toUpperCase() || '?';
-                                                    return (
-                                                        <View key={item.id} style={[styles.materialActivityCard, isPaid && styles.pendingCardPaid]}>
-                                                            <View style={styles.materialActivityGradient}>
-                                                                {/* Status and when it was raised */}
-                                                                <View style={styles.materialActivityHeader}>
-                                                                    <View style={[styles.activityBadge, { backgroundColor: statusTone.bg }]}>
-                                                                        <Ionicons name={status.icon as any} size={15} color={statusTone.fg} />
-                                                                        <Text style={[styles.activityBadgeText, { color: statusTone.fg }]}>{status.label}</Text>
-                                                                    </View>
-                                                                    {item.createdAt ? (
-                                                                        <Text style={styles.activityTimeNew}>{formatTimeAgo(item.createdAt)}</Text>
-                                                                    ) : null}
-                                                                </View>
-
-                                                                {/* What it's for, and who gets paid */}
-                                                                <Text style={styles.paymentTitle}>{item.title}</Text>
-                                                                <View style={styles.paymentPayee}>
-                                                                    <View style={styles.paymentPayeeAvatar}>
-                                                                        <Text style={styles.paymentPayeeAvatarText}>{vendorInitial}</Text>
-                                                                    </View>
-                                                                    <Text style={styles.paymentPayeeName} numberOfLines={1}>{rawText(item.vendorName)}</Text>
-                                                                </View>
-
-                                                                {(item.projectName || item.sectionName || item.dueDate) && (
-                                                                    <View style={styles.projectInfo}>
-                                                                        {item.projectName ? (
-                                                                            <View style={styles.projectInfoItem}>
-                                                                                <Ionicons name="folder-outline" size={14} color={Colors.textSecondary} />
-                                                                                <Text style={styles.projectInfoText}>{rawText(item.projectName)}</Text>
-                                                                            </View>
-                                                                        ) : null}
-                                                                        {item.sectionName ? (
-                                                                            <View style={styles.projectInfoItem}>
-                                                                                <Ionicons name="layers-outline" size={14} color={Colors.textSecondary} />
-                                                                                <Text style={styles.projectInfoText}>{rawText(item.sectionName)}</Text>
-                                                                            </View>
-                                                                        ) : null}
-                                                                        {item.dueDate ? (
-                                                                            <View style={[styles.projectInfoItem, !isPaid && styles.pendingDueChip]}>
-                                                                                <Ionicons name="calendar-outline" size={14} color={isPaid ? Colors.textSecondary : Colors.warningText} />
-                                                                                <Text style={[styles.projectInfoText, !isPaid && styles.pendingDueChipText]}>Due {item.dueDate}</Text>
-                                                                            </View>
-                                                                        ) : null}
-                                                                    </View>
-                                                                )}
-
-                                                                {item.amount > 0 && (
-                                                                    <View style={[styles.pendingAmountContainer, isPaid && styles.totalCostContainer]}>
-                                                                        <Text style={[styles.pendingAmountLabel, isPaid && styles.totalCostLabel]}>
-                                                                            {isPaid ? 'Amount Paid' : 'Amount Due'}
-                                                                        </Text>
-                                                                        <Text
-                                                                            style={[styles.pendingAmountValue, isPaid && styles.totalCostValue]}
-                                                                            numberOfLines={1}
-                                                                            adjustsFontSizeToFit
-                                                                            minimumFontScale={0.75}
-                                                                        >
-                                                                            ₹{item.amount.toLocaleString('en-IN')}
-                                                                        </Text>
-                                                                    </View>
-                                                                )}
-
-                                                                {item.description ? (
-                                                                    <View style={styles.pendingNote}>
-                                                                        <Ionicons name="chatbox-outline" size={14} color={Colors.textSecondary} />
-                                                                        <Text style={styles.messageText}>{item.description}</Text>
-                                                                    </View>
-                                                                ) : null}
-
-                                                                <View style={styles.warningActionsRow}>
-                                                                    <TouchableOpacity
-                                                                        style={[styles.warningActionBtn, isPaid ? styles.warningActionPaidBtn : styles.warningActionPrimaryBtn]}
-                                                                        onPress={() => toggleWarningPaidStatus(item.id)}
-                                                                        activeOpacity={0.8}
-                                                                        accessibilityRole="button"
-                                                                    >
-                                                                        <Ionicons
-                                                                            name={isPaid ? 'arrow-undo-outline' : 'checkmark'}
-                                                                            size={17}
-                                                                            color={isPaid ? Colors.textPrimary : '#FFFFFF'}
-                                                                        />
-                                                                        <Text style={[styles.warningActionBtnText, isPaid && { color: Colors.textPrimary }]}>
-                                                                            {isPaid ? 'Mark as Unpaid' : 'Mark as Paid'}
-                                                                        </Text>
-                                                                    </TouchableOpacity>
-
-                                                                    <TouchableOpacity
-                                                                        style={styles.warningActionSecondaryBtn}
-                                                                        onPress={() => setSelectedWarningModal(item)}
-                                                                        activeOpacity={0.8}
-                                                                        accessibilityRole="button"
-                                                                        accessibilityLabel={tr(`Details for ${item.title}`)}
-                                                                    >
-                                                                        <Text style={styles.warningActionSecondaryBtnText}>Details</Text>
-                                                                    </TouchableOpacity>
-                                                                </View>
-                                                            </View>
-                                                        </View>
-                                                    );
-                                                })}
-                                            </View>
-                                        )}
-                                    </View>
-                                );
-                            })
-                        )}
-                    </View>
                 ) : totalActivityCount === 0 ? (
                     <View style={styles.simpleEmptyState}>
                         {selectedVendors.length > 0 && (activeTab === 'project' || activeTab === 'labor') ? (
@@ -3213,98 +2487,6 @@ const NotificationPage: React.FC = () => {
                 initialIndex={billViewer?.index || 0}
                 onClose={() => setBillViewer(null)}
             />
-
-            {/* ⚠️ Warning Detail Modal */}
-            <Modal
-                visible={!!selectedWarningModal}
-                transparent={true}
-                animationType="slide"
-                onRequestClose={() => setSelectedWarningModal(null)}
-            >
-                <View style={styles.modalOverlay}>
-                    <View style={styles.warningModalContent}>
-                        <View style={styles.warningModalHeader}>
-                            <Text style={styles.warningModalTitle} accessibilityRole="header">Payment Details</Text>
-                            <TouchableOpacity
-                                onPress={() => setSelectedWarningModal(null)}
-                                style={styles.sheetCloseButton}
-                                accessibilityRole="button"
-                                accessibilityLabel={tr("Close")}
-                            >
-                                <Ionicons name="close" size={20} color={Colors.textSecondary} />
-                            </TouchableOpacity>
-                        </View>
-
-                        {selectedWarningModal && (() => {
-                            const modalStatus = getPaymentStatus(selectedWarningModal);
-                            const modalTone = BADGE_TONES[modalStatus.tone];
-                            const modalPaid = selectedWarningModal.status === 'paid';
-                            return (
-                            <View style={styles.warningModalBody}>
-                                <View style={styles.warningModalBadgeRow}>
-                                    <View style={[styles.activityBadge, { backgroundColor: modalTone.bg }]}>
-                                        <Ionicons name={modalStatus.icon as any} size={15} color={modalTone.fg} />
-                                        <Text style={[styles.activityBadgeText, { color: modalTone.fg }]}>{modalStatus.label}</Text>
-                                    </View>
-                                </View>
-
-                                <Text style={styles.warningModalItemTitle}>{selectedWarningModal.title}</Text>
-
-                                <View style={styles.warningModalDetailBox}>
-                                    <View style={styles.warningModalDetailRow}>
-                                        <Text style={styles.warningModalDetailLabel}>Pay To</Text>
-                                        <Text style={styles.warningModalDetailVal}>{rawText(selectedWarningModal.vendorName)}</Text>
-                                    </View>
-                                    <View style={styles.warningModalDetailRow}>
-                                        <Text style={styles.warningModalDetailLabel}>Project</Text>
-                                        <Text style={styles.warningModalDetailVal}>{rawText(selectedWarningModal.projectName)}</Text>
-                                    </View>
-                                    {selectedWarningModal.sectionName && (
-                                        <View style={styles.warningModalDetailRow}>
-                                            <Text style={styles.warningModalDetailLabel}>Section</Text>
-                                            <Text style={styles.warningModalDetailVal}>{rawText(selectedWarningModal.sectionName)}</Text>
-                                        </View>
-                                    )}
-                                    {selectedWarningModal.dueDate && (
-                                        <View style={styles.warningModalDetailRow}>
-                                            <Text style={styles.warningModalDetailLabel}>Due</Text>
-                                            <Text style={[styles.warningModalDetailVal, !modalPaid && { color: Colors.warningText, fontWeight: '700' }]}>{selectedWarningModal.dueDate}</Text>
-                                        </View>
-                                    )}
-                                    <View style={styles.warningModalDetailRow}>
-                                        <Text style={styles.warningModalDetailLabel}>{modalPaid ? 'Amount Paid' : 'Amount Due'}</Text>
-                                        <Text style={styles.warningModalDetailAmount}>₹{selectedWarningModal.amount.toLocaleString('en-IN')}</Text>
-                                    </View>
-                                </View>
-
-                                {selectedWarningModal.description ? (
-                                    <View style={styles.warningModalDescBox}>
-                                        <Text style={styles.warningModalDescTitle}>Notes</Text>
-                                        <Text style={styles.warningModalDescText}>{selectedWarningModal.description}</Text>
-                                    </View>
-                                ) : null}
-
-                                <View style={styles.warningModalActions}>
-                                    <TouchableOpacity
-                                        style={[styles.warningModalPrimaryBtn, modalPaid && styles.warningActionPaidBtn]}
-                                        onPress={() => {
-                                            toggleWarningPaidStatus(selectedWarningModal.id);
-                                            setSelectedWarningModal(prev => prev ? { ...prev, status: prev.status === 'paid' ? 'pending' : 'paid' } : null);
-                                        }}
-                                        accessibilityRole="button"
-                                    >
-                                        <Ionicons name={modalPaid ? 'arrow-undo-outline' : 'checkmark'} size={18} color={modalPaid ? Colors.textPrimary : '#FFFFFF'} />
-                                        <Text style={[styles.warningModalPrimaryBtnText, modalPaid && { color: Colors.textPrimary }]}>
-                                            {modalPaid ? 'Mark as Unpaid' : 'Mark as Paid'}
-                                        </Text>
-                                    </TouchableOpacity>
-                                </View>
-                            </View>
-                            );
-                        })()}
-                    </View>
-                </View>
-            </Modal>
         </SafeAreaView>
     );
 };
@@ -4569,457 +3751,6 @@ const styles = themed(() => (StyleSheet.create({
         flex: 1,
     },
     // ⚠️ Warning Tab Styles
-    warningTabHeaderRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-    },
-    warningsContentContainer: {
-        padding: 16,
-    },
-    openPaymentsLink: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        borderWidth: 1,
-        borderColor: Colors.primaryText,
-        borderRadius: 12,
-        paddingVertical: 10,
-        paddingHorizontal: 12,
-        marginBottom: 12,
-    },
-    openPaymentsLinkText: {
-        flex: 1,
-        fontSize: 13,
-        fontWeight: '700',
-        color: Colors.primaryText,
-    },
-    warningSummaryCard: {
-        backgroundColor: Colors.surface,
-        borderRadius: 20,
-        padding: 16,
-        marginBottom: 16,
-        borderWidth: 1,
-        borderColor: Colors.border,
-        shadowColor: '#0F172A',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.05,
-        shadowRadius: 12,
-        elevation: 2,
-    },
-    warningSummarySubtitle: {
-        fontSize: 13,
-        color: Colors.textSecondary,
-        marginTop: 2,
-    },
-    warningTotalLabel: {
-        fontSize: 13,
-        color: Colors.textSecondary,
-        fontWeight: '600',
-    },
-    warningTotalAmount: {
-        fontSize: 34,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-        letterSpacing: -0.8,
-        marginTop: 2,
-        fontVariant: ['tabular-nums'],
-    },
-    warningGrid: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        marginTop: 16,
-        gap: 8,
-    },
-    warningGridItem: {
-        flex: 1,
-        minWidth: '45%',
-        backgroundColor: Colors.background,
-        borderRadius: 14,
-        paddingVertical: 12,
-        paddingHorizontal: 12,
-        borderWidth: 1,
-        borderColor: Colors.background,
-    },
-    warningGridItemActive: {
-        backgroundColor: Colors.primaryLight,
-        borderColor: Colors.primary,
-    },
-    warningGridLabel: {
-        flexShrink: 1,
-        fontSize: 13,
-        color: Colors.textSecondary,
-        fontWeight: '600',
-    },
-    warningGridValue: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-        marginTop: 3,
-        fontVariant: ['tabular-nums'],
-    },
-    warningGridCount: {
-        fontSize: 13,
-        color: Colors.primaryText,
-        marginTop: 2,
-        fontWeight: '600',
-    },
-    warningCategorySection: {
-        marginBottom: 16,
-    },
-    warningCategoryHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        backgroundColor: Colors.surface,
-        borderRadius: 16,
-        paddingHorizontal: 16,
-        minHeight: 56,
-        borderWidth: 1,
-        borderColor: Colors.border,
-    },
-    warningCategoryHeaderTitleRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        flex: 1,
-        marginRight: 8,
-    },
-    warningCategoryIconBg: {
-        width: 34,
-        height: 34,
-        borderRadius: 10,
-        backgroundColor: Colors.primaryLight,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    warningCategoryTitleText: {
-        fontSize: 15,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-    },
-    warningCategoryBadge: {
-        backgroundColor: Colors.fill,
-        borderRadius: 12,
-        paddingHorizontal: 8,
-        paddingVertical: 2,
-    },
-    warningCategoryBadgeText: {
-        fontSize: 12,
-        fontWeight: '600',
-        color: Colors.textSecondary,
-    },
-    warningCategoryAmountText: {
-        fontSize: 15,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-        flexShrink: 0,
-        fontVariant: ['tabular-nums'],
-    },
-    warningCardsGroup: {
-        marginTop: 12,
-    },
-    // Pending payment cards reuse the Material tab's card styles; these are the extras.
-    pendingCardPaid: {
-        opacity: 0.85,
-    },
-    pendingDueChip: {
-        backgroundColor: Colors.warningLight,
-    },
-    pendingDueChipText: {
-        color: Colors.orangeText,
-        fontWeight: '600',
-    },
-    pendingAmountContainer: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        backgroundColor: Colors.warningLight,
-        paddingVertical: 12,
-        paddingHorizontal: 16,
-        borderRadius: 14,
-        marginBottom: 12,
-    },
-    pendingAmountLabel: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: Colors.orangeText,
-    },
-    pendingAmountValue: {
-        fontSize: 19,
-        fontWeight: '700',
-        color: Colors.warningText,
-        letterSpacing: -0.3,
-        flexShrink: 1,
-        marginLeft: 12,
-        fontVariant: ['tabular-nums'],
-    },
-    pendingNote: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 8,
-        backgroundColor: Colors.background,
-        paddingVertical: 10,
-        paddingHorizontal: 12,
-        borderRadius: 12,
-        marginBottom: 12,
-    },
-    warningCard: {
-        backgroundColor: Colors.surface,
-        borderRadius: 14,
-        padding: 16,
-        marginBottom: 10,
-        borderWidth: 1,
-        borderColor: Colors.border,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.04,
-        shadowRadius: 6,
-        elevation: 2,
-    },
-    warningCardPaid: {
-        backgroundColor: Colors.background,
-        borderColor: Colors.border,
-        opacity: 0.8,
-    },
-    warningCardHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 8,
-    },
-    warningBadgeRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        flexWrap: 'wrap',
-        flex: 1,
-        marginRight: 8,
-    },
-    warningCategoryBadgeTag: {
-        backgroundColor: Colors.fill,
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-        borderRadius: 6,
-    },
-    warningCategoryTagText: {
-        fontSize: 11,
-        color: Colors.textSecondary,
-        fontWeight: '600',
-    },
-    warningAmountText: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-        flexShrink: 0,
-    },
-    warningAmountTextPaid: {
-        color: Colors.successText,
-        textDecorationLine: 'line-through',
-    },
-    warningTitle: {
-        fontSize: 15,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-        marginBottom: 6,
-    },
-    warningMetaRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        flexWrap: 'wrap',
-        marginBottom: 8,
-    },
-    warningMetaItem: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-    },
-    warningMetaItemDue: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 4,
-        backgroundColor: Colors.warningLight,
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-        borderRadius: 4,
-    },
-    warningMetaText: {
-        fontSize: 12,
-        color: Colors.textSecondary,
-        fontWeight: '500',
-    },
-    warningMetaTextDue: {
-        fontSize: 11,
-        color: Colors.orangeText,
-        fontWeight: '600',
-    },
-    warningDescription: {
-        fontSize: 12,
-        color: Colors.textSecondary,
-        backgroundColor: Colors.background,
-        padding: 8,
-        borderRadius: 6,
-        marginBottom: 10,
-        lineHeight: 16,
-    },
-    warningActionsRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        marginTop: 2,
-    },
-    warningActionBtn: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 6,
-        minHeight: 44,
-        borderRadius: 22,
-    },
-    warningActionPrimaryBtn: {
-        backgroundColor: Colors.primary,
-    },
-    warningActionPaidBtn: {
-        backgroundColor: Colors.fill,
-    },
-    warningActionBtnText: {
-        color: Colors.onPrimary,
-        fontSize: 14,
-        fontWeight: '700',
-    },
-    warningActionSecondaryBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 5,
-        minHeight: 44,
-        paddingHorizontal: 16,
-        borderRadius: 22,
-        backgroundColor: Colors.primaryLight,
-    },
-    warningActionSecondaryBtnText: {
-        color: Colors.primaryText,
-        fontSize: 14,
-        fontWeight: '700',
-    },
-    emptyWarningContainer: {
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingVertical: 36,
-        paddingHorizontal: 26,
-        backgroundColor: Colors.surface,
-        borderRadius: 20,
-        borderWidth: 1,
-        borderColor: Colors.border,
-    },
-    emptyWarningTitle: {
-        fontSize: 17,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-    },
-    emptyWarningSubtitle: {
-        fontSize: 14,
-        color: Colors.textSecondary,
-        textAlign: 'center',
-        marginTop: 6,
-        lineHeight: 20,
-    },
-    warningModalContent: {
-        backgroundColor: Colors.surface,
-        borderTopLeftRadius: 20,
-        borderTopRightRadius: 20,
-        padding: 20,
-        maxHeight: '85%',
-        width: '100%',
-    },
-    warningModalHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingBottom: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: Colors.borderLight,
-    },
-    warningModalTitle: {
-        fontSize: 19,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-    },
-    warningModalBody: {
-        marginTop: 16,
-    },
-    warningModalBadgeRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        marginBottom: 10,
-    },
-    warningModalItemTitle: {
-        fontSize: 17,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-        marginBottom: 16,
-    },
-    warningModalDetailBox: {
-        backgroundColor: Colors.background,
-        borderRadius: 12,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: Colors.border,
-        gap: 10,
-        marginBottom: 16,
-    },
-    warningModalDetailRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-    },
-    warningModalDetailLabel: {
-        fontSize: 13,
-        color: Colors.textSecondary,
-        fontWeight: '500',
-    },
-    warningModalDetailVal: {
-        fontSize: 13,
-        color: Colors.textPrimary,
-        fontWeight: '600',
-    },
-    warningModalDetailAmount: {
-        fontSize: 16,
-        color: Colors.textPrimary,
-        fontWeight: '700',
-    },
-    warningModalDescBox: {
-        marginBottom: 16,
-    },
-    warningModalDescTitle: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: Colors.textPrimary,
-        marginBottom: 4,
-    },
-    warningModalDescText: {
-        fontSize: 13,
-        color: Colors.textSecondary,
-        lineHeight: 18,
-    },
-    warningModalActions: {
-        marginTop: 8,
-    },
-    warningModalPrimaryBtn: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8,
-        backgroundColor: Colors.primary,
-        minHeight: 48,
-        borderRadius: 24,
-    },
-    warningModalPrimaryBtnText: {
-        color: Colors.onPrimary,
-        fontSize: 15,
-        fontWeight: '700',
-    },
     // Header actions
     headerActions: {
         flexDirection: 'row',
@@ -5035,60 +3766,13 @@ const styles = themed(() => (StyleSheet.create({
         backgroundColor: Colors.fill,
     },
 
-    // Activity / Payments switch and filter chips
+    // Filter chips
     filterBar: {
         backgroundColor: Colors.surface,
         paddingHorizontal: 16,
         paddingBottom: 12,
         borderBottomWidth: StyleSheet.hairlineWidth,
         borderBottomColor: Colors.border,
-    },
-    segmented: {
-        flexDirection: 'row',
-        backgroundColor: Colors.fill,
-        borderRadius: 14,
-        padding: 4,
-        gap: 4,
-    },
-    segment: {
-        flex: 1,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 8,
-        minHeight: 40,
-        borderRadius: 10,
-    },
-    segmentSelected: {
-        backgroundColor: Colors.surface,
-        shadowColor: Colors.textPrimary,
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.08,
-        shadowRadius: 3,
-        elevation: 2,
-    },
-    segmentText: {
-        fontSize: 15,
-        fontWeight: '600',
-        color: Colors.textSecondary,
-    },
-    segmentTextSelected: {
-        color: Colors.textPrimary,
-    },
-    segmentBadge: {
-        minWidth: 20,
-        height: 20,
-        paddingHorizontal: 6,
-        borderRadius: 10,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: Colors.errorText,
-    },
-    segmentBadgeText: {
-        fontSize: 12,
-        fontWeight: '700',
-        color: Colors.onPrimary,
-        fontVariant: ['tabular-nums'],
     },
     chipScroll: {
         marginHorizontal: -16,
@@ -5229,54 +3913,6 @@ const styles = themed(() => (StyleSheet.create({
         maxWidth: 300,
     },
 
-    // Payment cards
-    paymentTitle: {
-        fontSize: 16,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-        lineHeight: 22,
-    },
-    paymentPayee: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        marginTop: 8,
-        marginBottom: 12,
-    },
-    paymentPayeeAvatar: {
-        width: 24,
-        height: 24,
-        borderRadius: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: Colors.primaryLight,
-    },
-    paymentPayeeAvatarText: {
-        fontSize: 12,
-        fontWeight: '700',
-        color: Colors.primaryText,
-    },
-    paymentPayeeName: {
-        flexShrink: 1,
-        fontSize: 14,
-        fontWeight: '600',
-        color: Colors.textPrimary,
-    },
-    warningGridLabelRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 4,
-    },
-    warningGridLabelActive: {
-        color: Colors.primaryText,
-    },
-    warningCategoryHeaderRight: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        flexShrink: 0,
-    },
 })));
 
 export default NotificationPage;

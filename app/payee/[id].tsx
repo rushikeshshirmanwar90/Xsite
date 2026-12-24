@@ -1,6 +1,7 @@
 import RecordPaymentSheet from '@/components/payments/RecordPaymentSheet';
 import { signalError, signalSuccess } from '@/components/auth/AuthUI';
 import { Colors, themed } from '@/constants/theme';
+import { VENDOR_MODULE } from '@/constants/features';
 import { getClientId } from '@/functions/clientId';
 import { editPayee, fetchPayeeAccount, fetchPayeesPage, mergePayee, payBatches } from '@/functions/payments';
 import { isAdmin, useUser } from '@/hooks/useUser';
@@ -79,8 +80,21 @@ export default function PayeeAccountScreen() {
     // A shop on Xsite has its own screen with orders and the connection
     const shopHref = account?.payee.vendorId ? payeeHref(account.payee) : null;
 
+    // A contractor is paid on the contractor page of the site: that is where the contracts and bills are
+    const isContractor = account?.payee.type === 'contractor';
+    const contractSites = isContractor ? account.dueBySite.filter((s) => s.due > 0) : [];
+    const openContractorPage = async (site: { projectId: string; projectName?: string }) => {
+        const clientId = await getClientId();
+        router.push({ pathname: '/contractor', params: { projectId: site.projectId, clientId: clientId ?? '', projectName: site.projectName ?? '' } } as never);
+    };
+
     const startPay = () => {
         if (!account) return;
+        if (isContractor) {
+            if (contractSites.length === 1) openContractorPage(contractSites[0]);
+            else setChoosingSite(true);
+            return;
+        }
         if (account.payTargets.length === 1) setPaying(account.payTargets[0]);
         else if (account.payTargets.length > 1) setChoosingSite(true);
     };
@@ -182,7 +196,7 @@ export default function PayeeAccountScreen() {
                     {!!shopHref && (
                         <TouchableOpacity style={styles.shopNote} onPress={() => router.replace(shopHref as never)} accessibilityRole="button">
                             <Ionicons name="storefront-outline" size={18} color={Colors.primaryText} />
-                            <Text style={styles.shopNoteText}>This shop is on Xsite. Open it to order and see its orders.</Text>
+                            <Text style={styles.shopNoteText}>{VENDOR_MODULE ? 'This shop is on Xsite. Open it to order and see its orders.' : 'This shop is on Xsite. Open it to see its orders and pay.'}</Text>
                         </TouchableOpacity>
                     )}
 
@@ -197,7 +211,7 @@ export default function PayeeAccountScreen() {
                         {!!account.payee.phone && <Text style={styles.meta}>{account.payee.phone}</Text>}
                         {!!account.payee.upiId && <Text style={styles.meta}>UPI {account.payee.upiId}</Text>}
 
-                        {account.payTargets.length > 0 && (
+                        {(account.payTargets.length > 0 || contractSites.length > 0) && (
                             <TouchableOpacity style={styles.pay} onPress={startPay} accessibilityRole="button" accessibilityLabel={tr("Record a payment")}>
                                 <Text style={styles.payText}>Record payment</Text>
                             </TouchableOpacity>
@@ -265,8 +279,8 @@ export default function PayeeAccountScreen() {
                 <Pressable style={styles.backdrop} onPress={() => setChoosingSite(false)}>
                     <View style={styles.dialog}>
                         <Text style={styles.dialogTitle}>Pay for which site?</Text>
-                        {account?.payTargets.map((t) => (
-                            <TouchableOpacity key={t.projectId} style={styles.line} onPress={() => { setChoosingSite(false); setPaying(t); }} accessibilityRole="button">
+                        {(isContractor ? contractSites : account?.payTargets ?? []).map((t) => (
+                            <TouchableOpacity key={t.projectId} style={styles.line} onPress={() => { setChoosingSite(false); if (isContractor) openContractorPage(t); else setPaying(t as Paying); }} accessibilityRole="button">
                                 <Text style={styles.lineName}>{rawText(t.projectName) ?? 'Site'}</Text>
                                 <Text style={styles.lineAmount}>{moneyText(t.due)}</Text>
                             </TouchableOpacity>

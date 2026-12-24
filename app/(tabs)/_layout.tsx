@@ -7,8 +7,11 @@ import React from 'react'
 import { FloatingTabBar } from '@/components/FloatingTabBar'
 import { useAuth } from '@/contexts/AuthContext'
 import { LicenseGuard } from '@/components/LicenseGuard'
+import { useMyPartnerProjectIds } from '@/hooks/useProjectPartnership'
 import { useReportsContext } from '@/components/reports/reportsStore'
 import { Colors } from '@/constants/theme';
+import { VENDOR_MODULE } from '@/constants/features';
+import { PAYMENTS_TAB } from '@/constants/orderRoutes';
 import { CUSTOMER_HOME } from '@/constants/customerRoutes';
 import { VENDOR_HOME } from '@/constants/vendorRoutes';
 
@@ -34,6 +37,8 @@ const TabLayout = () => {
   const language = useLanguage()
   // Set by Home: non-null when this user may open reports (owners, admins, active partners)
   const reports = useReportsContext()
+  // Staff who are partners see the payments of those projects
+  const { partnerProjectIds } = useMyPartnerProjectIds()
   // Every tab runs to the bottom of the screen, behind the floating bar. Each screen's
   // scroll content adds useTabBarSpace() bottom padding so its last item scrolls clear
   // of the bar, instead of the screen stopping above it and leaving an empty band.
@@ -41,8 +46,8 @@ const TabLayout = () => {
 
   // Check if user is staff - use multiple methods
   const isStaff = user?.userType === 'staff' || ('role' in (user || {}))
-  // Bar for owners and admins: Home · Insights · [Add] · Team · Vendors.
-  // Staff see Home and Profile, plus Insights (reports only) when they are a project partner.
+  // Bar for owners and admins: Home · Insights · [Add] · Team · Payments.
+  // Staff see Home and Profile, plus Insights (reports only) and Payments when they are a project partner.
   const showInsights = !isStaff || !!reports
 
   // Customers have their own read-only section and are never license-checked (plan D5)
@@ -116,13 +121,27 @@ const TabLayout = () => {
           }}
         />
 
-        {/* Shops you buy from, what you owe, orders and payments (owners and admins) */}
+        {/* What you owe, promised dates, contracts and what was paid (owners and admins,
+            and staff who are partners in a project, for those projects) */}
+        <Tabs.Screen
+          name="money"
+          options={{
+            title: 'Payments',
+            tabBarAccessibilityLabel: 'Payments: what you owe and what was paid',
+            href: !isStaff || partnerProjectIds.size > 0 ? PAYMENTS_TAB : null,
+            tabBarIcon: ({ focused, color }) => (
+              <TabIcon focused={focused} color={color} activeIcon="wallet" inactiveIcon="wallet-outline" size={iconSize(22)} />
+            ),
+          }}
+        />
+
+        {/* Shops you buy from and orders. Hidden while the vendor module is off (constants/features.ts) */}
         <Tabs.Screen
           name="vendors"
           options={{
             title: 'Vendors',
-            tabBarAccessibilityLabel: 'Vendors and payments',
-            href: isStaff ? null : '/vendors',
+            tabBarAccessibilityLabel: 'Vendors and orders',
+            href: VENDOR_MODULE && !isStaff ? '/vendors' : null,
             tabBarIcon: ({ focused, color }) => (
               <TabIcon focused={focused} color={color} activeIcon="storefront" inactiveIcon="storefront-outline" size={iconSize(22)} />
             ),

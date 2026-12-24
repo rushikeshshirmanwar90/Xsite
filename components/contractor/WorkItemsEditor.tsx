@@ -33,7 +33,6 @@ const WorkItemsEditor: React.FC<Props> = ({ rows, onChange, remembered = {}, err
 
     return (
         <View accessibilityLabel={tr("Works and rates")}>
-            <Text style={styles.heading}>WORKS AND RATES</Text>
             {rows.map((r, i) => {
                 const fixed = r.unit === 'fixed';
                 const suggestion = !r.rateText && r.name ? rateSuggestion(remembered, r.name, r.unit) : null;
@@ -117,23 +116,22 @@ const WorkItemsEditor: React.FC<Props> = ({ rows, onChange, remembered = {}, err
 };
 
 const styles = themed(() => StyleSheet.create({
-    heading: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5, color: Colors.textSecondary, marginBottom: 8 },
     row: { borderWidth: 1, borderColor: Colors.border, borderRadius: 12, padding: 10, gap: 8, marginBottom: 10, backgroundColor: Colors.surface },
     nameLine: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    input: { borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 15, color: Colors.textPrimary, backgroundColor: Colors.background },
+    input: { borderWidth: 1, borderColor: Colors.border, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, minHeight: 44, fontSize: 16, color: Colors.textPrimary, backgroundColor: Colors.background },
     chips: { gap: 8, paddingVertical: 2 },
-    chip: { borderWidth: 1, borderColor: Colors.border, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 4 },
-    chipActive: { borderColor: Colors.primaryText, backgroundColor: Colors.surface },
-    chipText: { fontSize: 12, color: Colors.textSecondary },
+    chip: { minHeight: 40, justifyContent: 'center', borderWidth: 1, borderColor: Colors.border, borderRadius: 12, paddingHorizontal: 14 },
+    chipActive: { borderColor: Colors.primary, backgroundColor: Colors.primaryLight },
+    chipText: { fontSize: 14, color: Colors.textSecondary },
     chipTextActive: { color: Colors.primaryText, fontWeight: '700' },
     numbers: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     qty: { width: 90 },
     rate: { width: 90 },
     times: { fontSize: 13, color: Colors.textSecondary },
     amount: { flex: 1, textAlign: 'right', fontSize: 14, fontWeight: '700', color: Colors.textPrimary },
-    suggest: { fontSize: 12, color: Colors.primaryText, fontWeight: '600' },
-    addChip: { borderWidth: 1, borderColor: Colors.primaryText, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
-    addChipText: { fontSize: 12, fontWeight: '700', color: Colors.primaryText },
+    suggest: { fontSize: 14, paddingVertical: 6, color: Colors.primaryText, fontWeight: '600' },
+    addChip: { minHeight: 40, justifyContent: 'center', borderWidth: 1, borderColor: Colors.primary, borderRadius: 12, paddingHorizontal: 14 },
+    addChipText: { fontSize: 14, fontWeight: '700', color: Colors.primaryText },
     totalLine: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },
     totalLabel: { fontSize: 15, fontWeight: '700', color: Colors.textPrimary },
     total: { fontSize: 18, fontWeight: '800', color: Colors.textPrimary },

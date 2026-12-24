@@ -4,7 +4,7 @@ import { reportLedgerResult } from '@/functions/partnership';
 import { materialPaymentBody, type SheetInput } from '@/utils/recordPayment';
 import { answerWarnings, isNoAnswer, PAYMENT_UNKNOWN_MESSAGE, serverMessage } from '@/utils/serverMessage';
 import type { MaterialPurchasesAnswer } from '@/utils/materialPurchases';
-import type { OtherCostRow, OverviewAnswer, PageOf, PayeeAccount, PayeeRow, PaymentRow } from '@/utils/payments';
+import type { OtherCostRow, OverviewAnswer, PageOf, PayeeAccount, PayeeRow, PaymentRow, PromiseRow } from '@/utils/payments';
 
 // Payments screens. API: GET /api/material/purchases (payments plan, Step 6).
 
@@ -67,6 +67,19 @@ export const fetchPayment = async (id: string): Promise<PaymentRow> => unwrap<Pa
 export const reversePayment = async (id: string, body: { clientId: string; reason: string; requestId: string }): Promise<void> => {
     await apiClient.post(`/api/payments/${id}/reverse`, body);
 };
+
+/** Dates given for payments that are still open, on every site the caller may see */
+export const fetchPromises = async (clientId: string): Promise<PromiseRow[]> =>
+    unwrap<PromiseRow[]>(await apiClient.get('/api/payment-commitment', { params: { clientId } }));
+
+/** Moves a promised date. The payment itself is recorded in the vendor's or contractor's account */
+export const changePromiseDate = async (commitmentId: string, date: string): Promise<void> => {
+    await apiClient.patch('/api/payment-commitment', { commitmentId, action: 'recommit', newCommitmentDate: date });
+};
+
+/** Every contract of the company, with its figures */
+export const fetchContracts = async (clientId: string): Promise<any[]> =>
+    unwrap<any[]>(await apiClient.get('/api/contractor', { params: { clientId } }));
 
 /** Every page of a list (a report needs all of it), up to `maxPages` */
 export const loadAllPages = async <T>(fetchPage: (page: number) => Promise<PageOf<T>>, maxPages = 25): Promise<T[]> => {

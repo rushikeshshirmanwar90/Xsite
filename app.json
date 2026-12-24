@@ -21,7 +21,7 @@
     "android": {
       "package": "com.codewithrushi.xsite",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 37,
+      "versionCode": 38,
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/images/icon.png",

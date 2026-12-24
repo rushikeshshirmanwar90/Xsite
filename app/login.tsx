@@ -1,5 +1,6 @@
 'use no memo'; // tr() must run again when the language changes
 
+import { VENDOR_MODULE } from '@/constants/features';
 import Loading from '@/components/Loading';
 import {
     AUTH_FORM_MAX_WIDTH,
@@ -683,7 +684,7 @@ export default function LoginScreen() {
                                     />
                                 </View>
                                 {/* Shops selling construction material (Xsite-Vendor-Plan step 5) */}
-                                <View style={styles.footerRow}>
+                                {VENDOR_MODULE && <View style={styles.footerRow}>
                                     <Text style={styles.footerText}>Sell construction material?</Text>
                                     <AuthButton
                                         variant="plain"
@@ -691,7 +692,7 @@ export default function LoginScreen() {
                                         onPress={() => router.push('/vendor-register' as any)}
                                         style={styles.footerLink}
                                     />
-                                </View>
+                                </View>}
                             </View>
                         )}
                     </ScrollView>

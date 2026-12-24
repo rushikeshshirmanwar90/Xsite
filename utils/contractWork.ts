@@ -89,6 +89,116 @@ export const editorBody = (rows: EditorRow[]) =>
       : { name, unit: r.unit, rate: money, qty: parseQty(r.qtyText) ?? 0 };
   });
 
+// ─── The advance (adding a contractor) ─────────────────────────────────────
+
+export interface AdvanceForm {
+  /** rupees; empty = no advance */
+  amountText: string;
+  method: string | null;
+  /** yyyy-mm-dd */
+  dateText: string;
+  /** a site with partners and nobody chosen yet */
+  missingPaidBy: boolean;
+}
+export type AdvanceErrors = { advance?: string; method?: string; date?: string; paidBy?: string };
+
+/** What is wrong with the advance; empty when it is fine or there is none. `today` is yyyy-mm-dd */
+export const validateAdvance = (a: AdvanceForm, contractPaise: number, today: string): AdvanceErrors => {
+  if (!a.amountText.trim()) return {};
+  const paise = parseRupeesToPaise(a.amountText);
+  if (paise === null) return { advance: 'Enter the advance in rupees' };
+  if (paise === 0) return {};
+  const errors: AdvanceErrors = {};
+  if (paise > contractPaise) errors.advance = "The advance can't be more than the contract amount";
+  if (!a.method) errors.method = 'Choose how you paid';
+  const [y, m, d] = a.dateText.split('-').map(Number);
+  const date = new Date(y, m - 1, d);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(a.dateText) || date.getMonth() !== m - 1 || date.getDate() !== d) errors.date = 'Enter the date as year-month-day';
+  else if (a.dateText > today) errors.date = "The date can't be in the future";
+  if (a.missingPaidBy) errors.paidBy = 'Choose who paid this';
+  return errors;
+};
+
+/** A share of the contract in whole rupees, as typed text: "50000" */
+export const shareText = (contractPaise: number, percent: number): string => String(Math.round((contractPaise * percent) / 10000));
+
+// ─── A contract's figures (the list of contractors) ─────────────────────────
+
+export interface ContractFigures {
+  contract: number;
+  /** every payment, the advance too */
+  given: number;
+  advance: number;
+  due: number;
+  /** what is left to give on the contract */
+  balance: number;
+  waiting: number;
+}
+
+interface ContractLike {
+  status?: string;
+  totalAmount?: unknown;
+  usedAmount?: unknown;
+  totalPaid?: unknown;
+  payments?: { amount?: unknown; paymentType?: string }[];
+  summary?: { contract: number; paid: number; dueNow: number; waitingApproval: number; discount?: number; advanceGiven?: number; balance?: number } | null;
+}
+
+/** Paise. The server's summary when the contract has works; else worked out from the contract itself */
+export const contractFigures = (c: ContractLike): ContractFigures => {
+  const paise = (v: unknown) => Math.round((Number(v) || 0) * 100);
+  // Work that was never billed is closed with the contract: nothing more is to be given
+  const left = (n: number) => (c.status === 'completed' ? 0 : Math.max(0, n));
+  const advance = c.summary?.advanceGiven ?? (c.payments ?? []).filter((p) => p.paymentType === 'advance').reduce((s, p) => s + paise(p.amount), 0);
+  if (c.summary) {
+    const { contract, paid, dueNow, waitingApproval, discount = 0 } = c.summary;
+    return { contract, given: paid, advance, due: dueNow, balance: left(c.summary.balance ?? contract - discount - paid), waiting: waitingApproval };
+  }
+  const contract = paise(c.totalAmount);
+  const given = paise(c.totalPaid);
+  return { contract, given, advance, due: Math.max(0, paise(c.usedAmount) - given), balance: left(contract - given), waiting: 0 };
+};
+
+export interface ContractBalance {
+  id: string;
+  name: string;
+  work: string;
+  projectId: string;
+  figures: ContractFigures;
+}
+
+/** Contracts with money still to give, the biggest first. One whose amounts are hidden is left out */
+export const contractsToGive = (
+  contracts: (ContractLike & { _id: string; projectId?: unknown; contractType?: string; amountsHidden?: boolean; staffId?: { firstName?: string; lastName?: string } | null })[],
+  projectId?: string | null,
+): ContractBalance[] =>
+  contracts
+    .filter((c) => !c.amountsHidden && (!projectId || String(c.projectId) === projectId))
+    .map((c) => ({
+      id: String(c._id),
+      name: `${c.staffId?.firstName ?? ''} ${c.staffId?.lastName ?? ''}`.trim() || 'Contractor',
+      work: c.contractType || 'Contract',
+      projectId: String(c.projectId ?? ''),
+      figures: contractFigures(c),
+    }))
+    .filter((c) => c.figures.balance > 0)
+    .sort((a, b) => b.figures.balance - a.figures.balance);
+
+/** Works priced one by one: closed by the final settlement, and changed in the Rates tab */
+export const hasWorkRates = (c: { workItems?: { unit?: string; isActive?: boolean }[] } | null | undefined): boolean => {
+  const works = (c?.workItems ?? []).filter((w) => w.isActive !== false);
+  return works.length > 1 || works.some((w) => w.unit !== 'fixed');
+};
+
+/**
+ * Closed by the final settlement, which uses the advance on what is due: any contract with rates or
+ * with work bills. A fixed amount paid without bills is simply marked complete.
+ */
+export const closesBySettlement = (c: {
+  workItems?: { unit?: string; isActive?: boolean }[];
+  summary?: { approved: number; waitingApproval: number } | null;
+}): boolean => hasWorkRates(c) || (!!c.summary && c.summary.approved + c.summary.waitingApproval > 0);
+
 // ─── The work bill ──────────────────────────────────────────────────────────
 
 export interface WorkRef {

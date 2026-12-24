@@ -1,3 +1,4 @@
+import { PAYMENTS_TAB } from '@/constants/orderRoutes';
 import ProjectCard from '@/components/ProjectCard';
 import { ProjectListSkeleton } from '@/components/ProjectCardSkeleton';
 import { useTabBarSpace } from '@/components/FloatingTabBar';
@@ -16,16 +17,14 @@ import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useEffect, useState, useRef } from 'react';
-import QRCode from 'react-native-qrcode-svg';
-import * as Sharing from 'expo-sharing';
-import ViewShot from 'react-native-view-shot';
+import StaffRequestsCard from '@/components/staff/StaffRequestsCard';
 import PushTokenStatusIndicator from '@/components/PushTokenStatusIndicator';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Colors, themed } from '@/constants/theme';
 import { useScheme } from '@/components/ThemeRoot';
 import { Image as ExpoImage } from 'expo-image';
 import * as Haptics from 'expo-haptics';
-import { Alert, Text, TextInput, tr } from '@/i18n/native';
+import { Text, TextInput, tr } from '@/i18n/native';
 import {
     Platform,
     Pressable,
@@ -33,7 +32,6 @@ import {
     ScrollView,
     StatusBar,
     StyleSheet,
-    TouchableOpacity,
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -52,7 +50,6 @@ const Index: React.FC = () => {
     const [logoError, setLogoError] = useState<boolean>(false);
     const [companyPlace, setCompanyPlace] = useState<string>('');
     const scheme = useScheme();
-    const [isSharing, setIsSharing] = useState(false);
     const [statusFilter, setStatusFilter] = useState<ProjectFilter>('active');
     const [search, setSearch] = useState('');
     const [filterOpen, setFilterOpen] = useState(false);
@@ -134,8 +131,7 @@ const Index: React.FC = () => {
         }
     };
 
-    // Refs for capturing QR code views
-    const embeddedQRRef = useRef<ViewShot | null>(null);
+
 
     // Performance optimization
     const isLoadingRef = React.useRef(false);
@@ -702,55 +698,6 @@ const Index: React.FC = () => {
         );
     };
 
-    const shareQRCode = async (viewShotRef: React.RefObject<ViewShot | null>) => {
-        if (!viewShotRef.current || !user) {
-            Alert.alert('Error', 'QR code not ready for sharing. Please try again.');
-            return;
-        }
-
-        setIsSharing(true);
-        try {
-            console.log('📱 Starting QR code sharing process...');
-
-            const isAvailable = await Sharing.isAvailableAsync();
-            if (!isAvailable) {
-                Alert.alert(
-                    'Sharing Not Available',
-                    'Sharing is not available on this device. Please take a screenshot instead.',
-                    [{ text: 'OK' }]
-                );
-                return;
-            }
-
-            const uri = await (viewShotRef.current as any)?.capture({
-                format: 'png',
-                quality: 1.0,
-            });
-
-            if (!uri) {
-                throw new Error('Failed to capture QR code image');
-            }
-
-            await Sharing.shareAsync(uri, {
-                mimeType: 'image/png',
-                dialogTitle: 'Share Staff QR Code',
-                UTI: 'public.png',
-            });
-
-            console.log('✅ QR code shared successfully');
-
-        } catch (error) {
-            console.error('❌ Error sharing QR code:', error);
-            Alert.alert(
-                'Sharing Failed',
-                'Could not share QR code. Please try taking a screenshot instead.',
-                [{ text: 'OK' }]
-            );
-        } finally {
-            setIsSharing(false);
-        }
-    };
-
     const companyInitials = companyName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'X';
     // Person's initials when we know their name; owners (signed in as the company) get the company's
     const personName = [user?.firstName, (user as { lastName?: string } | null)?.lastName].filter(Boolean).join(' ');
@@ -813,7 +760,8 @@ const Index: React.FC = () => {
         setProjects(prev => prev.map(p => (p._id === projectId ? { ...p, ...patch } : p)));
     };
 
-    const openWarnings = () => router.push({ pathname: '/notification', params: { tab: 'warnings' } } as any);
+    const openPayments = () => router.push(isStaff ? ('/payments' as any) : PAYMENTS_TAB);
+    const openNotifications = () => router.push('/notification');
 
     // The Reports tab (shown in the bar for admins and active partners) works from the
     // projects loaded here; the ref keeps its pull-to-refresh pointing at the latest handler.
@@ -865,20 +813,11 @@ const Index: React.FC = () => {
                     <View style={homeStyles.headerActions}>
                         <Pressable
                             style={({ pressed }) => [homeStyles.notifButton, pressed && homeStyles.notifButtonPressed]}
-                            onPress={openWarnings}
+                            onPress={openNotifications}
                             accessibilityRole="button"
-                            accessibilityLabel={tr(urgentPayments.count > 0
-                                ? `Notifications, ${urgentPayments.count} urgent payment${urgentPayments.count === 1 ? '' : 's'}`
-                                : 'Notifications')}
+                            accessibilityLabel={tr('Notifications')}
                         >
                             <Ionicons name="notifications-outline" size={22} color={Colors.textPrimary} />
-                            {urgentPayments.count > 0 && (
-                                <View style={homeStyles.notifBadge}>
-                                    <Text style={homeStyles.notifBadgeText}>
-                                        {urgentPayments.count > 99 ? '99+' : urgentPayments.count}
-                                    </Text>
-                                </View>
-                            )}
                         </Pressable>
                         <Pressable
                             style={({ pressed }) => [homeStyles.avatarButton, pressed && homeStyles.avatarButtonPressed]}
@@ -1016,7 +955,7 @@ const Index: React.FC = () => {
                         {!bannerCollapsed && (
                             <Pressable
                                 style={({ pressed }) => [homeStyles.urgentBody, pressed && { opacity: 0.85 }]}
-                                onPress={openWarnings}
+                                onPress={openPayments}
                                 accessibilityRole="button"
                                 accessibilityLabel={tr("Review urgent payments")}
                             >
@@ -1034,91 +973,15 @@ const Index: React.FC = () => {
                                 </View>
                             </Pressable>
                         )}
-                        {!bannerCollapsed && (
-                            <Pressable
-                                style={({ pressed }) => [homeStyles.urgentLink, pressed && { opacity: 0.7 }]}
-                                onPress={() => router.push('/payments' as any)}
-                                accessibilityRole="button"
-                                accessibilityLabel={tr("Open Payments")}
-                            >
-                                <Ionicons name="wallet-outline" size={15} color={Colors.warningText} />
-                                <Text style={homeStyles.urgentLinkText}>Open Payments: what you owe, what was paid</Text>
-                            </Pressable>
-                        )}
                     </View>
                 )}
 
-                {/* QR Code Section - Priority for unassigned staff */}
+                {/* Companies asking this staff member to join */}
+                {isStaff && <StaffRequestsCard onJoined={onRefresh} />}
                 {isStaff && user && !clientId && (
                     <View style={styles.section}>
-                        <View style={[styles.qrCodeCard, styles.shareCard]}>
-                            <View style={styles.shareHeader}>
-                                <View style={styles.shareIconContainer}>
-                                    <Ionicons name="qr-code-outline" size={24} color={Colors.primaryText} />
-                                </View>
-                                <View style={styles.shareContent}>
-                                    <Text style={styles.shareTitle}>Get Connected</Text>
-                                    <Text style={styles.shareSubtitle}>
-                                        Share your QR code with admin to join their organization
-                                    </Text>
-                                </View>
-                            </View>
-
-                            {/* QR Code displayed directly */}
-                            <ViewShot ref={embeddedQRRef} options={{ format: 'png', quality: 1.0 }}>
-                                <View style={styles.embeddedQrContainer}>
-                                    <QRCode
-                                        value={JSON.stringify({
-                                            staffId: user._id,
-                                            firstName: user.firstName || 'Staff',
-                                            lastName: user.lastName || 'Member',
-                                            email: user.email || '',
-                                            phoneNumber: user.phoneNumber || ('phone' in user ? user.phone : '') || '',
-                                            role: 'role' in user ? user.role : 'staff',
-                                            timestamp: new Date().toISOString()
-                                        })}
-                                        size={150}
-                                        color={Colors.textPrimary}
-                                        backgroundColor={Colors.surface}
-                                    />
-                                    <View style={styles.qrCodeInfo}>
-                                        <Text style={styles.qrCodeTitle}>Staff QR Code</Text>
-                                        <Text style={styles.qrCodeSubtitle}>
-                                            {`${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Staff Member'}
-                                        </Text>
-                                        <Text style={styles.qrCodeId}>ID: {user._id}</Text>
-                                    </View>
-                                </View>
-                            </ViewShot>
-
-                            <View style={styles.embeddedQrInfo}>
-                                <Text style={styles.embeddedQrTitle}>Staff Assignment QR Code</Text>
-                                <Text style={styles.embeddedQrId}>{user._id}</Text>
-                                <Text style={styles.embeddedQrInstructions}>
-                                    Ask your admin to scan this QR code to assign you to their client organization and projects.
-                                </Text>
-                            </View>
-
-                            {/* Share Button */}
-                            <TouchableOpacity
-                                style={[styles.shareButton, isSharing && styles.shareButtonDisabled]}
-                                onPress={() => shareQRCode(embeddedQRRef)}
-                                activeOpacity={0.7}
-                                disabled={isSharing}
-                            >
-                                <Ionicons
-                                    name={isSharing ? "hourglass-outline" : "share-outline"}
-                                    size={20}
-                                    color={Colors.onPrimary}
-                                />
-                                <Text style={styles.shareButtonText}>
-                                    {isSharing ? 'Sharing...' : 'Share QR Code'}
-                                </Text>
-                            </TouchableOpacity>
-
-                            {/* Push Token Status for Staff */}
-                            <PushTokenStatusIndicator showDetails={true} />
-                        </View>
+                        {/* Without notifications they won't hear about a request */}
+                        <PushTokenStatusIndicator showDetails={true} />
                     </View>
                 )}
 
@@ -1449,26 +1312,6 @@ const homeStyles = themed(() => (StyleSheet.create({
     notifButtonPressed: {
         backgroundColor: Colors.fill,
     },
-    notifBadge: {
-        position: 'absolute',
-        top: -3,
-        right: -3,
-        backgroundColor: Colors.errorText,
-        borderRadius: 10,
-        paddingHorizontal: 5,
-        minWidth: 20,
-        height: 20,
-        justifyContent: 'center',
-        alignItems: 'center',
-        borderWidth: 2,
-        borderColor: Colors.background,
-    },
-    notifBadgeText: {
-        color: Colors.onPrimary,
-        fontSize: 11,
-        fontWeight: '700',
-        fontVariant: ['tabular-nums'],
-    },
 
     // Section title + filter
     sectionHeader: {
@@ -1673,18 +1516,6 @@ const homeStyles = themed(() => (StyleSheet.create({
         color: Colors.warningText,
         fontWeight: '500',
         marginTop: 2,
-    },
-    urgentLink: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 6,
-        paddingHorizontal: 14,
-        paddingBottom: 12,
-    },
-    urgentLinkText: {
-        fontSize: 13,
-        fontWeight: '700',
-        color: Colors.warningText,
     },
     urgentAction: {
         flexDirection: 'row',

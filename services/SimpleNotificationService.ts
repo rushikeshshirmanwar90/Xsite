@@ -239,8 +239,9 @@ export class SimpleNotificationService {
       let clientId: string | null = null;
       
       if (isStaff) {
-        // Staff: extract from clients array
-        clientId = userData.clients?.[0]?.clientId?.toString() || null;
+        // Staff: extract from clients array. Before they join a company, register under
+        // their own _id, so they hear about requests to join.
+        clientId = userData.clients?.[0]?.clientId?.toString() || userId;
         console.log('👥 Staff clientId from clients[0]:', clientId);
       } else if (userData.clients?.length > 0) {
         // Admin with clients array

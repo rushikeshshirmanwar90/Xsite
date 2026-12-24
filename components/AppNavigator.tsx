@@ -102,6 +102,11 @@ const AppNavigator: React.FC = () => {
         router.replace(CUSTOMER_HOME);
         return;
       }
+      // Team requests: staff answer on their first screen, the company sees its Team tab
+      if (data?.category === 'staff_request') {
+        router.replace(data.action === 'received' ? '/' : '/(tabs)/staff');
+        return;
+      }
       // Material orders: open the order (vendor plan step 23)
       if (data?.category === 'material_order' && data.orderId) {
         router.push(orderHref(String(data.orderId)));
@@ -285,8 +290,8 @@ const AppNavigator: React.FC = () => {
           // Admin/staff never land in the customer section
           router.replace('/(tabs)');
         } else if (isAuthenticated && isStaffWithoutClients && currentSegment !== 'index') {
-          // Staff without clients should stay on index page (which shows QR screen)
-          console.log('⚠️ Staff without clients - redirecting to index for QR screen');
+          // Staff without clients should stay on index page (which shows team requests)
+          console.log('⚠️ Staff without clients - redirecting to index for team requests');
           router.replace('/');
         } else if (isAuthenticated && !isStaffWithoutClients && (currentSegment === 'login' || currentSegment === 'index' || currentSegment === 'register')) {
           // User is authenticated with clients but on login, index, or register page

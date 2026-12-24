@@ -101,7 +101,7 @@ export default function Index() {
     console.log('🎯 Staff check results:', { isStaff, hasNoClients });
     
     if (isStaff && hasNoClients) {
-      console.log('⚠️ Staff user with no assigned clients - showing QR screen');
+      console.log('⚠️ Staff user with no assigned clients - showing team requests');
       console.log('📋 Staff data being passed:', {
         _id: user._id,
         firstName: user.firstName,

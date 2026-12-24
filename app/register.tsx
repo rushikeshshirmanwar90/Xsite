@@ -421,7 +421,7 @@ export default function RegisterScreen() {
                     >
                         <View style={styles.content}>
                             <AuthHeading title="Create Staff Account">
-                                Sign up, then show your staff QR code to your administrator so they can add you to their team.
+                                Sign up, then your company can find you by contact number or name and send you a request to join.
                             </AuthHeading>
 
                             {/* Name */}

@@ -1,52 +1,55 @@
 import { Colors, themed } from '@/constants/theme';
-import { moneyText, shortDate, type PayeeRow } from '@/utils/payments';
-import React from 'react';
 import { rawText, Text, tr } from '@/i18n/native';
+import { moneyText, shortDate, type PayeeRow } from '@/utils/payments';
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 interface Props {
     payee: PayeeRow;
-    /** Opens the vendor's account; left out for a contractor (their screen is the contractor page) */
-    onPress?: () => void;
+    onPress: () => void;
 }
 
-/** One vendor or contractor: what is due, what is overdue, what was paid. A vendor opens its account. */
+/** One vendor or contractor: who, how much is due and by when. Opens the account. */
 const PayeeListRow: React.FC<Props> = ({ payee, onPress }) => {
     const { due, paid, advance, awaitingApproval } = payee.balance;
+    const contractor = payee.type === 'contractor';
+    const late = payee.overdue > 0;
     return (
         <Pressable
-            style={styles.row}
+            style={({ pressed }) => [styles.row, pressed && styles.pressed]}
             onPress={onPress}
-            disabled={!onPress}
-            accessibilityRole={onPress ? 'button' : undefined}
-            accessibilityLabel={tr(`${payee.name}, due ${moneyText(due)}${onPress ? ', open account' : ''}`)}
+            accessibilityRole="button"
+            accessibilityLabel={tr(`${payee.name}, due ${moneyText(due)}, open account`)}
         >
-            <View style={styles.top}>
-                <Text style={styles.name} numberOfLines={1}>{rawText(payee.name)}</Text>
-                <Text style={[styles.due, due === 0 && { color: Colors.successText }]}>{due > 0 ? moneyText(due) : 'Settled'}</Text>
+            <View style={styles.icon}>
+                <Ionicons name={contractor ? 'person-outline' : 'cube-outline'} size={20} color={Colors.primaryText} />
             </View>
-            <View style={styles.top}>
-                <Text style={styles.meta} numberOfLines={1}>
-                    {[`Paid ${moneyText(paid) || '₹0'}`, advance > 0 ? `Advance ${moneyText(advance)}` : '', awaitingApproval > 0 ? `Waiting for approval ${moneyText(awaitingApproval)}` : ''].filter(Boolean).join(' | ')}
-                </Text>
+            <View style={styles.words}>
+                <Text style={styles.name} numberOfLines={2}>{rawText(payee.name)}</Text>
+                <Text style={styles.meta}>{contractor ? `Contractor · Paid ${moneyText(paid) || '₹0'}` : `Vendor · Paid ${moneyText(paid) || '₹0'}`}</Text>
+                {late && payee.overdue < due && <Text style={[styles.meta, styles.late]}>Overdue {moneyText(payee.overdue)}</Text>}
+                {due > 0 && !!payee.nextDue && <Text style={[styles.meta, late && styles.late]}>Pay by {shortDate(payee.nextDue)}</Text>}
+                {advance > 0 && <Text style={styles.meta}>Advance {moneyText(advance)}</Text>}
+                {awaitingApproval > 0 && <Text style={styles.meta}>Waiting for approval {moneyText(awaitingApproval)}</Text>}
             </View>
-            {(payee.overdue > 0 || (due > 0 && payee.nextDue)) && (
-                <Text style={[styles.meta, payee.overdue > 0 && { color: Colors.errorText, fontWeight: '700' }]}>
-                    {payee.overdue > 0 ? `Overdue ${moneyText(payee.overdue)}` : ''}
-                    {payee.overdue > 0 && payee.nextDue ? ' | ' : ''}
-                    {payee.nextDue ? `Pay by ${shortDate(payee.nextDue)}` : ''}
-                </Text>
-            )}
+            <Text style={[styles.due, late && styles.lateAmount, due <= 0 && styles.settled]}>{due > 0 ? moneyText(due) : 'Settled'}</Text>
+            <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
         </Pressable>
     );
 };
 
 const styles = themed(() => StyleSheet.create({
-    row: { backgroundColor: Colors.surface, borderRadius: 12, borderWidth: 1, borderColor: Colors.border, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 8, gap: 4 },
-    top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-    name: { flex: 1, fontSize: 15, fontWeight: '700', color: Colors.textPrimary },
-    due: { fontSize: 15, fontWeight: '700', color: Colors.textPrimary },
-    meta: { flexShrink: 1, fontSize: 12, color: Colors.textSecondary },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 68, padding: 14, marginBottom: 8, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+    pressed: { opacity: 0.6 },
+    icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primaryLight },
+    words: { flex: 1, gap: 2 },
+    name: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
+    meta: { fontSize: 13, lineHeight: 18, color: Colors.textSecondary },
+    late: { fontWeight: '700', color: Colors.errorText },
+    due: { fontSize: 16, fontWeight: '800', color: Colors.textPrimary },
+    lateAmount: { color: Colors.errorText },
+    settled: { fontSize: 14, color: Colors.successText },
 }));
 
 export default PayeeListRow;

@@ -7,6 +7,7 @@ import { newRequestId } from '@/utils/payments';
 import { keepRequestId } from '@/utils/recordPayment';
 import MaterialCardEnhanced from '@/components/details/MaterialCardEnhanced';
 import { MaterialListSkeleton } from '@/components/details/MaterialCardSkeleton';
+import { VENDOR_MODULE } from '@/constants/features';
 import { orderMaterialHref } from '@/constants/orderRoutes';
 import MaterialFormModal from '@/components/details/MaterialFormModel';
 import MaterialUsageForm from '@/components/details/MaterialUsageForm';
@@ -4078,7 +4079,7 @@ const Details = ({ lockedTab }: { lockedTab?: 'imported' | 'used' } = {}) => {
                 (order from a shop, or enter a purchase by hand), so they get an
                 even row of their own underneath instead of squeezing the title. */}
             {(() => {
-                const canOrder = activeTab === 'imported' && !!projectId;
+                const canOrder = VENDOR_MODULE && activeTab === 'imported' && !!projectId;
                 const addPurchase = (
                     <TouchableOpacity
                         style={[pageBannerStyles.addMaterialBtn, canOrder && pageBannerStyles.actionHalf]}

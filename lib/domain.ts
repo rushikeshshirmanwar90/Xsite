@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 
 // const rawDomain = "https://xsite.tech";
-const rawDomain = "http://192.168.31.131:8080";
+const rawDomain = "http://10.113.208.135:8080";
 
 // While developing, the API runs on the same computer as Expo, and that computer's
 // address changes with the Wi-Fi. Use the address the app itself was loaded from.

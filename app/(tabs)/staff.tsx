@@ -1,25 +1,25 @@
-import AddStaffModalWithVerification from '@/components/staff/AddStaffModalWithVerification';
+import { VENDOR_MODULE } from '@/constants/features';
 import StaffHeader from '@/components/staff/StaffHeader';
 import StaffCard from '@/components/staff/StaffCard';
 import { StaffListSkeleton } from '@/components/staff/StaffCardSkeleton';
 import StaffEmptyState from '@/components/staff/StaffEmptyState';
 import AdminCard from '@/components/staff/AdminCard';
-import StaffQRScannerModal from '@/components/staff/StaffQRScannerModal';
-import ManualStaffAssignModal from '@/components/staff/ManualStaffAssignModal';
+import AddStaffModal from '@/components/staff/AddStaffModal';
+import SentRequestsList from '@/components/staff/SentRequestsList';
 import ManagePaymentModal from '@/components/staff/ManagePaymentModal';
 import { Colors, themed } from '@/constants/theme';
 import { useTabBarSpace } from '@/components/tabBarMetrics';
 import { getClientId } from '@/functions/clientId';
-import { addStaff, removeStaff } from '@/functions/staff';
+import { removeStaff } from '@/functions/staff';
 import { isAdmin, useUser } from '@/hooks/useUser';
 import { useSimpleNotifications } from '@/hooks/useSimpleNotifications';
 import { domain } from '@/lib/domain';
 import { Staff } from '@/types/staff';
-import { emailNotificationService, notificationService } from '@/services/emailNotificationService';
+import { getSentRequests, type SentStaffRequest } from '@/services/staffRequestService';
 import { Ionicons } from '@expo/vector-icons';
 import apiClient from '@/utils/axiosConfig';
-import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, rawText, Text, toast, tr } from '@/i18n/native';
 import {
     ActivityIndicator,
@@ -48,8 +48,10 @@ const ALL_PERMISSIONS = [
     { key: 'manageContractors', label: 'Manage Contractors', icon: 'briefcase-outline' },
     { key: 'generateReport', label: 'Generate Reports', icon: 'bar-chart-outline' },
     // Without it, material orders go to an admin for approval (vendor plan step 24)
-    { key: 'placeOrders', label: 'Place Orders', icon: 'cart-outline' },
+    ...(VENDOR_MODULE ? [{ key: 'placeOrders', label: 'Place Orders', icon: 'cart-outline' }] : []),
 ];
+// A permission that is not on offer now stays saved, but is not counted
+const shownCount = (permissions: string[] | undefined) => ALL_PERMISSIONS.filter((p) => permissions?.includes(p.key)).length;
 
 interface Admin {
     _id?: string;
@@ -75,8 +77,8 @@ const StaffManagement: React.FC = () => {
     const tabBarSpace = useTabBarSpace();
     const [staffList, setStaffList] = useState<Staff[]>([]);
     const [adminList, setAdminList] = useState<Admin[]>([]);
-    const [showAddModal, setShowAddModal] = useState(false);
-    const [showQRScanner, setShowQRScanner] = useState(false);
+    const [showSearchModal, setShowSearchModal] = useState(false);
+    const [sentRequests, setSentRequests] = useState<SentStaffRequest[]>([]);
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [paymentStaff, setPaymentStaff] = useState<Staff | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
@@ -97,6 +99,16 @@ const StaffManagement: React.FC = () => {
     // Get user role for access control
     const { user } = useUser();
     const userIsAdmin = isAdmin(user);
+
+    // People asked to join who haven't said yes
+    const loadSentRequests = useCallback(async () => {
+        if (!userIsAdmin) return;
+        try {
+            setSentRequests(await getSentRequests());
+        } catch (error) {
+            console.error('Failed to load staff requests:', error);
+        }
+    }, [userIsAdmin]);
 
     // Initialize notification hook at component level
     const { sendProjectNotification } = useSimpleNotifications();
@@ -124,22 +136,15 @@ const StaffManagement: React.FC = () => {
     }, []); // Empty dependency array to run only once
 
 
-    // !! fetching staff and admin data
-    useEffect(() => {
-        const fetchData = async () => {
-            console.log('🔍 Attempting to fetch staff data with clientId:', clientId);
-
-            if (!clientId) {
-                console.log('⚠️ ClientId is not available yet, skipping API call');
-                return;
-            }
-
-            setLoading(true);
-            await fetchStaffAndAdminData();
-        };
-
-        fetchData();
-    }, [clientId]); // Depend on clientId
+    // Someone may have accepted while this screen was closed, so both lists are
+    // read again each time it opens
+    useFocusEffect(
+        useCallback(() => {
+            if (clientId) fetchStaffAndAdminData();
+            // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new company or opening the screen should reload
+        }, [clientId])
+    );
+    useFocusEffect(useCallback(() => { loadSentRequests(); }, [loadSentRequests]));
 
     // Extract data fetching logic into a separate function for reuse
     const fetchStaffAndAdminData = async () => {
@@ -322,158 +327,10 @@ const StaffManagement: React.FC = () => {
 
         try {
             // The list updating is the confirmation — no toast for an expected success
-            await fetchStaffAndAdminData();
+            await Promise.all([fetchStaffAndAdminData(), loadSentRequests()]);
         } catch (error) {
             console.error('❌ Error during pull-to-refresh:', error);
             toast.error('Failed to refresh data');
-        }
-    };
-
-    const sendWelcomeMessage = async (staffMember: Staff, companyName: string) => {
-        try {
-            console.log('📱 Starting welcome message process...');
-            console.log('📋 Staff member:', JSON.stringify(staffMember, null, 2));
-            console.log('🏢 Company name:', companyName);
-            console.log('🆔 Client ID:', clientId);
-
-            // Create welcome message using the notification service
-            const welcomeMessage = notificationService.createWelcomeMessage(
-                `${staffMember.firstName} ${staffMember.lastName}`,
-                companyName,
-                staffMember.role
-            );
-
-            const welcomeSubject = notificationService.createWelcomeSubject(companyName);
-
-            console.log('📧 Welcome subject:', welcomeSubject);
-            console.log('📝 Welcome message preview:', welcomeMessage.substring(0, 100) + '...');
-
-            // Create notification payload
-            const notificationPayload = {
-                recipientEmail: staffMember.email,
-                recipientName: `${staffMember.firstName} ${staffMember.lastName}`,
-                subject: welcomeSubject,
-                message: welcomeMessage,
-                type: 'staff_welcome',
-                clientId: clientId,
-                staffId: staffMember._id,
-                companyName: companyName,
-                metadata: {
-                    role: staffMember.role,
-                    addedBy: user?.firstName && user?.lastName ? `${user.firstName} ${user.lastName}` : 'Administrator',
-                    addedAt: new Date().toISOString()
-                }
-            };
-
-            console.log('📦 Final notification payload:', JSON.stringify(notificationPayload, null, 2));
-
-            // Send notification using the email notification service
-            console.log('🚀 Calling email notification service...');
-            const success = await emailNotificationService.sendStaffWelcomeMessage(notificationPayload);
-
-            console.log('📊 Notification service result:', success);
-
-            if (success) {
-                console.log('✅ Welcome message sent successfully');
-                toast.success(`Welcome message sent to ${staffMember.firstName} ${staffMember.lastName}`);
-            } else {
-                console.log('⚠️ Welcome message failed to send');
-                toast.error('Staff added successfully, but welcome message failed to send');
-            }
-        } catch (error: any) {
-            console.error('❌ Error in sendWelcomeMessage function:', error);
-            if (error instanceof Error) {
-                console.error('❌ Error stack:', error.stack);
-                console.error('❌ Error message:', error.message);
-            }
-            // Don't fail the staff addition if notification fails
-            toast.error('Staff added successfully, but welcome message failed to send');
-        }
-    };
-
-    const handleAddStaff = async (newStaff: Staff) => {
-        // Check if user is admin
-        if (!userIsAdmin) {
-            toast.error('Only admins can add staff members');
-            return;
-        }
-
-        if (!clientId) {
-            toast.error('Client ID not found');
-            return;
-        }
-
-        if (!clientData) {
-            toast.error('Company information not available');
-            return;
-        }
-
-        const payload = {
-            ...newStaff,
-            clientId: clientId
-        };
-
-        console.log(payload);
-
-        try {
-            console.log('🚀 Starting staff addition process...');
-            console.log('📋 Staff payload:', JSON.stringify(payload, null, 2));
-
-            const res = await addStaff(payload, sendProjectNotification);
-            console.log('📥 addStaff function result:', res);
-
-            if (res) {
-                console.log('✅ Staff added successfully, showing success toast');
-                toast.success('Staff Added successfully');
-                setShowAddModal(false);
-
-                // ✅ Update cached staff data immediately
-                const newStaffForCache = {
-                    fullName: `${newStaff.firstName} ${newStaff.lastName}`,
-                    _id: res._id || res.id || 'temp_id'
-                };
-                await staffStorage.addStaffMember(clientId, newStaffForCache);
-                console.log('✅ Staff added to cache for immediate availability');
-
-                // Send welcome message to the new staff member
-                console.log('📧 Preparing to send welcome message...');
-                const staffWithId = { ...newStaff, _id: res._id || res.id };
-                console.log('👤 Staff with ID:', JSON.stringify(staffWithId, null, 2));
-                console.log('🏢 Company data:', JSON.stringify(clientData, null, 2));
-
-                console.log('🎯 Calling sendWelcomeMessage...');
-                await sendWelcomeMessage(staffWithId, clientData.name);
-                console.log('✅ Welcome message process completed');
-
-                // Refresh staff and admin list after adding new staff
-                const refreshData = async () => {
-                    if (!clientId) {
-                        console.log('⚠️ ClientId not available for refresh');
-                        return;
-                    }
-
-                    console.log('🔄 Refreshing staff and admin data...');
-                    setLoading(true);
-                    try {
-                        await fetchStaffAndAdminData();
-                        console.log('✅ Data refresh completed');
-                    } catch (error) {
-                        console.error('❌ Error refreshing data:', error);
-                        toast.error('Failed to refresh data');
-                    }
-                };
-                refreshData();
-            } else {
-                console.log('❌ addStaff function returned null/false');
-                toast.error('Something went wrong');
-            }
-        } catch (error) {
-            console.error('❌ Error in handleAddStaff:', error);
-            if (error instanceof Error) {
-                console.error('❌ Error stack:', error.stack);
-                console.error('❌ Error message:', error.message);
-            }
-            toast.error('Failed to add staff');
         }
     };
 
@@ -742,6 +599,11 @@ const StaffManagement: React.FC = () => {
         });
     }
 
+    // People asked to join who haven't said yes
+    if (userIsAdmin && sentRequests.length > 0 && !searchQuery) {
+        listData.push({ type: 'requests', id: 'staff-requests' });
+    }
+
     // Add staff section header
     listData.push({
         type: 'staffHeader',
@@ -780,6 +642,17 @@ const StaffManagement: React.FC = () => {
                 return (
                     <View style={styles.rowContainer}>
                         <AdminCard admin={item.data} />
+                    </View>
+                );
+
+            case 'requests':
+                return (
+                    <View style={styles.rowContainer}>
+                        <View style={styles.sectionHeader}>
+                            <Text style={styles.sectionTitle} accessibilityRole="header">Requests sent</Text>
+                            <Text style={styles.sectionCount}>{sentRequests.length}</Text>
+                        </View>
+                        <SentRequestsList requests={sentRequests} onChanged={loadSentRequests} />
                     </View>
                 );
 
@@ -856,7 +729,7 @@ const StaffManagement: React.FC = () => {
                                         <TouchableOpacity style={[dd.item, dd.itemDivider]} onPress={() => handleManagePermissionsPress(staffData)} activeOpacity={0.6} accessibilityRole="button">
                                             <Ionicons name="shield-checkmark-outline" size={20} color={Colors.primaryText} />
                                             <Text style={dd.label}>Permissions</Text>
-                                            <Text style={dd.detail}>{(staffData.permissions || []).length} of {ALL_PERMISSIONS.length}</Text>
+                                            <Text style={dd.detail}>{shownCount(staffData.permissions)} of {ALL_PERMISSIONS.length}</Text>
                                             <Ionicons name="chevron-forward" size={16} color={Colors.textTertiary} />
                                         </TouchableOpacity>
                                     )}
@@ -888,7 +761,7 @@ const StaffManagement: React.FC = () => {
                     <View style={styles.rowContainer}>
                         <StaffEmptyState
                             hasSearchQuery={item.hasSearchQuery}
-                            onAddPress={userIsAdmin ? () => setShowAddModal(true) : undefined}
+                            onAddPress={userIsAdmin ? () => setShowSearchModal(true) : undefined}
                         />
                     </View>
                 );
@@ -905,7 +778,7 @@ const StaffManagement: React.FC = () => {
             <StaffHeader
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
-                onScanQRPress={() => setShowQRScanner(true)}
+                onAddPress={() => setShowSearchModal(true)}
                 isAdmin={userIsAdmin}
             />
 
@@ -933,29 +806,11 @@ const StaffManagement: React.FC = () => {
                 />
             )}
 
-            <AddStaffModalWithVerification
-                visible={showAddModal}
-                onClose={() => setShowAddModal(false)}
-                onAdd={handleAddStaff}
-                companyName={clientData?.name}
-            />
-
-            <StaffQRScannerModal
-                visible={showQRScanner}
-                onClose={() => setShowQRScanner(false)}
-                clientId={clientId}
-                onSuccess={async () => {
-                    // Refresh staff list after successful assignment
-                    if (!clientId) return;
-
-                    setLoading(true);
-                    try {
-                        // ✅ Use new API to fetch staff
-                        await fetchStaffAndAdminData();
-                    } catch (error) {
-                        console.error('Error refreshing staff list:', error);
-                    }
-                }}
+            <AddStaffModal
+                visible={showSearchModal}
+                initialQuery={searchQuery}
+                onClose={() => setShowSearchModal(false)}
+                onSent={loadSentRequests}
             />
 
             <ManagePaymentModal
@@ -986,7 +841,7 @@ const StaffManagement: React.FC = () => {
                                 <Text style={perm.title} accessibilityRole="header">Permissions</Text>
                                 {permissionsStaff && (
                                     <Text style={perm.subtitle} numberOfLines={1}>
-                                        {rawText(permissionsStaff.firstName)} {rawText(permissionsStaff.lastName)} · {activePermissions.length} of {ALL_PERMISSIONS.length} allowed
+                                        {rawText(permissionsStaff.firstName)} {rawText(permissionsStaff.lastName)} · {shownCount(activePermissions)} of {ALL_PERMISSIONS.length} allowed
                                     </Text>
                                 )}
                             </View>

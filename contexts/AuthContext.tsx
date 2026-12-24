@@ -160,9 +160,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             if (isStaff) {
               console.log('👷 Staff user detected');
               
-              // Allow staff to login even without clients (they'll see the QR screen)
+              // Allow staff to login even without clients (they'll see team requests)
               if (!data.clients || data.clients.length === 0) {
-                console.log('⚠️ Staff user with no clients - allowing login to show QR screen');
+                console.log('⚠️ Staff user with no clients - allowing login to show team requests');
                 setIsAuthenticated(true);
                 setUser(data);
                 setClientId(null); // No client assigned yet

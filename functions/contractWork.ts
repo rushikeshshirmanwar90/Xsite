@@ -13,7 +13,12 @@ export interface ContractSummary {
     held: number;
     paid: number;
     dueNow: number;
+    /** money given that no bill has used yet */
     advance: number;
+    /** all payments marked as an advance (missing from an older server) */
+    advanceGiven?: number;
+    /** what is left to give on the contract (missing from an older server) */
+    balance?: number;
     toBeBilled: number;
     waitingApproval: number;
     /** paise of material used in these sections with no work chosen (owner only) */
@@ -84,7 +89,7 @@ export const rejectWorkBill = async (contractId: string, billId: string, reason:
 export const settleContract = async (
     contractId: string,
     body: { action: 'release' } | { action: 'complete'; closeReason?: string }
-): Promise<{ released?: number; due?: number }> => unwrap(await apiClient.post(`/api/contractor/${contractId}/settle`, body));
+): Promise<{ released?: number; advanceUsed?: number; due?: number }> => unwrap(await apiClient.post(`/api/contractor/${contractId}/settle`, body));
 
 /** Owner, admin, partner on the site, or staff allowed to manage contractors: add works, change a rate or a quantity */
 export const changeWorks = async (

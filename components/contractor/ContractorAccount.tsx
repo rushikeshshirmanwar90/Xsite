@@ -5,8 +5,8 @@ import {
     approveWorkBill, changeWorks, fetchWorkBills, rejectWorkBill, settleContract, type ContractSummary, type WorkBill,
 } from '@/functions/contractWork';
 import apiClient from '@/utils/axiosConfig';
-import { UNITS, parseQty, parseRupeesToPaise, percentLabel } from '@/utils/contractWork';
-import { methodLabel, moneyText, newRequestId, shortDate } from '@/utils/payments';
+import { UNITS, closesBySettlement, contractFigures, parseQty, parseRupeesToPaise, percentLabel } from '@/utils/contractWork';
+import { moneyText, newRequestId, shortDate } from '@/utils/payments';
 import { contractorPaymentBody, type SheetInput } from '@/utils/recordPayment';
 import { PAYMENT_UNKNOWN_MESSAGE, isNoAnswer, serverMessage } from '@/utils/serverMessage';
 import { Ionicons } from '@expo/vector-icons';
@@ -35,6 +35,10 @@ interface Props {
     mode: 'owner' | 'own';
     status?: string;
     payments?: Payment[];
+    /** How often this contractor is paid: daily, weekly or monthly */
+    schedule?: string;
+    /** The tab to open on; the first one when left out */
+    initialTab?: Tab;
     /** Called after anything changed, so the screen around reloads its own numbers */
     onChanged?: () => void;
     /** The labor entries of the screen around: adds a first "Labor" tab, so everything sits under one set of tabs */
@@ -45,6 +49,7 @@ interface Props {
 }
 
 type Tab = 'labor' | 'rates' | 'bills' | 'payments';
+const paymentWords = (type?: string) => (type === 'advance' ? 'Advance' : type === 'final' ? 'Final payment' : 'Work payment');
 
 const qty = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 const STATUS_WORDS: Record<string, string> = { submitted: 'Waiting for approval', open: 'Approved', paid: 'Paid', rejected: 'Rejected', void: 'Cancelled' };
@@ -70,20 +75,20 @@ const Empty = ({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: str
     </View>
 );
 
-const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteName, projectId, mode, status, payments = [], onChanged, laborContent, onAddLabor, gutter = 0 }) => {
+const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteName, projectId, mode, status, payments = [], schedule = 'weekly', initialTab, onChanged, laborContent, onAddLabor, gutter = 0 }) => {
     const side = { paddingHorizontal: gutter };
     const owner = mode === 'owner';
     const [summary, setSummary] = useState<ContractSummary | null>(null);
     const [bills, setBills] = useState<WorkBill[]>([]);
     const [error, setError] = useState<string | null>(null);
-    const [tab, setTab] = useState<Tab>(laborContent ? 'labor' : 'rates');
+    const [tab, setTab] = useState<Tab>(initialTab ?? (laborContent ? 'labor' : 'rates'));
     const [details, setDetails] = useState(false);
     const [billing, setBilling] = useState(false);
     const [paying, setPaying] = useState(false);
     const [answering, setAnswering] = useState<WorkBill | null>(null);
     const [changing, setChanging] = useState<ContractSummary['works'][number] | 'new' | null>(null);
     const [settling, setSettling] = useState(false);
-    const [paymentType, setPaymentType] = useState('weekly');
+    const [asAdvance, setAsAdvance] = useState(false);
     const completed = status === 'completed';
 
     const load = useCallback(async () => {
@@ -114,7 +119,7 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
 
     const submitPayment = async (input: SheetInput) => {
         try {
-            const res = await apiClient.patch('/api/contractor', { ...contractorPaymentBody(contractId, input, paymentType), ...(input.paidBy ? { paidBy: input.paidBy } : {}) });
+            const res = await apiClient.patch('/api/contractor', { ...contractorPaymentBody(contractId, input, asAdvance ? 'advance' : schedule), ...(input.paidBy ? { paidBy: input.paidBy } : {}) });
             if ((res.data as { success?: boolean }).success) return { ok: true as const, message: 'Payment recorded.' };
             return { ok: false as const, message: (res.data as { message?: string }).message || 'Failed to record payment', status: 400 };
         } catch (e) {
@@ -143,6 +148,9 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
     }
 
     const s = summary;
+    const { given, advance, balance } = contractFigures({ status, summary: s });
+    // Paid for work before a bill was approved: it goes against the next bill, unlike the advance
+    const ahead = Math.max(0, s.advance - advance);
     const waiting = bills.filter((b) => b.status === 'submitted');
     const done = s.contract > 0 ? Math.min(100, Math.round((s.approved / s.contract) * 100)) : 0;
     return (
@@ -150,20 +158,26 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
             <View style={[side, { gap: 12 }]}>
             {/* Compact summary: the figures that matter in three rows; the breakdown opens on request */}
             <View style={styles.summary}>
-                <View style={styles.summaryRow} accessible accessibilityLabel={tr(`Due now ${moneyText(s.dueNow) || '₹0'}, paid ${moneyText(s.paid) || '₹0'}, approved ${moneyText(s.approved) || '₹0'}`)}>
+                <View style={styles.summaryRow} accessible accessibilityLabel={tr(`Due now ${moneyText(s.dueNow)}, total given ${moneyText(given)}, left in the contract ${moneyText(balance)}`)}>
                     <View style={{ flex: 1.3 }}>
                         <Text style={styles.statLabel}>Due now</Text>
                         <Text style={[styles.statDue, s.dueNow === 0 && { color: Colors.successText }]} numberOfLines={1} adjustsFontSizeToFit>{moneyText(s.dueNow) || '₹0'}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                        <Text style={styles.statLabel}>Paid</Text>
-                        <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{moneyText(s.paid) || '₹0'}</Text>
+                        <Text style={styles.statLabel}>Total given</Text>
+                        <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{moneyText(given)}</Text>
                     </View>
                     <View style={{ flex: 1 }}>
-                        <Text style={styles.statLabel}>Approved</Text>
-                        <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{moneyText(s.approved) || '₹0'}</Text>
+                        <Text style={styles.statLabel}>Contract left</Text>
+                        <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{moneyText(balance)}</Text>
                     </View>
                 </View>
+                {advance > 0 && (
+                    <View style={styles.advance}>
+                        <Ionicons name="wallet-outline" size={16} color={Colors.primaryText} />
+                        <Text style={styles.advanceText}>{moneyText(advance)} advance + {moneyText(given - advance)} for work</Text>
+                    </View>
+                )}
                 <View style={styles.track} accessibilityRole="progressbar" accessibilityLabel={tr("Work approved out of the contract")} accessibilityValue={{ min: 0, max: 100, now: done }}>
                     <View style={[styles.fill, { width: `${done}%` }]} />
                 </View>
@@ -178,13 +192,17 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
                         <Line label="Work approved" value={moneyText(s.approved) || '₹0'} />
                         {s.held > 0 && <Line label="Security held" value={moneyText(s.held)} minus />}
                         {s.discount > 0 && <Line label="Discount" value={moneyText(s.discount)} minus />}
-                        <Line label="Paid, including advance" value={moneyText(s.paid) || '₹0'} minus />
-                        {s.advance > 0 && <Text style={styles.muted}>{moneyText(s.advance)} paid ahead of approved work</Text>}
+                        <Line label="Advance given" value={moneyText(advance)} />
+                        <Line label="Paid for work" value={moneyText(given - advance)} />
+                        <Line label="Total given" value={moneyText(given)} bold />
+                        <Line label="Left to give on the contract" value={moneyText(balance)} />
+                        {advance > 0 && !completed && <Text style={styles.muted}>The advance is on top of the bills. It is used at the end, when the bills reach the contract amount.</Text>}
+                        {ahead > 0 && <Text style={styles.muted}>{moneyText(ahead)} paid ahead of approved work. It goes against the next bill.</Text>}
                         <Line label="Still to be billed" value={moneyText(s.toBeBilled) || '₹0'} />
-                        {owner && !completed && (
-                            <TouchableOpacity style={styles.linkButton} onPress={() => setSettling(true)} accessibilityRole="button"><Text style={styles.link}>Final settlement</Text></TouchableOpacity>
-                        )}
                     </View>
+                )}
+                {owner && !completed && closesBySettlement({ workItems: s.works, summary: s }) && (
+                    <TouchableOpacity style={styles.linkButton} onPress={() => setSettling(true)} accessibilityRole="button"><Text style={styles.link}>Final settlement</Text></TouchableOpacity>
                 )}
                 {owner && waiting.length > 0 && (
                     <TouchableOpacity style={styles.waiting} onPress={() => setTab('bills')} accessibilityRole="button">
@@ -219,7 +237,7 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
                         </TouchableOpacity>
                     )}
                     {owner && !completed && (
-                        <TouchableOpacity style={s.dueNow > 0 ? styles.primary : styles.secondary} onPress={() => setPaying(true)} accessibilityRole="button">
+                        <TouchableOpacity style={s.dueNow > 0 ? styles.primary : styles.secondary} onPress={() => { setAsAdvance(false); setPaying(true); }} accessibilityRole="button">
                             <Text style={s.dueNow > 0 ? styles.primaryText : styles.secondaryText}>Record payment</Text>
                         </TouchableOpacity>
                     )}
@@ -312,8 +330,8 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
                     {[...payments].reverse().map((p, n) => (
                         <View key={p._id ?? n} style={[styles.payRow, n > 0 && styles.divider]}>
                             <View style={{ flex: 1, gap: 2 }}>
-                                <Text style={styles.payMethod}>{methodLabel(p.paymentType)}</Text>
-                                <Text style={styles.muted} numberOfLines={2}>{shortDate(p.paymentDate, true)}{p.notes ? `  ·  ${p.notes}` : ''}</Text>
+                                <Text style={styles.payMethod}>{paymentWords(p.paymentType)}</Text>
+                                <Text style={styles.muted} numberOfLines={2}>{shortDate(p.paymentDate, true)}{p.notes ? <>{'  ·  '}{rawText(p.notes)}</> : null}</Text>
                             </View>
                             <Text style={styles.payAmount}>{moneyText(Math.round(p.amount * 100))}</Text>
                         </View>
@@ -339,18 +357,25 @@ const ContractorAccount: React.FC<Props> = ({ contractId, contractorName, siteNa
                     visible={paying}
                     payeeName={contractorName}
                     subtitle={typedText(siteName)}
-                    duePaise={s.dueNow}
+                    duePaise={!asAdvance && s.dueNow > 0 ? s.dueNow : balance}
+                    dueWords={!asAdvance && s.dueNow > 0 ? 'owed' : 'left in the contract'}
+                    initialAmountPaise={asAdvance ? 0 : s.dueNow}
                     projectId={projectId}
-                    allowAboveDue={paymentType === 'advance'}
-                    extra={
-                        <View style={styles.chips}>
-                            {['daily', 'weekly', 'monthly', 'advance'].map((t) => (
-                                <TouchableOpacity key={t} style={[styles.chip, paymentType === t && styles.chipActive]} onPress={() => setPaymentType(t)} accessibilityRole="radio" accessibilityState={{ checked: paymentType === t }}>
-                                    <Text style={[styles.chipText, paymentType === t && styles.chipTextActive]}>{t.charAt(0).toUpperCase() + t.slice(1)}</Text>
-                                </TouchableOpacity>
-                            ))}
+                    allowAboveDue={asAdvance}
+                    askNextDate={!asAdvance && s.dueNow > 0}
+                    top={
+                        <View style={{ gap: 8 }}>
+                            <View style={styles.kinds} accessibilityRole="radiogroup">
+                                {([[false, 'For work done'], [true, 'Advance']] as const).map(([value, label]) => (
+                                    <TouchableOpacity key={label} style={[styles.kind, asAdvance === value && styles.kindActive]} onPress={() => setAsAdvance(value)} accessibilityRole="radio" accessibilityState={{ checked: asAdvance === value }}>
+                                        <Text style={[styles.kindText, asAdvance === value && styles.kindTextActive]}>{label}</Text>
+                                    </TouchableOpacity>
+                                ))}
+                            </View>
+                            <Text style={styles.muted}>{asAdvance ? 'On top of the work bills. It counts toward the contract amount.' : s.dueNow > 0 ? 'Pays the approved work bills, oldest first.' : 'No approved bill is due. This goes against the next bill.'}</Text>
                         </View>
                     }
+                    confirmFirst={(input) => (asAdvance && input.amountPaise > balance ? `This is ${moneyText(input.amountPaise - balance)} more than what is left in the contract.` : null)}
                     submit={submitPayment}
                     onClose={() => setPaying(false)}
                     onSaved={() => { setPaying(false); toast.success('Payment recorded'); setTab('payments'); changed(); }}
@@ -520,7 +545,7 @@ const SettleDialog: React.FC<{ contractId: string; summary: ContractSummary; onC
         try {
             const res = await settleContract(contractId, body);
             if (body.action === 'release') {
-                setMessage(`Security money given back: ${moneyText(res.released ?? 0) || '₹0'}. Now due: ${moneyText(res.due ?? 0) || '₹0'}. Pay it, then complete the contract.`);
+                setMessage(`Security money given back: ${moneyText(res.released ?? 0)}. Advance used: ${moneyText(res.advanceUsed ?? 0)}. Now due: ${moneyText(res.due ?? 0)}. Pay it, then complete the contract.`);
                 onDone();
             } else {
                 Alert.alert('Contract completed', 'The unbilled quantity was closed.');
@@ -533,6 +558,7 @@ const SettleDialog: React.FC<{ contractId: string; summary: ContractSummary; onC
         }
     };
 
+    const toPay = Math.max(0, summary.dueNow + summary.held - summary.advance);
     return (
         <Modal visible animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
             <View style={styles.sheet}>
@@ -540,9 +566,9 @@ const SettleDialog: React.FC<{ contractId: string; summary: ContractSummary; onC
                     <Text style={styles.title}>Final settlement</Text>
                     <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close")}><Ionicons name="close" size={24} color={Colors.textSecondary} /></Pressable>
                 </View>
-                <Text style={styles.muted}>1. Give back the security money{summary.held > 0 ? ` (${moneyText(summary.held)})` : ''}.</Text>
-                <TouchableOpacity style={[styles.secondary, busy && { opacity: 0.6 }]} onPress={() => run({ action: 'release' })} disabled={busy} accessibilityRole="button"><Text style={styles.secondaryText}>Give back security money</Text></TouchableOpacity>
-                <Text style={styles.muted}>2. Pay what is due ({moneyText(summary.dueNow + summary.held) || '₹0'} with the security money). Work not billed is closed: it is not owed.</Text>
+                <Text style={styles.muted}>1. Give back the security money{summary.held > 0 ? ` (${moneyText(summary.held)})` : ''}. The advance is used on what is due{summary.advance > 0 ? ` (${moneyText(summary.advance)})` : ''}.</Text>
+                <TouchableOpacity style={[styles.secondary, busy && { opacity: 0.6 }]} onPress={() => run({ action: 'release' })} disabled={busy} accessibilityRole="button"><Text style={styles.secondaryText}>{summary.held > 0 || summary.advance === 0 ? 'Give back security money' : 'Use the advance'}</Text></TouchableOpacity>
+                <Text style={styles.muted}>2. Pay what is still due ({moneyText(toPay)}). Work not billed is closed: it is not owed.</Text>
                 <Text style={styles.muted}>3. Complete. To close a balance without paying it, give a reason (owner or admin).</Text>
                 <TextInput style={styles.input} value={reason} onChangeText={setReason} placeholder="Reason, only to close a balance" placeholderTextColor={Colors.textTertiary} accessibilityLabel={tr("Reason to close a balance")} />
                 <TouchableOpacity style={[styles.primary, busy && { opacity: 0.6 }]} onPress={() => run({ action: 'complete', closeReason: reason.trim() || undefined })} disabled={busy} accessibilityRole="button"><Text style={styles.primaryText}>Complete the contract</Text></TouchableOpacity>
@@ -558,12 +584,19 @@ const styles = themed(() => StyleSheet.create({
     lineLabel: { fontSize: 14, color: Colors.textSecondary },
     lineValue: { fontSize: 14, fontWeight: '700', color: Colors.textPrimary },
     bold: { fontWeight: '800', color: Colors.textPrimary, fontSize: 15 },
-    muted: { fontSize: 12, color: Colors.textSecondary },
+    muted: { fontSize: 13, color: Colors.textSecondary },
     summary: { backgroundColor: Colors.surface, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 4, gap: 10 },
     summaryRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
     statLabel: { fontSize: 12, color: Colors.textSecondary, marginBottom: 2 },
     statDue: { fontSize: 24, fontWeight: '800', color: Colors.textPrimary },
     statValue: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, lineHeight: 28 },
+    advance: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    advanceText: { flex: 1, fontSize: 14, fontWeight: '600', color: Colors.primaryText },
+    kinds: { flexDirection: 'row', gap: 8 },
+    kind: { flex: 1, minHeight: 46, paddingHorizontal: 10, borderRadius: 12, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface, alignItems: 'center', justifyContent: 'center' },
+    kindActive: { borderColor: Colors.primary, backgroundColor: Colors.primaryLight },
+    kindText: { fontSize: 15, fontWeight: '600', color: Colors.textSecondary },
+    kindTextActive: { color: Colors.primaryText, fontWeight: '700' },
     detailsToggle: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40 },
     actions: { flexDirection: 'row', gap: 8 },
     waiting: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: Colors.warningText, marginTop: 6 },

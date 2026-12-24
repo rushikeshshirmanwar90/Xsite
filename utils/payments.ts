@@ -192,6 +192,37 @@ export const groupToPay = (rows: PayeeRow[], now = new Date()) => {
   return groups.filter((g) => g.rows.length > 0);
 };
 
+// ─── Promised dates ─────────────────────────────────────────────────────────
+
+/** GET /api/payment-commitment: a date given for a payment that is still open. Amount in rupees */
+export interface PromiseRow {
+  _id: string;
+  entityType: 'material' | 'contractor';
+  entityLabel: string;
+  vendorName?: string;
+  projectId: string;
+  projectName: string;
+  amountDue: number;
+  commitmentDate: string;
+  status: string;
+}
+
+/** What is still open, the earliest date first */
+export const openPromises = (rows: PromiseRow[], f: { projectId?: string | null; type?: PromiseRow['entityType'] } = {}): PromiseRow[] =>
+  rows
+    .filter((r) => r.status !== 'resolved' && r.amountDue > 0 && (!f.projectId || String(r.projectId) === f.projectId) && (!f.type || r.entityType === f.type))
+    .sort((a, b) => +new Date(a.commitmentDate) - +new Date(b.commitmentDate) || b.amountDue - a.amountDue);
+
+/** "3 days late", "Due today", "Due in 5 days"; soon = within 3 days, as on the Home banner */
+export const promiseTiming = (date: string, now = new Date()): { tone: 'late' | 'soon' | 'later'; text: string } => {
+  const d = new Date(date);
+  if (Number.isNaN(+d)) return { tone: 'soon', text: 'No date' };
+  const days = Math.round((+new Date(d.getFullYear(), d.getMonth(), d.getDate()) - +new Date(now.getFullYear(), now.getMonth(), now.getDate())) / DAY);
+  if (days < 0) return { tone: 'late', text: days === -1 ? '1 day late' : `${-days} days late` };
+  if (days === 0) return { tone: 'soon', text: 'Due today' };
+  return { tone: days <= 3 ? 'soon' : 'later', text: days === 1 ? 'Due tomorrow' : `Due in ${days} days` };
+};
+
 /** The total each tab shows; null while it isn't known (never 0) */
 export const tabTotal = (tab: PaymentsTab, overview: Pick<OverviewAnswer, 'owe'> & { vendors: { due: number }; contractors: { due: number } } | null, paidSum: number | undefined): number | null => {
   if (tab === 'paid') return paidSum === undefined ? null : paidSum;

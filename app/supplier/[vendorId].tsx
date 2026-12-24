@@ -4,6 +4,7 @@ import RecordPaymentSheet from '@/components/payments/RecordPaymentSheet'
 import { shopPaymentBody } from '@/utils/recordPayment'
 import { ConnectionPanel, ConnectSheet, useConnect, useOrderFromShop } from '@/components/suppliers/Connection'
 import VendorScreenHeader from '@/components/vendor/VendorScreenHeader'
+import { VENDOR_MODULE } from '@/constants/features'
 import { orderHref, SUPPLIERS } from '@/constants/orderRoutes'
 import { Colors, Radius, Shadow, Spacing, Type, themed } from '@/constants/theme'
 import { useAuth } from '@/contexts/AuthContext'
@@ -200,7 +201,7 @@ export default function SupplierAccountScreen() {
         title={typedText(shop.shopName)}
         fallback={SUPPLIERS}
         right={
-          !shop.blocked && isManager ? (
+          VENDOR_MODULE && !shop.blocked && isManager ? (
             <Pressable
               onPress={() => setPreference({ isFavourite: !shop.isFavourite })}
               hitSlop={10}
@@ -248,7 +249,7 @@ export default function SupplierAccountScreen() {
               <Text style={styles.flagText}>{shop.blocked ? 'You blocked this shop' : 'Not taking orders right now'}</Text>
             </View>
           )}
-          {(!!shop.phone || isManager) && (
+          {(!!shop.phone || (VENDOR_MODULE && isManager)) && (
           <View style={styles.contactRow}>
             {!!shop.phone && <Contact icon="call-outline" label="Call" onPress={() => Linking.openURL(`tel:${shop.phone}`)} />}
             {!!shop.phone && (
@@ -258,16 +259,16 @@ export default function SupplierAccountScreen() {
                 onPress={() => Linking.openURL(`https://wa.me/91${shop.phone}`).catch(() => toast.error("Couldn't open WhatsApp"))}
               />
             )}
-            {isManager && <Contact icon="ellipsis-horizontal" label="More" onPress={openMore} />}
+            {VENDOR_MODULE && isManager && <Contact icon="ellipsis-horizontal" label="More" onPress={openMore} />}
           </View>
           )}
-          {!shop.phone && shop.connection !== 'connected' && (
+          {VENDOR_MODULE && !shop.phone && shop.connection !== 'connected' && (
             <Text style={styles.contactHint}>The shop’s phone number shows once you’re connected.</Text>
           )}
         </View>
 
         {/* Connected? The one next step: send a request, wait, ask again, or order */}
-        {!shop.blocked && (
+        {VENDOR_MODULE && !shop.blocked && (
           <ConnectionPanel
             shopName={shop.shopName}
             connection={shop.connection}

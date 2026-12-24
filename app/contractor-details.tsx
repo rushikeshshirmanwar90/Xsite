@@ -295,6 +295,7 @@ const ContractorDetails = () => {
               mode="owner"
               status={contractor.status}
               payments={contractor.payments}
+              schedule={contractor.paymentSchedule}
               onChanged={onRefresh}
             />
           </View>

@@ -18,14 +18,14 @@ const StaffEmptyState: React.FC<StaffEmptyStateProps> = ({ hasSearchQuery, onAdd
                 <Ionicons name={hasSearchQuery ? 'search' : 'people-outline'} size={30} color={Colors.primaryText} />
             </View>
             <Text style={styles.title}>
-                {hasSearchQuery ? 'No matching staff' : 'No staff yet'}
+                {hasSearchQuery ? 'Not on your team' : 'No staff yet'}
             </Text>
             <Text style={styles.body}>
                 {hasSearchQuery
-                    ? 'Try a different name, email or role.'
+                    ? 'Search all registered staff to find and add them.'
                     : 'Add the people who work on your sites so you can assign them to projects.'}
             </Text>
-            {!hasSearchQuery && onAddPress && (
+            {onAddPress && (
                 <TouchableOpacity
                     style={styles.button}
                     onPress={onAddPress}
@@ -33,7 +33,7 @@ const StaffEmptyState: React.FC<StaffEmptyStateProps> = ({ hasSearchQuery, onAdd
                     accessibilityRole="button"
                 >
                     <Ionicons name="person-add-outline" size={18} color={Colors.onPrimary} />
-                    <Text style={styles.buttonText}>Add Staff Member</Text>
+                    <Text style={styles.buttonText}>{hasSearchQuery ? 'Search all staff' : 'Add staff'}</Text>
                 </TouchableOpacity>
             )}
         </View>

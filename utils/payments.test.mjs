@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   moneyText, dueBucket, groupToPay, rangeOf, paymentsParams, payeesParams, tabTotal, methodLabel, canReverse,
-  appendPage, paymentLine, allocationLine, reverseBody, newRequestId, paidByLine, exportRowsOf, METHODS,
+  appendPage, paymentLine, allocationLine, reverseBody, newRequestId, paidByLine, exportRowsOf, METHODS, openPromises, promiseTiming,
 } from './payments.ts';
 
 const NOW = new Date(2026, 11, 18, 10, 0, 0); // 18 Dec 2026, local time
@@ -132,4 +132,30 @@ test('an export has a title, a header and one row each, with a total', () => {
   assert.deepEqual(owed.header, ['Name', 'Billed (₹)', 'Paid (₹)', 'Due (₹)', 'Overdue (₹)']);
   assert.deepEqual(owed.rows[0], ['Shree', 15000, 5000, 10000, 5000]);
   assert.equal(owed.total, 10000);
+});
+
+test('promised dates: open ones only, by site and type, the earliest first', () => {
+  const row = (o) => ({ _id: '1', entityType: 'material', projectId: 'p1', amountDue: 100, commitmentDate: '2026-12-20', status: 'pending', ...o });
+  const rows = [
+    row({ _id: 'later', commitmentDate: '2026-12-30' }),
+    row({ _id: 'first', status: 'overdue', commitmentDate: '2026-12-01' }),
+    row({ _id: 'closed', status: 'resolved' }),
+    row({ _id: 'nothing', amountDue: 0 }),
+    row({ _id: 'contract', entityType: 'contractor', projectId: 'p2' }),
+  ];
+  const ids = (f) => openPromises(rows, f).map((r) => r._id);
+  assert.deepEqual(ids(), ['first', 'contract', 'later']);
+  assert.deepEqual(ids({ projectId: 'p2' }), ['contract']);
+  assert.deepEqual(ids({ type: 'material' }), ['first', 'later']);
+});
+
+test('how late or how soon a promised date is', () => {
+  const now = new Date(2026, 11, 24, 18, 0);
+  const at = (day) => promiseTiming(new Date(2026, 11, day, 5, 30).toISOString(), now);
+  assert.deepEqual(at(21), { tone: 'late', text: '3 days late' });
+  assert.deepEqual(at(23), { tone: 'late', text: '1 day late' });
+  assert.deepEqual(at(24), { tone: 'soon', text: 'Due today' });
+  assert.deepEqual(at(25), { tone: 'soon', text: 'Due tomorrow' });
+  assert.deepEqual(at(27), { tone: 'soon', text: 'Due in 3 days' });
+  assert.deepEqual(at(28), { tone: 'later', text: 'Due in 4 days' });
 });

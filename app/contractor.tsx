@@ -1,5 +1,9 @@
 import { fetchWorkBillCosts } from '@/functions/contractWork';
+import ContractorAccount from '@/components/contractor/ContractorAccount';
+import { closesBySettlement, contractFigures } from '@/utils/contractWork';
 import { contractorFigures } from '@/utils/costNumbers';
+import { moneyText } from '@/utils/payments';
+import { initialsOf } from '@/utils/staffSearch';
 import { costsOfContract, type WorkBillCost } from '@/utils/workBillCosts';
 import { showsAmount } from '@/utils/countOnly';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,7 +25,7 @@ import * as Sharing from 'expo-sharing';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import apiClient from '@/utils/axiosConfig';
 import { ContractorFormModal } from '@/components/details/ContractorFormModal';
 import { listPlaces, type Place } from '@/utils/buildings';
@@ -122,9 +126,9 @@ export default function ContractorScreen() {
     }
   }, [projectId]);
 
-  const fetchContractors = async () => {
+  const fetchContractors = async (quiet = false) => {
     try {
-      setLoading(true);
+      if (!quiet) setLoading(true);
       const res = await apiClient.get(`/api/contractor`, {
         params: {
           projectId: projectId,
@@ -154,6 +158,9 @@ export default function ContractorScreen() {
     }
   };
 
+  // From inside an open account: the list behind it keeps showing
+  const refreshContractors = () => { fetchContractors(true); };
+
   const fetchContractorLabor = async (contractor: any) => {
     try {
       setLoadingLabor(true);
@@ -179,6 +186,11 @@ export default function ContractorScreen() {
     } finally {
       setLoadingLabor(false);
     }
+  };
+
+  const openAddForm = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setShowAddModal(true);
   };
 
   const handleManagePress = (contractor: any) => {
@@ -379,156 +391,123 @@ export default function ContractorScreen() {
       : 'Unknown Contractor';
   };
 
+  const placeNames = (contractor: any): string => {
+    const ids: string[] = contractor.sectionIds?.length ? contractor.sectionIds : contractor.sectionId ? [contractor.sectionId] : [];
+    return ids.map((id) => places.find((p) => p.id === String(id))?.name).filter(Boolean).join(', ');
+  };
+
   const renderContractCard = (item: any) => {
     const amountsHidden = contractAmountsHidden(item);
     const canManage = canManageContract(item, contractUser);
-    const totalPaid = item.totalPaid || 0;
-    const remaining = item.totalAmount - totalPaid;
-    const percentPaid = item.totalAmount > 0 ? Math.min(100, Math.max(0, (totalPaid / item.totalAmount) * 100)) : 0;
     const isActive = (item.status || 'active') === 'active';
     const name = getStaffDisplayName(item);
-    // A contract with works: the server's numbers (due now, paid, left to bill) replace the old estimates (Step 17)
-    const sm = item.summary as { contract: number; approved: number; paid: number; dueNow: number; toBeBilled: number; waitingApproval: number } | undefined;
-    const approvedPercent = sm && sm.contract > 0 ? Math.min(100, Math.round((sm.approved / sm.contract) * 100)) : 0;
-    const outstanding = sm ? sm.dueNow / 100 : calculateOutstandingWorkValue(item);
-    const accentColor = isActive ? Colors.successText : Colors.textTertiary;
+    const place = placeNames(item);
+    const fig = contractFigures(item);
+    const givenPercent = fig.contract > 0 ? Math.min(100, Math.round((fig.given / fig.contract) * 100)) : 0;
+    // The server refuses to delete a contract with payments or bills
+    const canDelete = canManage && fig.given === 0 && fig.waiting === 0 && !item.summary?.approved;
+    const overdue = item.commitment?.status === 'overdue';
+    const promised = item.commitment?.status === 'pending' || item.commitment?.status === 'reminded';
 
     return (
       <View style={cStyles.card}>
-        {/* Top row: identity + actions */}
-        <View style={cStyles.cardTop}>
-          <View style={cStyles.identityBlock}>
-            <View style={cStyles.avatarWrap}>
-              <Text style={cStyles.avatarInitial}>{name.charAt(0).toUpperCase()}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <View style={cStyles.nameRow}>
-                <View style={[cStyles.statusDot, { backgroundColor: accentColor }]} />
-                <Text style={cStyles.personName} numberOfLines={1}>
-                  {item.contractType}
-                </Text>
-              </View>
-              <Text style={cStyles.contractMeta} numberOfLines={1}>
-                {rawText(name)}{item.paymentSchedule ? `  ·  ${item.paymentSchedule}` : ''}
-              </Text>
-            </View>
+        <View style={cStyles.top}>
+          <View style={cStyles.avatar}><Text style={cStyles.initials} translate={false}>{initialsOf(name)}</Text></View>
+          <View style={cStyles.identity}>
+            <Text style={cStyles.work} numberOfLines={2}>{item.contractType || 'Contract'}</Text>
+            <Text style={cStyles.name} numberOfLines={1}>{rawText(name)}</Text>
+            {!!place && <Text style={cStyles.place} numberOfLines={1}>{rawText(place)}</Text>}
           </View>
-          {canManage && (
-            <View style={cStyles.actionIcons}>
-              <TouchableOpacity onPress={() => handleEditContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={tr("Edit contract")}>
-                <Ionicons name="pencil-outline" size={17} color={Colors.textTertiary} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => handleDeleteContractPress(item)} activeOpacity={0.6} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }} accessibilityLabel={tr("Delete contract")}>
-                <Ionicons name="trash-outline" size={17} color={Colors.textTertiary} />
-              </TouchableOpacity>
-            </View>
-          )}
+          <View style={[cStyles.status, !isActive && cStyles.statusDone]}>
+            <Text style={[cStyles.statusText, !isActive && cStyles.statusTextDone]}>{isActive ? 'Active' : 'Completed'}</Text>
+          </View>
         </View>
 
         {/* Amounts are shown only to those allowed to see them: then no amount at all, never ₹0 */}
-        {amountsHidden ? null : sm ? (<>
-        {/* A contract with works: what is due first, then how far the work is */}
-        <View accessible accessibilityLabel={tr(`Due now ${formatCurrency(sm.dueNow / 100)}`)}>
-          <Text style={cStyles.statLabel}>Due now</Text>
-          <Text style={[cStyles.dueHero, sm.dueNow <= 0 && { color: Colors.successText }]}>{formatCurrency(sm.dueNow / 100)}</Text>
-        </View>
-        <View style={cStyles.progressWrap}>
-          <View style={cStyles.progressTrack}>
-            <View style={[cStyles.progressFill, { width: `${approvedPercent}%` as any, backgroundColor: accentColor }]} />
-          </View>
-          <Text style={cStyles.progressLabel}>{approvedPercent}% done</Text>
-        </View>
-        <View style={cStyles.statsRow}>
-          <View style={cStyles.statCol}>
-            <Text style={cStyles.statLabel}>Paid</Text>
-            <Text style={cStyles.statValue}>{formatCurrency(sm.paid / 100)}</Text>
-          </View>
-          <View style={cStyles.statDivider} />
-          <View style={cStyles.statCol}>
-            <Text style={cStyles.statLabel}>Left to bill</Text>
-            <Text style={cStyles.statValue}>{formatCurrency(sm.toBeBilled / 100)}</Text>
-          </View>
-        </View>
-        {sm.waitingApproval > 0 && (
-          <View style={cStyles.commitmentPendingRow}>
-            <Ionicons name="time-outline" size={14} color={Colors.warningText} />
-            <Text style={cStyles.commitmentPendingText} numberOfLines={1}>{formatCurrency(sm.waitingApproval / 100)} waiting for approval</Text>
-          </View>
-        )}
-        </>) : (<>
-        {/* Progress bar */}
-        <View style={cStyles.progressWrap}>
-          <View style={cStyles.progressTrack}>
-            <View style={[cStyles.progressFill, { width: `${percentPaid}%` as any, backgroundColor: accentColor }]} />
-          </View>
-          <Text style={cStyles.progressLabel}>{Math.round(percentPaid)}%</Text>
-        </View>
-
-        {/* Stats row */}
-        <View style={cStyles.statsRow}>
-          <View style={cStyles.statCol}>
-            <Text style={cStyles.statLabel}>Budget</Text>
-            <Text style={cStyles.statValue}>{formatCurrency(item.totalAmount)}</Text>
-          </View>
-          <View style={cStyles.statDivider} />
-          <View style={cStyles.statCol}>
-            <Text style={cStyles.statLabel}>Paid</Text>
-            <Text style={[cStyles.statValue, totalPaid > 0 && { color: Colors.successText }]}>{formatCurrency(totalPaid)}</Text>
-          </View>
-          <View style={cStyles.statDivider} />
-          <View style={cStyles.statCol}>
-            <Text style={cStyles.statLabel}>Remaining</Text>
-            <Text style={[cStyles.statValue, { color: remaining <= 0 ? Colors.successText : Colors.errorText }]}>
-              {formatCurrency(Math.max(0, remaining))}
-            </Text>
-          </View>
-        </View>
-        </>)}
-
-        {/* Payment commitment — overdue is red; pending/reminded is a quieter amber note */}
-        {item.commitment?.status === 'overdue' && (
-          <View style={cStyles.commitmentOverdueRow}>
-            <Ionicons name="alert-circle" size={14} color={Colors.errorText} />
-            <Text style={cStyles.commitmentOverdueText} numberOfLines={1}>
-              Payment overdue since {formatDate(item.commitment.commitmentDate)}
-            </Text>
-          </View>
-        )}
-        {(item.commitment?.status === 'pending' || item.commitment?.status === 'reminded') && (
-          <View style={cStyles.commitmentPendingRow}>
-            <Ionicons name="alarm-outline" size={14} color={Colors.warningText} />
-            <Text style={cStyles.commitmentPendingText} numberOfLines={1}>
-              Payment due {formatDate(item.commitment.commitmentDate)}
-            </Text>
-          </View>
-        )}
-
-        {/* Action button: payments and work logs (no payments to show when amounts are hidden) */}
         {!amountsHidden && (
-        <TouchableOpacity
-          style={[cStyles.actionBtn, { backgroundColor: isActive ? Colors.primary : Colors.fill }]}
-          onPress={() => handleManagePress(item)}
-          activeOpacity={0.8}
-        >
-          <Text style={[cStyles.actionBtnText, { color: isActive ? Colors.onPrimary : Colors.textSecondary }]}>
-            {isActive ? 'Payments & Logs' : 'View Details'}
-          </Text>
-          <Ionicons name="arrow-forward" size={15} color={isActive ? Colors.onPrimary : Colors.textTertiary} />
-        </TouchableOpacity>
+          <>
+            <View accessible accessibilityLabel={tr(`${moneyText(fig.given)} given of ${moneyText(fig.contract)}`)}>
+              <View style={cStyles.givenRow}>
+                <Text style={cStyles.given}>{moneyText(fig.given)}</Text>
+                <Text style={cStyles.givenOf}>given of {moneyText(fig.contract)}</Text>
+              </View>
+              <View style={cStyles.track}><View style={[cStyles.fill, { width: `${givenPercent}%` }]} /></View>
+            </View>
+            <View style={cStyles.figures}>
+              <View style={cStyles.figure}>
+                <Text style={cStyles.figureLabel}>Advance</Text>
+                <Text style={cStyles.figureValue} numberOfLines={1} adjustsFontSizeToFit>{moneyText(fig.advance)}</Text>
+              </View>
+              <View style={cStyles.figure}>
+                <Text style={cStyles.figureLabel}>Due now</Text>
+                <Text style={[cStyles.figureValue, fig.due > 0 && cStyles.figureDue]} numberOfLines={1} adjustsFontSizeToFit>{moneyText(fig.due)}</Text>
+              </View>
+              <View style={cStyles.figure}>
+                <Text style={cStyles.figureLabel}>Contract left</Text>
+                <Text style={cStyles.figureValue} numberOfLines={1} adjustsFontSizeToFit>{moneyText(fig.balance)}</Text>
+              </View>
+            </View>
+          </>
         )}
 
-        {/* Outstanding amount (old contracts only: a contract with works shows Due now above) */}
-        {!amountsHidden && !sm && (
-        <View style={cStyles.outstandingRow}>
-          <Text style={cStyles.outstandingLabel}>Outstanding</Text>
-          <Text style={[cStyles.outstandingAmount, { color: outstanding > 0 ? Colors.warningText : Colors.successText }]}>
-            {formatCurrency(outstanding)}
-          </Text>
-        </View>
+        {!amountsHidden && fig.waiting > 0 && (
+          <View style={cStyles.notice}>
+            <Ionicons name="time-outline" size={16} color={Colors.warningText} />
+            <Text style={cStyles.noticeText}>Work bill of {moneyText(fig.waiting)} to approve</Text>
+          </View>
+        )}
+        {(overdue || promised) && (
+          <View style={[cStyles.notice, overdue && cStyles.noticeLate]}>
+            <Ionicons name={overdue ? 'alert-circle' : 'alarm-outline'} size={16} color={overdue ? Colors.errorText : Colors.warningText} />
+            <Text style={[cStyles.noticeText, overdue && cStyles.noticeTextLate]}>
+              {overdue ? 'Payment overdue since' : 'Payment due'} {formatDate(item.commitment.commitmentDate)}
+            </Text>
+          </View>
+        )}
+
+        {(!amountsHidden || canManage) && (
+          <View style={cStyles.actions}>
+            {!amountsHidden && (
+              <TouchableOpacity style={cStyles.open} onPress={() => handleManagePress(item)} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={tr(`Open ${name}'s account`)}>
+                <Text style={cStyles.openText}>Payments and bills</Text>
+                <Ionicons name="arrow-forward" size={18} color={Colors.onPrimary} />
+              </TouchableOpacity>
+            )}
+            {canManage && isActive && (
+              <TouchableOpacity style={cStyles.icon} onPress={() => handleEditContractPress(item)} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={tr("Edit contract")}>
+                <Ionicons name="pencil-outline" size={20} color={Colors.textSecondary} />
+              </TouchableOpacity>
+            )}
+            {canDelete && (
+              <TouchableOpacity style={cStyles.icon} onPress={() => handleDeleteContractPress(item)} activeOpacity={0.6} accessibilityRole="button" accessibilityLabel={tr("Delete contract")}>
+                <Ionicons name="trash-outline" size={20} color={Colors.errorText} />
+              </TouchableOpacity>
+            )}
+          </View>
         )}
       </View>
     );
   };
+
+  const renderLogRow = (item: LaborEntry) => (
+    <View style={mStyles.logRow}>
+      <View style={{ flex: 1 }}>
+        <View style={mStyles.rowTopLine}>
+          <Text style={mStyles.logWorkerType}>{item.type}</Text>
+          <Text style={mStyles.rowDate}>{formatDate(item.addedAt)}</Text>
+        </View>
+        <Text style={mStyles.rowNote}>{item.count} workers{showsAmount(item) ? ` · ${formatCurrency(item.perLaborCost)} each` : ''}</Text>
+      </View>
+      {showsAmount(item) && <Text style={mStyles.rowAmount}>{formatCurrency(item.totalCost)}</Text>}
+    </View>
+  );
+
+  // All contracts together, only when every amount may be seen
+  const showTotals = contractors.length > 1 && !contractors.some(contractAmountsHidden);
+  const totals = contractors.map((c) => contractFigures(c)).reduce(
+    (sum, f) => ({ contract: sum.contract + f.contract, given: sum.given + f.given, due: sum.due + f.due }),
+    { contract: 0, given: 0, due: 0 }
+  );
 
   const handleOpenPaymentForm = (contractor: any) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -767,23 +746,24 @@ export default function ContractorScreen() {
 
       {/* Page heading row — fixed above the list so it never scrolls away */}
       <View style={pageBannerStyles.headingRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={pageBannerStyles.headingTitle}>Contractor Management</Text>
-        </View>
+        <Text style={pageBannerStyles.headingTitle}>Contractors</Text>
         {canAddContracts && (
-          <TouchableOpacity
-            style={pageBannerStyles.addBtn}
-            activeOpacity={0.75}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              setShowAddModal(true);
-            }}
-          >
-            <Ionicons name="add" size={17} color={Colors.onPrimary} />
-            <Text style={pageBannerStyles.addBtnText}>Add Contractor</Text>
+          <TouchableOpacity style={pageBannerStyles.addBtn} activeOpacity={0.75} onPress={openAddForm} accessibilityRole="button">
+            <Ionicons name="add" size={20} color={Colors.onPrimary} />
+            <Text style={pageBannerStyles.addBtnText}>Add contractor</Text>
           </TouchableOpacity>
         )}
       </View>
+      {showTotals && (
+        <View style={pageBannerStyles.totals}>
+          {([['All contracts', totals.contract], ['Total given', totals.given], ['Due now', totals.due]] as const).map(([label, value]) => (
+            <View key={label} style={pageBannerStyles.total}>
+              <Text style={pageBannerStyles.totalLabel}>{label}</Text>
+              <Text style={pageBannerStyles.totalValue} numberOfLines={1} adjustsFontSizeToFit>{moneyText(value)}</Text>
+            </View>
+          ))}
+        </View>
+      )}
 
       {/* Main List */}
       {loading ? (
@@ -802,9 +782,9 @@ export default function ContractorScreen() {
               <View style={styles.emptyIconContainer}>
                 <Ionicons name="people-outline" size={56} color={Colors.primaryText} />
               </View>
-              <Text style={styles.emptyTitle}>No Contractors Yet</Text>
+              <Text style={styles.emptyTitle}>No contractors yet</Text>
               <Text style={styles.emptySubtitle}>
-                Tap the green banner above to add your first contractor.
+                {canAddContracts ? 'Add a contractor with the work, the amount and any advance you gave.' : 'Contractors added to this project show here.'}
               </Text>
             </View>
           }
@@ -825,21 +805,7 @@ export default function ContractorScreen() {
         places={places}
         defaultPlaceId={sectionId || undefined}
         contractorToEdit={contractorToEdit}
-        onSuccess={async (place) => {
-          await fetchContractors();
-          // Labour is recorded per building, so a whole-project contract stays on this list
-          if (!contractorToEdit && place) {
-            router.push({
-              pathname: '/labor',
-              params: {
-                projectId,
-                projectName,
-                sectionId: place.id,
-                sectionName: place.name,
-              }
-            });
-          }
-        }}
+        onSuccess={() => fetchContractors()}
       />
 
       {/* Manage Contractor Modal */}
@@ -860,12 +826,10 @@ export default function ContractorScreen() {
                   {selectedContractorForManage?.contractType || 'Contract'}
                 </Text>
                 <Text style={mStyles.subtitle} numberOfLines={1}>
-                  {selectedContractorForManage?.staffId
-                    ? `${selectedContractorForManage.staffId.firstName} ${selectedContractorForManage.staffId.lastName}`
-                    : 'Contractor'}
+                  {selectedContractorForManage ? rawText(getStaffDisplayName(selectedContractorForManage)) : null}
                 </Text>
               </View>
-              <TouchableOpacity style={mStyles.closeBtn} onPress={() => setSelectedContractorForManage(null)} activeOpacity={0.7}>
+              <TouchableOpacity style={mStyles.closeBtn} onPress={() => setSelectedContractorForManage(null)} activeOpacity={0.7} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr("Close")}>
                 <Ionicons name="close" size={18} color={Colors.textSecondary} />
               </TouchableOpacity>
             </View>
@@ -892,7 +856,8 @@ export default function ContractorScreen() {
                       </TouchableOpacity>
                     )}
                   </>
-                ) : canManageContract(selectedContractorForManage, contractUser) ? (
+                ) : canManageContract(selectedContractorForManage, contractUser) && !closesBySettlement(selectedContractorForManage) ? (
+                  // One with rates or bills is closed by the final settlement, in its account
                   <TouchableOpacity style={mStyles.solidBtn} onPress={() => handleCompleteContract(selectedContractorForManage)} activeOpacity={0.7}>
                     <Text style={mStyles.solidBtnText}>Mark Complete</Text>
                   </TouchableOpacity>
@@ -900,6 +865,35 @@ export default function ContractorScreen() {
               </View>
             )}
 
+            {/* A contract with works: the full account, with bills to approve, payments and settlement */}
+            {selectedContractorForManage?.summary ? (
+              <ScrollView contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                <ContractorAccount
+                  key={selectedContractorForManage._id}
+                  contractId={String(selectedContractorForManage._id)}
+                  contractorName={getStaffDisplayName(selectedContractorForManage)}
+                  siteName={projectName}
+                  projectId={projectId}
+                  mode={canManageContract(selectedContractorForManage, contractUser) ? 'owner' : 'own'}
+                  status={selectedContractorForManage.status}
+                  payments={selectedContractorForManage.payments}
+                  schedule={selectedContractorForManage.paymentSchedule}
+                  initialTab={selectedContractorForManage.summary.waitingApproval > 0 ? 'bills' : 'payments'}
+                  onChanged={refreshContractors}
+                  laborContent={
+                    <View style={mStyles.listPad}>
+                      {loadingLabor ? <ActivityIndicator color={Colors.primaryText} /> : laborEntries.length === 0 ? (
+                        <View style={mStyles.emptyWrap}>
+                          <Text style={mStyles.emptyTitle}>No work logs yet</Text>
+                          <Text style={mStyles.emptyDesc}>Worker entries from this contractor will appear here.</Text>
+                        </View>
+                      ) : laborEntries.map((entry) => <React.Fragment key={entry._id}>{renderLogRow(entry)}</React.Fragment>)}
+                    </View>
+                  }
+                  gutter={20}
+                />
+              </ScrollView>
+            ) : (<>
             {/* Tab bar */}
             <View style={mStyles.tabBar}>
               <TouchableOpacity
@@ -998,21 +992,11 @@ export default function ContractorScreen() {
                       <Text style={mStyles.emptyDesc}>Worker entries from this contractor will appear here.</Text>
                     </View>
                   }
-                  renderItem={({ item }) => (
-                    <View style={mStyles.logRow}>
-                      <View style={{ flex: 1 }}>
-                        <View style={mStyles.rowTopLine}>
-                          <Text style={mStyles.logWorkerType}>{item.type}</Text>
-                          <Text style={mStyles.rowDate}>{formatDate(item.addedAt)}</Text>
-                        </View>
-                        <Text style={mStyles.rowNote}>{item.count} workers{showsAmount(item) ? ` · ${formatCurrency(item.perLaborCost)} each` : ''}</Text>
-                      </View>
-                      {showsAmount(item) && <Text style={mStyles.rowAmount}>{formatCurrency(item.totalCost)}</Text>}
-                    </View>
-                  )}
+                  renderItem={({ item }) => renderLogRow(item)}
                 />
               )
             )}
+            </>)}
           </View>
         </View>
       </Modal>
@@ -1059,7 +1043,7 @@ export default function ContractorScreen() {
           setShowRecordPaymentModal(false);
           fetchContractors();
         }}
-        onRefresh={fetchContractors}
+        onRefresh={refreshContractors}
       />
 
       {/* Contractor Picker Modal — checkbox multi-select */}
@@ -1127,7 +1111,7 @@ export default function ContractorScreen() {
                       </View>
                       <Text style={pickerStyles.contractorMeta}>
                         {rawText(name)} · {formatCurrency(c.totalAmount || 0)} budget
-                        {outstanding > 0 ? ` · ₹${formatCurrency(outstanding)} due` : ' · Settled'}
+                        {outstanding > 0 ? ` · ${formatCurrency(outstanding)} due` : ' · Settled'}
                       </Text>
                     </View>
                   </TouchableOpacity>
@@ -1663,195 +1647,36 @@ const styles = themed(() => (StyleSheet.create({
 })));
 
 const cStyles = themed(() => (StyleSheet.create({
-  card: {
-    backgroundColor: Colors.surface,
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    shadowColor: '#0F172A',
-    shadowOpacity: 0.06,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 8,
-    elevation: 2,
-  },
-  cardTop: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
-  identityBlock: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    gap: 12,
-    marginRight: 12,
-  },
-  avatarWrap: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: Colors.fill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  avatarInitial: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-  },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 3,
-  },
-  statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    flexShrink: 0,
-  },
-  personName: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    flex: 1,
-  },
-  contractMeta: {
-    fontSize: 12,
-    color: Colors.textTertiary,
-    fontWeight: '500',
-    textTransform: 'capitalize',
-  },
-  actionIcons: {
-    flexDirection: 'row',
-    gap: 16,
-    paddingTop: 2,
-  },
-  progressWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginBottom: 20,
-  },
-  progressTrack: {
-    flex: 1,
-    height: 3,
-    backgroundColor: Colors.fill,
-    borderRadius: 2,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 2,
-  },
-  progressLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: Colors.textTertiary,
-    minWidth: 32,
-    textAlign: 'right',
-  },
-  statsRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    marginBottom: 16,
-  },
-  statCol: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 4,
-  },
-  statDivider: {
-    width: 1,
-    height: 36,
-    backgroundColor: Colors.fill,
-    alignSelf: 'center',
-  },
-  statLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: Colors.textTertiary,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-  },
-  dueHero: { fontSize: 28, fontWeight: '800', color: Colors.textPrimary },
-  statValue: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    textAlign: 'center',
-  },
-  actionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 13,
-    borderRadius: 12,
-  },
-  actionBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    letterSpacing: 0.1,
-  },
-  outstandingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 10,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: Colors.borderLight,
-  },
-  commitmentOverdueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.errorBorder,
-    backgroundColor: Colors.errorLight,
-    marginTop: 10,
-  },
-  commitmentOverdueText: {
-    flex: 1,
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.errorText,
-  },
-  commitmentPendingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.warning,
-    backgroundColor: Colors.warningLight,
-    marginTop: 10,
-  },
-  commitmentPendingText: {
-    flex: 1,
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.orangeText,
-  },
-  outstandingLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: Colors.textTertiary,
-  },
-  outstandingAmount: {
-    fontSize: 13,
-    fontWeight: '700',
-  },
+  card: { gap: 14, padding: 16, marginBottom: 12, borderRadius: 16, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  top: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.primaryLight },
+  initials: { fontSize: 15, fontWeight: '700', color: Colors.primaryText },
+  identity: { flex: 1, gap: 2 },
+  work: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary },
+  name: { fontSize: 14, fontWeight: '500', color: Colors.textSecondary },
+  place: { fontSize: 13, color: Colors.textSecondary },
+  status: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: Colors.successLight },
+  statusDone: { backgroundColor: Colors.fill },
+  statusText: { fontSize: 12, fontWeight: '700', color: Colors.successText },
+  statusTextDone: { color: Colors.textSecondary },
+  givenRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 6 },
+  given: { fontSize: 22, fontWeight: '800', color: Colors.textPrimary },
+  givenOf: { fontSize: 14, color: Colors.textSecondary },
+  track: { height: 6, marginTop: 8, borderRadius: 3, overflow: 'hidden', backgroundColor: Colors.fill },
+  fill: { height: '100%', borderRadius: 3, backgroundColor: Colors.primary },
+  figures: { flexDirection: 'row', gap: 8 },
+  figure: { flex: 1, gap: 2 },
+  figureLabel: { fontSize: 13, color: Colors.textSecondary },
+  figureValue: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
+  figureDue: { color: Colors.errorText },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 10, backgroundColor: Colors.warningLight },
+  noticeLate: { backgroundColor: Colors.errorLight },
+  noticeText: { flex: 1, fontSize: 14, fontWeight: '600', color: Colors.warningText },
+  noticeTextLate: { color: Colors.errorText },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  open: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: 12, backgroundColor: Colors.primary },
+  openText: { fontSize: 15, fontWeight: '700', color: Colors.onPrimary },
+  icon: { width: 48, height: 48, borderRadius: 12, borderWidth: 1, borderColor: Colors.border, alignItems: 'center', justifyContent: 'center' },
 })));
 
 const mStyles = themed(() => (StyleSheet.create({
@@ -2753,37 +2578,12 @@ const pickerStyles = themed(() => (StyleSheet.create({
 })));
 
 const pageBannerStyles = themed(() => (StyleSheet.create({
-  headingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginHorizontal: 16,
-    marginTop: 16,
-    marginBottom: 4,
-  },
-  headingTitle: {
-    fontSize: 19,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-  },
-  addBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.primary,
-    borderRadius: 12,
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    flexShrink: 0,
-    shadowColor: '#3A78B5',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 6,
-    elevation: 4,
-  },
-  addBtnText: {
-    color: Colors.onPrimary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
+  headingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginHorizontal: 16, marginTop: 16, marginBottom: 4 },
+  headingTitle: { flex: 1, fontSize: 20, fontWeight: '700', color: Colors.textPrimary },
+  addBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 46, paddingHorizontal: 16, borderRadius: 12, backgroundColor: Colors.primary },
+  addBtnText: { fontSize: 15, fontWeight: '700', color: Colors.onPrimary },
+  totals: { flexDirection: 'row', gap: 12, marginHorizontal: 16, marginTop: 12, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: Colors.border, backgroundColor: Colors.surface },
+  total: { flex: 1, gap: 2 },
+  totalLabel: { fontSize: 13, color: Colors.textSecondary },
+  totalValue: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
 })));

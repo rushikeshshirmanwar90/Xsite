@@ -3,6 +3,7 @@
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { useLanguage } from '@/i18n';
 import { useAuth } from '@/contexts/AuthContext';
+import { VENDOR_MODULE } from '@/constants/features';
 import { ORDERS } from '@/constants/orderRoutes';
 import { InlineSkeleton } from '@/components/common/InlineSkeleton';
 import { getClientId } from '@/functions/clientId';
@@ -15,15 +16,12 @@ import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import apiClient from '@/utils/axiosConfig';
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { useEffect, useState, useRef } from 'react';
-import QRCode from 'react-native-qrcode-svg';
-import * as Sharing from 'expo-sharing';
+import React, { useEffect, useState } from 'react';
+import StaffRequestsCard from '@/components/staff/StaffRequestsCard';
 import * as FileSystem from 'expo-file-system';
-import ViewShot, { ViewShotRef } from 'react-native-view-shot';
 import { Alert, rawText, Text, tr } from '@/i18n/native';
 import {
     Linking,
-    Modal,
     RefreshControl,
     ScrollView,
     StatusBar,
@@ -84,12 +82,7 @@ const CompanyProfile: React.FC = () => {
     const [loadingClient, setLoadingClient] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [showReportGenerator, setShowReportGenerator] = useState(false);
-    const [showQRCode, setShowQRCode] = useState(false);
-    const [isSharing, setIsSharing] = useState(false);
 
-    // Refs for capturing QR code views
-    const embeddedQRRef = useRef<ViewShotRef | null>(null);
-    const modalQRRef = useRef<ViewShotRef | null>(null);
 
     // Check if current user is staff
     const isCurrentUserStaff = isStaff(user);
@@ -712,62 +705,6 @@ const CompanyProfile: React.FC = () => {
         );
     };
 
-    const shareQRCode = async (viewShotRef: React.RefObject<ViewShotRef | null>) => {
-        if (!viewShotRef.current || !user) {
-            Alert.alert('Error', 'QR code not ready for sharing. Please try again.');
-            return;
-        }
-
-        setIsSharing(true);
-        try {
-            console.log('📱 Starting QR code sharing process...');
-            
-            // Check if sharing is available
-            const isAvailable = await Sharing.isAvailableAsync();
-            if (!isAvailable) {
-                Alert.alert(
-                    'Sharing Not Available',
-                    'Sharing is not available on this device. Please take a screenshot instead.',
-                    [{ text: 'OK' }]
-                );
-                return;
-            }
-
-            // Capture the QR code view as image
-            console.log('📸 Capturing QR code view...');
-            const uri = await (viewShotRef.current as any)?.capture({
-                format: 'png',
-                quality: 1.0,
-            });
-
-            if (!uri) {
-                throw new Error('Failed to capture QR code image');
-            }
-
-            console.log('✅ QR code captured:', uri);
-
-            // Share the QR code image directly
-            console.log('🚀 Sharing QR code...');
-            await Sharing.shareAsync(uri, {
-                mimeType: 'image/png',
-                dialogTitle: 'Share Staff QR Code',
-                UTI: 'public.png',
-            });
-
-            console.log('✅ QR code shared successfully');
-
-        } catch (error) {
-            console.error('❌ Error sharing QR code:', error);
-            Alert.alert(
-                'Sharing Failed',
-                'Could not share QR code. Please try taking a screenshot instead.',
-                [{ text: 'OK' }]
-            );
-        } finally {
-            setIsSharing(false);
-        }
-    };
-
     const testClientFetch = async () => {
         const clientId = await getClientId();
         Alert.alert(
@@ -1030,76 +967,8 @@ const CompanyProfile: React.FC = () => {
                     </View>
                 )}
 
-                {/* QR Code Section - Priority for unassigned staff */}
-                {isCurrentUserStaff && user && !userData.clientId && (
-                    <View style={styles.section}>  
-                        <View style={[styles.infoCard, styles.shareCard]}>
-                            <View style={styles.shareHeader}>
-                                <View style={styles.shareIconContainer}>
-                                    <Ionicons name="qr-code-outline" size={24} color={Colors.primaryText} />
-                                </View>
-                                <View style={styles.shareContent}>
-                                    <Text style={styles.shareTitle}>Get Connected</Text>
-                                    <Text style={styles.shareSubtitle}>
-                                        Share your QR code with admin to join their organization
-                                    </Text>
-                                </View>
-                            </View>
-                            
-                            {/* QR Code displayed directly */}
-                            <ViewShot ref={embeddedQRRef} options={{ format: 'png', quality: 1.0 }}>
-                                <View style={styles.embeddedQrContainer}>
-                                    <QRCode
-                                        value={JSON.stringify({
-                                            staffId: user._id,
-                                            firstName: user.firstName || 'Staff',
-                                            lastName: user.lastName || 'Member',
-                                            email: user.email || '',
-                                            phoneNumber: user.phoneNumber || ('phone' in user ? user.phone : '') || '',
-                                            role: 'role' in user ? user.role : 'staff',
-                                            timestamp: new Date().toISOString()
-                                        })}
-                                        size={150}
-                                        color={Colors.textPrimary}
-                                        backgroundColor={Colors.surface}
-                                    />
-                                    <View style={styles.qrCodeInfo}>
-                                        <Text style={styles.qrCodeTitle}>Staff QR Code</Text>
-                                        <Text style={styles.qrCodeSubtitle}>
-                                            {`${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Staff Member'}
-                                        </Text>
-                                        <Text style={styles.qrCodeId}>ID: {user._id}</Text>
-                                    </View>
-                                </View>
-                            </ViewShot>
-                            
-                            <View style={styles.embeddedQrInfo}>
-                                <Text style={styles.embeddedQrTitle}>Staff Assignment QR Code</Text>
-                                <Text style={styles.embeddedQrId}>{user._id}</Text>
-                                <Text style={styles.embeddedQrInstructions}>
-                                    Ask your admin to scan this QR code to assign you to their client organization and projects.
-                                </Text>
-                            </View>
-
-                            {/* Share Button */}
-                            <TouchableOpacity
-                                style={[styles.shareButton, isSharing && styles.shareButtonDisabled]}
-                                onPress={() => shareQRCode(embeddedQRRef)}
-                                activeOpacity={0.7}
-                                disabled={isSharing}
-                            >
-                                <Ionicons 
-                                    name={isSharing ? "hourglass-outline" : "share-outline"} 
-                                    size={20} 
-                                    color={Colors.onPrimary} 
-                                />
-                                <Text style={styles.shareButtonText}>
-                                    {isSharing ? 'Sharing...' : 'Share QR Code'}
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                )}
+                {/* Companies asking this staff member to join */}
+                {isCurrentUserStaff && <StaffRequestsCard onJoined={onRefresh} />}
 
                 {/* Client Details */}
                 <View style={styles.section}>
@@ -1348,50 +1217,6 @@ const CompanyProfile: React.FC = () => {
                     </View>
                 )}
 
-                {/* QR Code Section - Only for assigned staff */}
-                {isCurrentUserStaff && user && userData.clientId && (
-                    <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>📱 Share Your QR Code</Text>
-                        
-                        <View style={styles.infoCard}>
-                            <TouchableOpacity
-                                style={styles.qrCodeButton}
-                                onPress={() => setShowQRCode(true)}
-                                activeOpacity={0.7}
-                            >
-                                <View style={styles.qrCodeButtonLeft}>
-                                    <View style={styles.qrCodeButtonIcon}>
-                                        <Ionicons name="qr-code-outline" size={22} color={Colors.primaryText} />
-                                    </View>
-                                    <View style={styles.qrCodeButtonContent}>
-                                        <Text style={styles.qrCodeButtonTitle}>View QR Code</Text>
-                                        <Text style={styles.qrCodeButtonSubtitle}>
-                                            Show your QR code for project management
-                                        </Text>
-                                    </View>
-                                </View>
-                                <View style={styles.qrCodeButtonBadge}>
-                                    <Ionicons name="scan" size={16} color={Colors.primaryText} />
-                                </View>
-                            </TouchableOpacity>
-
-                            {/* Share Button for assigned staff */}
-                            <TouchableOpacity
-                                style={[styles.shareButton, styles.shareButtonSecondary, isSharing && styles.shareButtonDisabled]}
-                                onPress={() => {
-                                    // First show the QR code modal, then allow sharing from there
-                                    setShowQRCode(true);
-                                }}
-                                activeOpacity={0.7}
-                                disabled={isSharing}
-                            >
-                                <Ionicons name="share-outline" size={18} color={Colors.primaryText} />
-                                <Text style={styles.shareButtonSecondaryText}>Share QR Code</Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                )}
-
                 {/* Account Info */}
                 <View style={styles.section}>
                     <Text style={styles.sectionTitle}>
@@ -1536,7 +1361,7 @@ const CompanyProfile: React.FC = () => {
 
                 {/* Suppliers — material orders (step 21) for everyone; favourite, block and
                     invite shops (step 14) for admins */}
-                <View style={styles.section}>
+                {VENDOR_MODULE && <View style={styles.section}>
                     <Text style={styles.sectionTitle}>Suppliers</Text>
                     <TouchableOpacity
                         style={styles.activityButton}
@@ -1555,8 +1380,8 @@ const CompanyProfile: React.FC = () => {
                         </View>
                         <Ionicons name="chevron-forward" size={20} color={Colors.textTertiary} />
                     </TouchableOpacity>
-                </View>
-                {/* Vendors & payments is its own tab now (app/(tabs)/vendors.tsx) */}
+                </View>}
+                {/* Payments is its own tab (app/(tabs)/money.tsx) */}
 
                 {/* Partnerships — partners and money pools per project */}
                 {showPartnerships && (
@@ -1647,125 +1472,6 @@ const CompanyProfile: React.FC = () => {
                 />
             )}
 
-            {/* QR Code Modal - Only for Staff with clients */}
-            {isCurrentUserStaff && user && userData.clientId && (
-                <Modal
-                    visible={showQRCode}
-                    transparent={true}
-                    animationType="fade"
-                    onRequestClose={() => setShowQRCode(false)}
-                >
-                    <View style={styles.qrModalOverlay}>
-                        <View style={styles.qrModalContainer}>
-                            <View style={styles.qrModalHeader}>
-                                <Text style={styles.qrModalTitle}>Staff QR Code</Text>
-                                <TouchableOpacity
-                                    style={styles.qrModalCloseButton}
-                                    onPress={() => setShowQRCode(false)}
-                                >
-                                    <Ionicons name="close" size={24} color={Colors.textSecondary} />
-                                </TouchableOpacity>
-                            </View>
-                            
-                            <ViewShot ref={modalQRRef} options={{ format: 'png', quality: 1.0 }}>
-                                <View style={styles.qrCodeContainer}>
-                                    <QRCode
-                                        value={JSON.stringify({
-                                            staffId: user._id,
-                                            firstName: user.firstName || 'Staff',
-                                            lastName: user.lastName || 'Member',
-                                            email: user.email || '',
-                                            phoneNumber: user.phoneNumber || ('phone' in user ? user.phone : '') || '',
-                                            role: 'role' in user ? user.role : 'staff',
-                                            timestamp: new Date().toISOString()
-                                        })}
-                                        size={200}
-                                        color={Colors.textPrimary}
-                                        backgroundColor={Colors.surface}
-                                    />
-                                    <View style={styles.modalQrCodeInfo}>
-                                        <Text style={styles.modalQrCodeTitle}>Staff QR Code</Text>
-                                        <Text style={styles.modalQrCodeSubtitle}>
-                                            {`${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Staff Member'}
-                                        </Text>
-                                        <Text style={styles.modalQrCodeId}>ID: {user._id}</Text>
-                                    </View>
-                                </View>
-                            </ViewShot>
-                            
-                            {/* Debug: Show QR Data */}
-                            <TouchableOpacity
-                                style={styles.debugButton}
-                                onPress={() => {
-                                    const qrData = JSON.stringify({
-                                        staffId: user._id,
-                                        firstName: user.firstName || 'Staff',
-                                        lastName: user.lastName || 'Member',
-                                        email: user.email || '',
-                                        phoneNumber: user.phoneNumber || ('phone' in user ? user.phone : '') || '',
-                                        role: 'role' in user ? user.role : 'staff',
-                                        timestamp: new Date().toISOString()
-                                    }, null, 2);
-                                    Alert.alert('QR Code Data', qrData);
-                                }}
-                            >
-                                <Text style={styles.debugButtonText}>Show QR Data</Text>
-                            </TouchableOpacity>
-                            
-                            <View style={styles.qrInfoContainer}>
-                                <Text style={styles.qrInfoTitle}>Staff Information</Text>
-                                <View style={styles.qrInfoRow}>
-                                    <Text style={styles.qrInfoLabel}>Name:</Text>
-                                    <Text style={styles.qrInfoValue}>
-                                        {`${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Staff Member'}
-                                    </Text>
-                                </View>
-                                <View style={styles.qrInfoRow}>
-                                    <Text style={styles.qrInfoLabel}>Role:</Text>
-                                    <Text style={styles.qrInfoValue}>
-                                        {'role' in user ? user.role?.replace('-', ' ').replace(/\b\w/g, (l: string) => l.toUpperCase()) || 'Staff' : 'Staff'}
-                                    </Text>
-                                </View>
-                                <View style={styles.qrInfoRow}>
-                                    <Text style={styles.qrInfoLabel}>Staff ID:</Text>
-                                    <Text style={styles.qrInfoValue}>{user._id}</Text>
-                                </View>
-                                <View style={styles.qrInfoRow}>
-                                    <Text style={styles.qrInfoLabel}>Status:</Text>
-                                    <Text style={[styles.qrInfoValue, { 
-                                        color: userData.clientId ? Colors.successText : Colors.warningText 
-                                    }]}>
-                                        {userData.clientId ? 'Assigned to Client' : 'Not Assigned'}
-                                    </Text>
-                                </View>
-                            </View>
-                            
-                            <Text style={styles.qrInstructions}>
-                                This QR code contains your complete staff information. {userData.clientId 
-                                    ? "Ask your admin to scan this to manage your project assignments."
-                                    : "Ask your admin to scan this to assign you to their client organization and projects."}
-                            </Text>
-
-                            {/* Share Button in Modal */}
-                            <TouchableOpacity
-                                style={[styles.modalShareButton, isSharing && styles.shareButtonDisabled]}
-                                onPress={() => shareQRCode(modalQRRef)}
-                                activeOpacity={0.7}
-                                disabled={isSharing}
-                            >
-                                <Ionicons 
-                                    name={isSharing ? "hourglass-outline" : "share-outline"} 
-                                    size={18} 
-                                    color={Colors.primaryText} 
-                                />
-                                <Text style={styles.modalShareButtonText}>
-                                    {isSharing ? 'Sharing...' : 'Share This QR Code'}
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-                    </View>
-                </Modal>
-            )}
         </SafeAreaView>
     );
 };
@@ -1959,12 +1665,6 @@ const styles = themed(() => (StyleSheet.create({
         borderColor: Colors.warningBorder,
         backgroundColor: Colors.warningLight,
         shadowColor: '#F59E0B',
-        shadowOpacity: 0.1,
-    },
-    shareCard: {
-        borderColor: Colors.primaryBorder,
-        backgroundColor: Colors.background,
-        shadowColor: '#3A78B5',
         shadowOpacity: 0.1,
     },
     infoRow: {
@@ -2169,333 +1869,7 @@ const styles = themed(() => (StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    // QR Code button styles
-    qrCodeButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        backgroundColor: Colors.surface,
-        borderRadius: 16,
-        padding: 16,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2,
-        elevation: 1,
-        borderWidth: 1,
-        borderColor: Colors.purpleBorder,
-    },
-    qrCodeButtonLeft: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        flex: 1,
-    },
-    qrCodeButtonIcon: {
-        width: 44,
-        height: 44,
-        borderRadius: 12,
-        backgroundColor: Colors.purpleLight,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 12,
-    },
-    qrCodeButtonContent: {
-        flex: 1,
-    },
-    qrCodeButtonTitle: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: Colors.textPrimary,
-        marginBottom: 2,
-    },
-    qrCodeButtonSubtitle: {
-        fontSize: 13,
-        color: Colors.textSecondary,
-    },
-    qrCodeButtonBadge: {
-        width: 32,
-        height: 32,
-        borderRadius: 8,
-        backgroundColor: Colors.purpleLight,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    // QR Code modal styles
-    qrModalOverlay: {
-        flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 20,
-    },
-    qrModalContainer: {
-        backgroundColor: Colors.surface,
-        borderRadius: 20,
-        padding: 26,
-        width: '100%',
-        maxWidth: 350,
-        alignItems: 'center',
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.25,
-        shadowRadius: 20,
-        elevation: 10,
-    },
-    qrModalHeader: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        width: '100%',
-        marginBottom: 26,
-    },
-    qrModalTitle: {
-        fontSize: 19,
-        fontWeight: '700',
-        color: Colors.textPrimary,
-    },
-    qrModalCloseButton: {
-        width: 32,
-        height: 32,
-        borderRadius: 16,
-        backgroundColor: Colors.background,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    qrCodeContainer: {
-        padding: 20,
-        backgroundColor: Colors.surface,
-        borderRadius: 16,
-        marginBottom: 26,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 3,
-    },
-    qrInfoContainer: {
-        width: '100%',
-        backgroundColor: Colors.background,
-        borderRadius: 12,
-        padding: 16,
-        marginBottom: 16,
-    },
-    qrInfoTitle: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: Colors.textPrimary,
-        marginBottom: 12,
-        textAlign: 'center',
-    },
-    qrInfoRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 8,
-    },
-    qrInfoLabel: {
-        fontSize: 13,
-        color: Colors.textSecondary,
-        fontWeight: '500',
-    },
-    qrInfoValue: {
-        fontSize: 13,
-        color: Colors.textPrimary,
-        fontWeight: '600',
-        flex: 1,
-        textAlign: 'right',
-        marginLeft: 12,
-    },
-    qrInstructions: {
-        fontSize: 12,
-        color: Colors.textSecondary,
-        textAlign: 'center',
-        lineHeight: 18,
-        paddingHorizontal: 8,
-    },
-    // Debug button styles
-    debugButton: {
-        backgroundColor: Colors.fill,
-        paddingHorizontal: 16,
-        paddingVertical: 8,
-        borderRadius: 8,
-        marginTop: 12,
-        borderWidth: 1,
-        borderColor: Colors.border,
-    },
-    debugButtonText: {
-        fontSize: 12,
-        color: Colors.textSecondary,
-        textAlign: 'center',
-        fontWeight: '500',
-    },
-    // Embedded QR code styles for staff
-    embeddedQrContainer: {
-        alignItems: 'center',
-        padding: 20,
-        backgroundColor: Colors.background,
-        borderRadius: 12,
-        marginBottom: 16,
-    },
-    embeddedQrInfo: {
-        alignItems: 'center',
-    },
-    embeddedQrTitle: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: Colors.textPrimary,
-        marginBottom: 4,
-    },
-    embeddedQrId: {
-        fontSize: 12,
-        fontFamily: 'monospace',
-        color: Colors.textSecondary,
-        backgroundColor: Colors.fill,
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 6,
-        marginBottom: 12,
-    },
-    embeddedQrInstructions: {
-        fontSize: 12,
-        color: Colors.textSecondary,
-        textAlign: 'center',
-        lineHeight: 16,
-    },
-    // Share functionality styles
-    shareHeader: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: 20,
-    },
-    shareIconContainer: {
-        width: 48,
-        height: 48,
-        borderRadius: 12,
-        backgroundColor: Colors.primaryLight,
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginRight: 12,
-    },
-    shareContent: {
-        flex: 1,
-    },
-    shareTitle: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: Colors.textPrimary,
-        marginBottom: 2,
-    },
-    shareSubtitle: {
-        fontSize: 13,
-        color: Colors.textSecondary,
-    },
-    shareButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: Colors.primary,
-        paddingHorizontal: 20,
-        paddingVertical: 12,
-        borderRadius: 10,
-        marginTop: 16,
-        gap: 8,
-    },
-    shareButtonText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: Colors.onPrimary,
-    },
-    shareButtonSecondary: {
-        backgroundColor: Colors.purpleLight,
-        borderWidth: 1,
-        borderColor: Colors.purpleBorder,
-        marginTop: 12,
-    },
-    shareButtonSecondaryText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: Colors.primaryText,
-    },
-    shareButtonDisabled: {
-        opacity: 0.6,
-    },
-    // QR Code info styles
-    qrCodeInfo: {
-        alignItems: 'center',
-        marginTop: 16,
-        paddingTop: 16,
-        borderTopWidth: 1,
-        borderTopColor: Colors.border,
-    },
-    qrCodeTitle: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: Colors.textPrimary,
-        marginBottom: 4,
-    },
-    qrCodeSubtitle: {
-        fontSize: 13,
-        fontWeight: '500',
-        color: Colors.textPrimary,
-        marginBottom: 2,
-    },
-    qrCodeId: {
-        fontSize: 11,
-        fontFamily: 'monospace',
-        color: Colors.textSecondary,
-        backgroundColor: Colors.fill,
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-        borderRadius: 4,
-    },
-    // Modal QR Code info styles
-    modalQrCodeInfo: {
-        alignItems: 'center',
-        marginTop: 16,
-        paddingTop: 16,
-        borderTopWidth: 1,
-        borderTopColor: Colors.border,
-    },
-    modalQrCodeTitle: {
-        fontSize: 16,
-        fontWeight: '600',
-        color: Colors.textPrimary,
-        marginBottom: 4,
-    },
-    modalQrCodeSubtitle: {
-        fontSize: 14,
-        fontWeight: '500',
-        color: Colors.textPrimary,
-        marginBottom: 4,
-    },
-    modalQrCodeId: {
-        fontSize: 12,
-        fontFamily: 'monospace',
-        color: Colors.textSecondary,
-        backgroundColor: Colors.fill,
-        paddingHorizontal: 8,
-        paddingVertical: 3,
-        borderRadius: 4,
-    },
     // Modal share button styles
-    modalShareButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: Colors.primaryLight,
-        paddingHorizontal: 16,
-        paddingVertical: 10,
-        borderRadius: 8,
-        marginTop: 16,
-        gap: 6,
-        borderWidth: 1,
-        borderColor: Colors.primaryBorder,
-    },
-    modalShareButtonText: {
-        fontSize: 13,
-        fontWeight: '600',
-        color: Colors.primaryText,
-    },
     // License card styles
     licenseCard: {
         borderColor: Colors.primaryBorder,

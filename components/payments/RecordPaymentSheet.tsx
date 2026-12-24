@@ -53,9 +53,13 @@ export interface RecordPaymentSheetProps {
     /** A partnership site: asks who paid */
     projectId?: string;
     initialMethod?: string;
+    /** Words after the amount at the top; "owed" when left out */
+    dueWords?: string;
+    /** A first choice that decides the rest of the sheet, such as work or advance */
+    top?: React.ReactNode;
     /** A contractor's payment type, and the like: shown above the reference */
     extra?: React.ReactNode;
-    /** The amount to start with (paise); the whole due when left out */
+    /** The amount to start with (paise): the whole due when left out, empty when 0 */
     initialAmountPaise?: number;
     /** A contractor's advance may be more than the due */
     allowAboveDue?: boolean;
@@ -75,17 +79,25 @@ export interface RecordPaymentSheetProps {
 const RecordPaymentSheet: React.FC<RecordPaymentSheetProps> = (props) => (props.visible ? <Sheet {...props} /> : null);
 
 const Sheet: React.FC<RecordPaymentSheetProps> = ({
-    payeeName, subtitle, duePaise, bills, projectId, initialMethod, initialAmountPaise, extra, allowAboveDue, askNextDate, confirmFirst, submit, onClose, onSaved, onRefresh,
+    payeeName, subtitle, duePaise, bills, projectId, initialMethod, initialAmountPaise, dueWords = 'owed', top, extra, allowAboveDue, askNextDate, confirmFirst, submit, onClose, onSaved, onRefresh,
 }) => {
     const insets = useSafeAreaInsets();
     const partnershipInfo = useProjectPartnership(projectId);
     const partnership = partnershipInfo.activePartnership;
     const dueRupees = duePaise / 100;
 
-    const [amountText, setAmountText] = useState(() => {
-        const start = initialAmountPaise && initialAmountPaise > 0 ? initialAmountPaise / 100 : dueRupees;
+    const startText = () => {
+        if (initialAmountPaise === 0) return '';
+        const start = initialAmountPaise === undefined ? dueRupees : initialAmountPaise / 100;
         return String(Number.isInteger(start) ? start : start.toFixed(2));
-    });
+    };
+    const [amountText, setAmountText] = useState(startText);
+    // The choice in `top` can change the amount to start with
+    const [startedWith, setStartedWith] = useState(initialAmountPaise);
+    if (startedWith !== initialAmountPaise) {
+        setStartedWith(initialAmountPaise);
+        setAmountText(startText());
+    }
     const [method, setMethod] = useState<string | null>(initialMethod ?? null);
     const [dateText, setDateText] = useState(todayYmd());
     const [reference, setReference] = useState('');
@@ -162,8 +174,9 @@ const Sheet: React.FC<RecordPaymentSheetProps> = ({
                     <View style={styles.summary}>
                         <Text style={styles.muted}>To {rawText(payeeName)}</Text>
                         {!!subtitle && <Text style={styles.muted}>{subtitle}</Text>}
-                        <Text style={styles.due}>{moneyText(duePaise)} owed</Text>
+                        <Text style={styles.due}>{moneyText(duePaise)} {dueWords}</Text>
                     </View>
+                    {top}
 
                     <Text style={styles.label}>Amount paid (₹)</Text>
                     <TextInput
@@ -174,10 +187,12 @@ const Sheet: React.FC<RecordPaymentSheetProps> = ({
                         accessibilityLabel={tr("Amount paid in rupees")}
                         selectTextOnFocus
                     />
-                    <View style={styles.chips}>
-                        <Chip label={`Full ${moneyText(duePaise)}`} active={amountPaise === duePaise} onPress={() => setAmountText(String(dueRupees))} />
-                        {duePaise >= 200 && <Chip label="Half" active={false} onPress={() => setAmountText(String(Math.round(dueRupees / 2)))} />}
-                    </View>
+                    {initialAmountPaise !== 0 && (
+                        <View style={styles.chips}>
+                            <Chip label={`Full ${moneyText(duePaise)}`} active={amountPaise === duePaise} onPress={() => setAmountText(String(dueRupees))} />
+                            {duePaise >= 200 && <Chip label="Half" active={false} onPress={() => setAmountText(String(Math.round(dueRupees / 2)))} />}
+                        </View>
+                    )}
                     {!!errors.amount && <Text style={styles.error}>{errors.amount}</Text>}
 
                     {preview && amountPaise > 0 && (

@@ -9,7 +9,7 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native';
 interface StaffHeaderProps {
     searchQuery: string;
     onSearchChange: (query: string) => void;
-    onScanQRPress?: () => void;
+    onAddPress?: () => void;
     isAdmin?: boolean;
 }
 
@@ -18,7 +18,7 @@ interface StaffHeaderProps {
 const StaffHeader: React.FC<StaffHeaderProps> = ({
     searchQuery,
     onSearchChange,
-    onScanQRPress,
+    onAddPress,
     isAdmin = true,
 }) => {
     return (
@@ -30,7 +30,7 @@ const StaffHeader: React.FC<StaffHeaderProps> = ({
                     <Ionicons name="search" size={18} color={Colors.textSecondary} />
                     <TextInput
                         style={styles.searchInput}
-                        placeholder="Search name, email or role"
+                        placeholder="Search your team"
                         placeholderTextColor={Colors.textSecondary}
                         value={searchQuery}
                         onChangeText={onSearchChange}
@@ -52,19 +52,14 @@ const StaffHeader: React.FC<StaffHeaderProps> = ({
                         </TouchableOpacity>
                     )}
                 </View>
-
-                {isAdmin && onScanQRPress && (
-                    <TouchableOpacity
-                        style={styles.scanButton}
-                        onPress={onScanQRPress}
-                        activeOpacity={0.7}
-                        accessibilityRole="button"
-                        accessibilityLabel={tr("Add staff by scanning their QR code")}
-                    >
-                        <Ionicons name="qr-code-outline" size={22} color={Colors.primaryText} />
-                    </TouchableOpacity>
-                )}
             </View>
+
+            {isAdmin && onAddPress && (
+                <TouchableOpacity style={styles.addButton} onPress={onAddPress} activeOpacity={0.8} accessibilityRole="button">
+                    <Ionicons name="person-add" size={20} color={Colors.onPrimary} />
+                    <Text style={styles.addButtonText}>Add staff</Text>
+                </TouchableOpacity>
+            )}
 
             {!isAdmin && (
                 <View style={styles.viewOnlyRow}>
@@ -116,13 +111,20 @@ const styles = themed(() => (StyleSheet.create({
     clearButton: {
         padding: 2,
     },
-    scanButton: {
-        width: 44,
-        height: 44,
-        borderRadius: 12,
-        backgroundColor: Colors.primaryLight,
-        justifyContent: 'center',
+    addButton: {
+        flexDirection: 'row',
         alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+        minHeight: 48,
+        marginTop: 12,
+        borderRadius: 12,
+        backgroundColor: Colors.primary,
+    },
+    addButtonText: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: Colors.onPrimary,
     },
     viewOnlyRow: {
         flexDirection: 'row',

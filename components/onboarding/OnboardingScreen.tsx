@@ -55,9 +55,9 @@ const PAGES: Page[] = [
     },
     {
         title: 'Bring Your Team On Site',
-        body: 'Add staff with a QR code and choose what each person can do.',
+        body: 'Find staff by contact number or name, and choose what each person can do.',
         points: [
-            { icon: 'qr-code-outline', label: 'QR code invites' },
+            { icon: 'person-add-outline', label: 'Add staff by request' },
             { icon: 'shield-checkmark-outline', label: 'Roles and permissions' },
             { icon: 'notifications-outline', label: 'Live activity alerts' },
         ],

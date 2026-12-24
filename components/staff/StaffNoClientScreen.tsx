@@ -9,9 +9,8 @@ import {
   Share,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
-import { AlertCircle, QrCode, RefreshCw, LogOut, Copy } from 'lucide-react-native';
-import QRCode from 'react-native-qrcode-svg';
-import * as Clipboard from 'expo-clipboard';
+import { AlertCircle, RefreshCw, LogOut } from 'lucide-react-native';
+import StaffRequestsCard from './StaffRequestsCard';
 import { Colors, themed } from '@/constants/theme';
 
 interface StaffNoClientScreenProps {
@@ -43,17 +42,6 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
       clearInterval(autoRefreshInterval);
     };
   }, [forceRefresh, isRefreshing]);
-
-  // Generate QR code data with staff details
-  const qrData = JSON.stringify({
-    staffId: staffData._id,
-    firstName: staffData.firstName,
-    lastName: staffData.lastName,
-    email: staffData.email,
-    phoneNumber: staffData.phoneNumber,
-    role: staffData.role,
-    timestamp: new Date().toISOString(),
-  });
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -94,15 +82,10 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
     );
   };
 
-  const handleCopyStaffId = async () => {
-    await Clipboard.setStringAsync(staffData._id);
-    Alert.alert('Copied', 'Staff ID copied to clipboard');
-  };
-
   const handleShareDetails = async () => {
     try {
       await Share.share({
-        message: `Staff Assignment Request\n\nName: ${staffData.firstName} ${staffData.lastName}\nEmail: ${staffData.email}\nPhone: ${staffData.phoneNumber}\nRole: ${staffData.role}\nStaff ID: ${staffData._id}\n\nPlease assign this staff member to your client account.`,
+        message: `I've registered on Xsite as staff.\n\nName: ${staffData.firstName} ${staffData.lastName}\nPhone: ${staffData.phoneNumber}\n\nOpen Team in Xsite, search for my number and send me a request.`,
       });
     } catch (error) {
       console.error('Error sharing:', error);
@@ -116,11 +99,13 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
         <View style={styles.iconContainer}>
           <AlertCircle size={48} color={Colors.warningText} />
         </View>
-        <Text style={styles.title}>No Client Assigned</Text>
+        <Text style={styles.title}>You're not on a team yet</Text>
         <Text style={styles.subtitle}>
-          You haven't been assigned to any client yet. Please share your details with your administrator.
+          Ask your company to search for your contact number or name in Xsite and send you a request.
         </Text>
       </View>
+
+      <StaffRequestsCard />
 
       {/* Staff Details Card */}
       <View style={styles.card}>
@@ -149,49 +134,6 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
             {staffData.role?.replace('-', ' ').toUpperCase()}
           </Text>
         </View>
-
-        <View style={styles.detailRow}>
-          <Text style={styles.detailLabel}>Staff ID:</Text>
-          <View style={styles.staffIdContainer}>
-            <Text style={styles.detailValue} numberOfLines={1}>
-              {staffData._id}
-            </Text>
-            <TouchableOpacity onPress={handleCopyStaffId} style={styles.copyButton}>
-              <Copy size={16} color={Colors.primaryText} />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-
-      {/* QR Code Section */}
-      <View style={styles.card}>
-        <View style={styles.qrHeader}>
-          <QrCode size={24} color={Colors.primaryText} />
-          <Text style={styles.cardTitle}>QR Code</Text>
-        </View>
-        <Text style={styles.qrSubtitle}>
-          Share this QR code with your administrator to get assigned
-        </Text>
-        
-        <View style={styles.qrContainer}>
-          <View style={styles.qrCodeWrapper}>
-            <QRCode
-              value={qrData}
-              size={200}
-              color={Colors.textPrimary}
-              backgroundColor={Colors.surface}
-              logo={require('@/assets/images/icon.png')}
-              logoSize={40}
-              logoBackgroundColor={Colors.surface}
-              logoMargin={2}
-              logoBorderRadius={20}
-            />
-          </View>
-        </View>
-
-        <Text style={styles.qrNote}>
-          Scan this QR code to get staff details for assignment
-        </Text>
       </View>
 
       <LanguagePicker style={{ marginBottom: 16 }} />
@@ -233,19 +175,13 @@ const StaffNoClientScreen: React.FC<StaffNoClientScreenProps> = ({ staffData }) 
       <View style={styles.instructionsCard}>
         <Text style={styles.instructionsTitle}>What to do next?</Text>
         <Text style={styles.instructionText}>
-          1. Share your Staff ID or QR code with your administrator
+          1. Your company searches for your contact number or name and sends you a request
         </Text>
         <Text style={styles.instructionText}>
-          2. Wait for the administrator to assign you to a client
+          2. The request shows up here, and you get a notification
         </Text>
         <Text style={styles.instructionText}>
-          3. The app automatically checks for updates every 30 seconds
-        </Text>
-        <Text style={styles.instructionText}>
-          4. You can also use "Refresh Status" for immediate updates
-        </Text>
-        <Text style={styles.instructionText}>
-          5. Once assigned, you'll automatically get access to the app
+          3. Tap Accept to join their team and open the app
         </Text>
       </View>
     </ScrollView>
@@ -323,48 +259,6 @@ const styles = themed(() => (StyleSheet.create({
     fontWeight: '600',
     flex: 2,
     textAlign: 'right',
-  },
-  staffIdContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 2,
-    justifyContent: 'flex-end',
-  },
-  copyButton: {
-    marginLeft: 8,
-    padding: 4,
-  },
-  qrHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 8,
-  },
-  qrSubtitle: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    marginBottom: 20,
-  },
-  qrContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginVertical: 20,
-  },
-  qrCodeWrapper: {
-    padding: 16,
-    backgroundColor: 'white',
-    borderRadius: 12,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  qrNote: {
-    fontSize: 12,
-    color: Colors.textTertiary,
-    textAlign: 'center',
-    fontStyle: 'italic',
   },
   buttonContainer: {
     gap: 12,
